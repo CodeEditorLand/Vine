@@ -12,7 +12,12 @@ use crate::{
 	Client::{
 		IsShuttingDown,
 		PublishNotification,
-		Shared::{RecordSideCarFailure, SIDECAR_CLIENTS, UpdateSideCarActivity, ValidateMessageSize},
+		Shared::{
+			RecordSideCarFailure,
+			SIDECAR_CLIENTS,
+			UpdateSideCarActivity,
+			ValidateMessageSize,
+		},
 	},
 	Error::VineError,
 	Generated::GenericNotification,
@@ -21,7 +26,13 @@ use crate::{
 
 /// Fire-and-forget notification to a sidecar. No response, no per-call timeout.
 /// Prefers the streaming multiplexer under `LA
-pub async fn Fn(SideCarIdentifier:String, Method:String, Parameters:Value) -> Result<(), VineError> {
+pub async fn Fn(
+	SideCarIdentifier:String,
+
+	Method:String,
+
+	Parameters:Value,
+) -> Result<(), VineError> {
 	if IsShuttingDown::Fn() {
 		return Ok(());
 	}
@@ -35,7 +46,9 @@ pub async fn Fn(SideCarIdentifier:String, Method:String, Parameters:Value) -> Re
 	#[cfg(feature = "multiplexer")]
 	{
 		if std::env::var("LAND_VINE_STREAMING").as_deref() == Ok("1") {
-			if let Some(Mux) = crate::Multiplexer::Multiplexer::Lookup(&SideCarIdentifier) {
+			if let Some(Mux) =
+				crate::Multiplexer::Multiplexer::Lookup(&SideCarIdentifier)
+			{
 				if !Mux.IsClosed() {
 					let MethodForPublish = Method.clone();
 
@@ -45,7 +58,11 @@ pub async fn Fn(SideCarIdentifier:String, Method:String, Parameters:Value) -> Re
 						Ok(()) => {
 							UpdateSideCarActivity(&SideCarIdentifier);
 
-							PublishNotification::Fn(&SideCarIdentifier, &MethodForPublish, &ParametersForPublish);
+							PublishNotification::Fn(
+								&SideCarIdentifier,
+								&MethodForPublish,
+								&ParametersForPublish,
+							);
 
 							return Ok(());
 						},
@@ -53,7 +70,8 @@ pub async fn Fn(SideCarIdentifier:String, Method:String, Parameters:Value) -> Re
 						Err(Error) => {
 							dev_log!(
 								"grpc",
-								"warn: [VineClient::SendNotification] streaming send failed for '{}' ({}); falling \
+								"warn: [VineClient::SendNotification] \
+								 streaming send failed for '{}' ({}); falling \
 								 back to unary",
 								SideCarIdentifier,
 								Error
@@ -69,12 +87,15 @@ pub async fn Fn(SideCarIdentifier:String, Method:String, Parameters:Value) -> Re
 
 	ValidateMessageSize(&ParameterBytes)?;
 
-	let mut Client = SIDECAR_CLIENTS.get(&SideCarIdentifier).map(|Entry| Entry.value().clone());
+	let mut Client = SIDECAR_CLIENTS
+		.get(&SideCarIdentifier)
+		.map(|Entry| Entry.value().clone());
 
 	if let Some(ref mut Client) = Client {
 		let MethodForPublish = Method.clone();
 
-		let Request = GenericNotification { method:Method, parameter:ParameterBytes };
+		let Request =
+			GenericNotification { method:Method, parameter:ParameterBytes };
 
 		match Client.send_mountain_notification(Request).await {
 			Ok(_) => {
@@ -82,11 +103,16 @@ pub async fn Fn(SideCarIdentifier:String, Method:String, Parameters:Value) -> Re
 
 				dev_log!(
 					"grpc",
-					"[VineClient] Notification sent successfully to sidecar '{}'",
+					"[VineClient] Notification sent successfully to sidecar \
+					 '{}'",
 					SideCarIdentifier
 				);
 
-				PublishNotification::Fn(&SideCarIdentifier, &MethodForPublish, &Parameters);
+				PublishNotification::Fn(
+					&SideCarIdentifier,
+					&MethodForPublish,
+					&Parameters,
+				);
 
 				Ok(())
 			},
@@ -96,7 +122,8 @@ pub async fn Fn(SideCarIdentifier:String, Method:String, Parameters:Value) -> Re
 
 				dev_log!(
 					"grpc",
-					"error: [VineClient] Failed to send notification to sidecar '{}': {}",
+					"error: [VineClient] Failed to send notification to \
+					 sidecar '{}': {}",
 					SideCarIdentifier,
 					Status
 				);

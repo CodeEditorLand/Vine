@@ -14,7 +14,8 @@ pub async fn ProgressStart(Host:&dyn VineHost, Parameter:&Value) {
 
 	let Title = Parameter.get("title").and_then(Value::as_str).unwrap_or("");
 
-	let Cancellable = Parameter.get("cancellable").and_then(Value::as_bool).unwrap_or(false);
+	let Cancellable =
+		Parameter.get("cancellable").and_then(Value::as_bool).unwrap_or(false);
 
 	Host.EmitToRenderer(
 		"sky://notification/progress-begin",

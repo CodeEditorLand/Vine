@@ -11,6 +11,16 @@ use crate::{Host::VineHost, Server::Notification::Support::RelayToSky};
 /// `vscode.languages.setTextDocumentLanguage`. Forwarded verbatim to Sky on
 /// `sky://languages/setDocumentLanguage` so Monaco swaps the language mode on
 /// the matching editor..
-pub async fn LanguagesSetDocumentLanguage(Host:&dyn VineHost, Parameter:&Value) {
-	RelayToSky::Fn(Host, "sky://languages/setDocumentLanguage", Parameter, "grpc", "");
+pub async fn LanguagesSetDocumentLanguage(
+	Host:&dyn VineHost,
+
+	Parameter:&Value,
+) {
+	RelayToSky::Fn(
+		Host,
+		"sky://languages/setDocumentLanguage",
+		Parameter,
+		"grpc",
+		"",
+	);
 }

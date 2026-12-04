@@ -53,13 +53,13 @@ graph TB
 - `Rust` code is produced via `prost`/`tonic-build` at compile time
 - `TypeScript` code is produced via `protoc-gen-ts`
 
-| Attribute | Value |
-| -------- | -------- |
-| Language | `protobuf` (`.proto`) |
-| Rust impl | `tonic` (server) + built `prost` types |
-| TypeScript impl | `@grpc/grpc-js` + `protoc-gen-ts` |
-| Transport | TCP loopback (`127.0.0.1` only) |
-| Security | No TLS (localhost-only enforced) |
+| Attribute       | Value                                  |
+| --------------- | -------------------------------------- |
+| Language        | `protobuf` (`.proto`)                  |
+| Rust impl       | `tonic` (server) + built `prost` types |
+| TypeScript impl | `@grpc/grpc-js` + `protoc-gen-ts`      |
+| Transport       | TCP loopback (`127.0.0.1` only)        |
+| Security        | No TLS (localhost-only enforced)       |
 
 ---
 
@@ -88,11 +88,11 @@ graph TB
 
 ### Protocol Files 📋
 
-| File | Location | Defines |
-| -------- | -------- | -------- |
-| `Vine.proto` | `Element/Mountain/Proto/Vine.proto` | Core `Mountain`<->`Cocoon` gRPC services |
-| `Spine.proto` | `Element/Mountain/Proto/Spine.proto` | Extension host coordination protocol |
-| `Air.proto` | (in-source in `Air` Element) | `Mountain`<->`Air` background services |
+| File          | Location                             | Defines                                  |
+| ------------- | ------------------------------------ | ---------------------------------------- |
+| `Vine.proto`  | `Element/Mountain/Proto/Vine.proto`  | Core `Mountain`<->`Cocoon` gRPC services |
+| `Spine.proto` | `Element/Mountain/Proto/Spine.proto` | Extension host coordination protocol     |
+| `Air.proto`   | (in-source in `Air` Element)         | `Mountain`<->`Air` background services   |
 
 ---
 
@@ -160,31 +160,31 @@ message Location { ... }
 
 ### `MountainService` (`Cocoon` -> `Mountain`) 🌐
 
-| RPC | Direction | Purpose |
-| -------- | -------- | -------- |
-| `ProcessCocoonRequest` | `Cocoon` -> `Mountain` | Generic request-response |
-| `SendCocoonNotification` | `Cocoon` -> `Mountain` | Fire-and-forget event |
-| `CancelOperation` | `Cocoon` -> `Mountain` | Cancel an in-flight request |
-| `OpenChannelFromCocoon` | `Cocoon` -> `Mountain` | LAND-PATCH B7-S6 P2 multiplexed stream |
+| RPC                      | Direction              | Purpose                                |
+| ------------------------ | ---------------------- | -------------------------------------- |
+| `ProcessCocoonRequest`   | `Cocoon` -> `Mountain` | Generic request-response               |
+| `SendCocoonNotification` | `Cocoon` -> `Mountain` | Fire-and-forget event                  |
+| `CancelOperation`        | `Cocoon` -> `Mountain` | Cancel an in-flight request            |
+| `OpenChannelFromCocoon`  | `Cocoon` -> `Mountain` | LAND-PATCH B7-S6 P2 multiplexed stream |
 
 ### `CocoonService` (`Mountain` -> `Cocoon`) 🌐
 
-| RPC | Direction | Purpose |
-| -------- | -------- | -------- |
-| `ProcessMountainRequest` | `Mountain` -> `Cocoon` | Generic request-response |
-| `SendMountainNotification` | `Mountain` -> `Cocoon` | Fire-and-forget notification |
-| `CancelOperation` | `Mountain` -> `Cocoon` | Cancel an in-flight request |
-| `OpenChannelFromMountain` | `Mountain` -> `Cocoon` | LAND-PATCH B7-S6 P2 multiplexed stream |
-| `InitExtensionHost` | `Mountain` -> `Cocoon` | Send workspace / extensions / config |
-| `ExecuteContributedCommand` | `Mountain` -> `Cocoon` | Execute an extension command |
-| `ProvideHover` | `Mountain` -> `Cocoon` | Request hover from provider |
-| `ProvideCompletionItems` | `Mountain` -> `Cocoon` | Request completion items |
-| `ProvideDefinition` | `Mountain` -> `Cocoon` | Request definition location |
-| `ProvideReferences` | `Mountain` -> `Cocoon` | Request reference locations |
-| `ProvideCodeActions` | `Mountain` -> `Cocoon` | Request code actions |
-| `ProvideDocumentHighlights` | `Mountain` -> `Cocoon` | Request document highlights |
-| `ProvideDocumentSymbols` | `Mountain` -> `Cocoon` | Request document symbols |
-| `ProvideWorkspaceSymbols` | `Mountain` -> `Cocoon` | Request workspace symbols |
+| RPC                         | Direction              | Purpose                                |
+| --------------------------- | ---------------------- | -------------------------------------- |
+| `ProcessMountainRequest`    | `Mountain` -> `Cocoon` | Generic request-response               |
+| `SendMountainNotification`  | `Mountain` -> `Cocoon` | Fire-and-forget notification           |
+| `CancelOperation`           | `Mountain` -> `Cocoon` | Cancel an in-flight request            |
+| `OpenChannelFromMountain`   | `Mountain` -> `Cocoon` | LAND-PATCH B7-S6 P2 multiplexed stream |
+| `InitExtensionHost`         | `Mountain` -> `Cocoon` | Send workspace / extensions / config   |
+| `ExecuteContributedCommand` | `Mountain` -> `Cocoon` | Execute an extension command           |
+| `ProvideHover`              | `Mountain` -> `Cocoon` | Request hover from provider            |
+| `ProvideCompletionItems`    | `Mountain` -> `Cocoon` | Request completion items               |
+| `ProvideDefinition`         | `Mountain` -> `Cocoon` | Request definition location            |
+| `ProvideReferences`         | `Mountain` -> `Cocoon` | Request reference locations            |
+| `ProvideCodeActions`        | `Mountain` -> `Cocoon` | Request code actions                   |
+| `ProvideDocumentHighlights` | `Mountain` -> `Cocoon` | Request document highlights            |
+| `ProvideDocumentSymbols`    | `Mountain` -> `Cocoon` | Request document symbols               |
+| `ProvideWorkspaceSymbols`   | `Mountain` -> `Cocoon` | Request workspace symbols              |
 
 `Air` speaks `Vine` via its own `AirService` (see `Element/Air/Proto/Air.proto`)
 on port `50053`.
@@ -210,11 +210,11 @@ sequenceDiagram
 
 ### `Spine` Service (`Cocoon` -> `Mountain`) 🌐
 
-| RPC | Direction | Purpose |
-| -------- | -------- | -------- |
+| RPC             | Direction              | Purpose                          |
+| --------------- | ---------------------- | -------------------------------- |
 | `PerformAction` | `Cocoon` -> `Mountain` | Execute an ActionEffect natively |
-| `CancelAction` | `Cocoon` -> `Mountain` | Cancel an in-flight action |
-| `StreamActions` | `Cocoon` -> `Mountain` | Open action streaming channel |
+| `CancelAction`  | `Cocoon` -> `Mountain` | Cancel an in-flight action       |
+| `StreamActions` | `Cocoon` -> `Mountain` | Open action streaming channel    |
 
 ---
 
@@ -341,11 +341,11 @@ impl ExtensionHost for VineServiceImpl {
 
 ## Port Allocation ⚙️
 
-| Service | Port | Transport | Components |
-| -------- | -------- | -------- | -------- |
+| Service       | Port  | Transport    | Components                             |
+| ------------- | ----- | ------------ | -------------------------------------- |
 | Mountain Vine | 50051 | TCP loopback | `Mountain` (server), `Cocoon` (client) |
-| Cocoon Vine | 50052 | TCP loopback | `Cocoon` (server), `Mountain` (client) |
-| Air Vine | 50053 | TCP loopback | `Air` (server) |
+| Cocoon Vine   | 50052 | TCP loopback | `Cocoon` (server), `Mountain` (client) |
+| Air Vine      | 50053 | TCP loopback | `Air` (server)                         |
 
 Ports can be overridden via environment variables:
 
@@ -399,16 +399,16 @@ protoc \
 
 ## Shim Compatibility 🔌
 
-| Low-Level Shim | Coverage Shim |
-| -------- | -------- |
-| Tier: `TierShim=Own\|Preempt` | Tier: `TierShim=Proxy\|Replace` |
-| Engine prototype hooks | Service routing + audit |
+| Low-Level Shim                                 | Coverage Shim                      |
+| ---------------------------------------------- | ---------------------------------- |
+| Tier: `TierShim=Own\|Preempt`                  | Tier: `TierShim=Proxy\|Replace`    |
+| Engine prototype hooks                         | Service routing + audit            |
 | Error, Emitter, Cancel, Dispose, Async, Timing | IPC SwallowMap, DI proxy, AuditLog |
 
 > This Element supports the `Land` deep-shim interception system. The shim
 > intercepts VS Code engine events at both the JavaScript prototype level
-> (orange) and the application service level (blue). Gated behind `TierShim`
-> env var (default: `None` - zero overhead). See the
+> (orange) and the application service level (blue). Gated behind `TierShim` env
+> var (default: `None` - zero overhead). See the
 > [Shim documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Shim.md).
 
 **Shim Modules:** No shim-specific modules - events routed through
@@ -418,11 +418,16 @@ protoc \
 
 ## Related Documentation 📖
 
-- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) - `gRPC` server implementation
-- [Cocoon](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md) - `gRPC` client implementation
-- [Air](https://github.com/CodeEditorLand/Air/tree/Current/Documentation/GitHub/Architecture.md) - Background daemon (`gRPC` consumer)
-- [Grove](https://github.com/CodeEditorLand/Grove/tree/Current/Documentation/GitHub/Architecture.md) - WASM host (`gRPC` consumer)
-- [InterComponentProtocol](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/InterComponentProtocol.md) - Full protocol specification
+- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) -
+  `gRPC` server implementation
+- [Cocoon](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md) -
+  `gRPC` client implementation
+- [Air](https://github.com/CodeEditorLand/Air/tree/Current/Documentation/GitHub/Architecture.md) -
+  Background daemon (`gRPC` consumer)
+- [Grove](https://github.com/CodeEditorLand/Grove/tree/Current/Documentation/GitHub/Architecture.md) -
+  WASM host (`gRPC` consumer)
+- [InterComponentProtocol](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/InterComponentProtocol.md) -
+  Full protocol specification
 
 ---
 

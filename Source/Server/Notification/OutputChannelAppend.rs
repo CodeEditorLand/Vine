@@ -8,7 +8,11 @@
 
 use serde_json::Value;
 
-use crate::{Host::VineHost, Server::Notification::OutputChannelCoalesce, dev_log};
+use crate::{
+	Host::VineHost,
+	Server::Notification::OutputChannelCoalesce,
+	dev_log,
+};
 
 /// Handles : `outputChannel.append` Twin of `output.append`; see
 /// `OutputCreate.rs` for the duplicate-wire rationale.  Tries the per-channel
@@ -27,7 +31,11 @@ pub async fn OutputChannelAppend(Host:&dyn VineHost, Parameter:&Value) {
 
 	let CoalesceEnqueued = match TextValue {
 		Some(Text) => {
-			OutputChannelCoalesce::TryEnqueue(Host.RendererEmitter(), ChannelName.to_string(), Text.to_string())
+			OutputChannelCoalesce::TryEnqueue(
+				Host.RendererEmitter(),
+				ChannelName.to_string(),
+				Text.to_string(),
+			)
 		},
 
 		None => false,
@@ -73,6 +81,10 @@ pub async fn OutputChannelAppend(Host:&dyn VineHost, Parameter:&Value) {
 			TruncatedValue.trim_end_matches('\n')
 		);
 	} else {
-		dev_log!("output-verbose", "[OutputChannel] append channel={}", ChannelName);
+		dev_log!(
+			"output-verbose",
+			"[OutputChannel] append channel={}",
+			ChannelName
+		);
 	}
 }

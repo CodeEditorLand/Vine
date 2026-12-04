@@ -23,6 +23,8 @@ pub async fn OpenExternal(_Host:&dyn VineHost, Parameter:&Value) {
 	match open::that(Uri) {
 		Ok(()) => dev_log!("grpc", "[OpenExternal] uri={} ok", Uri),
 
-		Err(Error) => dev_log!("grpc", "[OpenExternal] uri={} err={}", Uri, Error),
+		Err(Error) => {
+			dev_log!("grpc", "[OpenExternal] uri={} err={}", Uri, Error)
+		},
 	}
 }

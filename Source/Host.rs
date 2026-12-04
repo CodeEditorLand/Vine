@@ -47,7 +47,13 @@ pub trait ApplicationStateAccess: Send + Sync {
 /// avoid pulling `CommonLibrary` into the dependency graph.
 pub trait IPCProvider: Send + Sync {
 	/// Sends a request on the named channel and waits for a JSON response.
-	fn SendRequest(&self, Channel:&str, Payload:Value) -> futures::future::BoxFuture<'_, crate::Error::Result<Value>>;
+	fn SendRequest(
+		&self,
+
+		Channel:&str,
+
+		Payload:Value,
+	) -> futures::future::BoxFuture<'_, crate::Error::Result<Value>>;
 
 	/// Fire-and-forget notification on the named channel.
 	/// `Method` is the gRPC method name inside the channel (e.g.
@@ -118,22 +124,46 @@ pub trait VineHost: Send + Sync {
 	/// Creates a new PTY terminal with the given options JSON and returns
 	/// `Some({ "id": u64, "pid": u64, "name": string })` on success, `None`
 	/// on failure or for embedders without terminal support.
-	fn CreateTerminal<'a>(&'a self, Options:&'a Value) -> futures::future::BoxFuture<'a, Option<Value>>;
+	fn CreateTerminal<'a>(
+		&'a self,
+
+		Options:&'a Value,
+	) -> futures::future::BoxFuture<'a, Option<Value>>;
 
 	// --- SCM operations ---
 
 	/// Registers an SCM provider in the embedder's `ProviderRegistration`
 	/// table. Called once per `vscode.scm.createSourceControl(...)`
 	/// invocation.
-	fn RegisterScmInRegistry(&self, Handle:u32, ScmId:&str, Label:&str, ExtId:&str);
+	fn RegisterScmInRegistry(
+		&self,
+
+		Handle:u32,
+
+		ScmId:&str,
+
+		Label:&str,
+
+		ExtId:&str,
+	);
 
 	/// Forwards a `CreateSourceControl` call to the embedder's
 	/// `SourceControlManagementProvider`. Errors are logged internally.
-	fn CreateSourceControl<'a>(&'a self, Payload:Value) -> futures::future::BoxFuture<'a, ()>;
+	fn CreateSourceControl<'a>(
+		&'a self,
+
+		Payload:Value,
+	) -> futures::future::BoxFuture<'a, ()>;
 
 	/// Forwards an `UpdateSourceControlGroup` call to the embedder's
 	/// `SourceControlManagementProvider`. Errors are logged internally.
-	fn UpdateSourceControlGroup<'a>(&'a self, ScmHandle:u32, Payload:Value) -> futures::future::BoxFuture<'a, ()>;
+	fn UpdateSourceControlGroup<'a>(
+		&'a self,
+
+		ScmHandle:u32,
+
+		Payload:Value,
+	) -> futures::future::BoxFuture<'a, ()>;
 
 	// --- Language-feature provider registration ---
 
@@ -143,12 +173,28 @@ pub trait VineHost: Send + Sync {
 	/// Returns `true` if the type was recognised and the registration was
 	/// inserted; `false` for unknown type names (no-op embedders always return
 	/// `false`).
-	fn RegisterLanguageProvider(&self, Handle:u32, TypeName:&str, Payload:&Value) -> bool;
+	fn RegisterLanguageProvider(
+		&self,
+
+		Handle:u32,
+
+		TypeName:&str,
+
+		Payload:&Value,
+	) -> bool;
 
 	/// Persists a resource-state snapshot for an SCM group in the embedder's
 	/// SCM marker registry. `ScmHandle` is the provider handle,
 	/// `GroupId` identifies the group within that provider, and
 	/// `ResourceStates` is the raw JSON array of resource state objects.
 	/// No-op for embedders without SCM marker support.
-	fn UpdateScmGroupMarkers(&self, ScmHandle:u32, GroupId:&str, ResourceStates:&Value);
+	fn UpdateScmGroupMarkers(
+		&self,
+
+		ScmHandle:u32,
+
+		GroupId:&str,
+
+		ResourceStates:&Value,
+	);
 }

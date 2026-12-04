@@ -20,8 +20,15 @@ use crate::{Host::VineHost, dev_log};
 /// `VineHost::SpawnSendTextToTerminal` or `VineHost::SpawnDisposeTerminal` so
 /// the OS process sees the text / receives SIGHUP on dispose. (No-op for
 /// embedders without terminal support.).
-pub async fn TerminalLifecycle(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
-	let EventName = format!("sky://terminal/{}", &MethodName["terminal.".len()..]);
+pub async fn TerminalLifecycle(
+	Host:&dyn VineHost,
+
+	MethodName:&str,
+
+	Parameter:&Value,
+) {
+	let EventName =
+		format!("sky://terminal/{}", &MethodName["terminal.".len()..]);
 
 	Host.EmitToRenderer(&EventName, Parameter.clone());
 
@@ -35,15 +42,28 @@ pub async fn TerminalLifecycle(Host:&dyn VineHost, MethodName:&str, Parameter:&V
 	if let Some(TerminalId) = HandleNumeric {
 		match MethodName {
 			"terminal.sendText" => {
-				let Text = Parameter.get("text").and_then(|T| T.as_str()).unwrap_or("").to_string();
+				let Text = Parameter
+					.get("text")
+					.and_then(|T| T.as_str())
+					.unwrap_or("")
+					.to_string();
 
-				dev_log!("grpc", "[TerminalLifecycle] sendText id={} len={}", TerminalId, Text.len());
+				dev_log!(
+					"grpc",
+					"[TerminalLifecycle] sendText id={} len={}",
+					TerminalId,
+					Text.len()
+				);
 
 				Host.SpawnSendTextToTerminal(TerminalId, Text);
 			},
 
 			"terminal.dispose" => {
-				dev_log!("grpc", "[TerminalLifecycle] dispose id={}", TerminalId);
+				dev_log!(
+					"grpc",
+					"[TerminalLifecycle] dispose id={}",
+					TerminalId
+				);
 
 				Host.SpawnDisposeTerminal(TerminalId);
 			},

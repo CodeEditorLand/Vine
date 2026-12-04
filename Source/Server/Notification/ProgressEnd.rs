@@ -12,5 +12,8 @@ use crate::Host::VineHost;
 pub async fn ProgressEnd(Host:&dyn VineHost, Parameter:&Value) {
 	let Handle = Parameter.get("handle").and_then(Value::as_str).unwrap_or("");
 
-	Host.EmitToRenderer("sky://notification/progress-end", json!({ "id": Handle }));
+	Host.EmitToRenderer(
+		"sky://notification/progress-end",
+		json!({ "id": Handle }),
+	);
 }

@@ -19,7 +19,11 @@ use lazy_static::lazy_static;
 use parking_lot::Mutex;
 use tokio::sync::Notify;
 
-use crate::{Client::NotificationFrame, Error::VineError, Generated::cocoon_service_client::CocoonServiceClient};
+use crate::{
+	Client::NotificationFrame,
+	Error::VineError,
+	Generated::cocoon_service_client::CocoonServiceClient,
+};
 
 /// Cocoon gRPC client over a tonic transport channel.
 pub type CocoonClient = CocoonServiceClient<tonic::transport::Channel>;
@@ -111,7 +115,9 @@ lazy_static! {
 /// The `Notify` is created lazily on first `GetConnectionNotify` call and
 /// fired (`notify_waiters`) once in `ConnectToSideCar` after a successful
 /// handshake. Subsequent calls see a pre-fired notifier and wake immediately.
-static CONNECTION_NOTIFIERS:OnceLock<Arc<parking_lot::RwLock<HashMap<String, Arc<Notify>>>>> = OnceLock::new();
+static CONNECTION_NOTIFIERS:OnceLock<
+	Arc<parking_lot::RwLock<HashMap<String, Arc<Notify>>>>,
+> = OnceLock::new();
 
 /// Retrieves (or lazily creates) the connection-ready notifier for a sidecar.
 ///
@@ -119,7 +125,8 @@ static CONNECTION_NOTIFIERS:OnceLock<Arc<parking_lot::RwLock<HashMap<String, Arc
 ///
 /// * `SideCarIdentifier` - identifies the sidecar whose notifier to fetch.
 pub fn GetConnectionNotify(SideCarIdentifier:&str) -> Arc<Notify> {
-	let Map = CONNECTION_NOTIFIERS.get_or_init(|| Arc::new(parking_lot::RwLock::new(HashMap::new())));
+	let Map = CONNECTION_NOTIFIERS
+		.get_or_init(|| Arc::new(parking_lot::RwLock::new(HashMap::new())));
 
 	{
 		let Read = Map.read();
@@ -165,7 +172,9 @@ pub static SHUTDOWN_FLAG:AtomicBool = AtomicBool::new(false);
 /// # Parameters
 ///
 /// * `Value` - `true` to mark the client as shutting down.
-pub fn ShutdownFlagStore(Value:bool) { SHUTDOWN_FLAG.store(Value, Ordering::Relaxed); }
+pub fn ShutdownFlagStore(Value:bool) {
+	SHUTDOWN_FLAG.store(Value, Ordering::Relaxed);
+}
 
 /// Loads the current value of the process-wide shutdown flag.
 pub fn ShutdownFlagLoad() -> bool { SHUTDOWN_FLAG.load(Ordering::Relaxed) }
@@ -200,7 +209,8 @@ pub fn RecordSideCarFailure(SideCarIdentifier:&str) {
 	if ShouldEvict && SIDECAR_CLIENTS.remove(SideCarIdentifier).is_some() {
 		crate::dev_log!(
 			"grpc",
-			"warn: [VineClient] evicting pooled client for sidecar '{}' after {} consecutive failures",
+			"warn: [VineClient] evicting pooled client for sidecar '{}' after \
+			 {} consecutive failures",
 			SideCarIdentifier,
 			MAX_RETRY_ATTEMPTS
 		);
@@ -238,7 +248,8 @@ pub fn UpdateSideCarActivity(SideCarIdentifier:&str) {
 pub fn ReportNotificationLag(SubscriberIdentity:&str, SkippedFrames:u64) {
 	crate::dev_log!(
 		"grpc",
-		"warn: [VineClient] notification subscriber '{}' lagged; {} frame(s) dropped by the broadcast channel",
+		"warn: [VineClient] notification subscriber '{}' lagged; {} frame(s) \
+		 dropped by the broadcast channel",
 		SubscriberIdentity,
 		SkippedFrames
 	);
@@ -259,7 +270,10 @@ pub fn ReportNotificationLag(SubscriberIdentity:&str, SkippedFrames:u64) {
 /// Returns `VineError::MessageTooLarge` when the payload exceeds the limit.
 pub fn ValidateMessageSize(Data:&[u8]) -> Result<(), VineError> {
 	if Data.len() > MAX_MESSAGE_SIZE_BYTES {
-		Err(VineError::MessageTooLarge { ActualSize:Data.len(), MaxSize:MAX_MESSAGE_SIZE_BYTES })
+		Err(VineError::MessageTooLarge {
+			ActualSize:Data.len(),
+			MaxSize:MAX_MESSAGE_SIZE_BYTES,
+		})
 	} else {
 		Ok(())
 	}

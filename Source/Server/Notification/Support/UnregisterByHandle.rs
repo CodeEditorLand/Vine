@@ -31,15 +31,25 @@ use crate::{Host::VineHost, dev_log};
 /// dev-log warning. Otherwise `Host.UnregisterProvider` is invoked with
 /// the parsed handle.
 pub fn UnregisterByHandle(Host:&dyn VineHost, Parameter:&Value, TypeName:&str) {
-	let Handle = Parameter.get("handle").and_then(Value::as_u64).unwrap_or(0) as u32;
+	let Handle =
+		Parameter.get("handle").and_then(Value::as_u64).unwrap_or(0) as u32;
 
 	if Handle == 0 {
-		dev_log!("provider-register", "[ProviderUnregister] {} skip: missing handle", TypeName);
+		dev_log!(
+			"provider-register",
+			"[ProviderUnregister] {} skip: missing handle",
+			TypeName
+		);
 
 		return;
 	}
 
 	Host.UnregisterProvider(Handle);
 
-	dev_log!("provider-register", "[ProviderUnregister] {} handle={}", TypeName, Handle);
+	dev_log!(
+		"provider-register",
+		"[ProviderUnregister] {} handle={}",
+		TypeName,
+		Handle
+	);
 }

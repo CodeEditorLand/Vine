@@ -26,7 +26,9 @@ struct CommandBatchChannel {
 
 static CMD_CHANNEL:OnceLock<CommandBatchChannel> = OnceLock::new();
 
-fn GetOrInitChannel(Emitter:Arc<dyn RendererEmitter>) -> &'static CommandBatchChannel {
+fn GetOrInitChannel(
+	Emitter:Arc<dyn RendererEmitter>,
+) -> &'static CommandBatchChannel {
 	CMD_CHANNEL.get_or_init(|| {
 		let (Tx, mut Rx) = unbounded_channel::<Value>();
 
@@ -57,7 +59,10 @@ fn GetOrInitChannel(Emitter:Arc<dyn RendererEmitter>) -> &'static CommandBatchCh
 
 				let Commands:Vec<Value> = Buf.drain(..).collect();
 
-				Emitter.Emit("sky://command/register", json!({ "commands": Commands }));
+				Emitter.Emit(
+					"sky://command/register",
+					json!({ "commands": Commands }),
+				);
 
 				dev_log!("commands", "[RegisterCommand] batch={}", Count);
 			}
@@ -77,7 +82,8 @@ fn GetOrInitChannel(Emitter:Arc<dyn RendererEmitter>) -> &'static CommandBatchCh
 /// `Arc<dyn RendererEmitter>` so the drain task never borrows the full host
 /// across await points..
 pub async fn RegisterCommand(Host:&dyn VineHost, Parameter:&Value) {
-	let CommandId = Parameter.get("commandId").and_then(Value::as_str).unwrap_or("");
+	let CommandId =
+		Parameter.get("commandId").and_then(Value::as_str).unwrap_or("");
 
 	dev_log!("command-register", "[RegisterCommand] id={}", CommandId);
 
@@ -85,7 +91,11 @@ pub async fn RegisterCommand(Host:&dyn VineHost, Parameter:&Value) {
 		return;
 	}
 
-	let Kind = Parameter.get("kind").and_then(Value::as_str).unwrap_or("command").to_string();
+	let Kind = Parameter
+		.get("kind")
+		.and_then(Value::as_str)
+		.unwrap_or("command")
+		.to_string();
 
 	// Synchronous registry insert so executeCommand works immediately.
 	Host.RegisterCommandInRegistry(CommandId, "cocoon-main");
@@ -93,5 +103,7 @@ pub async fn RegisterCommand(Host:&dyn VineHost, Parameter:&Value) {
 	// Queue for batched Sky emit.
 	let Ch = GetOrInitChannel(Host.RendererEmitter());
 
-	let _ = Ch.Sender.send(json!({ "id": CommandId, "commandId": CommandId, "kind": Kind }));
+	let _ = Ch
+		.Sender
+		.send(json!({ "id": CommandId, "commandId": CommandId, "kind": Kind }));
 }

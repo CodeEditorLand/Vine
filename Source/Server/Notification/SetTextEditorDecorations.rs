@@ -21,7 +21,9 @@ struct DecoSetChannel {
 
 static DECO_SET_CH:OnceLock<DecoSetChannel> = OnceLock::new();
 
-fn GetOrInitChannel(Emitter:Arc<dyn RendererEmitter>) -> &'static DecoSetChannel {
+fn GetOrInitChannel(
+	Emitter:Arc<dyn RendererEmitter>,
+) -> &'static DecoSetChannel {
 	DECO_SET_CH.get_or_init(|| {
 		let (Tx, mut Rx) = unbounded_channel::<Value>();
 
@@ -51,7 +53,10 @@ fn GetOrInitChannel(Emitter:Arc<dyn RendererEmitter>) -> &'static DecoSetChannel
 
 				let Batch:Vec<Value> = Buf.drain(..).collect();
 
-				Emitter.Emit("sky://decoration/set-ranges", json!({ "batch": Batch }));
+				Emitter.Emit(
+					"sky://decoration/set-ranges",
+					json!({ "batch": Batch }),
+				);
 
 				dev_log!("sky-emit", "[DecoSet] emitted batch={}", Count);
 			}

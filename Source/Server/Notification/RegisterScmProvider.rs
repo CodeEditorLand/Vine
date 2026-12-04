@@ -79,7 +79,11 @@ pub async fn RegisterScmProvider(Host:&dyn VineHost, Parameter:&Value) {
 		.unwrap_or("")
 		.to_string();
 
-	let Label = Parameter.get("label").and_then(Value::as_str).unwrap_or(&ScmId).to_string();
+	let Label = Parameter
+		.get("label")
+		.and_then(Value::as_str)
+		.unwrap_or(&ScmId)
+		.to_string();
 
 	let ExtensionId = Parameter
 		.get("extensionId")
@@ -95,7 +99,10 @@ pub async fn RegisterScmProvider(Host:&dyn VineHost, Parameter:&Value) {
 		.unwrap_or(Value::Null);
 
 	if ScmId.is_empty() {
-		dev_log!("provider-register", "[ProviderRegister] scm skip: missing scm_id");
+		dev_log!(
+			"provider-register",
+			"[ProviderRegister] scm skip: missing scm_id"
+		);
 
 		return;
 	}
@@ -109,10 +116,9 @@ pub async fn RegisterScmProvider(Host:&dyn VineHost, Parameter:&Value) {
 		.and_then(Value::as_u64)
 		.map(|H| H as u32)
 		.unwrap_or_else(|| {
-			ScmId
-				.as_bytes()
-				.iter()
-				.fold(0u32, |Acc, B| Acc.wrapping_mul(31).wrapping_add(*B as u32))
+			ScmId.as_bytes().iter().fold(0u32, |Acc, B| {
+				Acc.wrapping_mul(31).wrapping_add(*B as u32)
+			})
 		});
 
 	// Side effect 1 - register in provider table.
@@ -124,7 +130,11 @@ pub async fn RegisterScmProvider(Host:&dyn VineHost, Parameter:&Value) {
 
 		Value::Object(O) => {
 			BuildUrlFromComponents(O)
-				.or_else(|| O.get("external").and_then(Value::as_str).map(str::to_string))
+				.or_else(|| {
+					O.get("external")
+						.and_then(Value::as_str)
+						.map(str::to_string)
+				})
 				.or_else(|| {
 					O.get("path")
 						.and_then(Value::as_str)

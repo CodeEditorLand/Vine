@@ -32,7 +32,8 @@
 pub fn NowNano() -> u64 {
 	use std::time::Instant;
 
-	static START:once_cell::sync::Lazy<Instant> = once_cell::sync::Lazy::new(Instant::now);
+	static START:once_cell::sync::Lazy<Instant> =
+		once_cell::sync::Lazy::new(Instant::now);
 
 	START.elapsed().as_nanos() as u64
 }

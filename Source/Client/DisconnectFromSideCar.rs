@@ -13,7 +13,11 @@ pub fn Fn(SideCarIdentifier:String) -> Result<(), VineError> {
 	if SIDECAR_CLIENTS.remove(&SideCarIdentifier).is_some() {
 		CONNECTION_METADATA.lock().remove(&SideCarIdentifier);
 
-		dev_log!("grpc", "[VineClient] Disconnected from sidecar '{}'", SideCarIdentifier);
+		dev_log!(
+			"grpc",
+			"[VineClient] Disconnected from sidecar '{}'",
+			SideCarIdentifier
+		);
 
 		Ok(())
 	} else {

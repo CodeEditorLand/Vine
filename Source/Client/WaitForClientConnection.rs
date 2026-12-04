@@ -12,7 +12,11 @@
 
 use std::time::Duration;
 
-use crate::Client::{IsClientConnected, IsShuttingDown, Shared::GetConnectionNotify};
+use crate::Client::{
+	IsClientConnected,
+	IsShuttingDown,
+	Shared::GetConnectionNotify,
+};
 
 /// Upper bound on a single `notified()` slice before re-checking the
 /// connected flag. Wakeups via `FireConnectionNotify` still land
@@ -32,7 +36,8 @@ pub async fn Fn(SideCarIdentifier:&str, BudgetMilliseconds:u64) -> bool {
 
 	let Notifier = GetConnectionNotify(SideCarIdentifier);
 
-	let Deadline = tokio::time::Instant::now() + Duration::from_millis(BudgetMilliseconds);
+	let Deadline =
+		tokio::time::Instant::now() + Duration::from_millis(BudgetMilliseconds);
 
 	loop {
 		if IsClientConnected::Fn(SideCarIdentifier) {
@@ -43,7 +48,8 @@ pub async fn Fn(SideCarIdentifier:&str, BudgetMilliseconds:u64) -> bool {
 			return false;
 		}
 
-		let Remaining = Deadline.saturating_duration_since(tokio::time::Instant::now());
+		let Remaining =
+			Deadline.saturating_duration_since(tokio::time::Instant::now());
 
 		if Remaining.is_zero() {
 			// Budget expired - do a final check in case the connection

@@ -50,7 +50,10 @@ pub enum VineError {
 	ClientNotConnected(String),
 
 	/// Failed to establish a connection to the specified sidecar.
-	#[error("Failed to connect to sidecar '{SideCarIdentifier}' at '{Address}': {Reason}")]
+	#[error(
+		"Failed to connect to sidecar '{SideCarIdentifier}' at '{Address}': \
+		 {Reason}"
+	)]
 	ConnectionFailed { SideCarIdentifier:String, Address:String, Reason:String },
 
 	/// An established connection to the sidecar was lost.
@@ -63,12 +66,22 @@ pub enum VineError {
 
 	/// A request did not receive a response within the configured timeout.
 	#[error(
-		"Request to sidecar '{SideCarIdentifier}' (method: '{MethodName}') timed out after {TimeoutMilliseconds}ms"
+		"Request to sidecar '{SideCarIdentifier}' (method: '{MethodName}') \
+		 timed out after {TimeoutMilliseconds}ms"
 	)]
-	RequestTimeout { SideCarIdentifier:String, MethodName:String, TimeoutMilliseconds:u64 },
+	RequestTimeout {
+		SideCarIdentifier:String,
+
+		MethodName:String,
+
+		TimeoutMilliseconds:u64,
+	},
 
 	/// A request was explicitly cancelled before completion.
-	#[error("Request to sidecar '{SideCarIdentifier}' (method: '{MethodName}') was canceled")]
+	#[error(
+		"Request to sidecar '{SideCarIdentifier}' (method: '{MethodName}') \
+		 was canceled"
+	)]
 	RequestCanceled { SideCarIdentifier:String, MethodName:String },
 
 	/// An error occurred while serializing or deserializing a JSON payload.
@@ -76,7 +89,10 @@ pub enum VineError {
 	SerializationError(#[from] serde_json::Error),
 
 	/// Message exceeded the maximum allowed size.
-	#[error("Message size {ActualSize} bytes exceeds maximum allowed size {MaxSize} bytes")]
+	#[error(
+		"Message size {ActualSize} bytes exceeds maximum allowed size \
+		 {MaxSize} bytes"
+	)]
 	MessageTooLarge { ActualSize:usize, MaxSize:usize },
 
 	/// Message format validation failed.
@@ -151,45 +167,66 @@ impl VineError {
 	/// A `tonic::Status` with code and message derived from the error variant.
 	pub fn ToTonicStatus(&self) -> tonic::Status {
 		match self {
-			Self::RequestTimeout { .. } => tonic::Status::deadline_exceeded(self.to_string()),
-
-			Self::ClientNotConnected(_) | Self::ConnectionFailed { .. } => tonic::Status::unavailable(self.to_string()),
-
-			Self::SerializationError(_) | Self::InternalLockError(_) | Self::InvalidState(_) => {
-				tonic::Status::internal(self.to_string())
+			Self::RequestTimeout { .. } => {
+				tonic::Status::deadline_exceeded(self.to_string())
 			},
 
-			Self::MessageTooLarge { .. } => tonic::Status::resource_exhausted(self.to_string()),
+			Self::ClientNotConnected(_) | Self::ConnectionFailed { .. } => {
+				tonic::Status::unavailable(self.to_string())
+			},
 
-			Self::InvalidMessageFormat(_) | Self::InvalidUri(_) | Self::AddressParseError(_) => {
+			Self::SerializationError(_)
+			| Self::InternalLockError(_)
+			| Self::InvalidState(_) => tonic::Status::internal(self.to_string()),
+
+			Self::MessageTooLarge { .. } => {
+				tonic::Status::resource_exhausted(self.to_string())
+			},
+
+			Self::InvalidMessageFormat(_)
+			| Self::InvalidUri(_)
+			| Self::AddressParseError(_) => {
 				tonic::Status::invalid_argument(self.to_string())
 			},
 
-			Self::RequestCanceled { .. } => tonic::Status::cancelled(self.to_string()),
+			Self::RequestCanceled { .. } => {
+				tonic::Status::cancelled(self.to_string())
+			},
 
 			Self::RPCError(msg) => tonic::Status::unknown(msg.clone()),
 
 			Self::ConnectionLost(_) => tonic::Status::aborted(self.to_string()),
 
-			Self::TonicTransportError(_) => tonic::Status::unavailable(self.to_string()),
+			Self::TonicTransportError(_) => {
+				tonic::Status::unavailable(self.to_string())
+			},
 		}
 	}
 }
 
 impl<T> From<PoisonError<MutexGuard<'_, T>>> for VineError {
 	fn from(Error:PoisonError<MutexGuard<'_, T>>) -> Self {
-		VineError::InternalLockError(format!("Shared state lock poisoned: {}", Error))
+		VineError::InternalLockError(format!(
+			"Shared state lock poisoned: {}",
+			Error
+		))
 	}
 }
 
 impl From<tonic::Status> for VineError {
 	fn from(Status:tonic::Status) -> Self {
 		match Status.code() {
-			tonic::Code::DeadlineExceeded => VineError::RPCError(format!("Timeout: {}", Status.message())),
+			tonic::Code::DeadlineExceeded => {
+				VineError::RPCError(format!("Timeout: {}", Status.message()))
+			},
 
-			tonic::Code::NotFound => VineError::ClientNotConnected(Status.message().to_string()),
+			tonic::Code::NotFound => {
+				VineError::ClientNotConnected(Status.message().to_string())
+			},
 
-			tonic::Code::AlreadyExists | tonic::Code::InvalidArgument | tonic::Code::OutOfRange => {
+			tonic::Code::AlreadyExists
+			| tonic::Code::InvalidArgument
+			| tonic::Code::OutOfRange => {
 				VineError::InvalidMessageFormat(Status.message().to_string())
 			},
 
@@ -197,10 +234,20 @@ impl From<tonic::Status> for VineError {
 				VineError::ConnectionLost(Status.message().to_string())
 			},
 
-			tonic::Code::ResourceExhausted => VineError::MessageTooLarge { ActualSize:0, MaxSize:4 * 1024 * 1024 },
+			tonic::Code::ResourceExhausted => {
+				VineError::MessageTooLarge {
+					ActualSize:0,
+
+					MaxSize:4 * 1024 * 1024,
+				}
+			},
 
 			tonic::Code::Cancelled => {
-				VineError::RequestCanceled { SideCarIdentifier:"unknown".to_string(), MethodName:"unknown".to_string() }
+				VineError::RequestCanceled {
+					SideCarIdentifier:"unknown".to_string(),
+
+					MethodName:"unknown".to_string(),
+				}
 			},
 
 			tonic::Code::Unavailable => {

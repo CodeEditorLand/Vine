@@ -16,7 +16,8 @@ pub async fn SetStatusBarText(Host:&dyn VineHost, Parameter:&Value) {
 
 	let Text = Parameter.get("text").and_then(Value::as_str).unwrap_or("");
 
-	let Tooltip = Parameter.get("tooltip").and_then(Value::as_str).unwrap_or("");
+	let Tooltip =
+		Parameter.get("tooltip").and_then(Value::as_str).unwrap_or("");
 
 	Host.EmitToRenderer(
 		"sky://statusbar/set-entry",

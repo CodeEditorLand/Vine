@@ -56,8 +56,13 @@ const SINK_CAPACITY:usize = 1024;
 /// every inbound `Payload::Request` and pushes the returned
 /// `GenericResponse` back over the stream under the original
 /// correlation id.
-pub type RequestHandlerFn =
-	Arc<dyn Fn(GenericRequest) -> futures::future::BoxFuture<'static, GenericResponse> + Send + Sync>;
+pub type RequestHandlerFn = Arc<
+	dyn Fn(
+			GenericRequest,
+		) -> futures::future::BoxFuture<'static, GenericResponse>
+		+ Send
+		+ Sync,
+>;
 
 /// One multiplexer per sidecar connection. Holds the outbound sink,
 /// the pending-request correlation map, and a shared-state shutdown
@@ -104,7 +109,12 @@ impl Multiplexer {
 		let Response = Client
 			.open_channel_from_mountain(OutboundStream)
 			.await
-			.map_err(|S| VineError::RPCError(format!("OpenChannelFromMountain failed: {}", S)))?;
+			.map_err(|S| {
+				VineError::RPCError(format!(
+					"OpenChannelFromMountain failed: {}",
+					S
+				))
+			})?;
 
 		let InboundStream:Streaming<Envelope> = Response.into_inner();
 
@@ -132,50 +142,80 @@ impl Multiplexer {
 	/// Look up the multiplexer for a sidecar. Returns `None` if no
 	/// streaming connection has been opened for that sidecar (the
 	/// caller should fall back to the unary path).
-	pub fn Lookup(SideCarIdentifier:&str) -> Option<Arc<Self>> { MULTIPLEXERS.lock().get(SideCarIdentifier).cloned() }
+	pub fn Lookup(SideCarIdentifier:&str) -> Option<Arc<Self>> {
+		MULTIPLEXERS.lock().get(SideCarIdentifier).cloned()
+	}
 
 	/// Drop the registry entry. Called by the read-pump when the
 	/// stream closes.
-	pub fn Deregister(SideCarIdentifier:&str) { MULTIPLEXERS.lock().remove(SideCarIdentifier); }
+	pub fn Deregister(SideCarIdentifier:&str) {
+		MULTIPLEXERS.lock().remove(SideCarIdentifier);
+	}
 
 	/// Install the process-wide handler for inbound reverse-RPC
 	/// `Request` frames. The Multiplexer cannot depend on the
 	/// embedder's dispatch tree, so the embedder injects it here
 	/// (Mountain does this at gRPC-service construction). Replaces any
 	/// previously installed handler.
-	pub fn InstallRequestHandler(Handler:RequestHandlerFn) { *REQUEST_HANDLER.lock() = Some(Handler); }
+	pub fn InstallRequestHandler(Handler:RequestHandlerFn) {
+		*REQUEST_HANDLER.lock() = Some(Handler);
+	}
 
 	/// Send a notification frame (fire-and-forget). Non-blocking
 	/// modulo Sink backpressure (capacity `SINK_CAPACITY`).
-	pub async fn Notify(&self, Method:String, Parameters:Value) -> Result<(), VineError> {
+	pub async fn Notify(
+		&self,
+
+		Method:String,
+
+		Parameters:Value,
+	) -> Result<(), VineError> {
 		if self.Closed.load(Ordering::Relaxed) {
-			return Err(VineError::ClientNotConnected(self.SideCarIdentifier.clone()));
+			return Err(VineError::ClientNotConnected(
+				self.SideCarIdentifier.clone(),
+			));
 		}
 
 		let Bytes = serde_json::to_vec(&Parameters)?;
 
 		let Frame = Envelope {
-			payload:Some(Payload::Notification(GenericNotification { method:Method, parameter:Bytes })),
+			payload:Some(Payload::Notification(GenericNotification {
+				method:Method,
+				parameter:Bytes,
+			})),
 
 			channel_id:0,
 		};
 
-		self.Sink
-			.send(Frame)
-			.await
-			.map_err(|_| VineError::RPCError(format!("Sink closed for sidecar {}", self.SideCarIdentifier)))
+		self.Sink.send(Frame).await.map_err(|_| {
+			VineError::RPCError(format!(
+				"Sink closed for sidecar {}",
+				self.SideCarIdentifier
+			))
+		})
 	}
 
 	/// Send a request and await the matching response. Cancels the
 	/// pending entry on timeout. The future is `Send + 'static`-clean
 	/// so callers can drive it inside `tokio::select!` for finer-
 	/// grained cancellation.
-	pub async fn Request(&self, Method:String, Parameters:Value, Timeout:Duration) -> Result<Value, VineError> {
+	pub async fn Request(
+		&self,
+
+		Method:String,
+
+		Parameters:Value,
+
+		Timeout:Duration,
+	) -> Result<Value, VineError> {
 		if self.Closed.load(Ordering::Relaxed) {
-			return Err(VineError::ClientNotConnected(self.SideCarIdentifier.clone()));
+			return Err(VineError::ClientNotConnected(
+				self.SideCarIdentifier.clone(),
+			));
 		}
 
-		let Identifier = self.NextRequestIdentifier.fetch_add(1, Ordering::Relaxed);
+		let Identifier =
+			self.NextRequestIdentifier.fetch_add(1, Ordering::Relaxed);
 
 		let (Tx, Rx) = oneshot::channel();
 
@@ -207,21 +247,26 @@ impl Multiplexer {
 		match tokio::time::timeout(Timeout, Rx).await {
 			Ok(Ok(Response)) => {
 				if let Some(Error) = Response.error {
-					return Err(VineError::RPCError(format!("code={} message={}", Error.code, Error.message)));
+					return Err(VineError::RPCError(format!(
+						"code={} message={}",
+						Error.code, Error.message
+					)));
 				}
 
 				if Response.result.is_empty() {
 					return Ok(Value::Null);
 				}
 
-				serde_json::from_slice::<Value>(&Response.result).map_err(VineError::SerializationError)
+				serde_json::from_slice::<Value>(&Response.result)
+					.map_err(VineError::SerializationError)
 			},
 
 			Ok(Err(_)) => {
 				self.Pending.remove(&Identifier);
 
 				Err(VineError::RPCError(
-					"response sender closed (peer disconnect mid-request)".into(),
+					"response sender closed (peer disconnect mid-request)"
+						.into(),
 				))
 			},
 
@@ -311,7 +356,11 @@ async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 					serde_json::from_slice(&N.parameter).unwrap_or(Value::Null)
 				};
 
-				crate::Client::PublishNotification::Fn(&State.SideCarIdentifier, &N.method, &Parameters);
+				crate::Client::PublishNotification::Fn(
+					&State.SideCarIdentifier,
+					&N.method,
+					&Parameters,
+				);
 			},
 
 			Payload::Response(R) => {
@@ -345,12 +394,16 @@ async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 								Response.request_identifier = RequestIdentifier;
 							}
 
-							let Frame = Envelope { payload:Some(Payload::Response(Response)), channel_id:0 };
+							let Frame = Envelope {
+								payload:Some(Payload::Response(Response)),
+								channel_id:0,
+							};
 
 							if Sink.send(Frame).await.is_err() {
 								dev_log!(
 									"grpc",
-									"[Vine::Multiplexer] sink closed before response id={} sidecar={}",
+									"[Vine::Multiplexer] sink closed before \
+									 response id={} sidecar={}",
 									RequestIdentifier,
 									SideCarIdentifier
 								);
@@ -361,8 +414,9 @@ async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 					None => {
 						dev_log!(
 							"grpc",
-							"warn: [Vine::Multiplexer] dropping inbound Request method={} id={} sidecar={}: no \
-							 request handler installed",
+							"warn: [Vine::Multiplexer] dropping inbound \
+							 Request method={} id={} sidecar={}: no request \
+							 handler installed",
 							R.method,
 							R.request_identifier,
 							State.SideCarIdentifier
@@ -391,12 +445,20 @@ async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 			let _ = Sender.send(GenericResponse {
 				request_identifier:Key,
 				result:Vec::new(),
-				error:Some(RpcError { code:-32099, message:"stream closed".into(), data:Vec::new() }),
+				error:Some(RpcError {
+					code:-32099,
+					message:"stream closed".into(),
+					data:Vec::new(),
+				}),
 			});
 		}
 	}
 
 	Multiplexer::Deregister(&State.SideCarIdentifier);
 
-	dev_log!("grpc", "[Vine::Multiplexer] closed sidecar={}", State.SideCarIdentifier);
+	dev_log!(
+		"grpc",
+		"[Vine::Multiplexer] closed sidecar={}",
+		State.SideCarIdentifier
+	);
 }

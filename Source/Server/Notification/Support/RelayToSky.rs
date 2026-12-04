@@ -24,7 +24,17 @@ use crate::{Host::VineHost, dev_log};
 /// * `Parameter` - JSON payload to emit.
 /// * `LogTag` - dev-log tag (`"grpc"`, `"output-verbose"`, …).
 /// * `LogLine` - pre-formatted message; skipped when empty.
-pub fn Fn(Host:&dyn VineHost, SkyEvent:&str, Parameter:&Value, LogTag:&str, LogLine:&str) {
+pub fn Fn(
+	Host:&dyn VineHost,
+
+	SkyEvent:&str,
+
+	Parameter:&Value,
+
+	LogTag:&str,
+
+	LogLine:&str,
+) {
 	Host.EmitToRenderer(SkyEvent, Parameter.clone());
 
 	if !LogLine.is_empty() {

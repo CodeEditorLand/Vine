@@ -59,11 +59,12 @@ pub async fn UpdateScmGroup(Host:&dyn VineHost, Parameter:&Value) {
 		.unwrap_or_else(|| Value::Array(Vec::new()));
 
 	// Split `"<scm_handle>/<group_id>"` into its components.
-	let (HandleFromString, GroupIdFromHandle) = match GroupHandle.split_once('/') {
-		Some((H, G)) => (H.parse::<u32>().ok(), G.to_string()),
+	let (HandleFromString, GroupIdFromHandle) =
+		match GroupHandle.split_once('/') {
+			Some((H, G)) => (H.parse::<u32>().ok(), G.to_string()),
 
-		None => (None, String::new()),
-	};
+			None => (None, String::new()),
+		};
 
 	let ResolvedScmHandle = ScmHandle.or(HandleFromString);
 
@@ -78,7 +79,8 @@ pub async fn UpdateScmGroup(Host:&dyn VineHost, Parameter:&Value) {
 	if ResolvedScmHandle.is_none() && LegacyProviderId.is_empty() {
 		dev_log!(
 			"grpc",
-			"[ScmGroup] skip: missing scm_handle / provider_id (group_handle={:?} group={:?})",
+			"[ScmGroup] skip: missing scm_handle / provider_id \
+			 (group_handle={:?} group={:?})",
 			GroupHandle,
 			ResolvedGroupId
 		);
@@ -89,7 +91,8 @@ pub async fn UpdateScmGroup(Host:&dyn VineHost, Parameter:&Value) {
 	if ResolvedGroupId.is_empty() {
 		dev_log!(
 			"grpc",
-			"[ScmGroup] skip: missing group_id (scm_handle={:?} group_handle={:?})",
+			"[ScmGroup] skip: missing group_id (scm_handle={:?} \
+			 group_handle={:?})",
 			ResolvedScmHandle,
 			GroupHandle
 		);

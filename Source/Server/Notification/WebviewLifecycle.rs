@@ -26,7 +26,13 @@ use crate::{Host::VineHost, dev_log};
 /// `Track/Effect/CreateEffectForRequest/Webview.rs` applies on the request
 /// path.  Suffix mapping: `setHtml` → `set-html` (kebab) to match the typed-RPC
 /// channel; other suffixes pass through camelCase..
-pub async fn WebviewLifecycle(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
+pub async fn WebviewLifecycle(
+	Host:&dyn VineHost,
+
+	MethodName:&str,
+
+	Parameter:&Value,
+) {
 	let RawSuffix = &MethodName["webview.".len()..];
 
 	let Suffix = match RawSuffix {
@@ -48,7 +54,10 @@ pub async fn WebviewLifecycle(Host:&dyn VineHost, MethodName:&str, Parameter:&Va
 		} else {
 			let mut Object = Map::new();
 
-			Object.insert("method".to_string(), Value::String(MethodName.to_string()));
+			Object.insert(
+				"method".to_string(),
+				Value::String(MethodName.to_string()),
+			);
 
 			Object.insert("handle".to_string(), First.clone());
 
@@ -60,9 +69,13 @@ pub async fn WebviewLifecycle(Host:&dyn VineHost, MethodName:&str, Parameter:&Va
 
 					"webview.postMessage" => "message",
 
-					"webview.registerView" | "webview.unregisterView" => "viewId",
+					"webview.registerView" | "webview.unregisterView" => {
+						"viewId"
+					},
 
-					"webview.registerCustomEditor" | "webview.unregisterCustomEditor" | "webview.create" => "viewType",
+					"webview.registerCustomEditor"
+					| "webview.unregisterCustomEditor"
+					| "webview.create" => "viewType",
 
 					_ => "value",
 				};

@@ -46,17 +46,31 @@ use crate::dev_log;
 /// - On `Err`, dev_logs the error and exits the task.
 pub fn Fn(ServerName:String, Address:SocketAddr, Router:Router) {
 	tokio::spawn(async move {
-		dev_log!("grpc", "[Vine::Server] Starting {} gRPC server on {}", ServerName, Address);
+		dev_log!(
+			"grpc",
+			"[Vine::Server] Starting {} gRPC server on {}",
+			ServerName,
+			Address
+		);
 
 		let Result_ = Router.serve(Address).await;
 
 		match Result_ {
 			Ok(_) => {
-				dev_log!("grpc", "[Vine::Server] {} server shut down gracefully", ServerName);
+				dev_log!(
+					"grpc",
+					"[Vine::Server] {} server shut down gracefully",
+					ServerName
+				);
 			},
 
 			Err(Error) => {
-				dev_log!("grpc", "error: [Vine::Server] {} gRPC server error: {}", ServerName, Error);
+				dev_log!(
+					"grpc",
+					"error: [Vine::Server] {} gRPC server error: {}",
+					ServerName,
+					Error
+				);
 			},
 		}
 	});

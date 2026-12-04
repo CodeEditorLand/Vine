@@ -52,7 +52,14 @@ pub async fn Fn(
 
 	TimeoutMilliseconds:u64,
 ) -> Result<Value, VineError> {
-	FnCancellable(SideCarIdentifier, Method, Parameters, TimeoutMilliseconds, NeverCancelled()).await
+	FnCancellable(
+		SideCarIdentifier,
+		Method,
+		Parameters,
+		TimeoutMilliseconds,
+		NeverCancelled(),
+	)
+	.await
 }
 
 pub async fn FnCancellable(
@@ -67,7 +74,9 @@ pub async fn FnCancellable(
 	CancelSignal:watch::Receiver<bool>,
 ) -> Result<Value, VineError> {
 	if IsShuttingDown::Fn() {
-		return Err(VineError::ClientNotConnected(SideCarIdentifier.to_string()));
+		return Err(VineError::ClientNotConnected(
+			SideCarIdentifier.to_string(),
+		));
 	}
 
 	if Method.is_empty() || Method.len() > 128 {
@@ -77,18 +86,33 @@ pub async fn FnCancellable(
 	}
 
 	if *CancelSignal.borrow() {
-		return Err(VineError::RequestCanceled { SideCarIdentifier:SideCarIdentifier.to_string(), MethodName:Method });
+		return Err(VineError::RequestCanceled {
+			SideCarIdentifier:SideCarIdentifier.to_string(),
+			MethodName:Method,
+		});
 	}
 
-	let TimeoutDuration =
-		Duration::from_millis(if TimeoutMilliseconds > 0 { TimeoutMilliseconds } else { DEFAULT_TIMEOUT_MS });
+	let TimeoutDuration = Duration::from_millis(if TimeoutMilliseconds > 0 {
+		TimeoutMilliseconds
+	} else {
+		DEFAULT_TIMEOUT_MS
+	});
 
 	#[cfg(feature = "multiplexer")]
 	{
 		if std::env::var("LAND_VINE_STREAMING").as_deref() == Ok("1") {
-			if let Some(Mux) = crate::Multiplexer::Multiplexer::Lookup(SideCarIdentifier) {
+			if let Some(Mux) =
+				crate::Multiplexer::Multiplexer::Lookup(SideCarIdentifier)
+			{
 				if !Mux.IsClosed() {
-					match Mux.Request(Method.clone(), Parameters.clone(), TimeoutDuration).await {
+					match Mux
+						.Request(
+							Method.clone(),
+							Parameters.clone(),
+							TimeoutDuration,
+						)
+						.await
+					{
 						Ok(Result_) => {
 							UpdateSideCarActivity(SideCarIdentifier);
 
@@ -99,15 +123,17 @@ pub async fn FnCancellable(
 							return Err(VineError::RequestTimeout {
 								SideCarIdentifier:SideCarIdentifier.to_string(),
 								MethodName:Method,
-								TimeoutMilliseconds:TimeoutDuration.as_millis() as u64,
+								TimeoutMilliseconds:TimeoutDuration.as_millis()
+									as u64,
 							});
 						},
 
 						Err(Error) => {
 							dev_log!(
 								"grpc",
-								"warn: [VineClient::SendRequest] streaming send failed for '{}::{}' ({}); falling \
-								 back to unary",
+								"warn: [VineClient::SendRequest] streaming \
+								 send failed for '{}::{}' ({}); falling back \
+								 to unary",
 								SideCarIdentifier,
 								Method,
 								Error
@@ -119,15 +145,20 @@ pub async fn FnCancellable(
 		}
 	}
 
-	let ParameterBytes =
-		to_vec(&Parameters).map_err(|E| VineError::RPCError(format!("Failed to serialize parameters: {}", E)))?;
+	let ParameterBytes = to_vec(&Parameters).map_err(|E| {
+		VineError::RPCError(format!("Failed to serialize parameters: {}", E))
+	})?;
 
 	ValidateMessageSize(&ParameterBytes)?;
 
-	let Client = SIDECAR_CLIENTS.get(SideCarIdentifier).map(|Entry| Entry.value().clone());
+	let Client = SIDECAR_CLIENTS
+		.get(SideCarIdentifier)
+		.map(|Entry| Entry.value().clone());
 
 	let Some(mut Client) = Client else {
-		return Err(VineError::ClientNotConnected(SideCarIdentifier.to_string()));
+		return Err(VineError::ClientNotConnected(
+			SideCarIdentifier.to_string(),
+		));
 	};
 
 	use std::sync::atomic::{AtomicU64, Ordering as AO};
@@ -138,7 +169,13 @@ pub async fn FnCancellable(
 
 	let MethodForLog = Method.clone();
 
-	let Request = GenericRequest { request_identifier:RequestIdentifier, method:Method, parameter:ParameterBytes };
+	let Request = GenericRequest {
+		request_identifier:RequestIdentifier,
+
+		method:Method,
+
+		parameter:ParameterBytes,
+	};
 
 	let mut CancelClient = Client.clone();
 
@@ -200,7 +237,8 @@ pub async fn FnCancellable(
 
 			dev_log!(
 				"grpc",
-				"[VineClient] Request sent successfully to sidecar '{}': method='{}'",
+				"[VineClient] Request sent successfully to sidecar '{}': \
+				 method='{}'",
 				SideCarIdentifier,
 				MethodForLog
 			);
@@ -209,8 +247,12 @@ pub async fn FnCancellable(
 
 			let ResultBytes = InnerResponse.result;
 
-			let ResultValue:Value = from_slice(&ResultBytes)
-				.map_err(|E| VineError::RPCError(format!("Failed to deserialize response: {}", E)))?;
+			let ResultValue:Value = from_slice(&ResultBytes).map_err(|E| {
+				VineError::RPCError(format!(
+					"Failed to deserialize response: {}",
+					E
+				))
+			})?;
 
 			if let Some(ErrorData) = InnerResponse.error {
 				return Err(VineError::RPCError(format!(
@@ -233,12 +275,15 @@ pub async fn FnCancellable(
 
 			tokio::spawn(async move {
 				if let Err(Status) = CancelClient
-					.cancel_operation(CancelOperationRequest { request_identifier_to_cancel:RequestIdentifier })
+					.cancel_operation(CancelOperationRequest {
+						request_identifier_to_cancel:RequestIdentifier,
+					})
 					.await
 				{
 					dev_log!(
 						"grpc",
-						"warn: [VineClient::SendRequest] CancelOperation after timeout for request {} failed: {}",
+						"warn: [VineClient::SendRequest] CancelOperation \
+						 after timeout for request {} failed: {}",
 						RequestIdentifier,
 						Status
 					);
@@ -257,7 +302,8 @@ pub async fn FnCancellable(
 /// A shared, always-`false` cancel signal whose sender is held alive for the
 /// process lifetime, so `Fn` callers never observe a spurious cancellation.
 fn NeverCancelled() -> watch::Receiver<bool> {
-	static CHANNEL:OnceLock<(watch::Sender<bool>, watch::Receiver<bool>)> = OnceLock::new();
+	static CHANNEL:OnceLock<(watch::Sender<bool>, watch::Receiver<bool>)> =
+		OnceLock::new();
 
 	CHANNEL.get_or_init(|| watch::channel(false)).1.clone()
 }

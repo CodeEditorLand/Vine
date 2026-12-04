@@ -40,10 +40,17 @@ pub async fn RegisterScmResourceGroup(Host:&dyn VineHost, Parameter:&Value) {
 		.unwrap_or("")
 		.to_string();
 
-	let Label = Parameter.get("label").and_then(Value::as_str).unwrap_or(&GroupId).to_string();
+	let Label = Parameter
+		.get("label")
+		.and_then(Value::as_str)
+		.unwrap_or(&GroupId)
+		.to_string();
 
 	if GroupId.is_empty() {
-		dev_log!("provider-register", "[ProviderRegister] scm-group skip: missing group_id");
+		dev_log!(
+			"provider-register",
+			"[ProviderRegister] scm-group skip: missing group_id"
+		);
 
 		return;
 	}

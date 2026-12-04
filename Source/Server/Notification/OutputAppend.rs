@@ -7,5 +7,11 @@ use crate::{Host::VineHost, Server::Notification::Support::RelayToSky};
 
 /// Handles `output.append` by forwarding the payload as a renderer event.
 pub async fn OutputAppend(Host:&dyn VineHost, Parameter:&Value) {
-	RelayToSky::Fn(Host, "sky://output/append", Parameter, "grpc", "[Output] append");
+	RelayToSky::Fn(
+		Host,
+		"sky://output/append",
+		Parameter,
+		"grpc",
+		"[Output] append",
+	);
 }

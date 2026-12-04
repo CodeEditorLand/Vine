@@ -61,14 +61,18 @@ struct CoalesceChannel {
 
 static COALESCE_CHANNEL:OnceLock<CoalesceChannel> = OnceLock::new();
 
-fn IsDisabled() -> bool { matches!(std::env::var("OutputCoalesce").as_deref(), Ok("0") | Ok("false")) }
+fn IsDisabled() -> bool {
+	matches!(std::env::var("OutputCoalesce").as_deref(), Ok("0") | Ok("false"))
+}
 
 fn GetOrInitChannel() -> &'static CoalesceChannel {
 	COALESCE_CHANNEL.get_or_init(|| {
-		let (Tx, mut Rx) = unbounded_channel::<(Arc<dyn RendererEmitter>, PendingAppend)>();
+		let (Tx, mut Rx) =
+			unbounded_channel::<(Arc<dyn RendererEmitter>, PendingAppend)>();
 
 		tokio::spawn(async move {
-			let Buffers:StandardMutex<HashMap<String, String>> = StandardMutex::new(HashMap::new());
+			let Buffers:StandardMutex<HashMap<String, String>> =
+				StandardMutex::new(HashMap::new());
 
 			loop {
 				let Received = Rx.recv().await;
@@ -99,7 +103,8 @@ fn GetOrInitChannel() -> &'static CoalesceChannel {
 					}
 				}
 
-				let mut Drain:Vec<(Arc<dyn RendererEmitter>, PendingAppend)> = Vec::new();
+				let mut Drain:Vec<(Arc<dyn RendererEmitter>, PendingAppend)> =
+					Vec::new();
 
 				let _ = Rx.recv_many(&mut Drain, 4096).await;
 
@@ -113,7 +118,10 @@ fn GetOrInitChannel() -> &'static CoalesceChannel {
 
 				tokio::time::sleep(COALESCE_WINDOW).await;
 
-				let mut LateDrain:Vec<(Arc<dyn RendererEmitter>, PendingAppend)> = Vec::new();
+				let mut LateDrain:Vec<(
+					Arc<dyn RendererEmitter>,
+					PendingAppend,
+				)> = Vec::new();
 
 				let _ = Rx.recv_many(&mut LateDrain, 4096).await;
 
@@ -188,7 +196,13 @@ fn FlushOne(Emitter:&Arc<dyn RendererEmitter>, Channel:&str, Payload:&str) {
 /// item was enqueued (the coalescer will flush within
 /// `COALESCE_WINDOW`), `false` when coalescing is disabled and the
 /// caller must flush inline.
-pub fn TryEnqueue(Emitter:Arc<dyn RendererEmitter>, Channel:String, Value:String) -> bool {
+pub fn TryEnqueue(
+	Emitter:Arc<dyn RendererEmitter>,
+
+	Channel:String,
+
+	Value:String,
+) -> bool {
 	if IsDisabled() {
 		return false;
 	}

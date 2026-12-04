@@ -57,10 +57,16 @@ fn GetOrInitChannel() -> &'static DecorationChannel {
 
 				let Emitter = Buf[0].Emitter.clone();
 
-				let mut ByChannel:std::collections::HashMap<String, Vec<Value>> = std::collections::HashMap::new();
+				let mut ByChannel:std::collections::HashMap<
+					String,
+					Vec<Value>,
+				> = std::collections::HashMap::new();
 
 				for Item in Buf.drain(..) {
-					ByChannel.entry(Item.Channel).or_default().push(Item.Payload);
+					ByChannel
+						.entry(Item.Channel)
+						.or_default()
+						.push(Item.Payload);
 				}
 
 				for (ChannelName, Payloads) in ByChannel {
@@ -68,7 +74,12 @@ fn GetOrInitChannel() -> &'static DecorationChannel {
 
 					Emitter.Emit(&ChannelName, json!({ "batch": Payloads }));
 
-					dev_log!("sky-emit", "[SkyEmit] ok channel={} batch={}", ChannelName, Count);
+					dev_log!(
+						"sky-emit",
+						"[SkyEmit] ok channel={} batch={}",
+						ChannelName,
+						Count
+					);
 				}
 			}
 		});
@@ -84,12 +95,21 @@ fn GetOrInitChannel() -> &'static DecorationChannel {
 /// calls per session. Channel-drain pattern: a single long-lived flusher wakes
 /// on first item, drains, sleeps one frame (16 ms), drains stragglers, then
 /// emits one batched event per channel name. Zero spawns per call..
-pub async fn DecorationTypeLifecycle(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
-	let EventName = format!("sky://decoration/{}", &MethodName["window.".len()..]);
+pub async fn DecorationTypeLifecycle(
+	Host:&dyn VineHost,
+
+	MethodName:&str,
+
+	Parameter:&Value,
+) {
+	let EventName =
+		format!("sky://decoration/{}", &MethodName["window.".len()..]);
 
 	let Ch = GetOrInitChannel();
 
-	let _ =
-		Ch.Sender
-			.send(DecorationItem { Emitter:Host.RendererEmitter(), Channel:EventName, Payload:Parameter.clone() });
+	let _ = Ch.Sender.send(DecorationItem {
+		Emitter:Host.RendererEmitter(),
+		Channel:EventName,
+		Payload:Parameter.clone(),
+	});
 }

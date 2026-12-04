@@ -19,8 +19,14 @@ use crate::{
 
 /// Single connection attempt without retry logic. Tunes h2 transport windows
 /// for loopback-to-Cocoon traffic (4 MB stream /
-pub async fn Fn(SideCarIdentifier:&str, Endpoint:&str) -> Result<(), VineError> {
-	let EndpointURL = if Endpoint.starts_with("http://") || Endpoint.starts_with("https://") {
+pub async fn Fn(
+	SideCarIdentifier:&str,
+
+	Endpoint:&str,
+) -> Result<(), VineError> {
+	let EndpointURL = if Endpoint.starts_with("http://")
+		|| Endpoint.starts_with("https://")
+	{
 		Endpoint.to_string()
 	} else {
 		format!("http://{}", Endpoint)
@@ -29,7 +35,9 @@ pub async fn Fn(SideCarIdentifier:&str, Endpoint:&str) -> Result<(), VineError> 
 	let UseTuned = std::env::var("LAND_TONIC_TUNED").as_deref() != Ok("0");
 
 	let mut Channel = tonic::transport::Channel::from_shared(EndpointURL)
-		.map_err(|E| VineError::RPCError(format!("Failed to create channel: {}", E)))?;
+		.map_err(|E| {
+			VineError::RPCError(format!("Failed to create channel: {}", E))
+		})?;
 
 	if UseTuned {
 		Channel = Channel
@@ -45,10 +53,9 @@ pub async fn Fn(SideCarIdentifier:&str, Endpoint:&str) -> Result<(), VineError> 
 			.connect_timeout(Duration::from_secs(5));
 	}
 
-	let Connected = Channel
-		.connect()
-		.await
-		.map_err(|E| VineError::RPCError(format!("Failed to connect: {}", E)))?;
+	let Connected = Channel.connect().await.map_err(|E| {
+		VineError::RPCError(format!("Failed to connect: {}", E))
+	})?;
 
 	// Pin the codec limits to `MAX_MESSAGE_SIZE_BYTES` so the wire bound
 	// matches `ValidateMessageSize` instead of tonic's implicit defaults.
@@ -63,11 +70,14 @@ pub async fn Fn(SideCarIdentifier:&str, Endpoint:&str) -> Result<(), VineError> 
 		if std::env::var("LAND_VINE_STREAMING").as_deref() == Ok("1") {
 			let SideCarForMux = SideCarIdentifier.to_string();
 
-			match crate::Multiplexer::Multiplexer::Open(SideCarForMux, Client).await {
+			match crate::Multiplexer::Multiplexer::Open(SideCarForMux, Client)
+				.await
+			{
 				Ok(_) => {
 					dev_log!(
 						"grpc",
-						"[VineClient] streaming multiplexer opened for sidecar '{}'",
+						"[VineClient] streaming multiplexer opened for \
+						 sidecar '{}'",
 						SideCarIdentifier
 					);
 				},
@@ -75,7 +85,8 @@ pub async fn Fn(SideCarIdentifier:&str, Endpoint:&str) -> Result<(), VineError> 
 				Err(Error) => {
 					dev_log!(
 						"grpc",
-						"warn: [VineClient] streaming multiplexer open failed for '{}' ({}); falling back to unary",
+						"warn: [VineClient] streaming multiplexer open failed \
+						 for '{}' ({}); falling back to unary",
 						SideCarIdentifier,
 						Error
 					);
@@ -89,7 +100,8 @@ pub async fn Fn(SideCarIdentifier:&str, Endpoint:&str) -> Result<(), VineError> 
 		if std::env::var("LAND_VINE_STREAMING").as_deref() == Ok("1") {
 			dev_log!(
 				"grpc",
-				"[VineClient] LAND_VINE_STREAMING=1 set but the `multiplexer` cargo feature is disabled; using unary"
+				"[VineClient] LAND_VINE_STREAMING=1 set but the `multiplexer` \
+				 cargo feature is disabled; using unary"
 			);
 		}
 

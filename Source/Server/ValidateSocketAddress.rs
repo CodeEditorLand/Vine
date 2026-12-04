@@ -27,7 +27,11 @@ use crate::{Error::VineError, dev_log};
 ///
 /// Returns `VineError::InvalidMessageFormat` for empty or oversize strings,
 /// `VineError::AddressParseError` for malformed addresses.
-pub fn Fn(AddressString:&str, ServerName:&str) -> Result<SocketAddr, VineError> {
+pub fn Fn(
+	AddressString:&str,
+
+	ServerName:&str,
+) -> Result<SocketAddr, VineError> {
 	if AddressString.is_empty() {
 		return Err(VineError::InvalidMessageFormat(format!(
 			"{} address cannot be empty",
@@ -47,7 +51,8 @@ pub fn Fn(AddressString:&str, ServerName:&str) -> Result<SocketAddr, VineError> 
 			if Address.port() < 1024 {
 				dev_log!(
 					"grpc",
-					"warn: [Vine::Server] {} using privileged port {}, this may require elevated privileges",
+					"warn: [Vine::Server] {} using privileged port {}, this \
+					 may require elevated privileges",
 					ServerName,
 					Address.port()
 				);

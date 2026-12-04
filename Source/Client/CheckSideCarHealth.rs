@@ -5,7 +5,11 @@
 use std::time::Duration;
 
 use crate::{
-	Client::Shared::{CONNECTION_METADATA, HEALTH_CHECK_INTERVAL_MS, MAX_RETRY_ATTEMPTS},
+	Client::Shared::{
+		CONNECTION_METADATA,
+		HEALTH_CHECK_INTERVAL_MS,
+		MAX_RETRY_ATTEMPTS,
+	},
 	Error::VineError,
 };
 
@@ -15,7 +19,8 @@ pub fn Fn(SideCarIdentifier:&str) -> Result<bool, VineError> {
 	let Metadata = CONNECTION_METADATA.lock();
 
 	if let Some(Connection) = Metadata.get(SideCarIdentifier) {
-		let IsStale = Connection.LastActivity.elapsed() > Duration::from_millis(HEALTH_CHECK_INTERVAL_MS);
+		let IsStale = Connection.LastActivity.elapsed()
+			> Duration::from_millis(HEALTH_CHECK_INTERVAL_MS);
 
 		let HasManyFailures = Connection.FailureCount > MAX_RETRY_ATTEMPTS;
 

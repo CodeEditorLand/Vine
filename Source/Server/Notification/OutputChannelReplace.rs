@@ -10,5 +10,11 @@ use crate::{Host::VineHost, Server::Notification::Support::RelayToSky};
 /// `clear` + `append`, but rendered as a single workbench frame so the user
 /// does not see an empty flash..
 pub async fn OutputChannelReplace(Host:&dyn VineHost, Parameter:&Value) {
-	RelayToSky::Fn(Host, "sky://output/replace", Parameter, "grpc", "[OutputChannel] replace");
+	RelayToSky::Fn(
+		Host,
+		"sky://output/replace",
+		Parameter,
+		"grpc",
+		"[OutputChannel] replace",
+	);
 }

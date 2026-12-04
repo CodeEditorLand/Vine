@@ -57,13 +57,17 @@ fn GetOrInitChannel() -> &'static ProgressChannel {
 					continue;
 				}
 
-				let mut ByHandle:std::collections::HashMap<String, (Arc<dyn RendererEmitter>, String, f64)> =
-					std::collections::HashMap::new();
+				let mut ByHandle:std::collections::HashMap<
+					String,
+					(Arc<dyn RendererEmitter>, String, f64),
+				> = std::collections::HashMap::new();
 
 				for Item in Buf.drain(..) {
 					let Entry = ByHandle
 						.entry(Item.ProgressHandle.clone())
-						.or_insert_with(|| (Item.Emitter.clone(), String::new(), 0.0));
+						.or_insert_with(|| {
+							(Item.Emitter.clone(), String::new(), 0.0)
+						});
 
 					if !Item.Message.is_empty() {
 						Entry.1 = Item.Message;
@@ -72,7 +76,9 @@ fn GetOrInitChannel() -> &'static ProgressChannel {
 					Entry.2 += Item.Increment;
 				}
 
-				for (ProgressHandleId, (Emitter, Message, Increment)) in ByHandle {
+				for (ProgressHandleId, (Emitter, Message, Increment)) in
+					ByHandle
+				{
 					Emitter.Emit(
 						"sky://notification/progress-update",
 						json!({
@@ -104,15 +110,27 @@ fn GetOrInitChannel() -> &'static ProgressChannel {
 /// latest non-empty `message`, summed `increment`. Zero spawns per call; one
 /// renderer event per handle per frame..
 pub async fn ProgressReport(Host:&dyn VineHost, Parameter:&Value) {
-	let ProgressHandle = Parameter.get("handle").and_then(Value::as_str).unwrap_or("").to_string();
+	let ProgressHandle = Parameter
+		.get("handle")
+		.and_then(Value::as_str)
+		.unwrap_or("")
+		.to_string();
 
-	let Message = Parameter.get("message").and_then(Value::as_str).unwrap_or("").to_string();
+	let Message = Parameter
+		.get("message")
+		.and_then(Value::as_str)
+		.unwrap_or("")
+		.to_string();
 
-	let Increment = Parameter.get("increment").and_then(Value::as_f64).unwrap_or(0.0);
+	let Increment =
+		Parameter.get("increment").and_then(Value::as_f64).unwrap_or(0.0);
 
 	let Ch = GetOrInitChannel();
 
-	let _ = Ch
-		.Sender
-		.send(ProgressItem { Emitter:Host.RendererEmitter(), ProgressHandle, Message, Increment });
+	let _ = Ch.Sender.send(ProgressItem {
+		Emitter:Host.RendererEmitter(),
+		ProgressHandle,
+		Message,
+		Increment,
+	});
 }

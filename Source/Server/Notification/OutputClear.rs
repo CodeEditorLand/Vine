@@ -7,5 +7,11 @@ use crate::{Host::VineHost, Server::Notification::Support::RelayToSky};
 
 /// Handles `output.clear` by forwarding the payload as a renderer event.
 pub async fn OutputClear(Host:&dyn VineHost, Parameter:&Value) {
-	RelayToSky::Fn(Host, "sky://output/clear", Parameter, "grpc", "[Output] clear");
+	RelayToSky::Fn(
+		Host,
+		"sky://output/clear",
+		Parameter,
+		"grpc",
+		"[Output] clear",
+	);
 }

@@ -38,13 +38,21 @@ use crate::dev_log;
 /// * `ShutdownSignal`  - any `Future<Output = ()> + Send + 'static`. When it
 ///   resolves, the server gracefully stops accepting new connections and drains
 ///   in-flight calls.
-pub fn Fn<S>(ServerName:String, Address:SocketAddr, Router:Router, ShutdownSignal:S)
-where
+pub fn Fn<S>(
+	ServerName:String,
+
+	Address:SocketAddr,
+
+	Router:Router,
+
+	ShutdownSignal:S,
+) where
 	S: Future<Output = ()> + Send + 'static, {
 	tokio::spawn(async move {
 		dev_log!(
 			"grpc",
-			"[Vine::Server] Starting {} gRPC server on {} (with shutdown signal)",
+			"[Vine::Server] Starting {} gRPC server on {} (with shutdown \
+			 signal)",
 			ServerName,
 			Address
 		);
@@ -53,11 +61,20 @@ where
 
 		match Result_ {
 			Ok(_) => {
-				dev_log!("grpc", "[Vine::Server] {} server stopped cleanly", ServerName);
+				dev_log!(
+					"grpc",
+					"[Vine::Server] {} server stopped cleanly",
+					ServerName
+				);
 			},
 
 			Err(Error) => {
-				dev_log!("grpc", "error: [Vine::Server] {} gRPC server error: {}", ServerName, Error);
+				dev_log!(
+					"grpc",
+					"error: [Vine::Server] {} gRPC server error: {}",
+					ServerName,
+					Error
+				);
 			},
 		}
 	});

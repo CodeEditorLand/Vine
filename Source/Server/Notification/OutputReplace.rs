@@ -10,7 +10,8 @@ use crate::{Host::VineHost, dev_log};
 /// Mapped to `clear` + `append` since Sky has no dedicated
 /// `sky://output/replace` listener yet..
 pub async fn OutputReplace(Host:&dyn VineHost, Parameter:&Value) {
-	let Channel = Parameter.get("channel").and_then(Value::as_str).unwrap_or("");
+	let Channel =
+		Parameter.get("channel").and_then(Value::as_str).unwrap_or("");
 
 	let Text = Parameter.get("text").and_then(Value::as_str).unwrap_or("");
 
@@ -24,5 +25,10 @@ pub async fn OutputReplace(Host:&dyn VineHost, Parameter:&Value) {
 		}),
 	);
 
-	dev_log!("grpc", "[Output] replace channel={} bytes={}", Channel, Text.len());
+	dev_log!(
+		"grpc",
+		"[Output] replace channel={} bytes={}",
+		Channel,
+		Text.len()
+	);
 }

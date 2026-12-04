@@ -7,5 +7,11 @@ use crate::{Host::VineHost, Server::Notification::Support::RelayToSky};
 
 /// Handles `output.show` by forwarding the payload as a renderer event.
 pub async fn OutputShow(Host:&dyn VineHost, Parameter:&Value) {
-	RelayToSky::Fn(Host, "sky://output/show", Parameter, "grpc", "[Output] show");
+	RelayToSky::Fn(
+		Host,
+		"sky://output/show",
+		Parameter,
+		"grpc",
+		"[Output] show",
+	);
 }

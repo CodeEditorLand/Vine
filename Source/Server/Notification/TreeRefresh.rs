@@ -12,5 +12,11 @@ use crate::{Host::VineHost, Server::Notification::Support::RelayToSky};
 /// `sky://tree-view/refresh`; Sky resolves the view via
 /// `TreeViewByViewId(viewId)` and calls `ITreeView.refresh()`..
 pub async fn TreeRefresh(Host:&dyn VineHost, Parameter:&Value) {
-	RelayToSky::Fn(Host, "sky://tree-view/refresh", Parameter, "grpc", "[Tree] refresh");
+	RelayToSky::Fn(
+		Host,
+		"sky://tree-view/refresh",
+		Parameter,
+		"grpc",
+		"[Tree] refresh",
+	);
 }

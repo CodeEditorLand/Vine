@@ -11,6 +11,15 @@ name = "Vine"
 publish = false
 version = "0.1.0"
 
+[package.metadata.docs.rs]
+all-features = true
+default-target = "x86_64-apple-darwin"
+targets = [
+	"x86_64-unknown-linux-gnu",
+	"x86_64-apple-darwin",
+	"aarch64-apple-darwin",
+]
+
 [lib]
 name = "Vine"
 path = "Source/Library.rs"
@@ -52,12 +61,3 @@ server = []
 client = []
 # Bidirectional envelope multiplexer (LAND-PATCH B7-S6 P14.1).
 multiplexer = []
-
-[package.metadata.docs.rs]
-all-features = true
-default-target = "x86_64-apple-darwin"
-targets = [
-	"x86_64-unknown-linux-gnu",
-	"x86_64-apple-darwin",
-	"aarch64-apple-darwin",
-]
