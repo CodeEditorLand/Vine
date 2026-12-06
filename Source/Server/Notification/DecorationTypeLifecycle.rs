@@ -37,32 +37,32 @@ fn GetOrInitChannel() -> &'static DecorationChannel {
 		let (Tx, mut Rx) = unbounded_channel::<DecorationItem>();
 
 		tokio::spawn(async move {
-			let mut Buf:Vec<DecorationItem> = Vec::with_capacity(64);
+			let mut Buffer:Vec<DecorationItem> = Vec::with_capacity(64);
 
 			loop {
 				match Rx.recv().await {
 					None => break,
-					Some(Item) => Buf.push(Item),
+					Some(Item) => Buffer.push(Item),
 				}
 
-				Rx.recv_many(&mut Buf, 4096).await;
+				Rx.recv_many(&mut Buffer, 4096).await;
 
 				tokio::time::sleep(std::time::Duration::from_millis(16)).await;
 
-				Rx.recv_many(&mut Buf, 4096).await;
+				Rx.recv_many(&mut Buffer, 4096).await;
 
-				if Buf.is_empty() {
+				if Buffer.is_empty() {
 					continue;
 				}
 
-				let Emitter = Buf[0].Emitter.clone();
+				let Emitter = Buffer[0].Emitter.clone();
 
 				let mut ByChannel:std::collections::HashMap<
 					String,
 					Vec<Value>,
 				> = std::collections::HashMap::new();
 
-				for Item in Buf.drain(..) {
+				for Item in Buffer.drain(..) {
 					ByChannel
 						.entry(Item.Channel)
 						.or_default()

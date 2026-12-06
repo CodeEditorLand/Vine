@@ -33,31 +33,31 @@ fn GetOrInitChannel(
 		let (Tx, mut Rx) = unbounded_channel::<Value>();
 
 		tokio::spawn(async move {
-			let mut Buf:Vec<Value> = Vec::with_capacity(128);
+			let mut Buffer:Vec<Value> = Vec::with_capacity(128);
 
 			loop {
 				// Block until at least one item arrives.
 				match Rx.recv().await {
 					None => break,
-					Some(V) => Buf.push(V),
+					Some(V) => Buffer.push(V),
 				}
 
 				// Drain everything already queued without blocking.
-				Rx.recv_many(&mut Buf, 4096).await;
+				Rx.recv_many(&mut Buffer, 4096).await;
 
 				// One frame - let stragglers accumulate.
 				tokio::time::sleep(std::time::Duration::from_millis(16)).await;
 
 				// Drain again after the frame window.
-				Rx.recv_many(&mut Buf, 4096).await;
+				Rx.recv_many(&mut Buffer, 4096).await;
 
-				if Buf.is_empty() {
+				if Buffer.is_empty() {
 					continue;
 				}
 
-				let Count = Buf.len();
+				let Count = Buffer.len();
 
-				let Commands:Vec<Value> = Buf.drain(..).collect();
+				let Commands:Vec<Value> = Buffer.drain(..).collect();
 
 				Emitter.Emit(
 					"sky://command/register",
@@ -82,12 +82,12 @@ fn GetOrInitChannel(
 /// `Arc<dyn RendererEmitter>` so the drain task never borrows the full host
 /// across await points..
 pub async fn RegisterCommand(Host:&dyn VineHost, Parameter:&Value) {
-	let CommandId =
+	let CommandID =
 		Parameter.get("commandId").and_then(Value::as_str).unwrap_or("");
 
-	dev_log!("command-register", "[RegisterCommand] id={}", CommandId);
+	dev_log!("command-register", "[RegisterCommand] id={}", CommandID);
 
-	if CommandId.is_empty() {
+	if CommandID.is_empty() {
 		return;
 	}
 
@@ -98,12 +98,12 @@ pub async fn RegisterCommand(Host:&dyn VineHost, Parameter:&Value) {
 		.to_string();
 
 	// Synchronous registry insert so executeCommand works immediately.
-	Host.RegisterCommandInRegistry(CommandId, "cocoon-main");
+	Host.RegisterCommandInRegistry(CommandID, "cocoon-main");
 
 	// Queue for batched Sky emit.
 	let Ch = GetOrInitChannel(Host.RendererEmitter());
 
 	let _ = Ch
 		.Sender
-		.send(json!({ "id": CommandId, "commandId": CommandId, "kind": Kind }));
+		.send(json!({ "id": CommandID, "commandId": CommandID, "kind": Kind }));
 }

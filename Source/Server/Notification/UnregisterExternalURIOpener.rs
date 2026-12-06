@@ -8,7 +8,7 @@ use crate::{
 };
 
 /// Handles : `external_uri_opener` provider-unregistration atom..
-pub async fn UnregisterExternalUriOpener(Host:&dyn VineHost, Parameter:&Value) {
+pub async fn UnregisterExternalURIOpener(Host:&dyn VineHost, Parameter:&Value) {
 	UnregisterByHandle::UnregisterByHandle(
 		Host,
 		Parameter,

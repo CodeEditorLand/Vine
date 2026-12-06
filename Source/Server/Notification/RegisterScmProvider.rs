@@ -13,17 +13,17 @@
 //! process-local sequential handle and includes it on the wire. Subsequent
 //! `register_scm_resource_group`, `update_scm_group`, and
 //! `unregister_scm_provider` notifications reference the SAME sequential
-//! handle. Falling back to a DJB hash of `ScmId` is only allowed when
+//! handle. Falling back to a DJB hash of `ScmID` is only allowed when
 //! Extension Host omits the field (legacy callers).
 
 use serde_json::{Value, json};
 
 use crate::{Host::VineHost, dev_log};
 
-/// Rebuilds a full URL string from a VS Code `UriComponents` JSON object
+/// Rebuilds a full URL string from a VS Code `URIComponents` JSON object
 /// (`{ scheme, authority, path, query, fragment }`). Returns `None` when
 /// the scheme field is absent or empty.
-fn BuildUrlFromComponents(O:&serde_json::Map<String, Value>) -> Option<String> {
+fn BuildURLFromComponents(O:&serde_json::Map<String, Value>) -> Option<String> {
 	let Scheme = O.get("scheme").and_then(Value::as_str)?;
 
 	if Scheme.is_empty() {
@@ -66,12 +66,12 @@ fn BuildUrlFromComponents(O:&serde_json::Map<String, Value>) -> Option<String> {
 /// sequential handle and includes it on the wire. Subsequent
 /// `register_scm_resource_group`, `update_scm_group`, and
 /// `unregister_scm_provider` notifications reference the SAME sequential
-/// handle. Falling back to a DJB hash of `ScmId` is only allowed when omits the
+/// handle. Falling back to a DJB hash of `ScmID` is only allowed when omits the
 /// field (legacy callers)..
 pub async fn RegisterScmProvider(Host:&dyn VineHost, Parameter:&Value) {
 	// Wire-shape: camelCase first (current Cocoon), snake_case fallback for
 	// transitional compatibility when Mountain is ahead of Cocoon.
-	let ScmId = Parameter
+	let ScmID = Parameter
 		.get("id")
 		.or_else(|| Parameter.get("scmId"))
 		.or_else(|| Parameter.get("scm_id"))
@@ -82,23 +82,23 @@ pub async fn RegisterScmProvider(Host:&dyn VineHost, Parameter:&Value) {
 	let Label = Parameter
 		.get("label")
 		.and_then(Value::as_str)
-		.unwrap_or(&ScmId)
+		.unwrap_or(&ScmID)
 		.to_string();
 
-	let ExtensionId = Parameter
+	let ExtensionID = Parameter
 		.get("extensionId")
 		.or_else(|| Parameter.get("extension_id"))
 		.and_then(Value::as_str)
 		.unwrap_or("")
 		.to_string();
 
-	let RootUri = Parameter
+	let RootURI = Parameter
 		.get("rootUri")
 		.or_else(|| Parameter.get("root_uri"))
 		.cloned()
 		.unwrap_or(Value::Null);
 
-	if ScmId.is_empty() {
+	if ScmID.is_empty() {
 		dev_log!(
 			"provider-register",
 			"[ProviderRegister] scm skip: missing scm_id"
@@ -116,20 +116,20 @@ pub async fn RegisterScmProvider(Host:&dyn VineHost, Parameter:&Value) {
 		.and_then(Value::as_u64)
 		.map(|H| H as u32)
 		.unwrap_or_else(|| {
-			ScmId.as_bytes().iter().fold(0u32, |Acc, B| {
+			ScmID.as_bytes().iter().fold(0u32, |Acc, B| {
 				Acc.wrapping_mul(31).wrapping_add(*B as u32)
 			})
 		});
 
 	// Side effect 1 - register in provider table.
-	Host.RegisterScmInRegistry(Handle, &ScmId, &Label, &ExtensionId);
+	Host.RegisterScmInRegistry(Handle, &ScmID, &Label, &ExtensionID);
 
-	// Reconstruct a full URL from a VS Code UriComponents object if needed.
-	let RootUriString = match &RootUri {
+	// Reconstruct a full URL from a VS Code URIComponents object if needed.
+	let RootURIString = match &RootURI {
 		Value::String(S) => S.clone(),
 
 		Value::Object(O) => {
-			BuildUrlFromComponents(O)
+			BuildURLFromComponents(O)
 				.or_else(|| {
 					O.get("external")
 						.and_then(Value::as_str)
@@ -147,15 +147,15 @@ pub async fn RegisterScmProvider(Host:&dyn VineHost, Parameter:&Value) {
 		_ => "file:///".to_string(),
 	};
 
-	// Field names must match `SourceControlCreateDTO`'s camelCase wire shape.
+	// Field names must match `SourceControlManagement::DTO::Create::Struct`'s camelCase wire shape.
 	// Including `handle` here makes `MountainEnvironment::CreateSourceControl`
 	// key its marker maps under the SAME handle that
 	// `register_scm_resource_group` and `update_scm_group` reference.
 	let CreateData = json!({
 		"handle": Handle,
-		"id": &ScmId,
+		"id": &ScmID,
 		"label": &Label,
-		"rootUri": RootUriString,
+		"rootUri": RootURIString,
 	});
 
 	// Side effect 2 - SCM provider state + SkyEvent::SCMProviderAdded.
@@ -165,10 +165,10 @@ pub async fn RegisterScmProvider(Host:&dyn VineHost, Parameter:&Value) {
 	Host.EmitToRenderer(
 		"sky://scm/register",
 		json!({
-			"scmId": &ScmId,
+			"scmId": &ScmID,
 			"label": &Label,
-			"rootUri": &RootUriString,
-			"extensionId": &ExtensionId,
+			"rootUri": &RootURIString,
+			"extensionId": &ExtensionID,
 			"handle": Handle,
 		}),
 	);
@@ -176,9 +176,9 @@ pub async fn RegisterScmProvider(Host:&dyn VineHost, Parameter:&Value) {
 	dev_log!(
 		"grpc",
 		"[Scm] register provider scmId={} label={} ext={} handle={}",
-		ScmId,
+		ScmID,
 		Label,
-		ExtensionId,
+		ExtensionID,
 		Handle
 	);
 }

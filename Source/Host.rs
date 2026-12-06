@@ -105,21 +105,21 @@ pub trait VineHost: Send + Sync {
 	/// Inserts a proxied command into the embedder's command dispatch registry.
 	/// `SideCarIdentifier` is the gRPC sidecar to proxy to (e.g.
 	/// `"cocoon-main"`). No-op for embedders without a command registry.
-	fn RegisterCommandInRegistry(&self, CommandId:&str, SideCarIdentifier:&str);
+	fn RegisterCommandInRegistry(&self, CommandID:&str, SideCarIdentifier:&str);
 
 	/// Removes a command from the embedder's dispatch registry.
 	/// No-op for embedders without a command registry.
-	fn UnregisterCommandInRegistry(&self, CommandId:&str);
+	fn UnregisterCommandInRegistry(&self, CommandID:&str);
 
 	// --- Terminal operations ---
 
 	/// Spawns a background task that sends `Text` to the PTY identified by
-	/// `TerminalId`. No-op for embedders without terminal support.
-	fn SpawnSendTextToTerminal(&self, TerminalId:u64, Text:String);
+	/// `TerminalID`. No-op for embedders without terminal support.
+	fn SpawnSendTextToTerminal(&self, TerminalID:u64, Text:String);
 
 	/// Spawns a background task that disposes the PTY identified by
-	/// `TerminalId`. No-op for embedders without terminal support.
-	fn SpawnDisposeTerminal(&self, TerminalId:u64);
+	/// `TerminalID`. No-op for embedders without terminal support.
+	fn SpawnDisposeTerminal(&self, TerminalID:u64);
 
 	/// Creates a new PTY terminal with the given options JSON and returns
 	/// `Some({ "id": u64, "pid": u64, "name": string })` on success, `None`
@@ -140,11 +140,11 @@ pub trait VineHost: Send + Sync {
 
 		Handle:u32,
 
-		ScmId:&str,
+		ScmID:&str,
 
 		Label:&str,
 
-		ExtId:&str,
+		ExtID:&str,
 	);
 
 	/// Forwards a `CreateSourceControl` call to the embedder's
@@ -185,7 +185,7 @@ pub trait VineHost: Send + Sync {
 
 	/// Persists a resource-state snapshot for an SCM group in the embedder's
 	/// SCM marker registry. `ScmHandle` is the provider handle,
-	/// `GroupId` identifies the group within that provider, and
+	/// `GroupID` identifies the group within that provider, and
 	/// `ResourceStates` is the raw JSON array of resource state objects.
 	/// No-op for embedders without SCM marker support.
 	fn UpdateScmGroupMarkers(
@@ -193,7 +193,7 @@ pub trait VineHost: Send + Sync {
 
 		ScmHandle:u32,
 
-		GroupId:&str,
+		GroupID:&str,
 
 		ResourceStates:&Value,
 	);

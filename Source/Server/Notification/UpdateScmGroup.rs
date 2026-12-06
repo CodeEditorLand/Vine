@@ -7,7 +7,7 @@
 //!    waiting for a request/response round-trip.
 //!
 //! `group_handle` is `"<scm_handle>/<group_id>"` per `ScmNamespace.ts:77`.
-//! Splits on `/` to expose a flat `groupId` for the renderer payload;
+//! Splits on `/` to expose a flat `groupID` for the renderer payload;
 //! legacy `provider_id`/`group_id` flat keys are probed as fallback.
 
 use serde_json::{Value, json};
@@ -21,7 +21,7 @@ use crate::{Host::VineHost, dev_log};
 /// only live arrivals are visible). 2. `sky://scm/updateGroup` renderer event
 /// so the SCM viewlet updates without waiting for a request/response
 /// round-trip.  `group_handle` is `"<scm_handle>/<group_id>"` per
-/// `ScmNamespace.ts:77`. Splits on `/` to expose a flat `groupId` for the
+/// `ScmNamespace.ts:77`. Splits on `/` to expose a flat `groupID` for the
 /// renderer payload; legacy `provider_id`/`group_id` flat keys are probed as
 /// fallback..
 pub async fn UpdateScmGroup(Host:&dyn VineHost, Parameter:&Value) {
@@ -38,14 +38,14 @@ pub async fn UpdateScmGroup(Host:&dyn VineHost, Parameter:&Value) {
 		.unwrap_or("")
 		.to_string();
 
-	let LegacyProviderId = Parameter
+	let LegacyProviderID = Parameter
 		.get("providerId")
 		.or_else(|| Parameter.get("provider_id"))
 		.and_then(Value::as_str)
 		.unwrap_or("")
 		.to_string();
 
-	let LegacyGroupId = Parameter
+	let LegacyGroupID = Parameter
 		.get("groupId")
 		.or_else(|| Parameter.get("group_id"))
 		.and_then(Value::as_str)
@@ -59,7 +59,7 @@ pub async fn UpdateScmGroup(Host:&dyn VineHost, Parameter:&Value) {
 		.unwrap_or_else(|| Value::Array(Vec::new()));
 
 	// Split `"<scm_handle>/<group_id>"` into its components.
-	let (HandleFromString, GroupIdFromHandle) =
+	let (HandleFromString, GroupIDFromHandle) =
 		match GroupHandle.split_once('/') {
 			Some((H, G)) => (H.parse::<u32>().ok(), G.to_string()),
 
@@ -68,27 +68,27 @@ pub async fn UpdateScmGroup(Host:&dyn VineHost, Parameter:&Value) {
 
 	let ResolvedScmHandle = ScmHandle.or(HandleFromString);
 
-	let ResolvedGroupId = if !GroupIdFromHandle.is_empty() {
-		GroupIdFromHandle
-	} else if !LegacyGroupId.is_empty() {
-		LegacyGroupId
+	let ResolvedGroupID = if !GroupIDFromHandle.is_empty() {
+		GroupIDFromHandle
+	} else if !LegacyGroupID.is_empty() {
+		LegacyGroupID
 	} else {
 		String::new()
 	};
 
-	if ResolvedScmHandle.is_none() && LegacyProviderId.is_empty() {
+	if ResolvedScmHandle.is_none() && LegacyProviderID.is_empty() {
 		dev_log!(
 			"grpc",
 			"[ScmGroup] skip: missing scm_handle / provider_id \
 			 (group_handle={:?} group={:?})",
 			GroupHandle,
-			ResolvedGroupId
+			ResolvedGroupID
 		);
 
 		return;
 	}
 
-	if ResolvedGroupId.is_empty() {
+	if ResolvedGroupID.is_empty() {
 		dev_log!(
 			"grpc",
 			"[ScmGroup] skip: missing group_id (scm_handle={:?} \
@@ -102,16 +102,16 @@ pub async fn UpdateScmGroup(Host:&dyn VineHost, Parameter:&Value) {
 
 	// Persist snapshot for boot-time replay.
 	if let Some(Handle) = ResolvedScmHandle {
-		Host.UpdateScmGroupMarkers(Handle, &ResolvedGroupId, &ResourceStates);
+		Host.UpdateScmGroupMarkers(Handle, &ResolvedGroupID, &ResourceStates);
 	}
 
 	Host.EmitToRenderer(
 		"sky://scm/updateGroup",
 		json!({
 			"scmHandle": ResolvedScmHandle,
-			"providerId": &LegacyProviderId,
+			"providerId": &LegacyProviderID,
 			"groupHandle": &GroupHandle,
-			"groupId": &ResolvedGroupId,
+			"groupId": &ResolvedGroupID,
 			"resourceStates": ResourceStates,
 		}),
 	);
@@ -120,7 +120,7 @@ pub async fn UpdateScmGroup(Host:&dyn VineHost, Parameter:&Value) {
 		"grpc",
 		"[ScmGroup] scm_handle={:?} group={} resources={}",
 		ResolvedScmHandle,
-		ResolvedGroupId,
+		ResolvedGroupID,
 		ResourceStates.as_array().map(Vec::len).unwrap_or(0)
 	);
 }

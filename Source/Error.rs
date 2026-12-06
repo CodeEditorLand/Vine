@@ -23,7 +23,7 @@
 //!
 //! ### Transport Errors
 //! - `TonicTransportError`: Low-level tonic transport failure
-//! - `InvalidUri`: Invalid URI format
+//! - `InvalidURI`: Invalid URI format
 //! - `AddressParseError`: Invalid socket address format
 //!
 //! ### Internal Errors
@@ -35,7 +35,7 @@ use std::{
 	sync::{MutexGuard, PoisonError},
 };
 
-use http::uri::InvalidUri;
+use http::uri::InvalidURI;
 use thiserror::Error;
 
 /// A comprehensive error enum for the Vine IPC layer.
@@ -115,7 +115,7 @@ pub enum VineError {
 
 	/// An error occurred from an invalid URI.
 	#[error("Invalid URI: {0}")]
-	InvalidUri(#[from] InvalidUri),
+	InvalidURI(#[from] InvalidURI),
 
 	/// An error occurred while parsing a socket address.
 	#[error("Invalid Socket Address: {0}")]
@@ -156,7 +156,7 @@ impl VineError {
 	/// | `ClientNotConnected`, `ConnectionFailed` | `Unavailable` |
 	/// | `SerializationError`, `InternalLockError`, `InvalidState` | `Internal` |
 	/// | `MessageTooLarge` | `ResourceExhausted` |
-	/// | `InvalidMessageFormat`, `InvalidUri`, `AddressParseError` | `InvalidArgument` |
+	/// | `InvalidMessageFormat`, `InvalidURI`, `AddressParseError` | `InvalidArgument` |
 	/// | `RequestCanceled` | `Cancelled` |
 	/// | `RPCError` | `Unknown` |
 	/// | `ConnectionLost` | `Aborted` |
@@ -184,7 +184,7 @@ impl VineError {
 			},
 
 			Self::InvalidMessageFormat(_)
-			| Self::InvalidUri(_)
+			| Self::InvalidURI(_)
 			| Self::AddressParseError(_) => {
 				tonic::Status::invalid_argument(self.to_string())
 			},

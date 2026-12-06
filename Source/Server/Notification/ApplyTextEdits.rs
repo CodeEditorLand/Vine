@@ -14,7 +14,7 @@ use crate::{Host::VineHost, dev_log};
 /// so Sky can apply them via `ICodeEditorService.listCodeEditors()` →
 /// `editor.executeEdits(...)`..
 pub async fn ApplyTextEdits(Host:&dyn VineHost, Parameter:&Value) {
-	let Uri =
+	let URI =
 		Parameter.get("uri").and_then(Value::as_str).unwrap_or("").to_string();
 
 	let EditCount = Parameter
@@ -23,9 +23,9 @@ pub async fn ApplyTextEdits(Host:&dyn VineHost, Parameter:&Value) {
 		.map(|A| A.len())
 		.unwrap_or(0);
 
-	dev_log!("model", "[ApplyTextEdits] uri={} edits={}", Uri, EditCount);
+	dev_log!("model", "[ApplyTextEdits] uri={} edits={}", URI, EditCount);
 
-	if Uri.is_empty() || EditCount == 0 {
+	if URI.is_empty() || EditCount == 0 {
 		return;
 	}
 

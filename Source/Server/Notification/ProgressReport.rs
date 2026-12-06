@@ -39,21 +39,21 @@ fn GetOrInitChannel() -> &'static ProgressChannel {
 		let (Tx, mut Rx) = unbounded_channel::<ProgressItem>();
 
 		tokio::spawn(async move {
-			let mut Buf:Vec<ProgressItem> = Vec::with_capacity(64);
+			let mut Buffer:Vec<ProgressItem> = Vec::with_capacity(64);
 
 			loop {
 				match Rx.recv().await {
 					None => break,
-					Some(Item) => Buf.push(Item),
+					Some(Item) => Buffer.push(Item),
 				}
 
-				Rx.recv_many(&mut Buf, 4096).await;
+				Rx.recv_many(&mut Buffer, 4096).await;
 
 				tokio::time::sleep(std::time::Duration::from_millis(16)).await;
 
-				Rx.recv_many(&mut Buf, 4096).await;
+				Rx.recv_many(&mut Buffer, 4096).await;
 
-				if Buf.is_empty() {
+				if Buffer.is_empty() {
 					continue;
 				}
 
@@ -62,7 +62,7 @@ fn GetOrInitChannel() -> &'static ProgressChannel {
 					(Arc<dyn RendererEmitter>, String, f64),
 				> = std::collections::HashMap::new();
 
-				for Item in Buf.drain(..) {
+				for Item in Buffer.drain(..) {
 					let Entry = ByHandle
 						.entry(Item.ProgressHandle.clone())
 						.or_insert_with(|| {
@@ -76,13 +76,13 @@ fn GetOrInitChannel() -> &'static ProgressChannel {
 					Entry.2 += Item.Increment;
 				}
 
-				for (ProgressHandleId, (Emitter, Message, Increment)) in
+				for (ProgressHandleID, (Emitter, Message, Increment)) in
 					ByHandle
 				{
 					Emitter.Emit(
 						"sky://notification/progress-update",
 						json!({
-							"id": ProgressHandleId,
+							"id": ProgressHandleID,
 							"message": Message,
 							"increment": Increment,
 						}),
@@ -91,7 +91,7 @@ fn GetOrInitChannel() -> &'static ProgressChannel {
 					dev_log!(
 						"sky-emit",
 						"[ProgressReport] emit handle={} increment={}",
-						ProgressHandleId,
+						ProgressHandleID,
 						Increment
 					);
 				}

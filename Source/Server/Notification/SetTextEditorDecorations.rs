@@ -28,30 +28,30 @@ fn GetOrInitChannel(
 		let (Tx, mut Rx) = unbounded_channel::<Value>();
 
 		tokio::spawn(async move {
-			let mut Buf:Vec<Value> = Vec::with_capacity(64);
+			let mut Buffer:Vec<Value> = Vec::with_capacity(64);
 
 			loop {
 				match Rx.recv().await {
 					None => break,
-					Some(V) => Buf.push(V),
+					Some(V) => Buffer.push(V),
 				}
 
 				// Drain everything already queued without blocking.
-				Rx.recv_many(&mut Buf, 4096).await;
+				Rx.recv_many(&mut Buffer, 4096).await;
 
 				// One animation frame - let stragglers accumulate.
 				tokio::time::sleep(std::time::Duration::from_millis(16)).await;
 
 				// Drain again after the frame window.
-				Rx.recv_many(&mut Buf, 4096).await;
+				Rx.recv_many(&mut Buffer, 4096).await;
 
-				if Buf.is_empty() {
+				if Buffer.is_empty() {
 					continue;
 				}
 
-				let Count = Buf.len();
+				let Count = Buffer.len();
 
-				let Batch:Vec<Value> = Buf.drain(..).collect();
+				let Batch:Vec<Value> = Buffer.drain(..).collect();
 
 				Emitter.Emit(
 					"sky://decoration/set-ranges",

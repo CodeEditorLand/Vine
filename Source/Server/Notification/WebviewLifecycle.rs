@@ -3,7 +3,7 @@
 //! `webview.viewState` / `webview.dispose` notifications.
 //!
 //! Wire-shape canonicalisation: SkyBridge listeners read named keys
-//! (`Payload.viewId`, `Payload.html`, `Payload.message`). Cocoon's legacy
+//! (`Payload.viewID`, `Payload.html`, `Payload.message`). Cocoon's legacy
 //! positional `[Handle, Value]` arrays are projected to named aliases here so
 //! every producer shape lands on the same Sky channel. Mirrors the reshape
 //! `Track/Effect/CreateEffectForRequest/Webview.rs` applies on the request
@@ -19,7 +19,7 @@ use crate::{Host::VineHost, dev_log};
 /// Handles : → `webview.setTitle` / `webview.setIconPath` / `webview.setHtml` /
 /// `webview.postMessage` / `webview.updateView` / `webview.viewState` /
 /// `webview.dispose` notifications.  Wire-shape canonicalisation: SkyBridge
-/// listeners read named keys (`Payload.viewId`, `Payload.html`,
+/// listeners read named keys (`Payload.viewID`, `Payload.html`,
 /// `Payload.message`). Cocoon's legacy positional `[Handle, Value]` arrays are
 /// projected to named aliases here so every producer shape lands on the same
 /// Sky channel. Mirrors the reshape

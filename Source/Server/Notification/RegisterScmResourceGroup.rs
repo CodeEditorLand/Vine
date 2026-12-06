@@ -33,7 +33,7 @@ pub async fn RegisterScmResourceGroup(Host:&dyn VineHost, Parameter:&Value) {
 		.unwrap_or("")
 		.to_string();
 
-	let GroupId = Parameter
+	let GroupID = Parameter
 		.get("groupId")
 		.or_else(|| Parameter.get("group_id"))
 		.and_then(Value::as_str)
@@ -43,10 +43,10 @@ pub async fn RegisterScmResourceGroup(Host:&dyn VineHost, Parameter:&Value) {
 	let Label = Parameter
 		.get("label")
 		.and_then(Value::as_str)
-		.unwrap_or(&GroupId)
+		.unwrap_or(&GroupID)
 		.to_string();
 
-	if GroupId.is_empty() {
+	if GroupID.is_empty() {
 		dev_log!(
 			"provider-register",
 			"[ProviderRegister] scm-group skip: missing group_id"
@@ -55,10 +55,10 @@ pub async fn RegisterScmResourceGroup(Host:&dyn VineHost, Parameter:&Value) {
 		return;
 	}
 
-	// Field names match `SourceControlGroupUpdateDTO`'s camelCase wire shape.
+	// Field names match `SourceControlManagement::DTO::GroupUpdate::Struct`'s camelCase wire shape.
 	let GroupData = json!({
 		"providerHandle": ScmHandle,
-		"groupId": &GroupId,
+		"groupId": &GroupID,
 		"label": &Label,
 		"resourceStates": [],
 	});
@@ -72,7 +72,7 @@ pub async fn RegisterScmResourceGroup(Host:&dyn VineHost, Parameter:&Value) {
 		json!({
 			"scmHandle": ScmHandle,
 			"groupHandle": &GroupHandleStr,
-			"groupId": &GroupId,
+			"groupId": &GroupID,
 			"label": &Label,
 		}),
 	);
@@ -81,7 +81,7 @@ pub async fn RegisterScmResourceGroup(Host:&dyn VineHost, Parameter:&Value) {
 		"grpc",
 		"[Scm] register group scm_handle={} group_id={} label={}",
 		ScmHandle,
-		GroupId,
+		GroupID,
 		Label
 	);
 }

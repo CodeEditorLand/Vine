@@ -39,7 +39,7 @@ pub async fn TerminalLifecycle(
 		.and_then(|H| H.as_str())
 		.and_then(|S| S.trim_start_matches("terminal:").parse::<u64>().ok());
 
-	if let Some(TerminalId) = HandleNumeric {
+	if let Some(TerminalID) = HandleNumeric {
 		match MethodName {
 			"terminal.sendText" => {
 				let Text = Parameter
@@ -51,21 +51,21 @@ pub async fn TerminalLifecycle(
 				dev_log!(
 					"grpc",
 					"[TerminalLifecycle] sendText id={} len={}",
-					TerminalId,
+					TerminalID,
 					Text.len()
 				);
 
-				Host.SpawnSendTextToTerminal(TerminalId, Text);
+				Host.SpawnSendTextToTerminal(TerminalID, Text);
 			},
 
 			"terminal.dispose" => {
 				dev_log!(
 					"grpc",
 					"[TerminalLifecycle] dispose id={}",
-					TerminalId
+					TerminalID
 				);
 
-				Host.SpawnDisposeTerminal(TerminalId);
+				Host.SpawnDisposeTerminal(TerminalID);
 			},
 
 			_ => {},

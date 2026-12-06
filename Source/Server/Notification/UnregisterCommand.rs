@@ -14,19 +14,19 @@ use crate::{Host::VineHost, dev_log};
 /// command-service view and Mountain's registry stay in sync when an extension
 /// disposes a command..
 pub async fn UnregisterCommand(Host:&dyn VineHost, Parameter:&Value) {
-	let CommandId =
+	let CommandID =
 		Parameter.get("commandId").and_then(Value::as_str).unwrap_or("");
 
-	if CommandId.is_empty() {
+	if CommandID.is_empty() {
 		return;
 	}
 
-	Host.UnregisterCommandInRegistry(CommandId);
+	Host.UnregisterCommandInRegistry(CommandID);
 
-	dev_log!("command-register", "[UnregisterCommand] id={}", CommandId);
+	dev_log!("command-register", "[UnregisterCommand] id={}", CommandID);
 
 	Host.EmitToRenderer(
 		"sky://command/unregister",
-		json!({ "id": CommandId, "commandId": CommandId }),
+		json!({ "id": CommandID, "commandId": CommandID }),
 	);
 }

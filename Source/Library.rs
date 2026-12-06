@@ -32,7 +32,7 @@
 //! - [`DevLog`] — tag-gated, debug-only logging macro.
 //! - [`Error`] — canonical [`VineError`](Error::VineError) variants and `From`
 //!   conversions for `serde_json`, `tonic::transport`, `tonic::Status`,
-//!   `http::uri::InvalidUri`, and `std::net::AddrParseError`.
+//!   `http::uri::InvalidURI`, and `std::net::AddrParseError`.
 //! - [`Generated`] — prost-built message types and tonic clients and servers
 //!   produced from [`Proto/Vine.proto`](../Proto/Vine.proto) by `build.rs`.
 //! - [`Host`] — the [`VineHost`](Host::VineHost) trait,
