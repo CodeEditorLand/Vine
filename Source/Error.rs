@@ -35,7 +35,7 @@ use std::{
 	sync::{MutexGuard, PoisonError},
 };
 
-use http::uri::InvalidURI;
+use http::uri::InvalidUri;
 use thiserror::Error;
 
 /// A comprehensive error enum for the Vine IPC layer.
@@ -115,7 +115,7 @@ pub enum VineError {
 
 	/// An error occurred from an invalid URI.
 	#[error("Invalid URI: {0}")]
-	InvalidURI(#[from] InvalidURI),
+	InvalidURI(#[from] InvalidUri),
 
 	/// An error occurred while parsing a socket address.
 	#[error("Invalid Socket Address: {0}")]
