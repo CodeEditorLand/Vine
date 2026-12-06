@@ -147,10 +147,11 @@ pub async fn RegisterScmProvider(Host:&dyn VineHost, Parameter:&Value) {
 		_ => "file:///".to_string(),
 	};
 
-	// Field names must match `SourceControlManagement::DTO::Create::Struct`'s camelCase wire shape.
-	// Including `handle` here makes `MountainEnvironment::CreateSourceControl`
-	// key its marker maps under the SAME handle that
-	// `register_scm_resource_group` and `update_scm_group` reference.
+	// Field names must match `SourceControlManagement::DTO::Create::Struct`'s
+	// camelCase wire shape. Including `handle` here makes
+	// `MountainEnvironment::CreateSourceControl` key its marker maps under the
+	// SAME handle that `register_scm_resource_group` and `update_scm_group`
+	// reference.
 	let CreateData = json!({
 		"handle": Handle,
 		"id": &ScmID,

@@ -70,6 +70,7 @@ pub fn IsEnabled(Tag:&str) -> bool {
 /// `env_logger` both pick this up automatically without further wiring.
 #[macro_export]
 macro_rules! dev_log {
+
 	($Tag:expr, $($Argument:tt)*) => {{
 		if cfg!(debug_assertions) && $crate::DevLog::IsEnabled($Tag) {
 			let Message = format!($($Argument)*);

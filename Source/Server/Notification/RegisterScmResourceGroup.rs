@@ -55,7 +55,8 @@ pub async fn RegisterScmResourceGroup(Host:&dyn VineHost, Parameter:&Value) {
 		return;
 	}
 
-	// Field names match `SourceControlManagement::DTO::GroupUpdate::Struct`'s camelCase wire shape.
+	// Field names match `SourceControlManagement::DTO::GroupUpdate::Struct`'s
+	// camelCase wire shape.
 	let GroupData = json!({
 		"providerHandle": ScmHandle,
 		"groupId": &GroupID,
