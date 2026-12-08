@@ -25,6 +25,19 @@
 //! Adding methods to [`VineHost`] is a compatible change so long as every
 //! impl is updated in the same revision. Removing a method requires
 //! sweeping every consumer.
+//!
+//! ## Why four traits share this file
+//!
+//! [`VineHost`], [`ApplicationStateAccess`], [`IPCProvider`] and
+//! [`RendererEmitter`] are one contract: `VineHost` is composed of the other
+//! three, and no consumer takes one without the host that returns it. They
+//! share this address deliberately. Splitting them into four files would
+//! rewrite the import path at more than a hundred call sites without changing
+//! what any of them can express, and would leave the contract with no single
+//! place to read it from.
+//!
+//! This is the documented exception to one-definition-per-file, and it is the
+//! only one left in the tree.
 
 use std::sync::Arc;
 
