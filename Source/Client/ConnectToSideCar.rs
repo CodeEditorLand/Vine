@@ -10,7 +10,6 @@ use crate::{
 			CONNECTION_METADATA,
 			ConnectionMetadata,
 			Notify,
-			MAX_RETRY_ATTEMPTS,
 		},
 		TryConnectSingle,
 	},
@@ -42,7 +41,7 @@ pub async fn Fn(
 
 	let mut LastError = None;
 
-	for Attempt in 1..=MAX_RETRY_ATTEMPTS {
+	for Attempt in 1..=crate::Client::Shared::Attempts::Const {
 		let Result = TryConnectSingle::Fn(&SideCarIdentifier, &Endpoint).await;
 
 		if Result.is_ok() {
@@ -69,7 +68,7 @@ pub async fn Fn(
 
 		LastError = Some(Result.unwrap_err());
 
-		if Attempt < MAX_RETRY_ATTEMPTS {
+		if Attempt < crate::Client::Shared::Attempts::Const {
 			let DelayMilliseconds = (super::Shared::Retry::Delay::Const
 				* 2_u64.pow(Attempt as u32))
 			.min(super::Shared::Retry::Ceiling::Const);

@@ -9,7 +9,7 @@
 //! The hard upper bound on per-call timeouts is
 //! [`crate::DefaultRequestTimeoutMs`] (15 000 ms); when the caller passes
 //! `0` for `TimeoutMilliseconds` the unary path falls back to
-//! `crate::Client::Shared::DEFAULT_TIMEOUT_MS` (5 000 ms).
+//! `crate::Client::Shared::Default::Const` (5 000 ms).
 //!
 //! [`FnCancellable`] additionally accepts a `watch::Receiver<bool>` cancel
 //! signal; when the sender flips it to `true` mid-flight the unary call is
@@ -29,7 +29,6 @@ use crate::{
 	Client::{
 		IsShuttingDown,
 		Shared::{
-			DEFAULT_TIMEOUT_MS,
 			RecordSideCarFailure,
 			SIDECAR_CLIENTS,
 			UpdateSideCarActivity,

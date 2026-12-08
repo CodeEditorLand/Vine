@@ -28,7 +28,6 @@ use crate::{
 	Client::{
 		IsShuttingDown,
 		Shared::{
-			DEFAULT_TIMEOUT_MS,
 			RecordSideCarFailure,
 			SIDECAR_CLIENTS,
 			UpdateSideCarActivity,
@@ -73,7 +72,7 @@ pub async fn Fn(
 	let TimeoutDuration = Duration::from_millis(if TimeoutMilliseconds > 0 {
 		TimeoutMilliseconds
 	} else {
-		DEFAULT_TIMEOUT_MS
+		crate::Client::Shared::Default::Const
 	});
 
 	#[cfg(feature = "multiplexer")]

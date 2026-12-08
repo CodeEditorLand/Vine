@@ -18,7 +18,15 @@ use dashmap::DashMap;
 use lazy_static::lazy_static;
 use parking_lot::Mutex;
 
+pub mod Attempts;
+
 pub mod Broadcast;
+
+pub mod Default;
+
+pub mod Interval;
+
+pub mod Message;
 
 pub mod Notify;
 
@@ -36,22 +44,6 @@ use crate::{
 
 /// Cocoon gRPC client over a tonic transport channel.
 pub type CocoonClient = CocoonServiceClient<tonic::transport::Channel>;
-
-/// Default timeout for RPC calls, in milliseconds.
-pub const DEFAULT_TIMEOUT_MS:u64 = 5000;
-
-/// Maximum number of retry attempts for failed connections.
-///
-/// Air's gRPC server takes ~150-500 ms to bind after the process spawns,
-/// so 10 attempts at 200 ms base gives a ~5 s window (2^0+…+2^9 × 200 ms,
-/// capped by the Vine client's exponential backoff).
-pub const MAX_RETRY_ATTEMPTS:usize = 10;
-
-/// Maximum message size for validation (4 MB to match the tonic default).
-pub const MAX_MESSAGE_SIZE_BYTES:usize = 4 * 1024 * 1024;
-
-/// Health-check interval, in milliseconds.
-pub const HEALTH_CHECK_INTERVAL_MS:u64 = 30000;
 
 /// Per-sidecar connection metadata tracking health and last activity.
 pub struct ConnectionMetadata {
@@ -95,17 +87,11 @@ lazy_static! {
 	};
 }
 
-/// Per-sidecar connection-ready notifiers. Keyed by the sidecar identifier
-/// (e.g. `"cocoon-main"`). Callers that need the connection before issuing an
-/// RPC can `await` the `Notify` instead of polling `IsClientConnected`.
-/// The `Notify` is created lazily on first `GetConnectionNotify` call and
-/// fired (`notify_waiters`) once in `ConnectToSideCar` after a successful
-/// handshake. Subsequent calls see a pre-fired notifier and wake immediately.
 /// Records a sidecar failure and evicts the pooled client after
-/// `MAX_RETRY_ATTEMPTS` consecutive failures.
+/// `crate::Client::Shared::Attempts::Const` consecutive failures.
 ///
 /// Increments the failure counter and marks the connection unhealthy.
-/// Once the counter passes `MAX_RETRY_ATTEMPTS` the pooled client is
+/// Once the counter passes `crate::Client::Shared::Attempts::Const` the pooled client is
 /// evicted from `SIDECAR_CLIENTS` so the next caller gets
 /// `ClientNotConnected` and triggers a fresh reconnect instead of
 /// hammering a dead channel.
@@ -123,7 +109,7 @@ pub fn RecordSideCarFailure(SideCarIdentifier:&str) {
 
 				Connection.IsHealthy = false;
 
-				Connection.FailureCount > MAX_RETRY_ATTEMPTS
+				Connection.FailureCount > crate::Client::Shared::Attempts::Const
 			},
 
 			None => false,
@@ -136,7 +122,8 @@ pub fn RecordSideCarFailure(SideCarIdentifier:&str) {
 			"warn: [VineClient] evicting pooled client for sidecar '{}' after \
 			 {} consecutive failures",
 			SideCarIdentifier,
-			MAX_RETRY_ATTEMPTS
+
+			crate::Client::Shared::Attempts::Const,
 		);
 	}
 }
@@ -185,7 +172,7 @@ pub fn ReportNotificationLag(SubscriberIdentity:&str, SkippedFrames:u64) {
 
 /// Validates that a byte payload does not exceed the maximum message size.
 ///
-/// Rejects messages above `MAX_MESSAGE_SIZE_BYTES` to bound the worst-case
+/// Rejects messages above `crate::Client::Shared::Message::Const` to bound the worst-case
 /// gRPC frame. Mirrors tonic's own check so callers don't pay the codec
 /// round-trip for an oversize payload.
 ///
@@ -197,10 +184,10 @@ pub fn ReportNotificationLag(SubscriberIdentity:&str, SkippedFrames:u64) {
 ///
 /// Returns `VineError::MessageTooLarge` when the payload exceeds the limit.
 pub fn ValidateMessageSize(Data:&[u8]) -> Result<(), VineError> {
-	if Data.len() > MAX_MESSAGE_SIZE_BYTES {
+	if Data.len() > crate::Client::Shared::Message::Const {
 		Err(VineError::MessageTooLarge {
 			ActualSize:Data.len(),
-			MaxSize:MAX_MESSAGE_SIZE_BYTES,
+			MaxSize:crate::Client::Shared::Message::Const,
 		})
 	} else {
 		Ok(())

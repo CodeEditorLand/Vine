@@ -35,7 +35,7 @@ pub const CONNECTION_TIMEOUT:Duration = Duration::from_secs(30);
 /// Default message size limit (4 MB).
 ///
 /// Mirrors tonic's own default and the value enforced on the client side
-/// via `crate::Client::Shared::MAX_MESSAGE_SIZE_BYTES`. Apply this to every
+/// via `crate::Client::Shared::Message::Const`. Apply this to every
 /// service wrapper via `.max_decoding_message_size()` /
 /// `.max_encoding_message_size()` before `add_service` so unary calls fail
 /// fast for oversized payloads.

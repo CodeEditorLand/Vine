@@ -12,7 +12,7 @@
 use std::time::Duration;
 
 use crate::{
-	Client::Shared::{CocoonClient, MAX_MESSAGE_SIZE_BYTES, SIDECAR_CLIENTS},
+	Client::Shared::{CocoonClient, Message, SIDECAR_CLIENTS},
 	Error::VineError,
 	dev_log,
 };
@@ -57,11 +57,11 @@ pub async fn Fn(
 		VineError::RPCError(format!("Failed to connect: {}", E))
 	})?;
 
-	// Pin the codec limits to `MAX_MESSAGE_SIZE_BYTES` so the wire bound
+	// Pin the codec limits to `Message::Const` so the wire bound
 	// matches `ValidateMessageSize` instead of tonic's implicit defaults.
 	let Client = CocoonClient::new(Connected)
-		.max_decoding_message_size(MAX_MESSAGE_SIZE_BYTES)
-		.max_encoding_message_size(MAX_MESSAGE_SIZE_BYTES);
+		.max_decoding_message_size(Message::Const)
+		.max_encoding_message_size(Message::Const);
 
 	SIDECAR_CLIENTS.insert(SideCarIdentifier.to_string(), Client.clone());
 
