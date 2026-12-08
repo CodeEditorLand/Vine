@@ -18,7 +18,9 @@ use crate::{Host::RendererEmitter, dev_log};
 
 pub(crate) fn Fn(
 	Emitter:&Arc<dyn RendererEmitter>,
+
 	Channel:&str,
+
 	Payload:&str,
 ) {
 	Emitter.Emit(
