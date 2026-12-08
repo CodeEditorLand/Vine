@@ -1,45 +1,46 @@
-//! Extension Host `progress.report` notification.
+//! # Notification::ProgressReport: `progress.report`
 //!
-//! The git extension alone fires 6000+ of these per session. Items are
-//! pushed into an `mpsc::unbounded_channel`; a single long-lived flusher
-//! task wakes on the first item, drains everything queued, sleeps one
-//! frame (16 ms), drains again, then emits one merged
-//! `sky://notification/progress-update` per progress handle. Per-handle
-//! merge: latest non-empty `message`, summed `increment`. Zero spawns
-//! per call; one renderer event per handle per frame.
-
-use std::sync::{Arc, OnceLock};
+//! ## What this is
+//!
+//! Extension Host `progress.report`. Items are pushed into an unbounded channel;
+//! one long-lived flusher wakes on the first item, drains, sleeps one frame
+//! (16 ms), drains again, then emits one merged
+//! `sky://notification/progress-update` per progress handle.
+//!
+//! ## Why it exists
+//!
+//! The git extension alone fires 6000+ of these per session. The per-handle merge
+//! - latest non-empty `message`, summed `increment` - is what makes one renderer
+//! event per handle per frame possible, at zero spawns per call.
+//!
+//! ## What it refuses
+//!
+//! - One event per call: a burst collapses into a single merged update per
+//!   handle.
+//! - A stale message: an empty `message` never overwrites the last non-empty one.
+//!
+//! Implementation detail: `GetOrInitChannel` is read by `Fn` alone, so it lives
+//! here rather than at its own address.
 
 use serde_json::{Value, json};
-use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
 
 use crate::{
-	Host::{RendererEmitter, VineHost},
+	Host::VineHost,
 	dev_log,
 };
 
-struct ProgressItem {
-	Emitter:Arc<dyn RendererEmitter>,
+pub mod Channel;
 
-	ProgressHandle:String,
+pub mod Item;
 
-	Message:String,
+pub mod State;
 
-	Increment:f64,
-}
-
-struct ProgressChannel {
-	Sender:UnboundedSender<ProgressItem>,
-}
-
-static PROGRESS_CH:OnceLock<ProgressChannel> = OnceLock::new();
-
-fn GetOrInitChannel() -> &'static ProgressChannel {
-	PROGRESS_CH.get_or_init(|| {
-		let (Tx, mut Rx) = unbounded_channel::<ProgressItem>();
+fn GetOrInitChannel() -> &'static Channel::Struct {
+	State::Const.get_or_init(|| {
+		let (Tx, mut Rx) = tokio::sync::mpsc::unbounded_channel::<Item::Struct>();
 
 		tokio::spawn(async move {
-			let mut Buffer:Vec<ProgressItem> = Vec::with_capacity(64);
+			let mut Buffer:Vec<Item::Struct> = Vec::with_capacity(64);
 
 			loop {
 				match Rx.recv().await {
@@ -59,7 +60,7 @@ fn GetOrInitChannel() -> &'static ProgressChannel {
 
 				let mut ByHandle:std::collections::HashMap<
 					String,
-					(Arc<dyn RendererEmitter>, String, f64),
+					(std::sync::Arc<dyn crate::Host::RendererEmitter>, String, f64),
 				> = std::collections::HashMap::new();
 
 				for Item in Buffer.drain(..) {
@@ -98,18 +99,12 @@ fn GetOrInitChannel() -> &'static ProgressChannel {
 			}
 		});
 
-		ProgressChannel { Sender:Tx }
+		Channel::Struct { Sender:Tx }
 	})
 }
 
-/// Handles : `progress.report`  The git extension alone fires 6000+ of these
-/// per session. Items are pushed into an `mpsc::unbounded_channel`; a single
-/// long-lived flusher task wakes on the first item, drains everything queued,
-/// sleeps one frame (16 ms), drains again, then emits one merged
-/// `sky://notification/progress-update` per progress handle. Per-handle merge:
-/// latest non-empty `message`, summed `increment`. Zero spawns per call; one
-/// renderer event per handle per frame..
-pub async fn ProgressReport(Host:&dyn VineHost, Parameter:&Value) {
+/// Handles `progress.report`: enqueue one item per call.
+pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let ProgressHandle = Parameter
 		.get("handle")
 		.and_then(Value::as_str)
@@ -127,7 +122,7 @@ pub async fn ProgressReport(Host:&dyn VineHost, Parameter:&Value) {
 
 	let Ch = GetOrInitChannel();
 
-	let _ = Ch.Sender.send(ProgressItem {
+	let _ = Ch.Sender.send(Item::Struct {
 		Emitter:Host.RendererEmitter(),
 		ProgressHandle,
 		Message,

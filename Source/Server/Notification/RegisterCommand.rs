@@ -1,35 +1,47 @@
-//! Extension Host → `registerCommand` notification.
-//! Two side effects per call:
-//! 1. Insert a `Proxied` handler into the embedder's command dispatch registry
-//!    via `VineHost::RegisterCommandInRegistry` (synchronous; allows
-//!    `commands.executeCommand` to route back to Extension Host immediately).
-//! 2. Push the command descriptor into a channel-drain coalescer that emits one
-//!    `sky://command/register` batch per 16 ms frame, avoiding 1000+ individual
-//!    renderer events during extension boot.
+//! # Notification::RegisterCommand: `registerCommand`
 //!
-//! The coalescer holds a captured `Arc<dyn RendererEmitter>` so the drain
-//! task never borrows the full host across await points.
+//! ## What this is
+//!
+//! Extension Host -> `registerCommand`, with two side effects per call: a
+//! `Proxied` handler inserted into the embedder's dispatch registry through
+//! `VineHost::RegisterCommandInRegistry`, and the descriptor pushed into a
+//! channel-drain coalescer that emits one `sky://command/register` batch per
+//! 16 ms frame.
+//!
+//! ## Why it exists
+//!
+//! The synchronous insert is what lets `commands.executeCommand` route back to
+//! the Extension Host immediately; the coalescer is what keeps 1000+ individual
+//! renderer events from firing during extension boot. The coalescer holds a
+//! captured `Arc<dyn RendererEmitter>` so the drain task never borrows the full
+//! host across await points.
+//!
+//! ## What it refuses
+//!
+//! - A nameless command: an empty `commandId` is logged and dropped before
+//!   anything is registered.
+//!
+//! Implementation detail: `GetOrInitChannel` is read by `Fn` alone, so it lives
+//! here rather than at its own address.
 
-use std::sync::{Arc, OnceLock};
+use std::sync::Arc;
 
 use serde_json::{Value, json};
-use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
+use tokio::sync::mpsc::unbounded_channel;
 
 use crate::{
 	Host::{RendererEmitter, VineHost},
 	dev_log,
 };
 
-struct CommandBatchChannel {
-	Sender:UnboundedSender<Value>,
-}
+pub mod Channel;
 
-static CMD_CHANNEL:OnceLock<CommandBatchChannel> = OnceLock::new();
+pub mod State;
 
 fn GetOrInitChannel(
 	Emitter:Arc<dyn RendererEmitter>,
-) -> &'static CommandBatchChannel {
-	CMD_CHANNEL.get_or_init(|| {
+) -> &'static Channel::Struct {
+	State::Const.get_or_init(|| {
 		let (Tx, mut Rx) = unbounded_channel::<Value>();
 
 		tokio::spawn(async move {
@@ -68,20 +80,13 @@ fn GetOrInitChannel(
 			}
 		});
 
-		CommandBatchChannel { Sender:Tx }
+		Channel::Struct { Sender:Tx }
 	})
 }
 
-/// Handles : → `registerCommand` Two side effects per call: 1. Insert a
-/// `Proxied` handler into the embedder's command dispatch registry via
-/// `VineHost::RegisterCommandInRegistry` (synchronous; allows
-/// `commands.executeCommand` to route back to immediately). 2. Push the command
-/// descriptor into a channel-drain coalescer that emits one
-/// `sky://command/register` batch per 16 ms frame, avoiding 1000+ individual
-/// renderer events during extension boot.  The coalescer holds a captured
-/// `Arc<dyn RendererEmitter>` so the drain task never borrows the full host
-/// across await points..
-pub async fn RegisterCommand(Host:&dyn VineHost, Parameter:&Value) {
+/// Handles `registerCommand`: register synchronously, then queue for the batched
+/// Sky emit.
+pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let CommandID =
 		Parameter.get("commandId").and_then(Value::as_str).unwrap_or("");
 

@@ -1,43 +1,46 @@
-//! Extension Host `window.createTextEditorDecorationType` /
-//! `window.disposeTextEditorDecorationType` notifications. Forwards the
-//! payload on `sky://decoration/<suffix>` as a batch; Sky demultiplexes
-//! back to per-decoration `cel:decoration:*` CustomEvents.
+//! # Notification::DecorationTypeLifecycle: decoration type create and dispose
 //!
-//! ~337 create + 317 dispose calls per session. Channel-drain pattern:
-//! a single long-lived flusher wakes on first item, drains, sleeps one
-//! frame (16 ms), drains stragglers, then emits one batched event per
-//! channel name. Zero spawns per call.
-
-use std::sync::{Arc, OnceLock};
+//! ## What this is
+//!
+//! Extension Host `window.createTextEditorDecorationType` /
+//! `window.disposeTextEditorDecorationType`. The payload is forwarded on
+//! `sky://decoration/<suffix>` as a batch; Sky demultiplexes back to
+//! per-decoration `cel:decoration:*` CustomEvents.
+//!
+//! ## Why it exists
+//!
+//! ~337 create plus 317 dispose calls per session. One long-lived flusher wakes on
+//! the first item, drains, sleeps one frame (16 ms), drains the stragglers, then
+//! emits one batched event per channel name - so a session costs one task, not
+//! 650 spawns.
+//!
+//! ## What it refuses
+//!
+//! - One event per call: the batch is grouped by channel name, so a boot burst
+//!   becomes a handful of renderer events.
+//!
+//! Implementation detail: `GetOrInitChannel` is read by `Fn` alone, so it lives
+//! here rather than at its own address.
 
 use serde_json::{Value, json};
-use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
 
 use crate::{
-	Host::{RendererEmitter, VineHost},
+	Host::VineHost,
 	dev_log,
 };
 
-struct DecorationItem {
-	Emitter:Arc<dyn RendererEmitter>,
+pub mod Channel;
 
-	Channel:String,
+pub mod Item;
 
-	Payload:Value,
-}
+pub mod State;
 
-struct DecorationChannel {
-	Sender:UnboundedSender<DecorationItem>,
-}
-
-static DECO_CH:OnceLock<DecorationChannel> = OnceLock::new();
-
-fn GetOrInitChannel() -> &'static DecorationChannel {
-	DECO_CH.get_or_init(|| {
-		let (Tx, mut Rx) = unbounded_channel::<DecorationItem>();
+fn GetOrInitChannel() -> &'static Channel::Struct {
+	State::Const.get_or_init(|| {
+		let (Tx, mut Rx) = tokio::sync::mpsc::unbounded_channel::<Item::Struct>();
 
 		tokio::spawn(async move {
-			let mut Buffer:Vec<DecorationItem> = Vec::with_capacity(64);
+			let mut Buffer:Vec<Item::Struct> = Vec::with_capacity(64);
 
 			loop {
 				match Rx.recv().await {
@@ -84,30 +87,18 @@ fn GetOrInitChannel() -> &'static DecorationChannel {
 			}
 		});
 
-		DecorationChannel { Sender:Tx }
+		Channel::Struct { Sender:Tx }
 	})
 }
 
-/// Handles : `window.createTextEditorDecorationType` /
-/// `window.disposeTextEditorDecorationType` notifications. Forwards the payload
-/// on `sky://decoration/<suffix>` as a batch; Sky demultiplexes back to
-/// per-decoration `cel:decoration:*` CustomEvents.  ~337 create + 317 dispose
-/// calls per session. Channel-drain pattern: a single long-lived flusher wakes
-/// on first item, drains, sleeps one frame (16 ms), drains stragglers, then
-/// emits one batched event per channel name. Zero spawns per call..
-pub async fn DecorationTypeLifecycle(
-	Host:&dyn VineHost,
-
-	MethodName:&str,
-
-	Parameter:&Value,
-) {
+/// Handles the decoration-type notifications: enqueue one item per call.
+pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 	let EventName =
 		format!("sky://decoration/{}", &MethodName["window.".len()..]);
 
 	let Ch = GetOrInitChannel();
 
-	let _ = Ch.Sender.send(DecorationItem {
+	let _ = Ch.Sender.send(Item::Struct {
 		Emitter:Host.RendererEmitter(),
 		Channel:EventName,
 		Payload:Parameter.clone(),
