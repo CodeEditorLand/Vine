@@ -9,7 +9,7 @@ use crate::{
 		Shared::{
 			CONNECTION_METADATA,
 			ConnectionMetadata,
-			FireConnectionNotify,
+			Notify,
 			MAX_RETRY_ATTEMPTS,
 		},
 		TryConnectSingle,
@@ -62,7 +62,7 @@ pub async fn Fn(
 			);
 
 			// Unblock any `WaitForClientConnection` callers immediately.
-			FireConnectionNotify(&SideCarIdentifier);
+			Shared::Notify::Fire::Fn(&SideCarIdentifier);
 
 			return Result;
 		}

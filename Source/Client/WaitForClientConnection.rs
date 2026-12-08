@@ -47,7 +47,7 @@ pub async fn Fn(SideCarIdentifier:&str, BudgetMilliseconds:u64) -> bool {
 		return true;
 	}
 
-	let Notifier = GetConnectionNotify(SideCarIdentifier);
+	let Notifier = Shared::Notify::Get::Fn(SideCarIdentifier);
 
 	let Deadline =
 		tokio::time::Instant::now() + Duration::from_millis(BudgetMilliseconds);

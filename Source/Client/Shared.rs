@@ -17,9 +17,12 @@ use std::{
 use dashmap::DashMap;
 use lazy_static::lazy_static;
 use parking_lot::Mutex;
-use tokio::sync::Notify;
 
 pub mod Broadcast;
+
+pub mod Notify;
+
+pub mod Shutdown;
 
 pub mod Legacy;
 
@@ -98,78 +101,6 @@ lazy_static! {
 /// The `Notify` is created lazily on first `GetConnectionNotify` call and
 /// fired (`notify_waiters`) once in `ConnectToSideCar` after a successful
 /// handshake. Subsequent calls see a pre-fired notifier and wake immediately.
-static CONNECTION_NOTIFIERS:OnceLock<
-	Arc<parking_lot::RwLock<HashMap<String, Arc<Notify>>>>,
-> = OnceLock::new();
-
-/// Retrieves (or lazily creates) the connection-ready notifier for a sidecar.
-///
-/// # Parameters
-///
-/// * `SideCarIdentifier` - identifies the sidecar whose notifier to fetch.
-pub fn GetConnectionNotify(SideCarIdentifier:&str) -> Arc<Notify> {
-	let Map = CONNECTION_NOTIFIERS
-		.get_or_init(|| Arc::new(parking_lot::RwLock::new(HashMap::new())));
-
-	{
-		let Read = Map.read();
-
-		match Read.get(SideCarIdentifier) {
-			Some(Notify) => return Notify.clone(),
-
-			None => {},
-		}
-	}
-
-	let mut Write = Map.write();
-
-	Write
-		.entry(SideCarIdentifier.to_string())
-		.or_insert_with(|| Arc::new(Notify::new()))
-		.clone()
-}
-
-/// Wakes all waiters on the connection-ready notifier for a sidecar.
-///
-/// Called by `ConnectToSideCar` after a successful handshake to unblock
-/// any `WaitForClientConnection` callers.
-///
-/// # Parameters
-///
-/// * `SideCarIdentifier` - identifies the sidecar whose notifier to fire.
-pub fn FireConnectionNotify(SideCarIdentifier:&str) {
-	match CONNECTION_NOTIFIERS.get() {
-		Some(Map) => {
-			match Map.read().get(SideCarIdentifier) {
-				Some(Notifier) => Notifier.notify_waiters(),
-
-				None => {},
-			}
-		},
-
-		None => {},
-	}
-}
-
-/// Process-wide shutdown flag.
-///
-/// Set to `true` once the embedder has issued `$shutdown` (or SIGKILL'd)
-/// the sidecar. After that point all `SendNotification` / `SendRequest`
-/// calls short-circuit.
-pub static SHUTDOWN_FLAG:AtomicBool = AtomicBool::new(false);
-
-/// Stores a value in the process-wide shutdown flag.
-///
-/// # Parameters
-///
-/// * `Value` - `true` to mark the client as shutting down.
-pub fn ShutdownFlagStore(Value:bool) {
-	SHUTDOWN_FLAG.store(Value, Ordering::Relaxed);
-}
-
-/// Loads the current value of the process-wide shutdown flag.
-pub fn ShutdownFlagLoad() -> bool { SHUTDOWN_FLAG.load(Ordering::Relaxed) }
-
 /// Records a sidecar failure and evicts the pooled client after
 /// `MAX_RETRY_ATTEMPTS` consecutive failures.
 ///
