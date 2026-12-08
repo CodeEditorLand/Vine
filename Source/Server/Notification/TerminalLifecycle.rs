@@ -39,8 +39,8 @@ pub async fn TerminalLifecycle(
 		.and_then(|H| H.as_str())
 		.and_then(|S| S.trim_start_matches("terminal:").parse::<u64>().ok());
 
-	if let Some(TerminalID) = HandleNumeric {
-		match MethodName {
+	match HandleNumeric {
+		Some(TerminalID) => match MethodName {
 			"terminal.sendText" => {
 				let Text = Parameter
 					.get("text")
@@ -69,6 +69,7 @@ pub async fn TerminalLifecycle(
 			},
 
 			_ => {},
-		}
+		},
+
+		None => {},
 	}
-}
