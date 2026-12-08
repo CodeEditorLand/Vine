@@ -1,20 +1,30 @@
-//! Extension Host → `register_scm_provider` notification.
+//! # Notification::RegisterScmProvider: `register_scm_provider`
 //!
-//! Three side effects, all best-effort and independent:
-//! 1. `VineHost::RegisterScmInRegistry` records the handle in the embedder's
-//!    `ProviderRegistration` table so future handle-keyed dispatches resolve.
-//! 2. `VineHost::CreateSourceControl` mutates the embedder's SCM marker state
-//!    and emits `SkyEvent::SCMProviderAdded` - the canonical path the SCM view
-//!    uses.
-//! 3. `Host.EmitToRenderer("sky://scm/register", ...)` covers renderer code
-//!    that listens for the legacy simpler event shape.
+//! ## What this is
 //!
-//! Handle disambiguation: Cocoon's `ScmNamespace.ts` allocates a
-//! process-local sequential handle and includes it on the wire. Subsequent
-//! `register_scm_resource_group`, `update_scm_group`, and
-//! `unregister_scm_provider` notifications reference the SAME sequential
-//! handle. Falling back to a DJB hash of `ScmID` is only allowed when
-//! Extension Host omits the field (legacy callers).
+//! Extension Host `register_scm_provider`, with three best-effort and
+//! independent side effects: the handle is recorded in the embedder's
+//! `ProviderRegistration` table, `CreateSourceControl` mutates the SCM marker
+//! state and emits `SkyEvent::SCMProviderAdded`, and a legacy
+//! `sky://scm/register` renderer event covers code listening for the simpler
+//! shape.
+//!
+//! ## Why it exists
+//!
+//! Cocoon's `ScmNamespace.ts` allocates a process-local sequential handle and
+//! puts it on the wire; every later `register_scm_resource_group`,
+//! `update_scm_group` and `unregister_scm_provider` references that same handle.
+//! Preserving it verbatim is what keeps the marker maps keyed consistently.
+//!
+//! ## What it refuses
+//!
+//! - A provider with no id: an empty `scmId` is logged and dropped before any
+//!   side effect runs.
+//! - An invented handle when one was sent: the DJB hash of `ScmID` is only the
+//!   fallback for legacy callers that omit the field.
+//!
+//! Implementation detail: `BuildURLFromComponents` is read by `Fn` alone, so it
+//! lives here rather than at its own address.
 
 use serde_json::{Value, json};
 
@@ -68,7 +78,7 @@ fn BuildURLFromComponents(O:&serde_json::Map<String, Value>) -> Option<String> {
 /// `unregister_scm_provider` notifications reference the SAME sequential
 /// handle. Falling back to a DJB hash of `ScmID` is only allowed when omits the
 /// field (legacy callers)..
-pub async fn RegisterScmProvider(Host:&dyn VineHost, Parameter:&Value) {
+pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	// Wire-shape: camelCase first (current Cocoon), snake_case fallback for
 	// transitional compatibility when Mountain is ahead of Cocoon.
 	let ScmID = Parameter
