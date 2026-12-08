@@ -16,7 +16,11 @@ use serde_json::json;
 
 use crate::{Host::RendererEmitter, dev_log};
 
-pub(crate) fn Fn(Emitter:&Arc<dyn RendererEmitter>, Channel:&str, Payload:&str) {
+pub(crate) fn Fn(
+	Emitter:&Arc<dyn RendererEmitter>,
+	Channel:&str,
+	Payload:&str,
+) {
 	Emitter.Emit(
 		"sky://output/append",
 		json!({

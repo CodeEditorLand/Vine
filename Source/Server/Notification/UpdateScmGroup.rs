@@ -103,7 +103,11 @@ pub async fn UpdateScmGroup(Host:&dyn VineHost, Parameter:&Value) {
 	// Persist snapshot for boot-time replay.
 	match ResolvedScmHandle {
 		Some(Handle) => {
-			Host.UpdateScmGroupMarkers(Handle, &ResolvedGroupID, &ResourceStates);
+			Host.UpdateScmGroupMarkers(
+				Handle,
+				&ResolvedGroupID,
+				&ResourceStates,
+			);
 		},
 
 		None => {},

@@ -139,10 +139,12 @@ pub fn GetConnectionNotify(SideCarIdentifier:&str) -> Arc<Notify> {
 /// * `SideCarIdentifier` - identifies the sidecar whose notifier to fire.
 pub fn FireConnectionNotify(SideCarIdentifier:&str) {
 	match CONNECTION_NOTIFIERS.get() {
-		Some(Map) => match Map.read().get(SideCarIdentifier) {
-			Some(Notifier) => Notifier.notify_waiters(),
+		Some(Map) => {
+			match Map.read().get(SideCarIdentifier) {
+				Some(Notifier) => Notifier.notify_waiters(),
 
-			None => {},
+				None => {},
+			}
 		},
 
 		None => {},

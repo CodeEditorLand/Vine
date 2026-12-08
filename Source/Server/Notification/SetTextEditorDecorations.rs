@@ -9,8 +9,8 @@
 //! ## Why it exists
 //!
 //! The renderer emitter is captured once, as an `Arc<dyn RendererEmitter>` from
-//! `VineHost::RendererEmitter()`, so the drain task never holds a reference to the
-//! full host across await points.
+//! `VineHost::RendererEmitter()`, so the drain task never holds a reference to
+//! the full host across await points.
 //!
 //! ## What it refuses
 //!
@@ -79,7 +79,8 @@ fn GetOrInitChannel(
 	})
 }
 
-/// Handles `window.setTextEditorDecorations`: hand the payload to the drain task.
+/// Handles `window.setTextEditorDecorations`: hand the payload to the drain
+/// task.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let Ch = GetOrInitChannel(Host.RendererEmitter());
 

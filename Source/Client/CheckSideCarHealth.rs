@@ -28,8 +28,8 @@ pub fn Fn(SideCarIdentifier:&str) -> Result<bool, VineError> {
 			Ok(Connection.IsHealthy && !IsStale && !HasManyFailures)
 		},
 
-		None => Err(VineError::ClientNotConnected(
-			SideCarIdentifier.to_string(),
-		)),
+		None => {
+			Err(VineError::ClientNotConnected(SideCarIdentifier.to_string()))
+		},
 	}
 }

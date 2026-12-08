@@ -7,11 +7,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A direct emit: callers hand over a descriptor and return, so extension boot
-//!   never awaits the renderer.
+//! - A direct emit: callers hand over a descriptor and return, so extension
+//!   boot never awaits the renderer.
 
 use tokio::sync::mpsc::UnboundedSender;
-
 use serde_json::Value;
 
 pub struct Struct {

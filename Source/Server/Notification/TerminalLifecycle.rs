@@ -40,35 +40,37 @@ pub async fn TerminalLifecycle(
 		.and_then(|S| S.trim_start_matches("terminal:").parse::<u64>().ok());
 
 	match HandleNumeric {
-		Some(TerminalID) => match MethodName {
-			"terminal.sendText" => {
-				let Text = Parameter
-					.get("text")
-					.and_then(|T| T.as_str())
-					.unwrap_or("")
-					.to_string();
+		Some(TerminalID) => {
+			match MethodName {
+				"terminal.sendText" => {
+					let Text = Parameter
+						.get("text")
+						.and_then(|T| T.as_str())
+						.unwrap_or("")
+						.to_string();
 
-				dev_log!(
-					"grpc",
-					"[TerminalLifecycle] sendText id={} len={}",
-					TerminalID,
-					Text.len()
-				);
+					dev_log!(
+						"grpc",
+						"[TerminalLifecycle] sendText id={} len={}",
+						TerminalID,
+						Text.len()
+					);
 
-				Host.SpawnSendTextToTerminal(TerminalID, Text);
-			},
+					Host.SpawnSendTextToTerminal(TerminalID, Text);
+				},
 
-			"terminal.dispose" => {
-				dev_log!(
-					"grpc",
-					"[TerminalLifecycle] dispose id={}",
-					TerminalID
-				);
+				"terminal.dispose" => {
+					dev_log!(
+						"grpc",
+						"[TerminalLifecycle] dispose id={}",
+						TerminalID
+					);
 
-				Host.SpawnDisposeTerminal(TerminalID);
-			},
+					Host.SpawnDisposeTerminal(TerminalID);
+				},
 
-			_ => {},
+				_ => {},
+			}
 		},
 
 		None => {},

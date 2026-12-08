@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! The one initialised channel for output coalescing, so the flusher exists once
-//! per process.
+//! The one initialised channel for output coalescing, so the flusher exists
+//! once per process.
 //!
 //! ## What it refuses
 //!

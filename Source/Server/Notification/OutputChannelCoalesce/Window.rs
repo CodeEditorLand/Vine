@@ -6,8 +6,9 @@
 //!
 //! ## Why it exists
 //!
-//! Tuned against the FSEvents / Git-extension 16 ms tick: one frame is enough for
-//! a `git status` burst to accumulate without a human-perceptible scroll lag.
+//! Tuned against the FSEvents / Git-extension 16 ms tick: one frame is enough
+//! for a `git status` burst to accumulate without a human-perceptible scroll
+//! lag.
 //!
 //! ## What it refuses
 //!

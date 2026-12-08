@@ -2,32 +2,32 @@
 //!
 //! ## What this is
 //!
-//! Extension Host `progress.report`. Items are pushed into an unbounded channel;
-//! one long-lived flusher wakes on the first item, drains, sleeps one frame
-//! (16 ms), drains again, then emits one merged
+//! Extension Host `progress.report`. Items are pushed into an unbounded
+//! channel; one long-lived flusher wakes on the first item, drains, sleeps one
+//! frame (16 ms), drains again, then emits one merged
 //! `sky://notification/progress-update` per progress handle.
 //!
 //! ## Why it exists
 //!
-//! The git extension alone fires 6000+ of these per session. The per-handle merge
-//! - latest non-empty `message`, summed `increment` - is what makes one renderer
+//! The git extension alone fires 6000+ of these per session. The per-handle
+//! merge
+//! - latest non-empty `message`, summed `increment` - is what makes one
+//!   renderer
 //! event per handle per frame possible, at zero spawns per call.
 //!
 //! ## What it refuses
 //!
 //! - One event per call: a burst collapses into a single merged update per
 //!   handle.
-//! - A stale message: an empty `message` never overwrites the last non-empty one.
+//! - A stale message: an empty `message` never overwrites the last non-empty
+//!   one.
 //!
 //! Implementation detail: `GetOrInitChannel` is read by `Fn` alone, so it lives
 //! here rather than at its own address.
 
 use serde_json::{Value, json};
 
-use crate::{
-	Host::VineHost,
-	dev_log,
-};
+use crate::{Host::VineHost, dev_log};
 
 pub mod Channel;
 
@@ -37,7 +37,8 @@ pub mod State;
 
 fn GetOrInitChannel() -> &'static Channel::Struct {
 	State::Const.get_or_init(|| {
-		let (Tx, mut Rx) = tokio::sync::mpsc::unbounded_channel::<Item::Struct>();
+		let (Tx, mut Rx) =
+			tokio::sync::mpsc::unbounded_channel::<Item::Struct>();
 
 		tokio::spawn(async move {
 			let mut Buffer:Vec<Item::Struct> = Vec::with_capacity(64);
@@ -60,7 +61,11 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 
 				let mut ByHandle:std::collections::HashMap<
 					String,
-					(std::sync::Arc<dyn crate::Host::RendererEmitter>, String, f64),
+					(
+						std::sync::Arc<dyn crate::Host::RendererEmitter>,
+						String,
+						f64,
+					),
 				> = std::collections::HashMap::new();
 
 				for Item in Buffer.drain(..) {

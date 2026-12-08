@@ -9,10 +9,10 @@
 //!
 //! ## Why it exists
 //!
-//! ~337 create plus 317 dispose calls per session. One long-lived flusher wakes on
-//! the first item, drains, sleeps one frame (16 ms), drains the stragglers, then
-//! emits one batched event per channel name - so a session costs one task, not
-//! 650 spawns.
+//! ~337 create plus 317 dispose calls per session. One long-lived flusher wakes
+//! on the first item, drains, sleeps one frame (16 ms), drains the stragglers,
+//! then emits one batched event per channel name - so a session costs one task,
+//! not 650 spawns.
 //!
 //! ## What it refuses
 //!
@@ -24,10 +24,7 @@
 
 use serde_json::{Value, json};
 
-use crate::{
-	Host::VineHost,
-	dev_log,
-};
+use crate::{Host::VineHost, dev_log};
 
 pub mod Channel;
 
@@ -37,7 +34,8 @@ pub mod State;
 
 fn GetOrInitChannel() -> &'static Channel::Struct {
 	State::Const.get_or_init(|| {
-		let (Tx, mut Rx) = tokio::sync::mpsc::unbounded_channel::<Item::Struct>();
+		let (Tx, mut Rx) =
+			tokio::sync::mpsc::unbounded_channel::<Item::Struct>();
 
 		tokio::spawn(async move {
 			let mut Buffer:Vec<Item::Struct> = Vec::with_capacity(64);

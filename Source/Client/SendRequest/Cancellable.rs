@@ -7,17 +7,17 @@
 //!
 //! ## Why it exists
 //!
-//! The language-feature path can be abandoned by the editor (a hover superseded by
-//! a keystroke), and a request that cannot be abandoned holds a worker until the
-//! timeout.
+//! The language-feature path can be abandoned by the editor (a hover superseded
+//! by a keystroke), and a request that cannot be abandoned holds a worker until
+//! the timeout.
 //!
 //! ## What it refuses
 //!
 //! - A silent cancellation: a cancelled call returns an error naming the
 //!   cancellation rather than a timeout.
 //!
-//! Implementation detail: `WaitForCancel` is read by `Fn` alone, so it lives here
-//! rather than at its own address.
+//! Implementation detail: `WaitForCancel` is read by `Fn` alone, so it lives
+//! here rather than at its own address.
 
 use std::{sync::OnceLock, time::Duration};
 
@@ -80,46 +80,50 @@ pub async fn Fn(
 	{
 		if std::env::var("LAND_VINE_STREAMING").as_deref() == Ok("1") {
 			match crate::Multiplexer::Multiplexer::Lookup(SideCarIdentifier) {
-				Some(Mux) => match Mux.IsClosed() {
-					false => {
-					match Mux
-						.Request(
-							Method.clone(),
-							Parameters.clone(),
-							TimeoutDuration,
-						)
-						.await
-					{
-						Ok(Result_) => {
-							UpdateSideCarActivity(SideCarIdentifier);
+				Some(Mux) => {
+					match Mux.IsClosed() {
+						false => {
+							match Mux
+								.Request(
+									Method.clone(),
+									Parameters.clone(),
+									TimeoutDuration,
+								)
+								.await
+							{
+								Ok(Result_) => {
+									UpdateSideCarActivity(SideCarIdentifier);
 
-							return Ok(Result_);
+									return Ok(Result_);
+								},
+
+								Err(VineError::RequestTimeout { .. }) => {
+									return Err(VineError::RequestTimeout {
+										SideCarIdentifier:SideCarIdentifier
+											.to_string(),
+										MethodName:Method,
+										TimeoutMilliseconds:TimeoutDuration
+											.as_millis()
+											as u64,
+									});
+								},
+
+								Err(Error) => {
+									dev_log!(
+										"grpc",
+										"warn: [VineClient::SendRequest] \
+										 streaming send failed for '{}::{}' \
+										 ({}); falling back to unary",
+										SideCarIdentifier,
+										Method,
+										Error
+									);
+								},
+							}
 						},
 
-						Err(VineError::RequestTimeout { .. }) => {
-							return Err(VineError::RequestTimeout {
-								SideCarIdentifier:SideCarIdentifier.to_string(),
-								MethodName:Method,
-								TimeoutMilliseconds:TimeoutDuration.as_millis()
-									as u64,
-							});
-						},
-
-						Err(Error) => {
-							dev_log!(
-								"grpc",
-								"warn: [VineClient::SendRequest] streaming \
-								 send failed for '{}::{}' ({}); falling back \
-								 to unary",
-								SideCarIdentifier,
-								Method,
-								Error
-							);
-						},
+						true => {},
 					}
-					},
-
-					true => {},
 				},
 
 				None => {},
@@ -269,9 +273,8 @@ pub async fn Fn(
 					Err(Status) => {
 						dev_log!(
 							"grpc",
-							"warn: [VineClient::SendRequest] \
-							 CancelOperation after timeout for request \
-							 {} failed: {}",
+							"warn: [VineClient::SendRequest] CancelOperation \
+							 after timeout for request {} failed: {}",
 							RequestIdentifier,
 							Status
 						);

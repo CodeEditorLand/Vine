@@ -8,9 +8,9 @@
 //!
 //! ## Why it exists
 //!
-//! The variable is read on every call rather than cached, so a test that flips it
-//! per case still sees the change - a `OnceLock`-backed parse would pin the value
-//! at boot.
+//! The variable is read on every call rather than cached, so a test that flips
+//! it per case still sees the change - a `OnceLock`-backed parse would pin the
+//! value at boot.
 //!
 //! ## What it refuses
 //!

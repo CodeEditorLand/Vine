@@ -6,8 +6,8 @@
 //!
 //! ## Why it exists
 //!
-//! Caps memory for any channel emitting unbounded text - a build extension piping
-//! `cargo build` stdout - before the timer would fire.
+//! Caps memory for any channel emitting unbounded text - a build extension
+//! piping `cargo build` stdout - before the timer would fire.
 //!
 //! ## What it refuses
 //!

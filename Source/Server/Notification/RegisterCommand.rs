@@ -84,8 +84,8 @@ fn GetOrInitChannel(
 	})
 }
 
-/// Handles `registerCommand`: register synchronously, then queue for the batched
-/// Sky emit.
+/// Handles `registerCommand`: register synchronously, then queue for the
+/// batched Sky emit.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let CommandID =
 		Parameter.get("commandId").and_then(Value::as_str).unwrap_or("");

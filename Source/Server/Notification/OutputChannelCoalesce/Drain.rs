@@ -2,8 +2,9 @@
 //!
 //! ## What this is
 //!
-//! Wakes on the first append, buffers it, drains everything already queued, waits
-//! one window, drains the stragglers, then flushes every non-empty channel.
+//! Wakes on the first append, buffers it, drains everything already queued,
+//! waits one window, drains the stragglers, then flushes every non-empty
+//! channel.
 //!
 //! ## What it refuses
 //!
@@ -20,7 +21,6 @@ use std::{
 use tokio::sync::mpsc::unbounded_channel;
 
 use crate::Host::RendererEmitter;
-
 use super::{Channel, Flush, Item, Limit, State, Window};
 
 pub(crate) fn Fn() -> &'static Channel::Struct {
@@ -69,7 +69,8 @@ pub(crate) fn Fn() -> &'static Channel::Struct {
 				for (_, Pending) in Drain.drain(..) {
 					match Buffers.lock() {
 						Ok(mut Guard) => {
-							let Slot = Guard.entry(Pending.Channel).or_default();
+							let Slot =
+								Guard.entry(Pending.Channel).or_default();
 
 							Slot.push_str(&Pending.Value);
 						},
@@ -90,7 +91,8 @@ pub(crate) fn Fn() -> &'static Channel::Struct {
 				for (_, Pending) in LateDrain.drain(..) {
 					match Buffers.lock() {
 						Ok(mut Guard) => {
-							let Slot = Guard.entry(Pending.Channel).or_default();
+							let Slot =
+								Guard.entry(Pending.Channel).or_default();
 
 							Slot.push_str(&Pending.Value);
 						},

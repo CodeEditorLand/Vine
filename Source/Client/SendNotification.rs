@@ -47,39 +47,44 @@ pub async fn Fn(
 	{
 		if std::env::var("LAND_VINE_STREAMING").as_deref() == Ok("1") {
 			match crate::Multiplexer::Multiplexer::Lookup(&SideCarIdentifier) {
-				Some(Mux) => match Mux.IsClosed() {
-					false => {
-					let MethodForPublish = Method.clone();
+				Some(Mux) => {
+					match Mux.IsClosed() {
+						false => {
+							let MethodForPublish = Method.clone();
 
-					let ParametersForPublish = Parameters.clone();
+							let ParametersForPublish = Parameters.clone();
 
-					match Mux.Notify(Method.clone(), Parameters.clone()).await {
-						Ok(()) => {
-							UpdateSideCarActivity(&SideCarIdentifier);
+							match Mux
+								.Notify(Method.clone(), Parameters.clone())
+								.await
+							{
+								Ok(()) => {
+									UpdateSideCarActivity(&SideCarIdentifier);
 
-							PublishNotification::Fn(
-								&SideCarIdentifier,
-								&MethodForPublish,
-								&ParametersForPublish,
-							);
+									PublishNotification::Fn(
+										&SideCarIdentifier,
+										&MethodForPublish,
+										&ParametersForPublish,
+									);
 
-							return Ok(());
+									return Ok(());
+								},
+
+								Err(Error) => {
+									dev_log!(
+										"grpc",
+										"warn: [VineClient::SendNotification] \
+										 streaming send failed for '{}' ({}); \
+										 falling back to unary",
+										SideCarIdentifier,
+										Error
+									);
+								},
+							}
 						},
 
-						Err(Error) => {
-							dev_log!(
-								"grpc",
-								"warn: [VineClient::SendNotification] \
-								 streaming send failed for '{}' ({}); falling \
-								 back to unary",
-								SideCarIdentifier,
-								Error
-							);
-						},
+						true => {},
 					}
-					},
-
-					true => {},
 				},
 
 				None => {},
@@ -97,45 +102,45 @@ pub async fn Fn(
 
 	match Client {
 		Some(ref mut Client) => {
-		let MethodForPublish = Method.clone();
+			let MethodForPublish = Method.clone();
 
-		let Request =
-			GenericNotification { method:Method, parameter:ParameterBytes };
+			let Request =
+				GenericNotification { method:Method, parameter:ParameterBytes };
 
-		match Client.send_mountain_notification(Request).await {
-			Ok(_) => {
-				UpdateSideCarActivity(&SideCarIdentifier);
+			match Client.send_mountain_notification(Request).await {
+				Ok(_) => {
+					UpdateSideCarActivity(&SideCarIdentifier);
 
-				dev_log!(
-					"grpc",
-					"[VineClient] Notification sent successfully to sidecar \
-					 '{}'",
-					SideCarIdentifier
-				);
+					dev_log!(
+						"grpc",
+						"[VineClient] Notification sent successfully to \
+						 sidecar '{}'",
+						SideCarIdentifier
+					);
 
-				PublishNotification::Fn(
-					&SideCarIdentifier,
-					&MethodForPublish,
-					&Parameters,
-				);
+					PublishNotification::Fn(
+						&SideCarIdentifier,
+						&MethodForPublish,
+						&Parameters,
+					);
 
-				Ok(())
-			},
+					Ok(())
+				},
 
-			Err(Status) => {
-				RecordSideCarFailure(&SideCarIdentifier);
+				Err(Status) => {
+					RecordSideCarFailure(&SideCarIdentifier);
 
-				dev_log!(
-					"grpc",
-					"error: [VineClient] Failed to send notification to \
-					 sidecar '{}': {}",
-					SideCarIdentifier,
-					Status
-				);
+					dev_log!(
+						"grpc",
+						"error: [VineClient] Failed to send notification to \
+						 sidecar '{}': {}",
+						SideCarIdentifier,
+						Status
+					);
 
-				Err(VineError::from(Status))
-			},
-		}
+					Err(VineError::from(Status))
+				},
+			}
 		},
 
 		None => Err(VineError::ClientNotConnected(SideCarIdentifier)),

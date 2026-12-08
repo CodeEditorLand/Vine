@@ -13,8 +13,9 @@
 //!
 //! Cocoon's `ScmNamespace.ts` allocates a process-local sequential handle and
 //! puts it on the wire; every later `register_scm_resource_group`,
-//! `update_scm_group` and `unregister_scm_provider` references that same handle.
-//! Preserving it verbatim is what keeps the marker maps keyed consistently.
+//! `update_scm_group` and `unregister_scm_provider` references that same
+//! handle. Preserving it verbatim is what keeps the marker maps keyed
+//! consistently.
 //!
 //! ## What it refuses
 //!

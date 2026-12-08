@@ -6,8 +6,8 @@
 //!
 //! ## Why it exists
 //!
-//! Vine's notification fan-out stamps every frame; a `SystemTime::now()` syscall
-//! per frame is the one cost this avoids.
+//! Vine's notification fan-out stamps every frame; a `SystemTime::now()`
+//! syscall per frame is the one cost this avoids.
 //!
 //! ## What it refuses
 //!

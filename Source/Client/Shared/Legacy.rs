@@ -6,9 +6,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A claim that it bounds the live path: `Client::TryConnectSingle::Fn` sets its
-//!   own 30 s overall and 5 s connect timeouts, gated by `LAND_TONIC_TUNED`, so
-//!   changing this constant does not change connect timing.
+//! - A claim that it bounds the live path: `Client::TryConnectSingle::Fn` sets
+//!   its own 30 s overall and 5 s connect timeouts, gated by
+//!   `LAND_TONIC_TUNED`, so changing this constant does not change connect
+//!   timing.
 
 use std::time::Duration;
 

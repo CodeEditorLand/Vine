@@ -49,67 +49,77 @@ pub async fn WebviewLifecycle(
 	let CanonicalPayload:Value = match Parameter.is_object() {
 		true => Parameter.clone(),
 
-		false => match Parameter.get(0) {
-			Some(First) => match First.is_object() {
-				true => First.clone(),
+		false => {
+			match Parameter.get(0) {
+				Some(First) => {
+					match First.is_object() {
+						true => First.clone(),
 
-				false => {
-					let mut Object = Map::new();
+						false => {
+							let mut Object = Map::new();
 
-					Object.insert(
-						"method".to_string(),
-						Value::String(MethodName.to_string()),
-					);
+							Object.insert(
+								"method".to_string(),
+								Value::String(MethodName.to_string()),
+							);
 
-					Object.insert("handle".to_string(), First.clone());
+							Object.insert("handle".to_string(), First.clone());
 
-					Object.insert("args".to_string(), Parameter.clone());
+							Object
+								.insert("args".to_string(), Parameter.clone());
 
-					match Parameter.get(1) {
-						Some(Second) => {
-							let Alias = match MethodName {
-								"webview.setHtml" => "html",
+							match Parameter.get(1) {
+								Some(Second) => {
+									let Alias = match MethodName {
+										"webview.setHtml" => "html",
 
-								"webview.postMessage" => "message",
+										"webview.postMessage" => "message",
 
-								"webview.registerView"
-								| "webview.unregisterView" => "viewId",
+										"webview.registerView"
+										| "webview.unregisterView" => "viewId",
 
-								"webview.registerCustomEditor"
-								| "webview.unregisterCustomEditor"
-								| "webview.create" => "viewType",
+										"webview.registerCustomEditor"
+										| "webview.unregisterCustomEditor"
+										| "webview.create" => "viewType",
 
-								_ => "value",
-							};
+										_ => "value",
+									};
 
-							Object.insert(Alias.to_string(), Second.clone());
+									Object.insert(
+										Alias.to_string(),
+										Second.clone(),
+									);
 
-							match MethodName == "webview.create" {
-								true => {
-									match Parameter.get(2) {
-										Some(Third) => {
-											Object.insert(
-												"title".to_string(),
-												Third.clone(),
-											);
+									match MethodName == "webview.create" {
+										true => {
+											match Parameter.get(2) {
+												Some(Third) => {
+													Object.insert(
+														"title".to_string(),
+														Third.clone(),
+													);
+												},
+
+												None => {},
+											}
 										},
 
-										None => {},
+										false => {},
 									}
 								},
 
-								false => {},
+								None => {},
 							}
+
+							Value::Object(Object)
 						},
-
-						None => {},
 					}
-
-					Value::Object(Object)
 				},
-			},
 
-			None => json!({ "method": MethodName, "handle": Parameter.clone() }),
+				None => {
+					json!({ "method": MethodName, "handle": Parameter.clone() })
+				},
+			}
 		},
 	};
 

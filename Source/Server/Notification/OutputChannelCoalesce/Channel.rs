@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! The sending half of the coalescing queue; each entry carries the emitter that
-//! will flush it.
+//! The sending half of the coalescing queue; each entry carries the emitter
+//! that will flush it.
 //!
 //! ## What it refuses
 //!
@@ -14,7 +14,6 @@ use std::sync::Arc;
 use tokio::sync::mpsc::UnboundedSender;
 
 use crate::Host::RendererEmitter;
-
 use super::Item;
 
 pub(crate) struct Struct {
