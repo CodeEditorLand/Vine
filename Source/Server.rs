@@ -29,6 +29,8 @@
 //! let Router  = tonic::transport::Server::builder().add_service(Wrapped);
 //! SpawnBindTask::Fn("MountainService".to_string(), Address, Router);
 //! ```
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 pub mod Constants;
 
