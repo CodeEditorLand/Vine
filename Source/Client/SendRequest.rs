@@ -19,6 +19,10 @@
 //! a never-cancelled signal. A unary timeout also fires a best-effort
 //! `CancelOperation` so the side-car aborts work Mountain has stopped
 //! waiting for.
+//! Implementation detail: `NeverCancelled` is read by `Fn` alone - it hands back
+//! a receiver whose sender is never dropped, so the plain call cannot be
+//! cancelled - and so it lives here rather than at its own address.
+
 
 use std::{sync::OnceLock, time::Duration};
 
