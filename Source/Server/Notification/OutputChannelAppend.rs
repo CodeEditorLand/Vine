@@ -31,7 +31,7 @@ pub async fn OutputChannelAppend(Host:&dyn VineHost, Parameter:&Value) {
 
 	let CoalesceEnqueued = match TextValue {
 		Some(Text) => {
-			OutputChannelCoalesce::TryEnqueue(
+			OutputChannelCoalesce::Fn(
 				Host.RendererEmitter(),
 				ChannelName.to_string(),
 				Text.to_string(),
