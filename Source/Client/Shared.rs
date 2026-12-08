@@ -91,8 +91,8 @@ lazy_static! {
 /// `crate::Client::Shared::Attempts::Const` consecutive failures.
 ///
 /// Increments the failure counter and marks the connection unhealthy.
-/// Once the counter passes `crate::Client::Shared::Attempts::Const` the pooled client is
-/// evicted from `SIDECAR_CLIENTS` so the next caller gets
+/// Once the counter passes `crate::Client::Shared::Attempts::Const` the pooled
+/// client is evicted from `SIDECAR_CLIENTS` so the next caller gets
 /// `ClientNotConnected` and triggers a fresh reconnect instead of
 /// hammering a dead channel.
 ///
@@ -122,7 +122,6 @@ pub fn RecordSideCarFailure(SideCarIdentifier:&str) {
 			"warn: [VineClient] evicting pooled client for sidecar '{}' after \
 			 {} consecutive failures",
 			SideCarIdentifier,
-
 			crate::Client::Shared::Attempts::Const,
 		);
 	}
@@ -172,9 +171,9 @@ pub fn ReportNotificationLag(SubscriberIdentity:&str, SkippedFrames:u64) {
 
 /// Validates that a byte payload does not exceed the maximum message size.
 ///
-/// Rejects messages above `crate::Client::Shared::Message::Const` to bound the worst-case
-/// gRPC frame. Mirrors tonic's own check so callers don't pay the codec
-/// round-trip for an oversize payload.
+/// Rejects messages above `crate::Client::Shared::Message::Const` to bound the
+/// worst-case gRPC frame. Mirrors tonic's own check so callers don't pay the
+/// codec round-trip for an oversize payload.
 ///
 /// # Parameters
 ///

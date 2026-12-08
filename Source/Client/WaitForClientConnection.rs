@@ -25,11 +25,7 @@
 
 use std::time::Duration;
 
-use crate::Client::{
-	IsClientConnected,
-	IsShuttingDown,
-	Shared,
-};
+use crate::Client::{IsClientConnected, IsShuttingDown, Shared};
 
 /// Upper bound on a single `notified()` slice before re-checking the
 /// connected flag. Wakeups via `FireConnectionNotify` still land

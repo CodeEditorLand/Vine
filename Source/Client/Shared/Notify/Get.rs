@@ -9,10 +9,7 @@
 //! - A second notifier for one sidecar: the read path returns the existing one
 //!   and the write path inserts only when absent.
 
-use std::{
-	collections::HashMap,
-	sync::Arc,
-};
+use std::{collections::HashMap, sync::Arc};
 
 use parking_lot::RwLock;
 use tokio::sync::Notify;
@@ -20,8 +17,7 @@ use tokio::sync::Notify;
 use super::Const;
 
 pub fn Fn(SideCarIdentifier:&str) -> Arc<Notify> {
-	let Map = Const
-		.get_or_init(|| Arc::new(RwLock::new(HashMap::new())));
+	let Map = Const.get_or_init(|| Arc::new(RwLock::new(HashMap::new())));
 
 	{
 		let Read = Map.read();

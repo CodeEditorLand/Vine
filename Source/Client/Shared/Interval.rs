@@ -7,7 +7,7 @@
 //!
 //! ## What it refuses
 //!
-//! - A stale connection reported healthy: past this window `Client::CheckSideCarHealth::Fn`
-//!   reports not-connected.
+//! - A stale connection reported healthy: past this window
+//!   `Client::CheckSideCarHealth::Fn` reports not-connected.
 
 pub const Const:u64 = 30000;

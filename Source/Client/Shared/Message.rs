@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! The largest payload `ValidateMessageSize` accepts: 4 MB, matching tonic's own
-//! default.
+//! The largest payload `ValidateMessageSize` accepts: 4 MB, matching tonic's
+//! own default.
 //!
 //! ## What it refuses
 //!

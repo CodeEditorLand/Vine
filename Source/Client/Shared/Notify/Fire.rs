@@ -14,10 +14,12 @@ use super::Const;
 
 pub fn Fn(SideCarIdentifier:&str) {
 	match Const.get() {
-		Some(Map) => match Map.read().get(SideCarIdentifier) {
-			Some(Notifier) => Notifier.notify_waiters(),
+		Some(Map) => {
+			match Map.read().get(SideCarIdentifier) {
+				Some(Notifier) => Notifier.notify_waiters(),
 
-			None => {},
+				None => {},
+			}
 		},
 
 		None => {},

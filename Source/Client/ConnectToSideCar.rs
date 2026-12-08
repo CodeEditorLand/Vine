@@ -6,11 +6,7 @@ use std::time::{Duration, Instant};
 
 use crate::{
 	Client::{
-		Shared::{
-			CONNECTION_METADATA,
-			ConnectionMetadata,
-			Notify,
-		},
+		Shared::{CONNECTION_METADATA, ConnectionMetadata, Notify},
 		TryConnectSingle,
 	},
 	Error::VineError,
