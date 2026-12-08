@@ -46,10 +46,9 @@ pub async fn Fn(
 	#[cfg(feature = "multiplexer")]
 	{
 		if std::env::var("LAND_VINE_STREAMING").as_deref() == Ok("1") {
-			if let Some(Mux) =
-				crate::Multiplexer::Multiplexer::Lookup(&SideCarIdentifier)
-			{
-				if !Mux.IsClosed() {
+			match crate::Multiplexer::Multiplexer::Lookup(&SideCarIdentifier) {
+				Some(Mux) => match Mux.IsClosed() {
+					false => {
 					let MethodForPublish = Method.clone();
 
 					let ParametersForPublish = Parameters.clone();
@@ -78,7 +77,12 @@ pub async fn Fn(
 							);
 						},
 					}
-				}
+					},
+
+					true => {},
+				},
+
+				None => {},
 			}
 		}
 	}
@@ -91,7 +95,8 @@ pub async fn Fn(
 		.get(&SideCarIdentifier)
 		.map(|Entry| Entry.value().clone());
 
-	if let Some(ref mut Client) = Client {
+	match Client {
+		Some(ref mut Client) => {
 		let MethodForPublish = Method.clone();
 
 		let Request =
@@ -131,7 +136,8 @@ pub async fn Fn(
 				Err(VineError::from(Status))
 			},
 		}
-	} else {
-		Err(VineError::ClientNotConnected(SideCarIdentifier))
+		},
+
+		None => Err(VineError::ClientNotConnected(SideCarIdentifier)),
 	}
 }

@@ -25,42 +25,9 @@
 //! Release builds short-circuit at the `cfg!(debug_assertions)` gate so the
 //! environment read never executes.
 
-/// Monotonic process-relative nanosecond timestamp.
-///
-/// Used by Vine notification fan-out to stamp every frame without paying for
-/// a `SystemTime::now()` syscall per call.
-pub fn NowNano() -> u64 {
-	use std::time::Instant;
+pub mod Enabled;
 
-	static START:once_cell::sync::Lazy<Instant> =
-		once_cell::sync::Lazy::new(Instant::now);
-
-	START.elapsed().as_nanos() as u64
-}
-
-/// Returns `true` when dev-log emission is enabled for `Tag`.
-///
-/// Reads `LAND_DEV_LOG` on every call. Cheap in practice (single
-/// `std::env::var` lookup) and avoids the cache-invalidation problem that a
-/// `OnceLock`-backed parse would create when the environment changes after
-/// boot (e.g. tests that flip the variable per-case).
-pub fn IsEnabled(Tag:&str) -> bool {
-	let Filter = match std::env::var("LAND_DEV_LOG") {
-		Ok(Value) => Value,
-
-		Err(_) => return false,
-	};
-
-	if Filter.is_empty() {
-		return false;
-	}
-
-	if Filter == "all" || Filter == "1" || Filter == "true" {
-		return true;
-	}
-
-	Filter.split(',').any(|Entry| Entry.trim().eq_ignore_ascii_case(Tag))
-}
+pub mod Now;
 
 /// Tag-gated dev log. Compiled out in release builds via
 /// `cfg!(debug_assertions)` short-circuit.
@@ -72,7 +39,7 @@ pub fn IsEnabled(Tag:&str) -> bool {
 macro_rules! dev_log {
 
 	($Tag:expr, $($Argument:tt)*) => {{
-		if cfg!(debug_assertions) && $crate::DevLog::IsEnabled($Tag) {
+		if cfg!(debug_assertions) && $crate::DevLog::Enabled::Fn($Tag) {
 			let Message = format!($($Argument)*);
 
 			::log::debug!(target: $Tag, "{}", Message);

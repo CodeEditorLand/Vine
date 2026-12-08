@@ -21,7 +21,7 @@ pub fn Fn(SideCarIdentifier:&str, Method:&str, Parameters:&Value) {
 
 		Parameters:Parameters.clone(),
 
-		TimestampNanos:DevLog::NowNano(),
+		TimestampNanos:DevLog::Now::Fn(),
 	};
 
 	let _ = Shared::NOTIFICATION_BROADCAST.send(Frame);

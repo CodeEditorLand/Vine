@@ -73,3 +73,4 @@ pub async fn TerminalLifecycle(
 
 		None => {},
 	}
+}

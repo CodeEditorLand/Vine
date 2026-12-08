@@ -1,14 +1,27 @@
-//! Await Cocoon's gRPC connection without polling. `GetConnectionNotify`
-//! returns a shared `tokio::sync::Notify` that `ConnectToSideCar` fires
-//! once the handshake succeeds; `WaitForClientConnection` awaits it in
-//! short slices and re-checks `IsClientConnected` between them. The
-//! re-check closes the lost-wakeup window: `notify_waiters` only wakes
-//! waiters already registered, so a waiter that subscribes after the
-//! handshake fired would otherwise block for the whole budget even
-//! though the client is in the pool.
+//! # Client::WaitForClientConnection: await the handshake without polling
 //!
-//! `BudgetMilliseconds` remains the hard cap so call sites keep their
-//! existing behaviour for the pathological "Cocoon never starts" case.
+//! ## What this is
+//!
+//! Waits for Cocoon's gRPC connection by awaiting the shared notifier
+//! `Shared::GetConnectionNotify` returns, in short slices, re-checking
+//! `IsClientConnected` between them.
+//!
+//! ## Why it exists
+//!
+//! `notify_waiters` only wakes waiters already registered, so a waiter that
+//! subscribes after the handshake fired would block for the whole budget even
+//! though the client is already in the pool. The re-check between slices closes
+//! that lost-wakeup window, and `BudgetMilliseconds` stays the hard cap for the
+//! pathological "Cocoon never starts" case.
+//!
+//! ## What it refuses
+//!
+//! - A poll loop: every wait is a `notified()` slice, so an idle wait costs
+//!   nothing.
+//! - A wait past shutdown: the flag is checked before the first await and after
+//!   every wake.
+//!
+//! Implementation detail: `Const` is the slice bound, read by `Fn` alone.
 
 use std::time::Duration;
 
@@ -21,7 +34,7 @@ use crate::Client::{
 /// Upper bound on a single `notified()` slice before re-checking the
 /// connected flag. Wakeups via `FireConnectionNotify` still land
 /// immediately; the slice only bounds the lost-wakeup worst case.
-const RECHECK_INTERVAL_MS:u64 = 100;
+const Const:u64 = 100;
 
 /// Await Cocoon's gRPC connection without polling. `GetConnectionNotify`
 /// returns a shared `tokio::sync::Notify` that `Conne
@@ -57,7 +70,7 @@ pub async fn Fn(SideCarIdentifier:&str, BudgetMilliseconds:u64) -> bool {
 			return IsClientConnected::Fn(SideCarIdentifier);
 		}
 
-		let Slice = Remaining.min(Duration::from_millis(RECHECK_INTERVAL_MS));
+		let Slice = Remaining.min(Duration::from_millis(Const));
 
 		let _ = tokio::time::timeout(Slice, Notifier.notified()).await;
 	}

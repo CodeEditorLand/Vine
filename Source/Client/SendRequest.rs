@@ -101,10 +101,9 @@ pub async fn FnCancellable(
 	#[cfg(feature = "multiplexer")]
 	{
 		if std::env::var("LAND_VINE_STREAMING").as_deref() == Ok("1") {
-			if let Some(Mux) =
-				crate::Multiplexer::Multiplexer::Lookup(SideCarIdentifier)
-			{
-				if !Mux.IsClosed() {
+			match crate::Multiplexer::Multiplexer::Lookup(SideCarIdentifier) {
+				Some(Mux) => match Mux.IsClosed() {
+					false => {
 					match Mux
 						.Request(
 							Method.clone(),
@@ -140,7 +139,12 @@ pub async fn FnCancellable(
 							);
 						},
 					}
-				}
+					},
+
+					true => {},
+				},
+
+				None => {},
 			}
 		}
 	}
@@ -254,11 +258,15 @@ pub async fn FnCancellable(
 				))
 			})?;
 
-			if let Some(ErrorData) = InnerResponse.error {
-				return Err(VineError::RPCError(format!(
-					"RPC error from sidecar: code={}, message={}",
-					ErrorData.code, ErrorData.message
-				)));
+			match InnerResponse.error {
+				Some(ErrorData) => {
+					return Err(VineError::RPCError(format!(
+						"RPC error from sidecar: code={}, message={}",
+						ErrorData.code, ErrorData.message
+					)));
+				},
+
+				None => {},
 			}
 
 			Ok(ResultValue)
@@ -274,19 +282,24 @@ pub async fn FnCancellable(
 			RecordSideCarFailure(SideCarIdentifier);
 
 			tokio::spawn(async move {
-				if let Err(Status) = CancelClient
+				match CancelClient
 					.cancel_operation(CancelOperationRequest {
 						request_identifier_to_cancel:RequestIdentifier,
 					})
 					.await
 				{
-					dev_log!(
-						"grpc",
-						"warn: [VineClient::SendRequest] CancelOperation \
-						 after timeout for request {} failed: {}",
-						RequestIdentifier,
-						Status
-					);
+					Err(Status) => {
+						dev_log!(
+							"grpc",
+							"warn: [VineClient::SendRequest] \
+							 CancelOperation after timeout for request \
+							 {} failed: {}",
+							RequestIdentifier,
+							Status
+						);
+					},
+
+					Ok(_) => {},
 				}
 			});
 

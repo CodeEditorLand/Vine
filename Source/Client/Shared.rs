@@ -131,8 +131,10 @@ pub fn GetConnectionNotify(SideCarIdentifier:&str) -> Arc<Notify> {
 	{
 		let Read = Map.read();
 
-		if let Some(Notify) = Read.get(SideCarIdentifier) {
-			return Notify.clone();
+		match Read.get(SideCarIdentifier) {
+			Some(Notify) => return Notify.clone(),
+
+			None => {},
 		}
 	}
 
@@ -153,10 +155,14 @@ pub fn GetConnectionNotify(SideCarIdentifier:&str) -> Arc<Notify> {
 ///
 /// * `SideCarIdentifier` - identifies the sidecar whose notifier to fire.
 pub fn FireConnectionNotify(SideCarIdentifier:&str) {
-	if let Some(Map) = CONNECTION_NOTIFIERS.get() {
-		if let Some(Notifier) = Map.read().get(SideCarIdentifier) {
-			Notifier.notify_waiters();
-		}
+	match CONNECTION_NOTIFIERS.get() {
+		Some(Map) => match Map.read().get(SideCarIdentifier) {
+			Some(Notifier) => Notifier.notify_waiters(),
+
+			None => {},
+		},
+
+		None => {},
 	}
 }
 
@@ -195,14 +201,16 @@ pub fn RecordSideCarFailure(SideCarIdentifier:&str) {
 	let ShouldEvict = {
 		let mut Metadata = CONNECTION_METADATA.lock();
 
-		if let Some(Connection) = Metadata.get_mut(SideCarIdentifier) {
-			Connection.FailureCount += 1;
+		match Metadata.get_mut(SideCarIdentifier) {
+			Some(Connection) => {
+				Connection.FailureCount += 1;
 
-			Connection.IsHealthy = false;
+				Connection.IsHealthy = false;
 
-			Connection.FailureCount > MAX_RETRY_ATTEMPTS
-		} else {
-			false
+				Connection.FailureCount > MAX_RETRY_ATTEMPTS
+			},
+
+			None => false,
 		}
 	};
 
@@ -226,12 +234,16 @@ pub fn RecordSideCarFailure(SideCarIdentifier:&str) {
 pub fn UpdateSideCarActivity(SideCarIdentifier:&str) {
 	let mut Metadata = CONNECTION_METADATA.lock();
 
-	if let Some(Connection) = Metadata.get_mut(SideCarIdentifier) {
-		Connection.LastActivity = Instant::now();
+	match Metadata.get_mut(SideCarIdentifier) {
+		Some(Connection) => {
+			Connection.LastActivity = Instant::now();
 
-		Connection.FailureCount = 0;
+			Connection.FailureCount = 0;
 
-		Connection.IsHealthy = true;
+			Connection.IsHealthy = true;
+		},
+
+		None => {},
 	}
 }
 
