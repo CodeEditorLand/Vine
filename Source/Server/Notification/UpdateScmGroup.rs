@@ -24,7 +24,7 @@ use crate::{Host::VineHost, dev_log};
 /// `ScmNamespace.ts:77`. Splits on `/` to expose a flat `groupID` for the
 /// renderer payload; legacy `provider_id`/`group_id` flat keys are probed as
 /// fallback..
-pub async fn UpdateScmGroup(Host:&dyn VineHost, Parameter:&Value) {
+pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let ScmHandle = Parameter
 		.get("scmHandle")
 		.or_else(|| Parameter.get("scm_handle"))

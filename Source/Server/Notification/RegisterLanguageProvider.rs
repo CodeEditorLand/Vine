@@ -29,13 +29,7 @@ use crate::{Host::VineHost, dev_log};
 /// two trailing shapes:: plain verbs:           `register_rename`,
 /// `register_debug_adapter`: `_provider` suffix:    `register_hover_provider`,
 /// `register_code_lens_provider`.
-pub async fn RegisterLanguageProvider(
-	Host:&dyn VineHost,
-
-	MethodName:&str,
-
-	Parameter:&Value,
-) -> bool {
+pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) -> bool {
 	let Handle =
 		Parameter.get("handle").and_then(|H| H.as_u64()).unwrap_or(0) as u32;
 

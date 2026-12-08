@@ -9,7 +9,7 @@ use crate::{Host::VineHost, dev_log};
 /// Handles : → `window.createTerminal` Spawns a PTY via
 /// `VineHost::CreateTerminal`, then emits `sky://terminal/create` with the
 /// provider-minted `{ id, pid, name }`..
-pub async fn WindowCreateTerminal(Host:&dyn VineHost, Parameter:&Value) {
+pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let Handle = Parameter
 		.get("handle")
 		.and_then(Value::as_str)

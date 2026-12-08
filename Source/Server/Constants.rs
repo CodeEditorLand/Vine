@@ -5,6 +5,17 @@
 //! size. Consumers (Mountain's `MountainVinegRPCService`, Air's
 //! `AirVinegRPCService`, any Rust-side Cocoon client) reference these
 //! constants instead of redefining them.
+//!
+//! ## Why six constants share this file
+//!
+//! They are one table: the defaults a Vine server binds with. Splitting them
+//! one-per-file would produce six modules whose only content is a single number
+//! and whose paths say less than the constant names do. This is the documented
+//! exception to one-definition-per-file for a table of defaults.
+//!
+//! Note that none of these values is read inside the tree today - they exist
+//! for the bind sites named above to adopt, and appear only in this module's
+//! own documentation examples.
 
 use std::time::Duration;
 

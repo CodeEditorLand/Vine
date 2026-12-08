@@ -9,7 +9,7 @@ use crate::{Host::VineHost, dev_log};
 
 /// Handles `output.appendLine` by appending `text` plus a newline to the
 /// named channel and emitting on `sky://output/append`.
-pub async fn OutputAppendLine(Host:&dyn VineHost, Parameter:&Value) {
+pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let Channel =
 		Parameter.get("channel").and_then(Value::as_str).unwrap_or("");
 

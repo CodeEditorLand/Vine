@@ -13,7 +13,7 @@ use crate::{Host::VineHost, dev_log};
 /// access, etc.). Land has no central security dashboard yet; the atom surfaces
 /// the incident via `dev_log!` and re-emits on `sky://security/incident` for
 /// future listeners..
-pub async fn SecurityIncident(Host:&dyn VineHost, Parameter:&Value) {
+pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	Host.EmitToRenderer("sky://security/incident", Parameter.clone());
 
 	dev_log!(

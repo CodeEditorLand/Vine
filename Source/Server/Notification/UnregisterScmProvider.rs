@@ -15,7 +15,7 @@ use crate::{Host::VineHost, dev_log};
 /// the DJB-31 hash of `scmID` that `RegisterScmProvider` used when it
 /// originally registered the provider (necessary because Cocoon's dispose path
 /// only carries the string id)..
-pub async fn UnregisterScmProvider(Host:&dyn VineHost, Parameter:&Value) {
+pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let ScmID = Parameter
 		.get("scmId")
 		.or_else(|| Parameter.get("scm_id"))

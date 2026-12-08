@@ -20,13 +20,7 @@ use crate::{Host::VineHost, dev_log};
 /// `VineHost::SpawnSendTextToTerminal` or `VineHost::SpawnDisposeTerminal` so
 /// the OS process sees the text / receives SIGHUP on dispose. (No-op for
 /// embedders without terminal support.).
-pub async fn TerminalLifecycle(
-	Host:&dyn VineHost,
-
-	MethodName:&str,
-
-	Parameter:&Value,
-) {
+pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 	let EventName =
 		format!("sky://terminal/{}", &MethodName["terminal.".len()..]);
 

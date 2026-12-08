@@ -11,7 +11,7 @@ use crate::{Host::VineHost, dev_log};
 /// word-pattern / comments. Forwarded on `sky://language/configure`; Monaco's
 /// config side reads the payload and calls
 /// `monaco.languages.setLanguageConfiguration(...)`..
-pub async fn SetLanguageConfiguration(Host:&dyn VineHost, Parameter:&Value) {
+pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	Host.EmitToRenderer("sky://language/configure", Parameter.clone());
 
 	dev_log!(

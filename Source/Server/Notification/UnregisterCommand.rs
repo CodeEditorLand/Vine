@@ -13,7 +13,7 @@ use crate::{Host::VineHost, dev_log};
 /// longer routes back to the extension. Also notifies Sky so the workbench
 /// command-service view and Mountain's registry stay in sync when an extension
 /// disposes a command..
-pub async fn UnregisterCommand(Host:&dyn VineHost, Parameter:&Value) {
+pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let CommandID =
 		Parameter.get("commandId").and_then(Value::as_str).unwrap_or("");
 

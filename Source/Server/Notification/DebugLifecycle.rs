@@ -20,13 +20,7 @@ use crate::{Host::VineHost, dev_log};
 /// OTHER extensions observe the change. Without this round-trip, only the
 /// extension that called `addBreakpoints`/`removeBreakpoints` knows about its
 /// own write..
-pub async fn DebugLifecycle(
-	Host:&dyn VineHost,
-
-	MethodName:&str,
-
-	Parameter:&Value,
-) {
+pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 	let EventName = format!("sky://debug/{}", &MethodName["debug.".len()..]);
 
 	Host.EmitToRenderer(&EventName, Parameter.clone());

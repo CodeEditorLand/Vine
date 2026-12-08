@@ -19,7 +19,7 @@ use crate::{Host::VineHost, dev_log};
 /// `resourceStates` list so subsequent `update_scm_group` calls find it. 2.
 /// `sky://scm/registerGroup` renderer event materialises the group header row
 /// in the SCM viewlet..
-pub async fn RegisterScmResourceGroup(Host:&dyn VineHost, Parameter:&Value) {
+pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let ScmHandle = Parameter
 		.get("scmHandle")
 		.or_else(|| Parameter.get("scm_handle"))

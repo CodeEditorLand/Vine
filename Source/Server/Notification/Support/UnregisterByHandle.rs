@@ -30,7 +30,7 @@ use crate::{Host::VineHost, dev_log};
 /// When `handle` is zero or missing, the call is silently skipped with a
 /// dev-log warning. Otherwise `Host.UnregisterProvider` is invoked with
 /// the parsed handle.
-pub fn UnregisterByHandle(Host:&dyn VineHost, Parameter:&Value, TypeName:&str) {
+pub fn Fn(Host:&dyn VineHost, Parameter:&Value, TypeName:&str) {
 	let Handle =
 		Parameter.get("handle").and_then(Value::as_u64).unwrap_or(0) as u32;
 

@@ -26,13 +26,7 @@ use crate::{Host::VineHost, dev_log};
 /// `Track/Effect/CreateEffectForRequest/Webview.rs` applies on the request
 /// path.  Suffix mapping: `setHtml` → `set-html` (kebab) to match the typed-RPC
 /// channel; other suffixes pass through camelCase..
-pub async fn WebviewLifecycle(
-	Host:&dyn VineHost,
-
-	MethodName:&str,
-
-	Parameter:&Value,
-) {
+pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 	let RawSuffix = &MethodName["webview.".len()..];
 
 	let Suffix = match RawSuffix {

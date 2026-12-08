@@ -11,7 +11,7 @@ use crate::{Host::VineHost, dev_log};
 /// `vscode.env.openExternal(uri)`. Delegates to the platform default handler
 /// via the `opener` crate. Fire-and-forget; success/failure is logged but not
 /// surfaced back to the extension..
-pub async fn OpenExternal(_Host:&dyn VineHost, Parameter:&Value) {
+pub async fn Fn(_Host:&dyn VineHost, Parameter:&Value) {
 	let URI = Parameter.get("uri").and_then(Value::as_str).unwrap_or("");
 
 	if URI.is_empty() {

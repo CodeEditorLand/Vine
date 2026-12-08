@@ -13,7 +13,7 @@ use crate::{Host::VineHost, dev_log};
 /// edits and sends them here. Mountain relays `sky://editor/apply-text-edits`
 /// so Sky can apply them via `ICodeEditorService.listCodeEditors()` →
 /// `editor.executeEdits(...)`..
-pub async fn ApplyTextEdits(Host:&dyn VineHost, Parameter:&Value) {
+pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let URI =
 		Parameter.get("uri").and_then(Value::as_str).unwrap_or("").to_string();
 

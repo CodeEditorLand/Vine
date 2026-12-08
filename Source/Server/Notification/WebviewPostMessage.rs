@@ -13,7 +13,7 @@ use crate::{Host::VineHost, dev_log};
 /// DOM `message` event inside the webview iframe; Land emits on
 /// `sky://webview/postMessage` and lets the Sky bridge relay into the specific
 /// webview DOM container keyed on `{ handle, message }`..
-pub async fn WebviewPostMessage(Host:&dyn VineHost, Parameter:&Value) {
+pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	Host.EmitToRenderer("sky://webview/postMessage", Parameter.clone());
 
 	dev_log!(

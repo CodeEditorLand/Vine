@@ -11,7 +11,7 @@ use crate::{Host::VineHost, dev_log};
 /// `vscode.window.setStatusBarMessage(...)`. Distinct from the typed
 /// `statusBar.update` notification (which carries colour/tooltip/command
 /// fields). Forwards onto `sky://statusbar/set-entry`..
-pub async fn SetStatusBarText(Host:&dyn VineHost, Parameter:&Value) {
+pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let ID = Parameter.get("id").and_then(Value::as_str).unwrap_or("");
 
 	let Text = Parameter.get("text").and_then(Value::as_str).unwrap_or("");

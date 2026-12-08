@@ -11,7 +11,7 @@ use crate::{Host::VineHost, dev_log};
 /// or the user closed the tab. Sky's webview shim listens on
 /// `sky://webview/dispose` and tears down the DOM container and unregisters the
 /// handle..
-pub async fn WebviewDispose(Host:&dyn VineHost, Parameter:&Value) {
+pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	Host.EmitToRenderer("sky://webview/dispose", Parameter.clone());
 
 	dev_log!(

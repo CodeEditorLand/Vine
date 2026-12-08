@@ -20,7 +20,7 @@ use crate::{
 /// `OutputCoalesce=0` is set or when the payload has no `value` field.
 /// Channel-aware dev_log tagging routes Git/SCM to `grpc`, everything else to
 /// `output-verbose`..
-pub async fn OutputChannelAppend(Host:&dyn VineHost, Parameter:&Value) {
+pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let ChannelName = Parameter
 		.get("channel")
 		.or_else(|| Parameter.get("name"))

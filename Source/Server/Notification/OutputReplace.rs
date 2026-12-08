@@ -9,7 +9,7 @@ use crate::{Host::VineHost, dev_log};
 /// Handles : `output.replace` notification: swap the channel's entire contents.
 /// Mapped to `clear` + `append` since Sky has no dedicated
 /// `sky://output/replace` listener yet..
-pub async fn OutputReplace(Host:&dyn VineHost, Parameter:&Value) {
+pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let Channel =
 		Parameter.get("channel").and_then(Value::as_str).unwrap_or("");
 
