@@ -62,7 +62,7 @@ pub async fn Fn(
 			);
 
 			// Unblock any `WaitForClientConnection` callers immediately.
-			Shared::Notify::Fire::Fn(&SideCarIdentifier);
+			crate::Client::Shared::Notify::Fire::Fn(&SideCarIdentifier);
 
 			return Result;
 		}

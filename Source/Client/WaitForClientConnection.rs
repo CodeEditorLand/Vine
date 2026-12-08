@@ -28,7 +28,7 @@ use std::time::Duration;
 use crate::Client::{
 	IsClientConnected,
 	IsShuttingDown,
-	Shared::GetConnectionNotify,
+	Shared,
 };
 
 /// Upper bound on a single `notified()` slice before re-checking the
@@ -47,7 +47,7 @@ pub async fn Fn(SideCarIdentifier:&str, BudgetMilliseconds:u64) -> bool {
 		return true;
 	}
 
-	let Notifier = Shared::Notify::Get::Fn(SideCarIdentifier);
+	let Notifier = crate::Client::Shared::Notify::Get::Fn(SideCarIdentifier);
 
 	let Deadline =
 		tokio::time::Instant::now() + Duration::from_millis(BudgetMilliseconds);
