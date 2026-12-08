@@ -246,11 +246,15 @@ impl Multiplexer {
 
 		match tokio::time::timeout(Timeout, Rx).await {
 			Ok(Ok(Response)) => {
-				if let Some(Error) = Response.error {
-					return Err(VineError::RPCError(format!(
-						"code={} message={}",
-						Error.code, Error.message
-					)));
+				match Response.error {
+					Some(Error) => {
+						return Err(VineError::RPCError(format!(
+							"code={} message={}",
+							Error.code, Error.message
+						)));
+					},
+
+					None => {},
 				}
 
 				if Response.result.is_empty() {
@@ -366,8 +370,12 @@ async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 			Payload::Response(R) => {
 				let Identifier = R.request_identifier;
 
-				if let Some((_, Sender)) = State.Pending.remove(&Identifier) {
-					let _ = Sender.send(R);
+				match State.Pending.remove(&Identifier) {
+					Some((_, Sender)) => {
+						let _ = Sender.send(R);
+					},
+
+					None => {},
 				}
 
 				// A Response with no matching pending entry is a
@@ -441,16 +449,20 @@ async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 	let Keys:Vec<u64> = State.Pending.iter().map(|R| *R.key()).collect();
 
 	for Key in Keys {
-		if let Some((_, Sender)) = State.Pending.remove(&Key) {
-			let _ = Sender.send(GenericResponse {
-				request_identifier:Key,
-				result:Vec::new(),
-				error:Some(RpcError {
-					code:-32099,
-					message:"stream closed".into(),
-					data:Vec::new(),
-				}),
-			});
+		match State.Pending.remove(&Key) {
+			Some((_, Sender)) => {
+				let _ = Sender.send(GenericResponse {
+					request_identifier:Key,
+					result:Vec::new(),
+					error:Some(RpcError {
+						code:-32099,
+						message:"stream closed".into(),
+						data:Vec::new(),
+					}),
+				});
+			},
+
+			None => {},
 		}
 	}
 
