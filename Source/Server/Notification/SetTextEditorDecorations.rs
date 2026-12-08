@@ -1,30 +1,43 @@
-//! Extension Host → `window.setTextEditorDecorations` notification.
-//! Channel-drain batching: ~5-200 calls per extension per second during
-//! scroll; one renderer event per frame (16 ms window, drain stragglers).
-//! Uses `Arc<dyn RendererEmitter>` captured once from
-//! `VineHost::RendererEmitter()` so the drain task never holds a reference
-//! to the full host across await points.
+//! # Notification::SetTextEditorDecorations: `window.setTextEditorDecorations`
+//!
+//! ## What this is
+//!
+//! Extension Host -> `window.setTextEditorDecorations`, batched by draining the
+//! channel: ~5-200 calls per extension per second during scroll, emitted as one
+//! renderer event per frame (a 16 ms window, then drain the stragglers).
+//!
+//! ## Why it exists
+//!
+//! The renderer emitter is captured once, as an `Arc<dyn RendererEmitter>` from
+//! `VineHost::RendererEmitter()`, so the drain task never holds a reference to the
+//! full host across await points.
+//!
+//! ## What it refuses
+//!
+//! - One event per call: the frame window coalesces a scroll burst into one
+//!   `sky://decoration/set-ranges` emission.
+//!
+//! Implementation detail: `GetOrInitChannel` is read by `Fn` alone, so it lives
+//! here rather than at its own address.
 
-use std::sync::{Arc, OnceLock};
+use std::sync::Arc;
 
 use serde_json::{Value, json};
-use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
+use tokio::sync::mpsc::unbounded_channel;
 
 use crate::{
 	Host::{RendererEmitter, VineHost},
 	dev_log,
 };
 
-struct DecoSetChannel {
-	Sender:UnboundedSender<Value>,
-}
+pub mod Channel;
 
-static DECO_SET_CH:OnceLock<DecoSetChannel> = OnceLock::new();
+pub mod State;
 
 fn GetOrInitChannel(
 	Emitter:Arc<dyn RendererEmitter>,
-) -> &'static DecoSetChannel {
-	DECO_SET_CH.get_or_init(|| {
+) -> &'static Channel::Struct {
+	State::Const.get_or_init(|| {
 		let (Tx, mut Rx) = unbounded_channel::<Value>();
 
 		tokio::spawn(async move {
@@ -62,16 +75,12 @@ fn GetOrInitChannel(
 			}
 		});
 
-		DecoSetChannel { Sender:Tx }
+		Channel::Struct { Sender:Tx }
 	})
 }
 
-/// Handles : → `window.setTextEditorDecorations` Channel-drain batching: ~5-200
-/// calls per extension per second during scroll; one renderer event per frame
-/// (16 ms window, drain stragglers). Uses `Arc<dyn RendererEmitter>` captured
-/// once from `VineHost::RendererEmitter()` so the drain task never holds a
-/// reference to the full host across await points..
-pub async fn SetTextEditorDecorations(Host:&dyn VineHost, Parameter:&Value) {
+/// Handles `window.setTextEditorDecorations`: hand the payload to the drain task.
+pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let Ch = GetOrInitChannel(Host.RendererEmitter());
 
 	let _ = Ch.Sender.send(Parameter.clone());
