@@ -8,11 +8,11 @@
 //!
 //! They are one mechanism over two private statics - `CONNECTION_METADATA` and
 //! `SIDECAR_CLIENTS`. `RecordSideCarFailure`, `UpdateSideCarActivity` and
-//! `ReportNotificationLag` all read and write those maps, and `CocoonClient` and
-//! `ConnectionMetadata` are the types of their contents. Splitting the public
-//! items apart would force both statics to `pub(crate)` so five modules could
-//! reach them, which is a worse structure than one file that owns the state and
-//! the operations on it.
+//! `ReportNotificationLag` all read and write those maps, and `CocoonClient`
+//! and `ConnectionMetadata` are the types of their contents. Splitting the
+//! public items apart would force both statics to `pub(crate)` so five modules
+//! could reach them, which is a worse structure than one file that owns the
+//! state and the operations on it.
 //!
 //! This is the documented exception to one-definition-per-file for a mechanism.
 
