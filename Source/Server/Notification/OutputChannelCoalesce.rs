@@ -109,10 +109,14 @@ fn GetOrInitChannel() -> &'static CoalesceChannel {
 				let _ = Rx.recv_many(&mut Drain, 4096).await;
 
 				for (_, Pending) in Drain.drain(..) {
-					if let Ok(mut Guard) = Buffers.lock() {
-						let Slot = Guard.entry(Pending.Channel).or_default();
+					match Buffers.lock() {
+						Ok(mut Guard) => {
+							let Slot = Guard.entry(Pending.Channel).or_default();
 
-						Slot.push_str(&Pending.Value);
+							Slot.push_str(&Pending.Value);
+						},
+
+						Err(_) => {},
 					}
 				}
 
@@ -126,10 +130,14 @@ fn GetOrInitChannel() -> &'static CoalesceChannel {
 				let _ = Rx.recv_many(&mut LateDrain, 4096).await;
 
 				for (_, Pending) in LateDrain.drain(..) {
-					if let Ok(mut Guard) = Buffers.lock() {
-						let Slot = Guard.entry(Pending.Channel).or_default();
+					match Buffers.lock() {
+						Ok(mut Guard) => {
+							let Slot = Guard.entry(Pending.Channel).or_default();
 
-						Slot.push_str(&Pending.Value);
+							Slot.push_str(&Pending.Value);
+						},
+
+						Err(_) => {},
 					}
 				}
 
