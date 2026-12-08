@@ -19,6 +19,12 @@ use lazy_static::lazy_static;
 use parking_lot::Mutex;
 use tokio::sync::Notify;
 
+pub mod Broadcast;
+
+pub mod Legacy;
+
+pub mod Retry;
+
 use crate::{
 	Client::NotificationFrame,
 	Error::VineError,
@@ -38,34 +44,11 @@ pub const DEFAULT_TIMEOUT_MS:u64 = 5000;
 /// capped by the Vine client's exponential backoff).
 pub const MAX_RETRY_ATTEMPTS:usize = 10;
 
-/// Base delay between retry attempts, in milliseconds.
-pub const RETRY_BASE_DELAY_MS:u64 = 200;
-
-/// Ceiling on the exponential retry backoff, in milliseconds.
-///
-/// Without this clamp the doubling series reaches ~102 s by attempt 9
-/// and holds boot for >3 min on a dead sidecar.
-pub const MAX_BACKOFF_MS:u64 = 5000;
-
 /// Maximum message size for validation (4 MB to match the tonic default).
 pub const MAX_MESSAGE_SIZE_BYTES:usize = 4 * 1024 * 1024;
 
 /// Health-check interval, in milliseconds.
 pub const HEALTH_CHECK_INTERVAL_MS:u64 = 30000;
-
-/// Legacy connection timeout (unused - kept for the streaming variant).
-///
-/// The live connect path is bounded in `Client::TryConnectSingle::Fn`, not
-/// here: `TryConnectSingle.rs:44` sets a 30 s overall timeout and `:45` a
-/// 5 s connect timeout, both gated by `LAND_TONIC_TUNED != 0`. This constant
-/// is not wired into that path, so changing it does not change connect timing.
-pub const CONNECTION_TIMEOUT_MS:u64 = 10000;
-
-/// Notification broadcast capacity (drop-oldest when full).
-///
-/// 4096 covers the worst-case storms (sky://diagnostics/changed at
-/// 50-200/s during rust-analyzer cargo-check) with margin.
-pub const NOTIFICATION_BROADCAST_CAPACITY:usize = 4096;
 
 /// Per-sidecar connection metadata tracking health and last activity.
 pub struct ConnectionMetadata {
@@ -103,7 +86,7 @@ lazy_static! {
 	/// so broadcast subscribers (Effect-TS fibers, OTel emitters, future
 	/// Mist-WS bridge, dev log) observe the flow concurrently.
 	pub static ref NOTIFICATION_BROADCAST: tokio::sync::broadcast::Sender<NotificationFrame::Struct> = {
-		let (Sender, _) = tokio::sync::broadcast::channel(NOTIFICATION_BROADCAST_CAPACITY);
+		let (Sender, _) = tokio::sync::broadcast::channel(Broadcast::Const);
 
 		Sender
 	};

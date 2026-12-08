@@ -10,9 +10,7 @@ use crate::{
 			CONNECTION_METADATA,
 			ConnectionMetadata,
 			FireConnectionNotify,
-			MAX_BACKOFF_MS,
 			MAX_RETRY_ATTEMPTS,
-			RETRY_BASE_DELAY_MS,
 		},
 		TryConnectSingle,
 	},
@@ -72,9 +70,9 @@ pub async fn Fn(
 		LastError = Some(Result.unwrap_err());
 
 		if Attempt < MAX_RETRY_ATTEMPTS {
-			let DelayMilliseconds = (RETRY_BASE_DELAY_MS
+			let DelayMilliseconds = (super::Shared::Retry::Delay::Const
 				* 2_u64.pow(Attempt as u32))
-			.min(MAX_BACKOFF_MS);
+			.min(super::Shared::Retry::Ceiling::Const);
 
 			tokio::time::sleep(Duration::from_millis(DelayMilliseconds)).await;
 		}
