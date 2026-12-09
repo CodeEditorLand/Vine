@@ -59,6 +59,10 @@ pub type CocoonClient = CocoonServiceClient<tonic::transport::Channel>;
 
 /// Per-sidecar connection metadata tracking health and last activity.
 pub struct ConnectionMetadata {
+	/// The connection generation that owns this entry. A completion from an
+	/// older generation must not update it.
+	pub Generation:u64,
+
 	/// Instant of the most recent successful RPC activity.
 	pub LastActivity:Instant,
 
@@ -67,6 +71,24 @@ pub struct ConnectionMetadata {
 
 	/// Whether the connection is currently considered healthy.
 	pub IsHealthy:bool,
+}
+
+/// Allocate a new connection generation. Generations are process-local and
+/// never reused, so a stale task can be told apart from the live connection.
+pub fn NextGeneration() -> u64 {
+	use std::sync::atomic::AtomicU64;
+
+	static NEXT:AtomicU64 = AtomicU64::new(1);
+
+	NEXT.fetch_add(1, Ordering::AcqRel)
+}
+
+/// The generation currently owning `SideCarIdentifier`, if any.
+pub fn ConnectionGeneration(SideCarIdentifier:&str) -> Option<u64> {
+	CONNECTION_METADATA
+		.lock()
+		.get(SideCarIdentifier)
+		.map(|Metadata| Metadata.Generation)
 }
 
 lazy_static! {
@@ -111,17 +133,25 @@ lazy_static! {
 /// # Parameters
 ///
 /// * `SideCarIdentifier` - identifies the sidecar that experienced a failure.
-pub fn RecordSideCarFailure(SideCarIdentifier:&str) {
+pub fn RecordSideCarFailure(SideCarIdentifier:&str, Generation:Option<u64>) {
 	let ShouldEvict = {
 		let mut Metadata = CONNECTION_METADATA.lock();
 
 		match Metadata.get_mut(SideCarIdentifier) {
 			Some(Connection) => {
-				Connection.FailureCount += 1;
+				// A failure from an older generation is stale evidence.
+				if Generation
+					.is_some_and(|Expected| Connection.Generation != Expected)
+				{
+					false
+				} else {
+					Connection.FailureCount += 1;
 
-				Connection.IsHealthy = false;
+					Connection.IsHealthy = false;
 
-				Connection.FailureCount > crate::Client::Shared::Attempts::Const
+					Connection.FailureCount
+						>= crate::Client::Shared::Attempts::Const
+				}
 			},
 
 			None => false,
@@ -145,11 +175,19 @@ pub fn RecordSideCarFailure(SideCarIdentifier:&str) {
 /// # Parameters
 ///
 /// * `SideCarIdentifier` - identifies the sidecar whose metadata to update.
-pub fn UpdateSideCarActivity(SideCarIdentifier:&str) {
+pub fn UpdateSideCarActivity(SideCarIdentifier:&str, Generation:Option<u64>) {
 	let mut Metadata = CONNECTION_METADATA.lock();
 
 	match Metadata.get_mut(SideCarIdentifier) {
 		Some(Connection) => {
+			// A completion from an older generation is not activity of this
+			// one.
+			if Generation
+				.is_some_and(|Expected| Connection.Generation != Expected)
+			{
+				return;
+			}
+
 			Connection.LastActivity = Instant::now();
 
 			Connection.FailureCount = 0;

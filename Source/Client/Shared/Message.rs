@@ -10,4 +10,4 @@
 //! - An oversize frame: rejected before the codec round-trip, so an oversized
 //!   payload fails fast instead of paying for serialisation.
 
-pub const Const:usize = 4 * 1024 * 1024;
+pub const Const:usize = crate::Policy::MaxMessageBytes;

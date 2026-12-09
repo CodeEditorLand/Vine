@@ -38,6 +38,102 @@ use std::{
 use http::uri::InvalidUri;
 use thiserror::Error;
 
+pub mod Classification;
+
+/// The transport outcome of one attempt.
+///
+/// A remote application error, a local codec failure and an unknown outcome are
+/// different facts. Collapsing them into one string is what made the streaming
+/// path fall back to unary after a request that had already executed.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Delivery {
+	/// Refused before the frame reached the queue: nothing was sent.
+	NotAdmitted(String),
+
+	/// The frame could not be enqueued or serialised: nothing was sent.
+	NotSent(String),
+
+	/// The peer returned a structured application error.
+	RemoteRefused { Code:i32, Message:String },
+
+	/// The peer cancelled the operation.
+	RemoteCancelled,
+
+	/// The deadline elapsed after the frame was sent. The outcome is unknown.
+	Timeout { Milliseconds:u64 },
+
+	/// The caller cancelled before the frame was sent.
+	CanceledBeforeSend,
+
+	/// The caller cancelled after the frame was sent. The outcome is unknown.
+	CanceledAfterSend,
+
+	/// The peer's response violated the envelope contract.
+	ProtocolViolation(String),
+
+	/// The stream or the response channel closed. The outcome is unknown.
+	StreamClosed(String),
+}
+
+impl Delivery {
+	/// True only when no frame could have reached the peer.
+	///
+	/// A caller may retry on another transport in exactly this case. Every
+	/// other outcome is either a terminal application result or ambiguous, and
+	/// replaying an ambiguous mutation is never safe.
+	pub fn IsSafeToFallback(&self) -> bool {
+		matches!(self, Delivery::NotAdmitted(_) | Delivery::NotSent(_))
+	}
+}
+
+impl std::fmt::Display for Delivery {
+	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+		match self {
+			Delivery::NotAdmitted(Reason) => {
+				write!(Formatter, "not admitted: {}", Reason)
+			},
+
+			Delivery::NotSent(Reason) => {
+				write!(Formatter, "not sent: {}", Reason)
+			},
+
+			Delivery::RemoteRefused { Code, Message } => {
+				write!(
+					Formatter,
+					"remote error: code={} message={}",
+					Code, Message
+				)
+			},
+
+			Delivery::RemoteCancelled => write!(Formatter, "cancelled by peer"),
+
+			Delivery::Timeout { Milliseconds } => {
+				write!(
+					Formatter,
+					"deadline of {}ms elapsed with the outcome unknown",
+					Milliseconds
+				)
+			},
+
+			Delivery::CanceledBeforeSend => {
+				write!(Formatter, "cancelled before send")
+			},
+
+			Delivery::CanceledAfterSend => {
+				write!(Formatter, "cancelled after send; outcome unknown")
+			},
+
+			Delivery::ProtocolViolation(Detail) => {
+				write!(Formatter, "protocol violation: {}", Detail)
+			},
+
+			Delivery::StreamClosed(Detail) => {
+				write!(Formatter, "stream closed: {}", Detail)
+			},
+		}
+	}
+}
+
 /// A comprehensive error enum for the Vine IPC layer.
 ///
 /// Each variant carries detailed context so callers can choose between retry,
@@ -83,6 +179,10 @@ pub enum VineError {
 		 was canceled"
 	)]
 	RequestCanceled { SideCarIdentifier:String, MethodName:String },
+
+	/// The attempt ended with a typed transport outcome. See [`Delivery`].
+	#[error("{0}")]
+	Delivery(Delivery),
 
 	/// An error occurred while serializing or deserializing a JSON payload.
 	#[error("JSON serialization error for gRPC payload: {0}")]
@@ -191,6 +291,36 @@ impl VineError {
 
 			Self::RequestCanceled { .. } => {
 				tonic::Status::cancelled(self.to_string())
+			},
+
+			Self::Delivery(Outcome) => {
+				match Outcome {
+					Delivery::Timeout { .. } => {
+						tonic::Status::deadline_exceeded(self.to_string())
+					},
+
+					Delivery::RemoteCancelled
+					| Delivery::CanceledBeforeSend
+					| Delivery::CanceledAfterSend => {
+						tonic::Status::cancelled(self.to_string())
+					},
+
+					Delivery::RemoteRefused { .. } => {
+						tonic::Status::unknown(self.to_string())
+					},
+
+					Delivery::NotAdmitted(_) | Delivery::NotSent(_) => {
+						tonic::Status::unavailable(self.to_string())
+					},
+
+					Delivery::ProtocolViolation(_) => {
+						tonic::Status::internal(self.to_string())
+					},
+
+					Delivery::StreamClosed(_) => {
+						tonic::Status::aborted(self.to_string())
+					},
+				}
 			},
 
 			Self::RPCError(msg) => tonic::Status::unknown(msg.clone()),

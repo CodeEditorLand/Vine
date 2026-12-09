@@ -2,18 +2,15 @@
 //!
 //! ## What this is
 //!
-//! Extension Host `progress.report`. Items are pushed into an unbounded
-//! channel; one long-lived flusher wakes on the first item, drains, sleeps one
-//! frame (16 ms), drains again, then emits one merged
-//! `sky://notification/progress-update` per progress handle.
+//! Extension Host `progress.report`. Items are pushed into a bounded-collection
+//! channel; one long-lived flusher collects for one window and emits one merged
+//! `sky://notification/progress-update` per `(owner, handle)`.
 //!
 //! ## Why it exists
 //!
 //! The git extension alone fires 6000+ of these per session. The per-handle
-//! merge
-//! - latest non-empty `message`, summed `increment` - is what makes one
-//!   renderer
-//! event per handle per frame possible, at zero spawns per call.
+//! merge - latest non-empty `message`, summed `increment` - is what makes one
+//! renderer event per handle per window possible, at zero spawns per call.
 //!
 //! ## What it refuses
 //!
@@ -21,13 +18,21 @@
 //!   handle.
 //! - A stale message: an empty `message` never overwrites the last non-empty
 //!   one.
+//! - A held update: a lone report flushes at the window.
+//! - A cross-owner merge: handles are keyed together with the emitter identity.
 //!
 //! Implementation detail: `GetOrInitChannel` is read by `Fn` alone, so it lives
 //! here rather than at its own address.
 
+use std::{sync::Arc, time::Duration};
+
 use serde_json::{Value, json};
 
-use crate::{Host::VineHost, dev_log};
+use crate::{
+	Host::{RendererEmitter, VineHost},
+	Server::Notification::Support::Batch,
+	dev_log,
+};
 
 pub mod Channel;
 
@@ -35,55 +40,70 @@ pub mod Item;
 
 pub mod State;
 
+/// The window one report may wait for company.
+const WINDOW:Duration = Duration::from_millis(16);
+
 fn GetOrInitChannel() -> &'static Channel::Struct {
 	State::Const.get_or_init(|| {
 		let (Tx, mut Rx) =
 			tokio::sync::mpsc::unbounded_channel::<Item::Struct>();
 
 		tokio::spawn(async move {
-			let mut Buffer:Vec<Item::Struct> = Vec::with_capacity(64);
+			let Policy = Batch::Policy {
+				MaxItems:4096,
+
+				MaxBytes:1 << 20,
+
+				MaxDelay:WINDOW,
+			};
 
 			loop {
-				match Rx.recv().await {
-					None => break,
-					Some(Item) => Buffer.push(Item),
-				}
+				let Collected =
+					Batch::Collect(&mut Rx, &Policy, |Item:&Item::Struct| {
+						Item.Message.len() + Item.ProgressHandle.len() + 32
+					})
+					.await;
 
-				Rx.recv_many(&mut Buffer, 4096).await;
+				let Some((Collected, _Reason)) = Collected else {
+					break;
+				};
 
-				tokio::time::sleep(std::time::Duration::from_millis(16)).await;
-
-				Rx.recv_many(&mut Buffer, 4096).await;
-
-				if Buffer.is_empty() {
-					continue;
-				}
-
-				let mut ByHandle:std::collections::HashMap<
+				let mut Groups:Vec<(
+					(usize, String),
+					Arc<dyn RendererEmitter>,
 					String,
-					(
-						std::sync::Arc<dyn crate::Host::RendererEmitter>,
-						String,
-						f64,
-					),
-				> = std::collections::HashMap::new();
+					f64,
+				)> = Vec::new();
 
-				for Item in Buffer.drain(..) {
-					let Entry = ByHandle
-						.entry(Item.ProgressHandle.clone())
-						.or_insert_with(|| {
-							(Item.Emitter.clone(), String::new(), 0.0)
-						});
+				for Item in Collected {
+					let Key =
+						(Batch::OwnerKey(&Item.Emitter), Item.ProgressHandle);
 
-					if !Item.Message.is_empty() {
-						Entry.1 = Item.Message;
+					match Groups
+						.iter_mut()
+						.find(|(Existing, ..)| *Existing == Key)
+					{
+						Some((_, _, Message, Increment)) => {
+							if !Item.Message.is_empty() {
+								*Message = Item.Message;
+							}
+
+							*Increment += Item.Increment;
+						},
+
+						None => {
+							Groups.push((
+								Key,
+								Item.Emitter,
+								Item.Message,
+								Item.Increment,
+							))
+						},
 					}
-
-					Entry.2 += Item.Increment;
 				}
 
-				for (ProgressHandleID, (Emitter, Message, Increment)) in
-					ByHandle
+				for ((_, ProgressHandleID), Emitter, Message, Increment) in
+					Groups.drain(..)
 				{
 					Emitter.Emit(
 						"sky://notification/progress-update",
@@ -129,8 +149,11 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	let _ = Ch.Sender.send(Item::Struct {
 		Emitter:Host.RendererEmitter(),
+
 		ProgressHandle,
+
 		Message,
+
 		Increment,
 	});
 }

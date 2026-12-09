@@ -68,6 +68,12 @@ pub mod Generated;
 
 pub mod Host;
 
+pub mod Policy;
+
+pub mod Protocol;
+
+pub mod Transfer;
+
 #[cfg(feature = "client")]
 pub mod Client;
 
@@ -83,24 +89,25 @@ pub const ProtocolVersion:u32 = 1;
 
 /// Default maximum gRPC message size, in bytes (4 MB).
 ///
-/// Mirrors tonic's default. The dispatch layer enforces this at the envelope
-/// boundary so individual handlers can ignore size validation.
-pub const DefaultMaxMessageSize:usize = 4 * 1024 * 1024;
+/// A view of [`crate::Policy::MaxMessageBytes`], which is the declaration.
+pub const DefaultMaxMessageSize:usize = crate::Policy::MaxMessageBytes;
 
 /// Default request timeout, in milliseconds, applied to every
 /// `SendRequestToSideCar` invocation that does not pass an explicit
-/// override. Per-call overrides are supported - long-running tree-view
-/// fetches use ~1 500 ms, indexing queries use the default.
-pub const DefaultRequestTimeoutMs:u64 = 15_000;
+/// override. A view of [`crate::Policy::RequestTimeoutMs`].
+///
+/// This is a default, not a ceiling: an explicit non-zero caller value is used
+/// as given.
+pub const DefaultRequestTimeoutMs:u64 = crate::Policy::RequestTimeoutMs;
 
 /// Default Mountain Vine server bind address.
-pub const DefaultMountainAddress:&str = "[::1]:50051";
+pub const DefaultMountainAddress:&str = crate::Policy::MountainAddress;
 
 /// Default Extension Host Vine server bind address.
-pub const DefaultCocoonAddress:&str = "[::1]:50052";
+pub const DefaultCocoonAddress:&str = crate::Policy::CocoonAddress;
 
 /// Default Air Vine server bind address.
-pub const DefaultAirAddress:&str = "[::1]:50053";
+pub const DefaultAirAddress:&str = crate::Policy::AirAddress;
 
 // External consumers reach the canonical names via
 // `::Vine::Error::{Result, VineError}` and

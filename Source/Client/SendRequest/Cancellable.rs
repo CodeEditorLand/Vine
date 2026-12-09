@@ -28,13 +28,14 @@ use crate::{
 	Client::{
 		IsShuttingDown,
 		Shared::{
+			ConnectionGeneration,
 			RecordSideCarFailure,
 			SIDECAR_CLIENTS,
 			UpdateSideCarActivity,
 			ValidateMessageSize,
 		},
 	},
-	Error::VineError,
+	Error::{Delivery, VineError},
 	Generated::{CancelOperationRequest, GenericRequest},
 	dev_log,
 };
@@ -75,6 +76,10 @@ pub async fn Fn(
 		crate::Client::Shared::Default::Const
 	});
 
+	// The generation that owns the connection now. A completion is applied only
+	// if it still belongs to this generation.
+	let Generation = ConnectionGeneration(SideCarIdentifier);
+
 	#[cfg(feature = "multiplexer")]
 	{
 		if std::env::var("LAND_VINE_STREAMING").as_deref() == Ok("1") {
@@ -87,36 +92,57 @@ pub async fn Fn(
 									Method.clone(),
 									Parameters.clone(),
 									TimeoutDuration,
+									CancelSignal.clone(),
 								)
 								.await
 							{
 								Ok(Result_) => {
-									UpdateSideCarActivity(SideCarIdentifier);
+									UpdateSideCarActivity(
+										SideCarIdentifier,
+										Generation,
+									);
 
 									return Ok(Result_);
 								},
 
-								Err(VineError::RequestTimeout { .. }) => {
+								// Nothing reached the peer: a unary attempt is
+								// the same request, not a replay.
+								Err(Delivery::NotAdmitted(Reason))
+								| Err(Delivery::NotSent(Reason)) => {
+									dev_log!(
+										"grpc",
+										"warn: [VineClient::SendRequest] \
+										 streaming attempt was not sent for \
+										 '{}::{}' ({}); trying unary",
+										SideCarIdentifier,
+										Method,
+										Reason
+									);
+								},
+
+								Err(Delivery::Timeout { Milliseconds }) => {
 									return Err(VineError::RequestTimeout {
 										SideCarIdentifier:SideCarIdentifier
 											.to_string(),
 										MethodName:Method,
-										TimeoutMilliseconds:TimeoutDuration
-											.as_millis()
-											as u64,
+										TimeoutMilliseconds:Milliseconds,
 									});
 								},
 
-								Err(Error) => {
-									dev_log!(
-										"grpc",
-										"warn: [VineClient::SendRequest] \
-										 streaming send failed for '{}::{}' \
-										 ({}); falling back to unary",
-										SideCarIdentifier,
-										Method,
-										Error
-									);
+								Err(Delivery::CanceledBeforeSend)
+								| Err(Delivery::CanceledAfterSend) => {
+									return Err(VineError::RequestCanceled {
+										SideCarIdentifier:SideCarIdentifier
+											.to_string(),
+										MethodName:Method,
+									});
+								},
+
+								// A remote error, a protocol violation or a
+								// closed stream may have executed: never
+								// replay.
+								Err(Other) => {
+									return Err(VineError::Delivery(Other));
 								},
 							}
 						},
@@ -218,7 +244,7 @@ pub async fn Fn(
 
 	match Result_ {
 		Ok(Ok(Response)) => {
-			UpdateSideCarActivity(SideCarIdentifier);
+			UpdateSideCarActivity(SideCarIdentifier, Generation);
 
 			dev_log!(
 				"grpc",
@@ -230,37 +256,52 @@ pub async fn Fn(
 
 			let InnerResponse = Response.into_inner();
 
-			let ResultBytes = InnerResponse.result;
-
-			let ResultValue:Value = from_slice(&ResultBytes).map_err(|E| {
-				VineError::RPCError(format!(
-					"Failed to deserialize response: {}",
-					E
-				))
-			})?;
-
-			match InnerResponse.error {
-				Some(ErrorData) => {
-					return Err(VineError::RPCError(format!(
-						"RPC error from sidecar: code={}, message={}",
-						ErrorData.code, ErrorData.message
-					)));
-				},
-
-				None => {},
+			// The application envelope carries its own correlation id; a
+			// response for a different request must not settle this one.
+			if InnerResponse.request_identifier != RequestIdentifier {
+				return Err(VineError::Delivery(Delivery::ProtocolViolation(
+					format!(
+						"response id {} does not match request id {}",
+						InnerResponse.request_identifier, RequestIdentifier
+					),
+				)));
 			}
+
+			// Read the error arm first: an error-only response with an empty
+			// result must not become a JSON decode failure.
+			if let Some(ErrorData) = InnerResponse.error {
+				return Err(VineError::Delivery(Delivery::RemoteRefused {
+					Code:ErrorData.code,
+
+					Message:ErrorData.message,
+				}));
+			}
+
+			if InnerResponse.result.is_empty() {
+				return Ok(Value::Null);
+			}
+
+			let ResultValue:Value =
+				from_slice(&InnerResponse.result).map_err(|Error| {
+					VineError::Delivery(Delivery::ProtocolViolation(format!(
+						"result is not JSON: {}",
+						Error
+					)))
+				})?;
 
 			Ok(ResultValue)
 		},
 
 		Ok(Err(Status)) => {
-			RecordSideCarFailure(SideCarIdentifier);
+			if crate::Error::Classification::IsTransportFailure(&Status) {
+				RecordSideCarFailure(SideCarIdentifier, Generation);
+			}
 
 			Err(VineError::RPCError(format!("gRPC error: {}", Status)))
 		},
 
 		Err(_) => {
-			RecordSideCarFailure(SideCarIdentifier);
+			RecordSideCarFailure(SideCarIdentifier, Generation);
 
 			tokio::spawn(async move {
 				match CancelClient

@@ -27,7 +27,8 @@
 //!     .max_decoding_message_size(Constants::MAX_MESSAGE_SIZE)
 //!     .max_encoding_message_size(Constants::MAX_MESSAGE_SIZE);
 //! let Router  = tonic::transport::Server::builder().add_service(Wrapped);
-//! SpawnBindTask::Fn("MountainService".to_string(), Address, Router);
+//! let Handle  = SpawnBindTask::Fn("MountainService".to_string(), Address, Router)?;
+//! println!("listening on {}", Handle.Endpoint);
 //! ```
 //!
 //! Schema index: this file declares its children and holds no definition of its

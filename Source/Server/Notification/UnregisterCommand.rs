@@ -21,6 +21,9 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		return;
 	}
 
+	// A queued registration must be emitted before this unregister event.
+	super::RegisterCommand::FlushBarrier();
+
 	Host.UnregisterCommandInRegistry(CommandID);
 
 	dev_log!("command-register", "[UnregisterCommand] id={}", CommandID);

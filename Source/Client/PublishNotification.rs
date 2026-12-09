@@ -13,8 +13,20 @@ use crate::{
 
 /// Internal: publish a notification to the broadcast. Called from
 /// `SendNotification::Fn` after the wire send succeeds, and
-pub fn Fn(SideCarIdentifier:&str, Method:&str, Parameters:&Value) {
+pub fn Fn(
+	SideCarIdentifier:&str,
+
+	Method:&str,
+
+	Parameters:&Value,
+
+	Direction:NotificationFrame::Direction,
+) {
 	let Frame = NotificationFrame::Struct {
+		Direction,
+
+		Sequence:NotificationFrame::NextSequence(),
+
 		SideCarIdentifier:SideCarIdentifier.to_string(),
 
 		Method:Method.to_string(),

@@ -27,7 +27,7 @@ path = "Source/Library.rs"
 
 [dependencies]
 tokio = { workspace = true }
-tokio-stream = { workspace = true }
+tokio-stream = { workspace = true, features = ["net"] }
 tonic = { workspace = true }
 tonic-prost = { workspace = true }
 prost = { workspace = true }
@@ -35,15 +35,12 @@ http = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
-anyhow = { workspace = true }
 async-trait = { workspace = true }
 log = { workspace = true }
 tracing = { workspace = true }
 futures = { workspace = true }
 futures-util = { workspace = true }
 bytes = { workspace = true, features = ["serde"] }
-chrono = { workspace = true, features = ["serde"] }
-uuid = { workspace = true, features = ["v4", "serde"] }
 lazy_static = { workspace = true }
 parking_lot = { workspace = true }
 once_cell = { workspace = true }
@@ -61,4 +58,6 @@ server = []
 # Client-side gRPC stubs (Air + Cocoon Rust client consume this).
 client = []
 # Bidirectional envelope multiplexer (LAND-PATCH B7-S6 P14.1).
-multiplexer = []
+# The multiplexer module calls the client paths unconditionally, so the
+# feature must enable them rather than depend on the default set.
+multiplexer = ["client"]

@@ -1,36 +1,52 @@
 //! Validate a socket address string before binding.
 //!
-//! Catches three classes of error before the embedder spawns the bind
-//! task:
+//! ## What this is
 //!
-//! 1. Empty address strings (operator typo / missing env var).
-//! 2. Address strings longer than 256 characters (defensive cap).
-//! 3. Addresses that fail `parse::<SocketAddr>()` (malformed).
+//! Checks the address string, parses it, and enforces the selected bind scope.
 //!
-//! Logs a warning - but does not reject - when the port is in the
-//! privileged range (< 1024), since Land's defaults all live above
-//! 50 000.
+//! ## Why it exists
+//!
+//! Parsing and a length cap are not an authorization decision. The defaults are
+//! loopback (`[::1]`), so [`Fn`] now refuses a non-loopback address by default;
+//! an embedder that really needs a wider bind calls [`FnScoped`] with
+//! [`BindScope::Any`] and owns that decision explicitly. Port `0` is a
+//! legitimate ephemeral request, not an error.
+//!
+//! ## What it refuses
+//!
+//! - An empty, oversize or unparseable address.
+//! - A non-loopback address under [`BindScope::Loopback`].
 
 use std::net::SocketAddr;
 
 use crate::{Error::VineError, dev_log};
 
-/// Parses and validates `AddressString` for use as a Vine gRPC bind address.
-///
-/// # Parameters
-///
-/// * `AddressString` - the address string to validate (e.g. `"[::1]:50051"`).
-/// * `ServerName`    - human-readable name of the server, used in error
-///   messages and the privileged-port warning (e.g. `"MountainService"`).
-///
-/// # Errors
-///
-/// Returns `VineError::InvalidMessageFormat` for empty or oversize strings,
-/// `VineError::AddressParseError` for malformed addresses.
+/// Which addresses a listener may bind.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BindScope {
+	/// Only a loopback address (`127.0.0.0/8`, `::1`).
+	Loopback,
+
+	/// Any address the operator selected.
+	Any,
+}
+
+/// Parse and validate `AddressString` for a loopback-only listener.
 pub fn Fn(
 	AddressString:&str,
 
 	ServerName:&str,
+) -> Result<SocketAddr, VineError> {
+	FnScoped(AddressString, ServerName, BindScope::Loopback)
+}
+
+/// Parse and validate `AddressString` against `Scope`.
+pub fn FnScoped(
+	AddressString:&str,
+
+	ServerName:&str,
+
+	Scope:BindScope,
 ) -> Result<SocketAddr, VineError> {
 	if AddressString.is_empty() {
 		return Err(VineError::InvalidMessageFormat(format!(
@@ -46,21 +62,86 @@ pub fn Fn(
 		)));
 	}
 
-	match AddressString.parse::<SocketAddr>() {
-		Ok(Address) => {
-			if Address.port() < 1024 {
-				dev_log!(
-					"grpc",
-					"warn: [Vine::Server] {} using privileged port {}, this \
-					 may require elevated privileges",
-					ServerName,
-					Address.port()
-				);
-			}
+	let Address = AddressString.parse::<SocketAddr>()?;
 
-			Ok(Address)
-		},
+	if Scope == BindScope::Loopback && !Address.ip().is_loopback() {
+		return Err(VineError::InvalidMessageFormat(format!(
+			"{} may only bind a loopback address, got {}",
+			ServerName, Address
+		)));
+	}
 
-		Err(Error) => Err(VineError::AddressParseError(Error)),
+	if Address.port() == 0 {
+		dev_log!(
+			"grpc",
+			"[Vine::Server] {} requested an ephemeral port; the bound address \
+			 is published after bind",
+			ServerName
+		);
+	} else if Address.port() < 1024 {
+		dev_log!(
+			"grpc",
+			"warn: [Vine::Server] {} using privileged port {}, this may \
+			 require elevated privileges",
+			ServerName,
+			Address.port()
+		);
+	}
+
+	Ok(Address)
+}
+
+#[cfg(test)]
+mod Tests {
+
+	use super::*;
+
+	#[test]
+	fn LoopbackV4AndV6AreAccepted() {
+		assert_eq!(
+			Fn("127.0.0.1:50051", "MountainService")
+				.map(|Address| Address.port())
+				.ok(),
+			Some(50051)
+		);
+
+		assert!(Fn("[::1]:50051", "MountainService").is_ok());
+	}
+
+	#[test]
+	fn ANonLoopbackAddressIsRefusedByDefault() {
+		assert!(Fn("0.0.0.0:50051", "MountainService").is_err());
+
+		assert!(Fn("[::]:50051", "MountainService").is_err());
+	}
+
+	#[test]
+	fn AnExplicitAnyScopeAllowsIt() {
+		assert!(
+			FnScoped("0.0.0.0:50051", "AirService", BindScope::Any).is_ok()
+		);
+	}
+
+	#[test]
+	fn AnEphemeralPortIsAllowed() {
+		assert_eq!(
+			Fn("127.0.0.1:0", "AirService").map(|Address| Address.port()).ok(),
+			Some(0)
+		);
+	}
+
+	#[test]
+	fn AnEmptyOrOversizeAddressIsRefused() {
+		assert!(Fn("", "AirService").is_err());
+
+		assert!(
+			Fn(&format!("127.0.0.1:{}", "9".repeat(300)), "AirService")
+				.is_err()
+		);
+	}
+
+	#[test]
+	fn AMalformedAddressIsRefused() {
+		assert!(Fn("not-an-address", "AirService").is_err());
 	}
 }

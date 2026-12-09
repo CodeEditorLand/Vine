@@ -12,25 +12,35 @@
 use std::time::Duration;
 
 use crate::{
-	Client::Shared::{CocoonClient, Message, SIDECAR_CLIENTS},
+	Client::{
+		Endpoint,
+		Shared::{CocoonClient, Message, SIDECAR_CLIENTS},
+	},
 	Error::VineError,
 	dev_log,
 };
 
-/// Single connection attempt without retry logic. Tunes h2 transport windows
-/// for loopback-to-Cocoon traffic (4 MB stream /
+/// Single connection attempt from an endpoint string.
+///
+/// Kept for callers that still pass a string; the string is parsed once by
+/// [`Endpoint::Endpoint::Parse`] and then handed to [`FnWithEndpoint`].
 pub async fn Fn(
 	SideCarIdentifier:&str,
 
 	Endpoint:&str,
 ) -> Result<(), VineError> {
-	let EndpointURL = if Endpoint.starts_with("http://")
-		|| Endpoint.starts_with("https://")
-	{
-		Endpoint.to_string()
-	} else {
-		format!("http://{}", Endpoint)
-	};
+	let Parsed = Endpoint::Endpoint::Parse(Endpoint)?;
+
+	FnWithEndpoint(SideCarIdentifier, &Parsed).await
+}
+
+/// Single connection attempt from a parsed endpoint.
+pub async fn FnWithEndpoint(
+	SideCarIdentifier:&str,
+
+	Endpoint:&Endpoint::Endpoint,
+) -> Result<(), VineError> {
+	let EndpointURL = Endpoint.Url();
 
 	let UseTuned = std::env::var("LAND_TONIC_TUNED").as_deref() != Ok("0");
 

@@ -3,18 +3,33 @@
 //! Owns one bidirectional h2 stream per sidecar. Inbound notifications fan
 //! out to the process-wide broadcast
 //! ([`crate::Client::SubscribeNotifications::Fn`]); inbound responses route
-//! to the matching pending-request `oneshot` sender. Inbound reverse-RPC
+//! to the matching pending-request `oneshot` sender; inbound reverse-RPC
 //! requests dispatch to the process-wide [`RequestHandlerFn`] installed via
 //! [`Multiplexer::InstallRequestHandler`], with the `GenericResponse` pushed
-//! back over the same stream under the original correlation id; when no
-//! handler is installed the frame is dropped with a warning. Cancellations
-//! are accepted but dropped.
+//! back over the same stream under the original correlation id. An inbound
+//! `Cancel` settles the matching pending request with a typed cancellation.
+//!
+//! ## One deadline, one cleanup rule
+//!
+//! [`Multiplexer::Request`] takes one absolute deadline at admission and races
+//! it against queue admission and the response wait. A [`Pending::Lease`]
+//! removes the correlation entry on drop, so success, error, timeout,
+//! cancellation and task abort all clean up by the same rule.
+//!
+//! ## What this refuses
+//!
+//! - An unsafe replay: every failure is a typed [`Delivery`], and only
+//!   `NotAdmitted`/`NotSent` mean the frame never left. The caller decides
+//!   whether to fall back; this module never silently retries.
+//! - An unbounded map or task set: pending requests and reverse-RPC tasks each
+//!   have a hard ceiling.
+//! - A stale deregistration: the read pump removes its registry entry only when
+//!   the entry is still its own instance.
 //!
 //! Activated when `LAND_VINE_STREAMING=1` is set and the `multiplexer`
 //! cargo feature is on; this is the LAND-PATCH B7-S6 P14.1 foundation.
 
 use std::{
-	collections::HashMap,
 	sync::{
 		Arc,
 		atomic::{AtomicBool, AtomicU64, Ordering},
@@ -22,16 +37,15 @@ use std::{
 	time::Duration,
 };
 
-use dashmap::DashMap;
 use lazy_static::lazy_static;
 use parking_lot::Mutex;
 use serde_json::Value;
-use tokio::sync::{mpsc, oneshot};
+use tokio::sync::{Semaphore, mpsc, oneshot, watch};
 use tokio_stream::wrappers::ReceiverStream;
 use tonic::Streaming;
 
 use crate::{
-	Error::VineError,
+	Error::Delivery,
 	Generated::{
 		CancelOperationRequest,
 		Envelope,
@@ -45,10 +59,43 @@ use crate::{
 	dev_log,
 };
 
-/// Outbound queue capacity per multiplexer. Bounded so a stalled
-/// sidecar applies backpressure to the producer side instead of
-/// burning unbounded heap.
-const SINK_CAPACITY:usize = 1024;
+pub mod Pending;
+
+/// Outbound queue capacity per multiplexer, in frames. Combined with
+/// [`MAX_FRAME_BYTES`] this is the declared worst-case queue residency; it is a
+/// ceiling, not a memory guarantee, and a byte-aware admission policy belongs
+/// to the transport owner (Mist/Echo).
+const SINK_CAPACITY:usize = crate::Policy::SinkCapacity;
+
+/// The largest encoded envelope this multiplexer admits.
+const MAX_FRAME_BYTES:usize = crate::Policy::MaxMessageBytes;
+
+/// The largest number of concurrently pending requests.
+const MAX_PENDING:usize = crate::Policy::MaxPendingRequests;
+
+/// The largest number of concurrently executing inbound reverse-RPC requests.
+const MAX_REVERSE_TASKS:usize = crate::Policy::MaxReverseTasks;
+
+/// How long a cancellation frame may wait for queue capacity.
+const CANCEL_BUDGET:Duration = Duration::from_secs(1);
+
+/// How long a notification may wait for queue capacity.
+const NOTIFY_BUDGET:Duration = Duration::from_secs(5);
+
+/// gRPC `CANCELLED`.
+const CodeCanceled:i32 = 1;
+
+/// gRPC `RESOURCE_EXHAUSTED`.
+const CodeOverloaded:i32 = 8;
+
+/// gRPC `UNIMPLEMENTED`.
+const CodeUnimplemented:i32 = 12;
+
+/// Synthetic: the peer's stream closed.
+const CodeStreamClosed:i32 = -32099;
+
+/// Synthetic: this side closed the stream.
+const CodeLocalClose:i32 = -32098;
 
 /// Handler for inbound reverse-RPC `Request` frames. The embedder
 /// (Mountain) installs one process-wide via
@@ -72,11 +119,17 @@ pub struct Multiplexer {
 
 	Sink:mpsc::Sender<Envelope>,
 
-	Pending:Arc<DashMap<u64, oneshot::Sender<GenericResponse>>>,
+	Pending:Arc<Pending::Pending>,
 
 	NextRequestIdentifier:AtomicU64,
 
 	Closed:AtomicBool,
+
+	Reverse:Arc<Semaphore>,
+
+	Handler:Mutex<Option<RequestHandlerFn>>,
+
+	ReadTask:Mutex<Option<tokio::task::JoinHandle<()>>>,
 }
 
 lazy_static! {
@@ -84,7 +137,7 @@ lazy_static! {
 	/// Process-wide registry, one entry per sidecar identifier.
 	/// Lookup site for `SendNotification` / `SendRequest` to consult
 	/// when `LAND_VINE_STREAMING=1`.
-	static ref MULTIPLEXERS:Arc<Mutex<HashMap<String, Arc<Multiplexer>>>> = Arc::new(Mutex::new(HashMap::new()));
+	static ref MULTIPLEXERS:Arc<Mutex<std::collections::HashMap<String, Arc<Multiplexer>>>> = Arc::new(Mutex::new(std::collections::HashMap::new()));
 
 	/// Process-wide reverse-RPC request handler. Read lazily by every
 	/// read pump on each inbound `Request` frame so installation order
@@ -101,7 +154,7 @@ impl Multiplexer {
 		SideCarIdentifier:String,
 
 		mut Client:CocoonServiceClient<tonic::transport::Channel>,
-	) -> Result<Arc<Self>, VineError> {
+	) -> Result<Arc<Self>, crate::Error::VineError> {
 		let (Sink, OutboundReceiver) = mpsc::channel::<Envelope>(SINK_CAPACITY);
 
 		let OutboundStream = ReceiverStream::new(OutboundReceiver);
@@ -109,10 +162,10 @@ impl Multiplexer {
 		let Response = Client
 			.open_channel_from_mountain(OutboundStream)
 			.await
-			.map_err(|S| {
-				VineError::RPCError(format!(
+			.map_err(|Status| {
+				crate::Error::VineError::RPCError(format!(
 					"OpenChannelFromMountain failed: {}",
-					S
+					Status
 				))
 			})?;
 
@@ -120,18 +173,29 @@ impl Multiplexer {
 
 		let SelfReference = Arc::new(Self {
 			SideCarIdentifier:SideCarIdentifier.clone(),
+
 			Sink,
-			Pending:Arc::new(DashMap::new()),
+
+			Pending:Pending::Pending::New(MAX_PENDING),
+
 			NextRequestIdentifier:AtomicU64::new(1),
+
 			Closed:AtomicBool::new(false),
+
+			Reverse:Arc::new(Semaphore::new(MAX_REVERSE_TASKS)),
+
+			Handler:Mutex::new(None),
+
+			ReadTask:Mutex::new(None),
 		});
 
-		// Spawn the read pump.
 		let SelfForReadPump = SelfReference.clone();
 
-		tokio::spawn(async move {
+		let Handle = tokio::spawn(async move {
 			ReadPump(InboundStream, SelfForReadPump).await;
 		});
+
+		*SelfReference.ReadTask.lock() = Some(Handle);
 
 		// Register globally so consumers can look us up.
 		MULTIPLEXERS.lock().insert(SideCarIdentifier, SelfReference.clone());
@@ -146,10 +210,26 @@ impl Multiplexer {
 		MULTIPLEXERS.lock().get(SideCarIdentifier).cloned()
 	}
 
-	/// Drop the registry entry. Called by the read-pump when the
-	/// stream closes.
+	/// Drop the registry entry unconditionally.
+	///
+	/// Legacy: prefer [`Multiplexer::DeregisterIf`], which cannot remove a
+	/// newer generation's entry.
 	pub fn Deregister(SideCarIdentifier:&str) {
 		MULTIPLEXERS.lock().remove(SideCarIdentifier);
+	}
+
+	/// Drop the registry entry only if it is still `Instance`.
+	pub fn DeregisterIf(SideCarIdentifier:&str, Instance:&Arc<Self>) {
+		let mut Registry = MULTIPLEXERS.lock();
+
+		let IsSameInstance = Registry
+			.get(SideCarIdentifier)
+			.map(|Existing| Arc::ptr_eq(Existing, Instance))
+			.unwrap_or(false);
+
+		if IsSameInstance {
+			Registry.remove(SideCarIdentifier);
+		}
 	}
 
 	/// Install the process-wide handler for inbound reverse-RPC
@@ -161,44 +241,80 @@ impl Multiplexer {
 		*REQUEST_HANDLER.lock() = Some(Handler);
 	}
 
-	/// Send a notification frame (fire-and-forget). Non-blocking
-	/// modulo Sink backpressure (capacity `SINK_CAPACITY`).
+	/// Install a handler for this multiplexer only.
+	///
+	/// The read pump prefers an instance handler over the process-wide one, so
+	/// two sessions can dispatch reverse requests to different implementations.
+	pub fn InstallHandler(&self, Handler:RequestHandlerFn) {
+		*self.Handler.lock() = Some(Handler);
+	}
+
+	/// Send a notification frame (fire-and-forget).
+	///
+	/// Success means the frame was accepted by the local queue. It is not proof
+	/// that the peer received or applied the notification.
 	pub async fn Notify(
 		&self,
 
 		Method:String,
 
 		Parameters:Value,
-	) -> Result<(), VineError> {
-		if self.Closed.load(Ordering::Relaxed) {
-			return Err(VineError::ClientNotConnected(
-				self.SideCarIdentifier.clone(),
-			));
+	) -> Result<(), Delivery> {
+		if self.Closed.load(Ordering::Acquire) {
+			return Err(Delivery::StreamClosed(format!(
+				"multiplexer for '{}' is closed",
+				self.SideCarIdentifier
+			)));
 		}
 
-		let Bytes = serde_json::to_vec(&Parameters)?;
+		crate::Transfer::Envelope::ValidateMethod(&Method)
+			.map_err(|Error| Delivery::NotAdmitted(Error.to_string()))?;
+
+		let Bytes = serde_json::to_vec(&Parameters).map_err(|Error| {
+			Delivery::NotAdmitted(format!(
+				"parameter serialization failed: {}",
+				Error
+			))
+		})?;
 
 		let Frame = Envelope {
 			payload:Some(Payload::Notification(GenericNotification {
 				method:Method,
+
 				parameter:Bytes,
 			})),
 
 			channel_id:0,
 		};
 
-		self.Sink.send(Frame).await.map_err(|_| {
-			VineError::RPCError(format!(
-				"Sink closed for sidecar {}",
-				self.SideCarIdentifier
-			))
-		})
+		crate::Transfer::Envelope::ValidateWholeMessage(
+			&Frame,
+			MAX_FRAME_BYTES,
+		)
+		.map_err(|Error| Delivery::NotAdmitted(Error.to_string()))?;
+
+		match tokio::time::timeout(NOTIFY_BUDGET, self.Sink.send(Frame)).await {
+			Ok(Ok(())) => Ok(()),
+
+			Ok(Err(_)) => {
+				Err(Delivery::NotSent(
+					"sink closed before the frame was sent".into(),
+				))
+			},
+
+			Err(_) => {
+				Err(Delivery::NotSent(
+					"notification queue did not admit the frame in time".into(),
+				))
+			},
+		}
 	}
 
-	/// Send a request and await the matching response. Cancels the
-	/// pending entry on timeout. The future is `Send + 'static`-clean
-	/// so callers can drive it inside `tokio::select!` for finer-
-	/// grained cancellation.
+	/// Send a request and await the matching response.
+	///
+	/// One absolute deadline covers queue admission, serialisation and the
+	/// response wait. The pending entry is removed by its lease on every exit,
+	/// including a dropped future.
 	pub async fn Request(
 		&self,
 
@@ -207,91 +323,151 @@ impl Multiplexer {
 		Parameters:Value,
 
 		Timeout:Duration,
-	) -> Result<Value, VineError> {
-		if self.Closed.load(Ordering::Relaxed) {
-			return Err(VineError::ClientNotConnected(
-				self.SideCarIdentifier.clone(),
-			));
+
+		mut Cancel:watch::Receiver<bool>,
+	) -> Result<Value, Delivery> {
+		if self.Closed.load(Ordering::Acquire) {
+			return Err(Delivery::StreamClosed(format!(
+				"multiplexer for '{}' is closed",
+				self.SideCarIdentifier
+			)));
 		}
 
-		let Identifier =
-			self.NextRequestIdentifier.fetch_add(1, Ordering::Relaxed);
+		crate::Transfer::Envelope::ValidateMethod(&Method)
+			.map_err(|Error| Delivery::NotAdmitted(Error.to_string()))?;
+
+		let Bytes = serde_json::to_vec(&Parameters).map_err(|Error| {
+			Delivery::NotAdmitted(format!(
+				"parameter serialization failed: {}",
+				Error
+			))
+		})?;
+
+		let Identifier = self.AllocateIdentifier().ok_or_else(|| {
+			Delivery::NotAdmitted(
+				"request identifier space exhausted without a free slot".into(),
+			)
+		})?;
 
 		let (Tx, Rx) = oneshot::channel();
 
-		self.Pending.insert(Identifier, Tx);
-
-		let Bytes = serde_json::to_vec(&Parameters)?;
-
-		let MethodForError = Method.clone();
+		// Held for the whole call: dropping it removes the correlation entry.
+		let _Lease =
+			self.Pending.TryInsert(Identifier, Tx).ok_or_else(|| {
+				Delivery::NotAdmitted(format!(
+					"pending-request budget of {} is exhausted",
+					MAX_PENDING
+				))
+			})?;
 
 		let Frame = Envelope {
 			payload:Some(Payload::Request(GenericRequest {
 				request_identifier:Identifier,
-				method:Method,
+
+				method:Method.clone(),
+
 				parameter:Bytes,
 			})),
 
 			channel_id:0,
 		};
 
-		if self.Sink.send(Frame).await.is_err() {
-			self.Pending.remove(&Identifier);
+		crate::Transfer::Envelope::ValidateWholeMessage(
+			&Frame,
+			MAX_FRAME_BYTES,
+		)
+		.map_err(|Error| Delivery::NotAdmitted(Error.to_string()))?;
 
-			return Err(VineError::RPCError(format!(
-				"Sink closed for sidecar {}",
-				self.SideCarIdentifier
-			)));
+		if *Cancel.borrow() {
+			return Err(Delivery::CanceledBeforeSend);
 		}
 
-		match tokio::time::timeout(Timeout, Rx).await {
-			Ok(Ok(Response)) => {
-				match Response.error {
-					Some(Error) => {
-						return Err(VineError::RPCError(format!(
-							"code={} message={}",
-							Error.code, Error.message
-						)));
-					},
+		let Deadline = tokio::time::Instant::now() + Timeout;
 
-					None => {},
-				}
+		// Queue admission is part of the deadline, not outside it.
+		tokio::select! {
+			biased;
 
-				if Response.result.is_empty() {
-					return Ok(Value::Null);
-				}
-
-				serde_json::from_slice::<Value>(&Response.result)
-					.map_err(VineError::SerializationError)
+			_ = WaitForCancel(&mut Cancel) => {
+				return Err(Delivery::CanceledBeforeSend);
 			},
 
-			Ok(Err(_)) => {
-				self.Pending.remove(&Identifier);
+			Admitted = tokio::time::timeout_at(Deadline, self.Sink.send(Frame)) => {
+				match Admitted {
+					Ok(Ok(())) => {},
 
-				Err(VineError::RPCError(
-					"response sender closed (peer disconnect mid-request)"
-						.into(),
+					Ok(Err(_)) => {
+						return Err(Delivery::NotSent(
+							"sink closed before the frame was sent".into(),
+						));
+					},
+
+					Err(_) => {
+						return Err(Delivery::NotSent(
+							"deadline elapsed while waiting for queue capacity".into(),
+						));
+					},
+				}
+			},
+		}
+
+		// The frame may have reached the peer from here on: every outcome is
+		// either a terminal result or ambiguous.
+		let Outcome = tokio::select! {
+			biased;
+
+			_ = WaitForCancel(&mut Cancel) => Outcome::Canceled,
+
+			Response = Rx => Outcome::Response(Response),
+
+			_ = tokio::time::sleep_until(Deadline) => Outcome::TimedOut,
+		};
+
+		match Outcome {
+			Outcome::Response(Ok(Response)) => {
+				if Response.request_identifier != Identifier {
+					return Err(Delivery::ProtocolViolation(format!(
+						"response id {} does not match pending id {}",
+						Response.request_identifier, Identifier
+					)));
+				}
+
+				DecodeResponse(Response)
+			},
+
+			Outcome::Response(Err(_)) => {
+				Err(Delivery::StreamClosed(
+					"response sender dropped before a response arrived".into(),
 				))
 			},
 
-			Err(_) => {
-				self.Pending.remove(&Identifier);
+			Outcome::TimedOut => {
+				self.SendCancel(Identifier).await;
 
-				Err(VineError::RequestTimeout {
-					SideCarIdentifier:self.SideCarIdentifier.clone(),
-					MethodName:MethodForError,
-					TimeoutMilliseconds:Timeout.as_millis() as u64,
+				Err(Delivery::Timeout {
+					Milliseconds:Timeout.as_millis() as u64,
 				})
+			},
+
+			Outcome::Canceled => {
+				self.SendCancel(Identifier).await;
+
+				Err(Delivery::CanceledAfterSend)
 			},
 		}
 	}
 
 	/// Send a Cancel frame asking the peer to abort an in-flight
-	/// request matching `RequestIdentifier`. Best-effort; the peer
-	/// chooses whether to honour it.
-	pub async fn Cancel(&self, RequestIdentifier:u64) -> Result<(), VineError> {
-		if self.Closed.load(Ordering::Relaxed) {
-			return Ok(());
+	/// request matching `RequestIdentifier`, and drop the local pending entry.
+	///
+	/// Delivery of the cancel is not proof that the remote work stopped.
+	pub async fn Cancel(&self, RequestIdentifier:u64) -> Result<(), Delivery> {
+		self.Pending.Remove(RequestIdentifier);
+
+		if self.Closed.load(Ordering::Acquire) {
+			return Err(Delivery::StreamClosed(
+				"multiplexer is already closed".into(),
+			));
 		}
 
 		let Frame = Envelope {
@@ -302,37 +478,153 @@ impl Multiplexer {
 			channel_id:0,
 		};
 
-		let _ = self.Sink.send(Frame).await;
+		match tokio::time::timeout(CANCEL_BUDGET, self.Sink.send(Frame)).await {
+			Ok(Ok(())) => Ok(()),
 
-		Ok(())
+			Ok(Err(_)) => {
+				Err(Delivery::NotSent("cancel frame was not admitted".into()))
+			},
+
+			Err(_) => {
+				Err(Delivery::NotSent(
+					"cancel frame exceeded its budget".into(),
+				))
+			},
+		}
+	}
+
+	/// Close this multiplexer: stop the read pump, settle every waiting
+	/// request with a typed `StreamClosed`, and remove the registry entry only
+	/// if it is still this instance.
+	pub fn Close(self: &Arc<Self>) {
+		if self.Closed.swap(true, Ordering::AcqRel) {
+			return;
+		}
+
+		if let Some(Handle) = self.ReadTask.lock().take() {
+			Handle.abort();
+		}
+
+		self.Pending.FailAll(CodeLocalClose, "multiplexer closed locally");
+
+		Self::DeregisterIf(&self.SideCarIdentifier, self);
+
+		dev_log!(
+			"grpc",
+			"[Vine::Multiplexer] closed locally sidecar={}",
+			self.SideCarIdentifier
+		);
+	}
+
+	/// Close every registered multiplexer. Used on process shutdown.
+	pub fn CloseAll() {
+		let Instances:Vec<Arc<Self>> =
+			MULTIPLEXERS.lock().values().cloned().collect();
+
+		for Instance in Instances {
+			Instance.Close();
+		}
 	}
 
 	/// Check whether the multiplexed stream has been closed by the remote
 	/// side-car (or shut down locally). `true` means no further I/O will be
 	/// attempted on this channel.
-	pub fn IsClosed(&self) -> bool { self.Closed.load(Ordering::Relaxed) }
+	pub fn IsClosed(&self) -> bool { self.Closed.load(Ordering::Acquire) }
 
 	/// Borrow the side-car identifier that identifies which remote endpoint
 	/// this multiplexer is paired with.
 	pub fn SideCarIdentifierBorrow(&self) -> &str { &self.SideCarIdentifier }
+
+	/// The number of requests currently waiting for a response.
+	pub fn PendingCount(&self) -> usize { self.Pending.Len() }
+
+	async fn SendCancel(&self, Identifier:u64) {
+		let _ = self.Cancel(Identifier).await;
+	}
+
+	/// Allocate the next correlation identifier, refusing exhaustion instead of
+	/// wrapping onto a live request.
+	fn AllocateIdentifier(&self) -> Option<u64> {
+		let mut Current = self.NextRequestIdentifier.load(Ordering::Acquire);
+
+		loop {
+			if Current == u64::MAX {
+				return None;
+			}
+
+			match self.NextRequestIdentifier.compare_exchange_weak(
+				Current,
+				Current + 1,
+				Ordering::AcqRel,
+				Ordering::Acquire,
+			) {
+				Ok(_) => return Some(Current),
+
+				Err(Observed) => Current = Observed,
+			}
+		}
+	}
+}
+
+enum Outcome {
+	Response(Result<GenericResponse, oneshot::error::RecvError>),
+
+	TimedOut,
+
+	Canceled,
+}
+
+/// Classify one response envelope.
+///
+/// The error arm is read first: an error-only response with empty result must
+/// not become a JSON decode failure that loses the structured remote error.
+fn DecodeResponse(Response:GenericResponse) -> Result<Value, Delivery> {
+	if let Some(Error) = Response.error {
+		return Err(match Error.code {
+			CodeCanceled => Delivery::RemoteCancelled,
+
+			CodeStreamClosed | CodeLocalClose => {
+				Delivery::StreamClosed(Error.message)
+			},
+
+			Code => Delivery::RemoteRefused { Code, Message:Error.message },
+		});
+	}
+
+	if Response.result.is_empty() {
+		return Ok(Value::Null);
+	}
+
+	serde_json::from_slice::<Value>(&Response.result).map_err(|Error| {
+		Delivery::ProtocolViolation(format!("result is not JSON: {}", Error))
+	})
+}
+
+async fn WaitForCancel(Signal:&mut watch::Receiver<bool>) {
+	loop {
+		if *Signal.borrow_and_update() {
+			return;
+		}
+
+		if Signal.changed().await.is_err() {
+			std::future::pending::<()>().await;
+		}
+	}
 }
 
 /// Drains the inbound side of the bidirectional stream.
 ///
-/// Notifications fan out to the process-wide broadcast; responses wake
-/// the parked `Request` future. Reverse-RPC requests dispatch to the
-/// installed [`RequestHandlerFn`] on a detached task (a slow handler
-/// must not stall the pump) with the response pushed back via the sink
-/// under the original correlation id; without an installed handler the
-/// frame is dropped with a warning. Cancellations are dropped - the
-/// unary path has no cancellation either, so accepting and dropping
-/// preserves equivalence with the non-streaming fallback.
+/// Notifications fan out to the process-wide broadcast; responses wake the
+/// parked `Request` future; cancellations settle the matching pending request;
+/// reverse-RPC requests dispatch to the installed [`RequestHandlerFn`] on a
+/// bounded task. A malformed frame is logged and skipped, never mapped to a
+/// null value.
 async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 	use futures_util::StreamExt;
 
 	while let Some(FrameResult) = Stream.next().await {
 		let Frame = match FrameResult {
-			Ok(F) => F,
+			Ok(Frame) => Frame,
 
 			Err(Status) => {
 				dev_log!(
@@ -347,130 +639,425 @@ async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 		};
 
 		let Payload = match Frame.payload {
-			Some(P) => P,
+			Some(Payload) => Payload,
 
-			None => continue,
+			None => {
+				dev_log!(
+					"grpc",
+					"warn: [Vine::Multiplexer] dropping envelope with no \
+					 payload sidecar={}",
+					State.SideCarIdentifier
+				);
+
+				continue;
+			},
 		};
 
 		match Payload {
-			Payload::Notification(N) => {
-				let Parameters:Value = if N.parameter.is_empty() {
+			Payload::Notification(Notification) => {
+				let Parameters:Value = if Notification.parameter.is_empty() {
 					Value::Null
 				} else {
-					serde_json::from_slice(&N.parameter).unwrap_or(Value::Null)
+					match serde_json::from_slice(&Notification.parameter) {
+						Ok(Value) => Value,
+
+						Err(Error) => {
+							dev_log!(
+								"grpc",
+								"warn: [Vine::Multiplexer] malformed \
+								 notification method={} sidecar={}: {}",
+								Notification.method,
+								State.SideCarIdentifier,
+								Error
+							);
+
+							continue;
+						},
+					}
 				};
 
 				crate::Client::PublishNotification::Fn(
 					&State.SideCarIdentifier,
-					&N.method,
+					&Notification.method,
 					&Parameters,
+					crate::Client::NotificationFrame::Direction::Inbound,
 				);
 			},
 
-			Payload::Response(R) => {
-				let Identifier = R.request_identifier;
-
-				match State.Pending.remove(&Identifier) {
-					Some((_, Sender)) => {
-						let _ = Sender.send(R);
-					},
-
-					None => {},
-				}
-
-				// A Response with no matching pending entry is a
-				// duplicate or post-cancel arrival; drop silently.
-			},
-
-			Payload::Request(R) => {
-				let Handler = REQUEST_HANDLER.lock().clone();
-
-				match Handler {
-					Some(Handler) => {
-						let RequestIdentifier = R.request_identifier;
-
-						let Sink = State.Sink.clone();
-
-						let SideCarIdentifier = State.SideCarIdentifier.clone();
-
-						let ResponseFuture = Handler(R);
-
-						tokio::spawn(async move {
-							let mut Response = ResponseFuture.await;
-
-							if Response.request_identifier == 0 {
-								Response.request_identifier = RequestIdentifier;
-							}
-
-							let Frame = Envelope {
-								payload:Some(Payload::Response(Response)),
-								channel_id:0,
-							};
-
-							if Sink.send(Frame).await.is_err() {
-								dev_log!(
-									"grpc",
-									"[Vine::Multiplexer] sink closed before \
-									 response id={} sidecar={}",
-									RequestIdentifier,
-									SideCarIdentifier
-								);
-							}
-						});
+			Payload::Response(Response) => {
+				match State.Pending.Remove(Response.request_identifier) {
+					Some(Sender) => {
+						let _ = Sender.send(Response);
 					},
 
 					None => {
 						dev_log!(
 							"grpc",
-							"warn: [Vine::Multiplexer] dropping inbound \
-							 Request method={} id={} sidecar={}: no request \
-							 handler installed",
-							R.method,
-							R.request_identifier,
+							"warn: [Vine::Multiplexer] response id={} has no \
+							 pending entry sidecar={}",
+							Response.request_identifier,
 							State.SideCarIdentifier
 						);
 					},
 				}
 			},
 
-			Payload::Cancel(_) => {
+			Payload::Request(Request) => {
+				let RequestIdentifier = Request.request_identifier;
 
-				// Cancel propagation is a no-op; the unary path doesn't
-				// support cancellation either, so accepting and dropping
-				// preserves equivalence with the non-streaming fallback.
-			},
-		}
-	}
+				let Handler = State
+					.Handler
+					.lock()
+					.clone()
+					.or_else(|| REQUEST_HANDLER.lock().clone());
 
-	State.Closed.store(true, Ordering::Relaxed);
+				let Some(Handler) = Handler else {
+					SendErrorResponse(
+						&State,
+						RequestIdentifier,
+						CodeUnimplemented,
+						"no reverse request handler is installed",
+					);
 
-	// Drain pending senders with disconnect errors so awaiting
-	// fibers don't hang forever.
-	let Keys:Vec<u64> = State.Pending.iter().map(|R| *R.key()).collect();
+					continue;
+				};
 
-	for Key in Keys {
-		match State.Pending.remove(&Key) {
-			Some((_, Sender)) => {
-				let _ = Sender.send(GenericResponse {
-					request_identifier:Key,
-					result:Vec::new(),
-					error:Some(RpcError {
-						code:-32099,
-						message:"stream closed".into(),
-						data:Vec::new(),
-					}),
+				let Permit = match State.Reverse.clone().try_acquire_owned() {
+					Ok(Permit) => Permit,
+
+					Err(_) => {
+						SendErrorResponse(
+							&State,
+							RequestIdentifier,
+							CodeOverloaded,
+							"reverse request budget is exhausted",
+						);
+
+						continue;
+					},
+				};
+
+				let Sink = State.Sink.clone();
+
+				let SideCarIdentifier = State.SideCarIdentifier.clone();
+
+				let ResponseFuture = Handler(Request);
+
+				tokio::spawn(async move {
+					// The permit is released when this task ends.
+					let _Permit = Permit;
+
+					let mut Response = ResponseFuture.await;
+
+					if Response.request_identifier != RequestIdentifier {
+						dev_log!(
+							"grpc",
+							"warn: [Vine::Multiplexer] handler returned id={} \
+							 for request id={}; refusing the mismatched \
+							 correlation",
+							Response.request_identifier,
+							RequestIdentifier
+						);
+
+						Response.request_identifier = RequestIdentifier;
+					}
+
+					let Frame = Envelope {
+						payload:Some(Payload::Response(Response)),
+
+						channel_id:0,
+					};
+
+					if Sink.send(Frame).await.is_err() {
+						dev_log!(
+							"grpc",
+							"[Vine::Multiplexer] sink closed before response \
+							 id={} sidecar={}",
+							RequestIdentifier,
+							SideCarIdentifier
+						);
+					}
 				});
 			},
 
-			None => {},
+			Payload::Cancel(Cancel) => {
+				match State.Pending.Remove(Cancel.request_identifier_to_cancel)
+				{
+					Some(Sender) => {
+						let _ = Sender.send(GenericResponse {
+							request_identifier:Cancel
+								.request_identifier_to_cancel,
+
+							result:Vec::new(),
+
+							error:Some(RpcError {
+								code:CodeCanceled,
+
+								message:"cancelled by peer".into(),
+
+								data:Vec::new(),
+							}),
+						});
+					},
+
+					None => {
+						dev_log!(
+							"grpc",
+							"warn: [Vine::Multiplexer] cancel id={} has no \
+							 pending entry sidecar={}",
+							Cancel.request_identifier_to_cancel,
+							State.SideCarIdentifier
+						);
+					},
+				}
+			},
 		}
 	}
 
-	Multiplexer::Deregister(&State.SideCarIdentifier);
+	State.Closed.store(true, Ordering::Release);
+
+	// Settle every waiting caller with an explicit, typed outcome.
+	State.Pending.FailAll(CodeStreamClosed, "stream closed");
+
+	Multiplexer::DeregisterIf(&State.SideCarIdentifier, &State);
 
 	dev_log!(
 		"grpc",
 		"[Vine::Multiplexer] closed sidecar={}",
 		State.SideCarIdentifier
 	);
+}
+
+fn SendErrorResponse(
+	State:&Arc<Multiplexer>,
+
+	RequestIdentifier:u64,
+
+	Code:i32,
+
+	Message:&str,
+) {
+	let Frame = Envelope {
+		payload:Some(Payload::Response(GenericResponse {
+			request_identifier:RequestIdentifier,
+
+			result:Vec::new(),
+
+			error:Some(RpcError {
+				code:Code,
+
+				message:Message.to_string(),
+
+				data:Vec::new(),
+			}),
+		})),
+
+		channel_id:0,
+	};
+
+	let Sink = State.Sink.clone();
+
+	tokio::spawn(async move {
+		let _ = Sink.send(Frame).await;
+	});
+}
+
+#[cfg(test)]
+mod Tests {
+
+	use super::*;
+
+	fn Response(Identifier:u64) -> GenericResponse {
+		GenericResponse {
+			request_identifier:Identifier,
+
+			result:Vec::new(),
+
+			error:None,
+		}
+	}
+
+	fn ErrorResponse(
+		Identifier:u64,
+
+		Code:i32,
+
+		Message:&str,
+	) -> GenericResponse {
+		GenericResponse {
+			request_identifier:Identifier,
+
+			result:Vec::new(),
+
+			error:Some(RpcError {
+				code:Code,
+
+				message:Message.to_string(),
+
+				data:Vec::new(),
+			}),
+		}
+	}
+
+	#[test]
+	fn AnErrorOnlyResponseKeepsTheRemoteError() {
+		let Decoded =
+			DecodeResponse(ErrorResponse(1, -32601, "no such method"));
+
+		assert_eq!(
+			Decoded,
+			Err(Delivery::RemoteRefused {
+				Code:-32601,
+				Message:"no such method".to_string(),
+			})
+		);
+	}
+
+	#[test]
+	fn AnErrorWithAnEmptyResultIsNotADecodeFailure() {
+		let Decoded = DecodeResponse(ErrorResponse(1, 3, "bad arguments"));
+
+		assert!(!matches!(Decoded, Err(Delivery::ProtocolViolation(_))));
+	}
+
+	#[test]
+	fn AnEmptySuccessfulResultIsNull() {
+		assert_eq!(DecodeResponse(Response(1)), Ok(Value::Null));
+	}
+
+	#[test]
+	fn AValidJsonResultDecodes() {
+		let Frame = GenericResponse {
+			request_identifier:1,
+
+			result:serde_json::to_vec(&serde_json::json!({"ok":true})).unwrap(),
+
+			error:None,
+		};
+
+		assert_eq!(DecodeResponse(Frame), Ok(serde_json::json!({"ok":true})));
+	}
+
+	#[test]
+	fn AnInvalidJsonResultIsAProtocolViolation() {
+		let Frame = GenericResponse {
+			request_identifier:1,
+
+			result:vec![0xFF, 0xFE],
+
+			error:None,
+		};
+
+		assert!(matches!(
+			DecodeResponse(Frame),
+			Err(Delivery::ProtocolViolation(_))
+		));
+	}
+
+	#[test]
+	fn APeerCancellationIsTyped() {
+		assert_eq!(
+			DecodeResponse(ErrorResponse(1, CodeCanceled, "cancelled by peer")),
+			Err(Delivery::RemoteCancelled)
+		);
+	}
+
+	#[test]
+	fn AStreamClosureIsNotARemoteRefusal() {
+		assert_eq!(
+			DecodeResponse(ErrorResponse(1, CodeStreamClosed, "stream closed")),
+			Err(Delivery::StreamClosed("stream closed".to_string()))
+		);
+
+		assert_eq!(
+			DecodeResponse(ErrorResponse(1, CodeLocalClose, "closed locally")),
+			Err(Delivery::StreamClosed("closed locally".to_string()))
+		);
+	}
+
+	#[test]
+	fn OnlyNotAdmittedAndNotSentAreSafeToReplay() {
+		assert!(Delivery::NotAdmitted("full".into()).IsSafeToFallback());
+
+		assert!(Delivery::NotSent("closed".into()).IsSafeToFallback());
+
+		assert!(!Delivery::Timeout { Milliseconds:1 }.IsSafeToFallback());
+
+		assert!(
+			!Delivery::RemoteRefused { Code:1, Message:"x".into() }
+				.IsSafeToFallback()
+		);
+
+		assert!(!Delivery::StreamClosed("gone".into()).IsSafeToFallback());
+
+		assert!(!Delivery::CanceledAfterSend.IsSafeToFallback());
+	}
+
+	fn Fixture(Name:&str) -> Arc<Multiplexer> {
+		let (Sink, _Receiver) = mpsc::channel(1);
+
+		Arc::new(Multiplexer {
+			SideCarIdentifier:Name.to_string(),
+
+			Sink,
+
+			Pending:Pending::Pending::New(4),
+
+			NextRequestIdentifier:AtomicU64::new(1),
+
+			Closed:AtomicBool::new(false),
+
+			Reverse:Arc::new(Semaphore::new(1)),
+
+			Handler:Mutex::new(None),
+
+			ReadTask:Mutex::new(None),
+		})
+	}
+
+	#[test]
+	fn AStaleInstanceCannotRemoveTheNewEntry() {
+		let Old = Fixture("cocoon-main");
+
+		let New = Fixture("cocoon-main");
+
+		MULTIPLEXERS.lock().insert("cocoon-main".to_string(), New.clone());
+
+		Multiplexer::DeregisterIf("cocoon-main", &Old);
+
+		assert!(
+			MULTIPLEXERS
+				.lock()
+				.get("cocoon-main")
+				.map(|Entry| Arc::ptr_eq(Entry, &New))
+				.unwrap_or(false),
+			"the old instance removed the new generation"
+		);
+
+		Multiplexer::DeregisterIf("cocoon-main", &New);
+
+		assert!(MULTIPLEXERS.lock().get("cocoon-main").is_none());
+	}
+
+	#[test]
+	fn IdentifierAllocationNeverReturnsZero() {
+		let Instance = Fixture("ids");
+
+		let First = Instance.AllocateIdentifier().expect("first");
+
+		let Second = Instance.AllocateIdentifier().expect("second");
+
+		assert_eq!(First, 1);
+
+		assert_eq!(Second, 2);
+	}
+
+	#[test]
+	fn ExhaustedIdentifiersAreRefused() {
+		let Instance = Fixture("ids");
+
+		Instance.NextRequestIdentifier.store(u64::MAX, Ordering::Release);
+
+		assert!(Instance.AllocateIdentifier().is_none());
+	}
 }

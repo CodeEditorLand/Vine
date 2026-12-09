@@ -1,62 +1,96 @@
-//! Spawn a detached tokio task that runs a tonic gRPC `Router` on the
-//! given address.
+//! Spawn a tokio task that serves a tonic gRPC `Router` on a bound listener.
 //!
-//! Lifted into the Vine crate so every embedder (Mountain's
-//! `MountainVinegRPCService`, Air's `AirVinegRPCService`, any Rust-side
-//! Cocoon client) shares one bind path with consistent dev-log
-//! instrumentation.
+//! ## What this is
 //!
-//! ## Why a `Router`, not a `Server` builder
+//! [`Fn`] binds the listener itself, reports the address that was actually
+//! bound, and returns a [`ServerHandle`] with the completion handle.
 //!
-//! tonic's `Server::builder()` returns a [`tonic::transport::Server`]. After
-//! the first `.add_service(...)` call you get a
-//! [`tonic::transport::server::Router`]. The Router type carries the
-//! generic stack of registered services, which is opaque to Vine - only the
-//! embedder knows the concrete service set. So Vine accepts a constructed
-//! `Router` and runs the boilerplate.
+//! ## Why it exists
 //!
-//! ## Lifecycle
+//! The old helper spawned a detached task that returned `()`. A bind conflict
+//! was logged inside that task, so the caller could not tell a running server
+//! from a failed one, and an ephemeral port (`:0`) was never reported back.
+//! Binding before spawning makes readiness a value: `Ok(handle)` means the
+//! socket is listening.
 //!
-//! The serve future runs until either the OS socket closes or the tokio
-//! runtime shuts down. The task is detached; no `JoinHandle` is returned.
-//! Errors are logged via `dev_log!` and otherwise swallowed - the embedder
-//! decides whether to retry, restart, or fail loud via separate
-//! supervisory code.
+//! ## What it refuses
+//!
+//! - A silent bind failure: it is returned to the caller.
+//! - A guessed endpoint: [`ServerHandle::Endpoint`] is the OS-assigned address.
 
-use std::net::SocketAddr;
+use std::{io, net::SocketAddr};
 
+use tokio_stream::wrappers::TcpListenerStream;
 use tonic::transport::server::Router;
 
-use crate::dev_log;
+use crate::{Error::VineError, dev_log};
 
-/// Spawn a detached tokio task that serves `Router` on `Address`.
-///
-/// # Parameters
-///
-/// * `ServerName` - label used in dev-log messages.
-/// * `Address`    - resolved socket address (callers should run
-///   [`crate::Server::ValidateSocketAddress::Fn`] first).
-/// * `Router`     - constructed tonic Router with services already added.
-///
-/// # Behaviour
-///
-/// - Emits an `info`-level dev_log on start.
-/// - Awaits `Router.serve(Address)`.
-/// - On `Ok(())`, dev_logs graceful shutdown.
-/// - On `Err`, dev_logs the error and exits the task.
-pub fn Fn(ServerName:String, Address:SocketAddr, Router:Router) {
-	tokio::spawn(async move {
-		dev_log!(
-			"grpc",
-			"[Vine::Server] Starting {} gRPC server on {}",
-			ServerName,
-			Address
-		);
+/// A running server: the address it bound and its completion handle.
+pub struct ServerHandle {
+	/// The address the OS actually bound. With port `0`, this is the assigned
+	/// ephemeral port.
+	pub Endpoint:SocketAddr,
 
-		let Result_ = Router.serve(Address).await;
+	/// The serving task. Awaiting it yields the transport result.
+	pub Completion:tokio::task::JoinHandle<Result<(), String>>,
+}
 
-		match Result_ {
-			Ok(_) => {
+/// Bind `Address` without spawning anything.
+pub(crate) fn Bind(
+	Address:SocketAddr,
+) -> Result<(SocketAddr, TcpListenerStream), VineError> {
+	let Listener = std::net::TcpListener::bind(Address).map_err(|Error| {
+		VineError::RPCError(format!("failed to bind {}: {}", Address, Error))
+	})?;
+
+	Listener.set_nonblocking(true).map_err(|Error| {
+		VineError::RPCError(format!(
+			"failed to make {} non-blocking: {}",
+			Address, Error
+		))
+	})?;
+
+	let Bound = Listener.local_addr().map_err(|Error| {
+		VineError::RPCError(format!(
+			"failed to read the bound address: {}",
+			Error
+		))
+	})?;
+
+	let Listener = tokio::net::TcpListener::from_std(Listener).map_err(
+		|Error:io::Error| {
+			VineError::RPCError(format!(
+				"failed to register the listener: {}",
+				Error
+			))
+		},
+	)?;
+
+	Ok((Bound, TcpListenerStream::new(Listener)))
+}
+
+/// Bind and serve `Router` on `Address`, returning the bound endpoint.
+pub fn Fn(
+	ServerName:String,
+
+	Address:SocketAddr,
+
+	Router:Router,
+) -> Result<ServerHandle, VineError> {
+	let (Endpoint, Incoming) = Bind(Address)?;
+
+	dev_log!(
+		"grpc",
+		"[Vine::Server] Starting {} gRPC server on {}",
+		ServerName,
+		Endpoint
+	);
+
+	let Completion = tokio::spawn(async move {
+		let Result_ = Router.serve_with_incoming(Incoming).await;
+
+		match &Result_ {
+			Ok(()) => {
 				dev_log!(
 					"grpc",
 					"[Vine::Server] {} server shut down gracefully",
@@ -73,5 +107,40 @@ pub fn Fn(ServerName:String, Address:SocketAddr, Router:Router) {
 				);
 			},
 		}
+
+		Result_.map_err(|Error| Error.to_string())
 	});
+
+	Ok(ServerHandle { Endpoint, Completion })
+}
+
+#[cfg(test)]
+mod Tests {
+
+	use super::*;
+
+	#[tokio::test]
+	async fn BindingAnEphemeralPortReportsTheAssignedPort() {
+		let Address = "127.0.0.1:0".parse::<SocketAddr>().expect("address");
+
+		let (Bound, _Incoming) = Bind(Address).expect("binds");
+
+		assert_eq!(Bound.ip().to_string(), "127.0.0.1");
+
+		assert_ne!(Bound.port(), 0);
+	}
+
+	#[tokio::test]
+	async fn ASecondBindOfTheSamePortIsRefused() {
+		let Address = "127.0.0.1:0".parse::<SocketAddr>().expect("address");
+
+		let (Bound, FirstListener) = Bind(Address).expect("binds");
+
+		// The first listener is still alive, so the port is taken.
+		let Second = Bind(Bound);
+
+		assert!(Second.is_err());
+
+		drop(FirstListener);
+	}
 }

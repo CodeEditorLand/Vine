@@ -42,6 +42,8 @@ pub mod ConnectToSideCar;
 
 pub mod DisconnectFromSideCar;
 
+pub mod Endpoint;
+
 pub mod IsClientConnected;
 
 pub mod IsShuttingDown;

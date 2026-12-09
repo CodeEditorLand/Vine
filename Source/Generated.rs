@@ -24,6 +24,17 @@
 //! - `cocoon_service_server::{CocoonService, CocoonServiceServer}`
 //! - `mountain_service_server::{MountainService, MountainServiceServer}`
 
+//! ## What this is
+//!
+//! The prost/tonic output for `Proto/Vine.proto`. The build script writes it
+//! into `OUT_DIR`; this module includes that generated file under the stable
+//! `Vine::Generated` path, so consumers never name a build directory.
+//!
+//! ## What it refuses
+//!
+//! - A hand-edited generated module: the only content here is the generated
+//!   file plus the documentation above it.
+
 #![allow(
 	clippy::all,
 	unused_imports,
@@ -37,4 +48,7 @@
 	unused_assignments
 )]
 
-include!("Generated/vine.rs");
+// The emitted file is named after the `.proto` source (`Proto/vine.proto` ->
+// `vine.rs`), not after the protobuf package. The literal is verified by the
+// build: a rename fails to compile instead of silently including a stale file.
+include!(concat!(env!("OUT_DIR"), "/vine.rs"));

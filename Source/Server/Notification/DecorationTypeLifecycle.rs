@@ -9,22 +9,32 @@
 //!
 //! ## Why it exists
 //!
-//! ~337 create plus 317 dispose calls per session. One long-lived flusher wakes
-//! on the first item, drains, sleeps one frame (16 ms), drains the stragglers,
-//! then emits one batched event per channel name - so a session costs one task,
-//! not 650 spawns.
+//! ~337 create plus 317 dispose calls per session. One long-lived flusher
+//! collects for one window and emits one batched event per `(owner, channel)` -
+//! so a session costs one task, not 650 spawns.
 //!
 //! ## What it refuses
 //!
-//! - One event per call: the batch is grouped by channel name, so a boot burst
-//!   becomes a handful of renderer events.
+//! - One event per call: the batch is grouped, so a boot burst becomes a
+//!   handful of renderer events.
+//! - A reordered group: groups are emitted in first-seen order, so a create is
+//!   not overtaken by its dispose.
+//! - A cross-owner merge: the group key includes the emitter identity.
+//! - A short method name: the `window.` prefix is stripped explicitly and a
+//!   name without it is refused instead of slicing by byte offset.
 //!
 //! Implementation detail: `GetOrInitChannel` is read by `Fn` alone, so it lives
 //! here rather than at its own address.
 
+use std::{sync::Arc, time::Duration};
+
 use serde_json::{Value, json};
 
-use crate::{Host::VineHost, dev_log};
+use crate::{
+	Host::{RendererEmitter, VineHost},
+	Server::Notification::Support::Batch,
+	dev_log,
+};
 
 pub mod Channel;
 
@@ -32,45 +42,58 @@ pub mod Item;
 
 pub mod State;
 
+/// The window one call may wait for company.
+const WINDOW:Duration = Duration::from_millis(16);
+
 fn GetOrInitChannel() -> &'static Channel::Struct {
 	State::Const.get_or_init(|| {
 		let (Tx, mut Rx) =
 			tokio::sync::mpsc::unbounded_channel::<Item::Struct>();
 
 		tokio::spawn(async move {
-			let mut Buffer:Vec<Item::Struct> = Vec::with_capacity(64);
+			let Policy = Batch::Policy {
+				MaxItems:4096,
+
+				MaxBytes:4 << 20,
+
+				MaxDelay:WINDOW,
+			};
 
 			loop {
-				match Rx.recv().await {
-					None => break,
-					Some(Item) => Buffer.push(Item),
-				}
+				let Collected =
+					Batch::Collect(&mut Rx, &Policy, |Item:&Item::Struct| {
+						Batch::Estimate(&Item.Payload)
+					})
+					.await;
 
-				Rx.recv_many(&mut Buffer, 4096).await;
+				let Some((Collected, _Reason)) = Collected else {
+					break;
+				};
 
-				tokio::time::sleep(std::time::Duration::from_millis(16)).await;
-
-				Rx.recv_many(&mut Buffer, 4096).await;
-
-				if Buffer.is_empty() {
-					continue;
-				}
-
-				let Emitter = Buffer[0].Emitter.clone();
-
-				let mut ByChannel:std::collections::HashMap<
-					String,
+				// Group key: owner identity plus channel name. The Vec keeps
+				// first-seen order, which a HashMap would not.
+				let mut Groups:Vec<(
+					(usize, String),
+					Arc<dyn RendererEmitter>,
 					Vec<Value>,
-				> = std::collections::HashMap::new();
+				)> = Vec::new();
 
-				for Item in Buffer.drain(..) {
-					ByChannel
-						.entry(Item.Channel)
-						.or_default()
-						.push(Item.Payload);
+				for Item in Collected {
+					let Key = (Batch::OwnerKey(&Item.Emitter), Item.Channel);
+
+					match Groups
+						.iter_mut()
+						.find(|(Existing, ..)| *Existing == Key)
+					{
+						Some((_, _, Payloads)) => Payloads.push(Item.Payload),
+
+						None => {
+							Groups.push((Key, Item.Emitter, vec![Item.Payload]))
+						},
+					}
 				}
 
-				for (ChannelName, Payloads) in ByChannel {
+				for ((_, ChannelName), Emitter, Payloads) in Groups.drain(..) {
 					let Count = Payloads.len();
 
 					Emitter.Emit(&ChannelName, json!({ "batch": Payloads }));
@@ -91,14 +114,30 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 
 /// Handles the decoration-type notifications: enqueue one item per call.
 pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
-	let EventName =
-		format!("sky://decoration/{}", &MethodName["window.".len()..]);
+	let Some(Suffix) = MethodName.strip_prefix("window.") else {
+		dev_log!(
+			"sky-emit",
+			"warn: [DecorationTypeLifecycle] refused a method without the \
+			 window. prefix: {}",
+			MethodName
+		);
+
+		return;
+	};
+
+	if Suffix.is_empty() {
+		return;
+	}
+
+	let EventName = format!("sky://decoration/{}", Suffix);
 
 	let Ch = GetOrInitChannel();
 
 	let _ = Ch.Sender.send(Item::Struct {
 		Emitter:Host.RendererEmitter(),
+
 		Channel:EventName,
+
 		Payload:Parameter.clone(),
 	});
 }

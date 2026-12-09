@@ -1,43 +1,27 @@
-//! Spawn a detached tokio task that serves a tonic gRPC `Router` with
-//! graceful shutdown signalling.
+//! Spawn a tokio task that serves a tonic gRPC `Router` on a bound listener
+//! with graceful shutdown signalling.
 //!
-//! Uses `tonic::transport::Server::serve_with_shutdown(...)` so daemon-
-//! style embedders can drain in-flight RPCs before exiting. The simpler
-//! [`crate::Server::SpawnBindTask::Fn`] runs without a shutdown signal;
-//! both shapes are kept side-by-side so embedders pick whichever matches
-//! their lifecycle model.
+//! ## What this is
 //!
-//! ## Lifecycle
+//! Like [`crate::Server::SpawnBindTask::Fn`], but the serve future also stops
+//! when `ShutdownSignal` resolves. The listener is bound before the task is
+//! spawned, so a bind failure is returned rather than logged inside a detached
+//! task.
 //!
-//! - The task runs until `ShutdownSignal` resolves OR the OS socket closes.
-//! - On `Ok(())` exit, dev_log marks clean shutdown.
-//! - On `Err`, dev_log captures the transport error.
+//! ## What it refuses
 //!
-//! ## Choosing between the two helpers
-//!
-//! | Need                                  | Helper                            |
-//! | ------------------------------------- | --------------------------------- |
-//! | Serve until process termination       | `SpawnBindTask`                   |
-//! | Serve until a signal fires (recommended for daemons) | `SpawnBindTaskWithShutdown` |
+//! - A silent bind failure: it is returned to the caller.
+//! - A guessed endpoint:
+//!   [`crate::Server::SpawnBindTask::ServerHandle::Endpoint`] is the
+//!   OS-assigned address.
 
 use std::{future::Future, net::SocketAddr};
 
 use tonic::transport::server::Router;
 
-use crate::dev_log;
+use crate::{Error::VineError, Server::SpawnBindTask::ServerHandle, dev_log};
 
-/// Spawn a detached tokio task that serves `Router` on `Address` until
-/// `ShutdownSignal` resolves.
-///
-/// # Parameters
-///
-/// * `ServerName`      - label used in dev-log messages.
-/// * `Address`         - resolved socket address (callers should run
-///   [`crate::Server::ValidateSocketAddress::Fn`] first).
-/// * `Router`          - constructed tonic Router with services already added.
-/// * `ShutdownSignal`  - any `Future<Output = ()> + Send + 'static`. When it
-///   resolves, the server gracefully stops accepting new connections and drains
-///   in-flight calls.
+/// Bind and serve `Router` on `Address` until `ShutdownSignal` resolves.
 pub fn Fn<S>(
 	ServerName:String,
 
@@ -46,21 +30,24 @@ pub fn Fn<S>(
 	Router:Router,
 
 	ShutdownSignal:S,
-) where
+) -> Result<ServerHandle, VineError>
+where
 	S: Future<Output = ()> + Send + 'static, {
-	tokio::spawn(async move {
-		dev_log!(
-			"grpc",
-			"[Vine::Server] Starting {} gRPC server on {} (with shutdown \
-			 signal)",
-			ServerName,
-			Address
-		);
+	let (Endpoint, Incoming) = crate::Server::SpawnBindTask::Bind(Address)?;
 
-		let Result_ = Router.serve_with_shutdown(Address, ShutdownSignal).await;
+	dev_log!(
+		"grpc",
+		"[Vine::Server] Starting {} gRPC server on {} (with shutdown signal)",
+		ServerName,
+		Endpoint
+	);
 
-		match Result_ {
-			Ok(_) => {
+	let Completion = tokio::spawn(async move {
+		let Result_ =
+			Router.serve_with_incoming_shutdown(Incoming, ShutdownSignal).await;
+
+		match &Result_ {
+			Ok(()) => {
 				dev_log!(
 					"grpc",
 					"[Vine::Server] {} server stopped cleanly",
@@ -77,5 +64,9 @@ pub fn Fn<S>(
 				);
 			},
 		}
+
+		Result_.map_err(|Error| Error.to_string())
 	});
+
+	Ok(ServerHandle { Endpoint, Completion })
 }

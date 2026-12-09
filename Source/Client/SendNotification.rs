@@ -11,15 +11,17 @@ use serde_json::{Value, to_vec};
 use crate::{
 	Client::{
 		IsShuttingDown,
+		NotificationFrame,
 		PublishNotification,
 		Shared::{
+			ConnectionGeneration,
 			RecordSideCarFailure,
 			SIDECAR_CLIENTS,
 			UpdateSideCarActivity,
 			ValidateMessageSize,
 		},
 	},
-	Error::VineError,
+	Error::{Delivery, VineError},
 	Generated::GenericNotification,
 	dev_log,
 };
@@ -34,7 +36,10 @@ pub async fn Fn(
 	Parameters:Value,
 ) -> Result<(), VineError> {
 	if IsShuttingDown::Fn() {
-		return Ok(());
+		// Returning Ok here would claim a delivery that never happened.
+		return Err(VineError::Delivery(Delivery::NotSent(
+			"client is shutting down".into(),
+		)));
 	}
 
 	if Method.is_empty() || Method.len() > 128 {
@@ -42,6 +47,8 @@ pub async fn Fn(
 			"Method name must be between 1 and 128 characters".to_string(),
 		));
 	}
+
+	let Generation = ConnectionGeneration(&SideCarIdentifier);
 
 	#[cfg(feature = "multiplexer")]
 	{
@@ -59,26 +66,36 @@ pub async fn Fn(
 								.await
 							{
 								Ok(()) => {
-									UpdateSideCarActivity(&SideCarIdentifier);
+									UpdateSideCarActivity(
+										&SideCarIdentifier,
+										Generation,
+									);
 
 									PublishNotification::Fn(
 										&SideCarIdentifier,
 										&MethodForPublish,
 										&ParametersForPublish,
+										NotificationFrame::Direction::Outbound,
 									);
 
 									return Ok(());
 								},
 
-								Err(Error) => {
+								Err(Error) if Error.IsSafeToFallback() => {
 									dev_log!(
 										"grpc",
 										"warn: [VineClient::SendNotification] \
-										 streaming send failed for '{}' ({}); \
-										 falling back to unary",
+										 streaming frame was not sent for \
+										 '{}' ({}); trying unary",
 										SideCarIdentifier,
 										Error
 									);
+								},
+
+								// Queued or ambiguous: a second send could
+								// deliver the event twice.
+								Err(Error) => {
+									return Err(VineError::Delivery(Error));
 								},
 							}
 						},
@@ -109,7 +126,7 @@ pub async fn Fn(
 
 			match Client.send_mountain_notification(Request).await {
 				Ok(_) => {
-					UpdateSideCarActivity(&SideCarIdentifier);
+					UpdateSideCarActivity(&SideCarIdentifier, Generation);
 
 					dev_log!(
 						"grpc",
@@ -122,13 +139,17 @@ pub async fn Fn(
 						&SideCarIdentifier,
 						&MethodForPublish,
 						&Parameters,
+						NotificationFrame::Direction::Outbound,
 					);
 
 					Ok(())
 				},
 
 				Err(Status) => {
-					RecordSideCarFailure(&SideCarIdentifier);
+					if crate::Error::Classification::IsTransportFailure(&Status)
+					{
+						RecordSideCarFailure(&SideCarIdentifier, Generation);
+					}
 
 					dev_log!(
 						"grpc",

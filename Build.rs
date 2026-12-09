@@ -10,19 +10,36 @@
 
 //! # Vine build.rs
 //!
-//! Compiles `Proto/Vine.proto` into `Source/Generated/vine.rs` via
-//! `tonic_prost_build`. Generates both client and server stubs and enables
-//! well-known-types compilation.
+//! Compiles `Proto/Vine.proto` with `tonic_prost_build` and writes every
+//! output into `OUT_DIR`:
+//!
+//! - `Vine.rs` - the generated Rust messages, clients and servers, included by
+//!   [`crate::Generated`] through `tonic::include_proto!`.
+//! - `VineDescriptor.bin` - the compiled `FileDescriptorSet`, read by
+//!   [`crate::Protocol::Descriptor`].
+//!
+//! ## What this refuses
+//!
+//! - Writing into the source tree. A build script owns `OUT_DIR` only; the
+//!   tracked `Source/Generated/vine.rs` is retained as a pre-migration witness
+//!   and is no longer compiled.
+//! - A build without a descriptor: the descriptor is the artifact other
+//!   Elements consume, so its absence is a build failure, not a warning.
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-	println!("cargo:rerun-if-changed=Cargo.toml");
-
 	println!("cargo:rerun-if-changed=Proto/Vine.proto");
+
+	println!("cargo:rerun-if-changed=Build.rs");
+
+	let OutDir = std::path::PathBuf::from(
+		std::env::var_os("OUT_DIR").ok_or("OUT_DIR is not set")?,
+	);
 
 	tonic_prost_build::configure()
 		.build_server(true)
 		.build_client(true)
-		.out_dir("Source/Generated")
+		.out_dir(&OutDir)
+		.file_descriptor_set_path(OutDir.join("VineDescriptor.bin"))
 		.compile_well_known_types(true)
 		.compile_protos(&["Proto/Vine.proto"], &["Proto"])?;
 

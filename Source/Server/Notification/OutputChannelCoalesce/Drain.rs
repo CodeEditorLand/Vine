@@ -2,26 +2,39 @@
 //!
 //! ## What this is
 //!
-//! Wakes on the first append, buffers it, drains everything already queued,
-//! waits one window, drains the stragglers, then flushes every non-empty
-//! channel.
+//! Collects appends for one window (or until a channel reaches its byte
+//! ceiling), then flushes every non-empty buffer as one `sky://output/append`
+//! per owner and channel.
+//!
+//! ## Why it exists
+//!
+//! The old loop called `recv_many` twice around the sleep. Tokio's `recv_many`
+//! waits when the queue is empty, so a lone append was held until a second
+//! append arrived instead of flushing at the window. Buffers were also keyed by
+//! channel name alone, so two hosts using the same channel name shared one
+//! buffer and the second host's text was emitted through the first host's
+//! emitter.
 //!
 //! ## What it refuses
 //!
-//! - An unbounded buffer: a channel that reaches `Limit::Const` flushes
-//!   immediately, before the window elapses.
-//! - A lost append: a poisoned buffer mutex skips that append rather than
-//!   panicking the flusher.
+//! - A cross-owner merge: the buffer key is `(owner, channel)`.
+//! - An unbounded buffer: a channel that reaches `Limit::Const` is flushed at
+//!   once, and the batch itself has item and byte ceilings.
 
-use std::{
-	collections::HashMap,
-	sync::{Arc, Mutex as StandardMutex},
-};
+use std::{collections::HashMap, sync::Arc};
 
 use tokio::sync::mpsc::unbounded_channel;
 
 use crate::Host::RendererEmitter;
-use super::{Channel, Flush, Item, Limit, State, Window};
+use super::{
+	super::Support::Batch,
+	Channel,
+	Flush,
+	Item,
+	Limit,
+	State,
+	Window,
+};
 
 pub(crate) fn Fn() -> &'static Channel::Struct {
 	State::Const.get_or_init(|| {
@@ -29,96 +42,72 @@ pub(crate) fn Fn() -> &'static Channel::Struct {
 			unbounded_channel::<(Arc<dyn RendererEmitter>, Item::Struct)>();
 
 		tokio::spawn(async move {
-			let Buffers:StandardMutex<HashMap<String, String>> =
-				StandardMutex::new(HashMap::new());
+			let Policy = Batch::Policy {
+				MaxItems:4096,
+
+				MaxBytes:1 << 20,
+
+				MaxDelay:Window::Const,
+			};
+
+			let mut Buffers:HashMap<
+				(usize, String),
+				(Arc<dyn RendererEmitter>, String),
+			> = HashMap::new();
+
+			let mut Order:Vec<(usize, String)> = Vec::new();
 
 			loop {
-				let Received = Rx.recv().await;
+				let Collected = Batch::Collect(
+					&mut Rx,
+					&Policy,
+					|(_, Item):&(Arc<dyn RendererEmitter>, Item::Struct)| {
+						Item.Value.len()
+					},
+				)
+				.await;
 
-				let (Emitter, First) = match Received {
-					None => break,
-					Some(Pair) => Pair,
+				let Some((Batch_, _Reason)) = Collected else {
+					break;
 				};
 
-				{
-					let mut Guard = match Buffers.lock() {
-						Ok(G) => G,
-						Err(_) => continue,
-					};
+				for (Emitter, Item) in Batch_ {
+					let Key = (Batch::OwnerKey(&Emitter), Item.Channel.clone());
 
-					let Slot = Guard.entry(First.Channel.clone()).or_default();
+					if !Buffers.contains_key(&Key) {
+						Order.push(Key.clone());
+					}
 
-					Slot.push_str(&First.Value);
+					let Entry = Buffers
+						.entry(Key.clone())
+						.or_insert_with(|| (Emitter, String::new()));
 
-					if Slot.len() >= Limit::Const {
-						let Payload = std::mem::take(Slot);
+					Entry.1.push_str(&Item.Value);
 
-						drop(Guard);
+					// A channel at its ceiling does not wait for the window.
+					if Entry.1.len() >= Limit::Const {
+						if let Some((OwnerEmitter, Payload)) =
+							Buffers.remove(&Key)
+						{
+							Order.retain(|Existing| Existing != &Key);
 
-						Flush::Fn(&Emitter, &First.Channel, &Payload);
-
-						continue;
+							if !Payload.is_empty() {
+								Flush::Fn(&OwnerEmitter, &Key.1, &Payload);
+							}
+						}
 					}
 				}
 
-				let mut Drain:Vec<(Arc<dyn RendererEmitter>, Item::Struct)> =
-					Vec::new();
-
-				let _ = Rx.recv_many(&mut Drain, 4096).await;
-
-				for (_, Pending) in Drain.drain(..) {
-					match Buffers.lock() {
-						Ok(mut Guard) => {
-							let Slot =
-								Guard.entry(Pending.Channel).or_default();
-
-							Slot.push_str(&Pending.Value);
-						},
-
-						Err(_) => {},
+				for Key in Order.drain(..) {
+					if let Some((OwnerEmitter, Payload)) = Buffers.remove(&Key)
+					{
+						if !Payload.is_empty() {
+							Flush::Fn(&OwnerEmitter, &Key.1, &Payload);
+						}
 					}
 				}
 
-				tokio::time::sleep(Window::Const).await;
-
-				let mut LateDrain:Vec<(
-					Arc<dyn RendererEmitter>,
-					Item::Struct,
-				)> = Vec::new();
-
-				let _ = Rx.recv_many(&mut LateDrain, 4096).await;
-
-				for (_, Pending) in LateDrain.drain(..) {
-					match Buffers.lock() {
-						Ok(mut Guard) => {
-							let Slot =
-								Guard.entry(Pending.Channel).or_default();
-
-							Slot.push_str(&Pending.Value);
-						},
-
-						Err(_) => {},
-					}
-				}
-
-				let EmitterForFlush = Emitter.clone();
-
-				let Snapshots = {
-					match Buffers.lock() {
-						Ok(mut Guard) => {
-							Guard
-								.iter_mut()
-								.filter(|(_, V)| !V.is_empty())
-								.map(|(K, V)| (K.clone(), std::mem::take(V)))
-								.collect::<Vec<_>>()
-						},
-						Err(_) => continue,
-					}
-				};
-
-				for (Channel, Payload) in Snapshots {
-					Flush::Fn(&EmitterForFlush, &Channel, &Payload);
-				}
+				Buffers.clear();
 			}
 		});
 

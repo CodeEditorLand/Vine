@@ -10,4 +10,4 @@
 //!
 //! Implementation detail: `Const` is read by the send paths alone.
 
-pub const Const:u64 = 5000;
+pub const Const:u64 = crate::Policy::RequestTimeoutMs;

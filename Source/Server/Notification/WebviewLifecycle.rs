@@ -27,7 +27,20 @@ use crate::{Host::VineHost, dev_log};
 /// path.  Suffix mapping: `setHtml` → `set-html` (kebab) to match the typed-RPC
 /// channel; other suffixes pass through camelCase..
 pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
-	let RawSuffix = &MethodName["webview.".len()..];
+	let Some(RawSuffix) = MethodName.strip_prefix("webview.") else {
+		dev_log!(
+			"grpc",
+			"warn: [WebviewLifecycle] refused a method without the webview. \
+			 prefix: {}",
+			MethodName
+		);
+
+		return;
+	};
+
+	if RawSuffix.is_empty() {
+		return;
+	}
 
 	let Suffix = match RawSuffix {
 		"setHtml" => "set-html",

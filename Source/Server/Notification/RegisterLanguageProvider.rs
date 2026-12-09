@@ -30,19 +30,52 @@ use crate::{Host::VineHost, dev_log};
 /// `register_debug_adapter`: `_provider` suffix:    `register_hover_provider`,
 /// `register_code_lens_provider`.
 pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) -> bool {
-	let Handle =
-		Parameter.get("handle").and_then(|H| H.as_u64()).unwrap_or(0) as u32;
+	let TypeName = MethodName
+		.strip_prefix("register_")
+		.map(|S| S.strip_suffix("_provider").unwrap_or(S))
+		.unwrap_or("");
+
+	if TypeName.is_empty() {
+		dev_log!(
+			"provider-register",
+			"warn: [ProviderRegister] refused method={} reason=not a \
+			 register_ method",
+			MethodName
+		);
+
+		return false;
+	}
+
+	// A handle is a session-scoped u32. A value above u32::MAX, a negative
+	// number, a non-numeric value or a missing field is a refusal, not zero.
+	let Handle = match Parameter.get("handle") {
+		Some(Value::Number(Number)) => {
+			Number.as_u64().and_then(|Value| u32::try_from(Value).ok())
+		},
+
+		Some(Value::String(Text)) => {
+			Text.parse::<u64>().ok().and_then(|Value| u32::try_from(Value).ok())
+		},
+
+		_ => None,
+	};
+
+	let Some(Handle) = Handle else {
+		dev_log!(
+			"provider-register",
+			"warn: [ProviderRegister] refused method={} reason=handle is \
+			 missing, non-numeric or above u32::MAX",
+			MethodName
+		);
+
+		return false;
+	};
 
 	let Selector = Parameter
 		.get("languageSelector")
 		.or_else(|| Parameter.get("language_selector"))
 		.and_then(Value::as_str)
 		.unwrap_or("*");
-
-	let TypeName = MethodName
-		.strip_prefix("register_")
-		.map(|S| S.strip_suffix("_provider").unwrap_or(S))
-		.unwrap_or("");
 
 	dev_log!(
 		"provider-register",
