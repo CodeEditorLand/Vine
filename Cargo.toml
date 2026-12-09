@@ -25,6 +25,10 @@ targets = [
 name = "Vine"
 path = "Source/Library.rs"
 
+[[bin]]
+name = "DescriptorMain"
+path = "Source/Bin/DescriptorMain.rs"
+
 [dependencies]
 tokio = { workspace = true }
 tokio-stream = { workspace = true, features = ["net"] }
