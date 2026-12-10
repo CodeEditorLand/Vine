@@ -32,7 +32,6 @@
 use std::path::Path;
 
 use serde_json::{Value, json};
-
 use Vine::Protocol::Descriptor;
 
 /// Write one descriptor document.
@@ -135,10 +134,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		Document["Service"].as_array().map(|Each| Each.len()).unwrap_or(0),
 		Document["Service"]
 			.as_array()
-			.map(|Each| Each
-				.iter()
-				.map(|One| One["Method"].as_array().map(|All| All.len()).unwrap_or(0))
-				.sum::<usize>())
+			.map(|Each| {
+				Each.iter()
+					.map(|One| {
+						One["Method"]
+							.as_array()
+							.map(|All| All.len())
+							.unwrap_or(0)
+					})
+					.sum::<usize>()
+			})
 			.unwrap_or(0),
 		Document["Message"].as_array().map(|Each| Each.len()).unwrap_or(0)
 	);
