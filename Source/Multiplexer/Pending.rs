@@ -65,7 +65,7 @@ impl Pending {
 		Sender:oneshot::Sender<GenericResponse>,
 	) -> Option<Lease> {
 		self.Used
-			.fetch_update(Ordering::AcqRel, Ordering::Acquire, |Used| {
+			.try_update(Ordering::AcqRel, Ordering::Acquire, |Used| {
 				if Used < self.Limit { Some(Used + 1) } else { None }
 			})
 			.ok()?;
