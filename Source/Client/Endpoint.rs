@@ -24,18 +24,18 @@ use crate::Error::VineError;
 /// The transport scheme of an endpoint.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Scheme {
-	Http,
+	HTTP,
 
-	Https,
+	HTTPS,
 }
 
 impl Scheme {
 	/// The scheme as it appears in a URL.
 	pub fn AsStr(self) -> &'static str {
 		match self {
-			Scheme::Http => "http",
+			Scheme::HTTP => "http",
 
-			Scheme::Https => "https",
+			Scheme::HTTPS => "https",
 		}
 	}
 }
@@ -73,9 +73,9 @@ impl Endpoint {
 		let (Scheme, Authority) = match Text.split_once("://") {
 			Some((Prefix, Rest)) => {
 				let Scheme = match Prefix {
-					"http" => Scheme::Http,
+					"http" => Scheme::HTTP,
 
-					"https" => Scheme::Https,
+					"https" => Scheme::HTTPS,
 
 					Other => {
 						return Err(VineError::InvalidMessageFormat(format!(
@@ -88,7 +88,7 @@ impl Endpoint {
 				(Scheme, Rest)
 			},
 
-			None => (Scheme::Http, Text),
+			None => (Scheme::HTTP, Text),
 		};
 
 		if Authority.is_empty() || Authority.starts_with('/') {
@@ -127,7 +127,7 @@ mod Tests {
 	fn ABareAuthorityIsPlaintext() {
 		let Parsed = Endpoint::Parse("[::1]:50052").expect("parses");
 
-		assert_eq!(Parsed.Scheme(), Scheme::Http);
+		assert_eq!(Parsed.Scheme(), Scheme::HTTP);
 
 		assert_eq!(Parsed.Authority(), "[::1]:50052");
 
@@ -139,7 +139,7 @@ mod Tests {
 		let Parsed =
 			Endpoint::Parse("https://example.test:443").expect("parses");
 
-		assert_eq!(Parsed.Scheme(), Scheme::Https);
+		assert_eq!(Parsed.Scheme(), Scheme::HTTPS);
 
 		assert_eq!(Parsed.URL(), "https://example.test:443");
 	}

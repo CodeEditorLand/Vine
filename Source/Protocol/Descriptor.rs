@@ -75,7 +75,7 @@ pub struct Message {
 pub struct Field {
 	pub Name:String,
 
-	pub JsonName:String,
+	pub JSONName:String,
 
 	pub Number:u32,
 
@@ -341,7 +341,7 @@ fn ParseField(Bytes:&[u8]) -> Option<Field> {
 
 			(9, 0) => Field.OneofIndex = Some(Reader.Varint()? as u32),
 
-			(10, 2) => Field.JsonName = Text(Reader.BytesField()?),
+			(10, 2) => Field.JSONName = Text(Reader.BytesField()?),
 
 			(17, 0) => Field.Proto3Optional = Reader.Varint()? != 0,
 

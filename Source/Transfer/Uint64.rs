@@ -51,7 +51,7 @@ pub fn Parse(Text:&str) -> Result<u64, TransferError> {
 pub fn Format(Value:u64) -> String { Value.to_string() }
 
 /// Encode a `uint64` for JSON: a number when exact, a string when not.
-pub fn ToJson(Value:u64) -> Value {
+pub fn ToJSON(Value:u64) -> Value {
 	if Value <= MaxSafeInteger {
 		Value::Number(Number::from(Value))
 	} else {
@@ -60,7 +60,7 @@ pub fn ToJson(Value:u64) -> Value {
 }
 
 /// Decode a JSON `uint64`, accepting a number only within the safe range.
-pub fn FromJson(Encoded:&Value) -> Result<u64, TransferError> {
+pub fn FromJSON(Encoded:&Value) -> Result<u64, TransferError> {
 	match Encoded {
 		Value::Number(Number) => {
 			match Number.as_u64() {
@@ -146,15 +146,15 @@ mod Tests {
 
 	#[test]
 	fn SafeValuesAreNumbers() {
-		assert_eq!(ToJson(42), serde_json::json!(42));
+		assert_eq!(ToJSON(42), serde_json::json!(42));
 
-		assert_eq!(ToJson(MaxSafeInteger), serde_json::json!(MaxSafeInteger));
+		assert_eq!(ToJSON(MaxSafeInteger), serde_json::json!(MaxSafeInteger));
 	}
 
 	#[test]
 	fn UnsafeValuesAreStrings() {
 		assert_eq!(
-			ToJson(MaxSafeInteger + 1),
+			ToJSON(MaxSafeInteger + 1),
 			Value::String("9007199254740992".to_string())
 		);
 	}
@@ -164,7 +164,7 @@ mod Tests {
 		let Encoded = serde_json::json!(9007199254740993u64);
 
 		assert_eq!(
-			FromJson(&Encoded),
+			FromJSON(&Encoded),
 			Err(TransferError::RequiresString(9007199254740993))
 		);
 	}
@@ -173,13 +173,13 @@ mod Tests {
 	fn StringAboveSafeIsAccepted() {
 		let Encoded = Value::String("18446744073709551615".to_string());
 
-		assert_eq!(FromJson(&Encoded), Ok(u64::MAX));
+		assert_eq!(FromJSON(&Encoded), Ok(u64::MAX));
 	}
 
 	#[test]
 	fn OtherJsonIsRefused() {
-		assert!(FromJson(&Value::Null).is_err());
+		assert!(FromJSON(&Value::Null).is_err());
 
-		assert!(FromJson(&serde_json::json!(1.5)).is_err());
+		assert!(FromJSON(&serde_json::json!(1.5)).is_err());
 	}
 }

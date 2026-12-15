@@ -75,7 +75,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 				.map(|One| {
 					json!({
 						"Name": One.Name,
-						"JsonName": One.JsonName,
+						"JSONName": One.JSONName,
 						"Number": One.Number,
 						"Label": One.Label,
 						"Type": One.Type,

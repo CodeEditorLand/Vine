@@ -30,7 +30,7 @@ use crate::{Host::VineHost, dev_log};
 pub const AllowedSchemes:&[&str] = &["http", "https", "mailto", "vscode"];
 
 /// The longest URI accepted, in bytes.
-pub const MaxUriBytes:usize = 4096;
+pub const MaxURIBytes:usize = 4096;
 
 /// Validate an external URI against the declared policy.
 pub fn Policy(URI:&str) -> Result<(), String> {
@@ -38,8 +38,8 @@ pub fn Policy(URI:&str) -> Result<(), String> {
 		return Err("uri is empty".to_string());
 	}
 
-	if URI.len() > MaxUriBytes {
-		return Err(format!("uri exceeds {} bytes", MaxUriBytes));
+	if URI.len() > MaxURIBytes {
+		return Err(format!("uri exceeds {} bytes", MaxURIBytes));
 	}
 
 	let (Scheme, Rest) =
@@ -149,7 +149,7 @@ mod Tests {
 
 	#[test]
 	fn AnOversizeUriIsRefused() {
-		let Long = format!("https://example.test/{}", "a".repeat(MaxUriBytes));
+		let Long = format!("https://example.test/{}", "a".repeat(MaxURIBytes));
 
 		assert!(Policy(&Long).is_err());
 	}
