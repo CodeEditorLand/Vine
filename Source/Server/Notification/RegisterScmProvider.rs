@@ -49,21 +49,21 @@ fn BuildURLFromComponents(O:&serde_json::Map<String, Value>) -> Option<String> {
 
 	let Fragment = O.get("fragment").and_then(Value::as_str).unwrap_or("");
 
-	let mut Url = format!("{}://{}{}", Scheme, Authority, Path);
+	let mut URL = format!("{}://{}{}", Scheme, Authority, Path);
 
 	if !Query.is_empty() {
-		Url.push('?');
+		URL.push('?');
 
-		Url.push_str(Query);
+		URL.push_str(Query);
 	}
 
 	if !Fragment.is_empty() {
-		Url.push('#');
+		URL.push('#');
 
-		Url.push_str(Fragment);
+		URL.push_str(Fragment);
 	}
 
-	Some(Url)
+	Some(URL)
 }
 
 /// Handles : → `register_scm_provider`  Three side effects, all best-effort and

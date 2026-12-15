@@ -113,7 +113,7 @@ impl Endpoint {
 	pub fn Authority(&self) -> &str { &self.Authority }
 
 	/// The URL handed to the tonic channel builder.
-	pub fn Url(&self) -> String {
+	pub fn URL(&self) -> String {
 		format!("{}://{}", self.Scheme.AsStr(), self.Authority)
 	}
 }
@@ -131,7 +131,7 @@ mod Tests {
 
 		assert_eq!(Parsed.Authority(), "[::1]:50052");
 
-		assert_eq!(Parsed.Url(), "http://[::1]:50052");
+		assert_eq!(Parsed.URL(), "http://[::1]:50052");
 	}
 
 	#[test]
@@ -141,7 +141,7 @@ mod Tests {
 
 		assert_eq!(Parsed.Scheme(), Scheme::Https);
 
-		assert_eq!(Parsed.Url(), "https://example.test:443");
+		assert_eq!(Parsed.URL(), "https://example.test:443");
 	}
 
 	#[test]

@@ -40,7 +40,7 @@ pub async fn FnWithEndpoint(
 
 	Endpoint:&Endpoint::Endpoint,
 ) -> Result<(), VineError> {
-	let EndpointURL = Endpoint.Url();
+	let EndpointURL = Endpoint.URL();
 
 	let UseTuned = std::env::var("LAND_TONIC_TUNED").as_deref() != Ok("0");
 
