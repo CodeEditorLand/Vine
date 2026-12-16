@@ -1,64 +1,39 @@
-//! # Template: Vine's crate-specific lexemes
+//! # Template: the Element index card for Vine
 //!
 //! ## What this is
 //!
-//! The local `V!` lexicon for Vine's notification parameters. A Vine
-//! notification arrives with camelCase and legacy snake_case aliases for the
-//! same field; these shapes name that alias motion once.
+//! The card `Land/Element/README.md` shows for this Element: the emoji it
+//! leads with and the link to its repository, composed with Topcoat's `view!`
+//! from the model `Template::Model::Struct`.
 //!
 //! ## Why it exists
 //!
-//! The extension host sends `groupHandle` while older senders sent
-//! `group_handle`, and the same pair exists for handles, provider IDs and
-//! group IDs. The shared `Factory::T!` lexicon owns the generic extraction
-//! shapes; Vine owns the alias-key shapes because no other Element carries
-//! that motion.
+//! The Element owns the shape of its own entry. `Maintain Template` collects
+//! this file through `StoreNotice::Template!`, feeds it the model and writes
+//! the index; the Element never edits the index by hand.
 //!
 //! ## What it refuses
 //!
-//! - A shape whose fold fails: refused at the shape's name span.
-//! - Anything outside the declared shapes: `V!` has only these arms.
+//! - A hand-typed name or link: both come from the model the registry feeds.
+//! - A second card: the one exported `Template` function is the entry.
+//! - Markdown that Topcoat escapes: the literal pieces are HTML-inert, and the
+//!   interpolated values are escaped by Topcoat, which is what a name needs.
 
-use Lexicon::L;
+use topcoat::{
+	context::Cx,
+	view::{View, view},
+};
 
-L! {
-	local V
+use crate::Template::Model::Struct as Model;
 
-	shape Alias_Text(Value, Primary, Secondary, Fallback) = quote {
-		(#Value).get(#Primary)
-			.or_else(|| (#Value).get(#Secondary))
-			.and_then(::serde_json::Value::as_str)
-			.unwrap_or(#Fallback)
-	};
+/// The emoji this Element's index card leads with.
+pub const Emoji:&str = "🌿";
 
-	shape Alias_Owned(Value, Primary, Secondary, Fallback) = quote {
-		(#Value).get(#Primary)
-			.or_else(|| (#Value).get(#Secondary))
-			.and_then(::serde_json::Value::as_str)
-			.unwrap_or(#Fallback)
-			.to_string()
-	};
+/// Render this Element's index card.
+pub fn Template(Model:&Model) -> impl View + use<'_> {
+	let cx = Cx::new();
 
-	shape Alias_Number(Value, Primary, Secondary, Fallback) = quote {
-		(#Value).get(#Primary)
-			.or_else(|| (#Value).get(#Secondary))
-			.and_then(::serde_json::Value::as_u64)
-			.unwrap_or(#Fallback)
-	};
-
-	shape Alias_Handle(Value, Primary, Secondary) = quote {
-		(#Value).get(#Primary)
-			.or_else(|| (#Value).get(#Secondary))
-			.and_then(::serde_json::Value::as_u64)
-			.map(|Each| Each as u32)
-	};
-
-	shape Alias_Value(Value, Primary, Secondary) = quote {
-		(#Value).get(#Primary)
-			.or_else(|| (#Value).get(#Secondary))
-			.cloned()
-			.unwrap_or_else(|| ::serde_json::Value::Array(::std::vec::Vec::new()))
-	};
+	view! {
+		(Emoji) " [**" (Model.Name.clone()) "**](" (Model.URL.clone()) ")"
+	}
 }
-
-pub(crate) use V;
