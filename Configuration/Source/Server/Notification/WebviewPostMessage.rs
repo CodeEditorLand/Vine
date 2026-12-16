@@ -4,6 +4,7 @@
 //! on `sky://webview/postMessage` and lets the Sky bridge relay into
 //! the specific webview DOM container keyed on `{ handle, message }`.
 
+use FactoryMacro::T;
 use serde_json::Value;
 
 use crate::{Host::VineHost, dev_log};
@@ -19,9 +20,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	dev_log!(
 		"grpc",
 		"[Webview] postMessage handle={}",
-		(Parameter)
-			.get("handle")
-			.and_then(::serde_json::Value::as_str)
-			.unwrap_or("?")
+		T!(Texted(Parameter, "handle", "?"))
 	);
 }

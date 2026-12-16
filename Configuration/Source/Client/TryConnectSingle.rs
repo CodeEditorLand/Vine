@@ -17,6 +17,7 @@ use crate::{
 		Shared::{CocoonClient, Message, SIDECAR_CLIENTS},
 	},
 	Error::VineError,
+	Template::V,
 	dev_log,
 };
 
@@ -44,10 +45,10 @@ pub async fn FnWithEndpoint(
 
 	let UseTuned = std::env::var("LAND_TONIC_TUNED").as_deref() != Ok("0");
 
-	let mut Channel = tonic::transport::Channel::from_shared(EndpointURL)
-		.map_err(|E| {
-			VineError::RPCError(format!("Failed to create channel: {}", E))
-		})?;
+	let mut Channel = V!(RPC_Error(
+		tonic::transport::Channel::from_shared(EndpointURL),
+		"Failed to create channel"
+	))?;
 
 	if UseTuned {
 		Channel = Channel
@@ -63,9 +64,8 @@ pub async fn FnWithEndpoint(
 			.connect_timeout(Duration::from_secs(5));
 	}
 
-	let Connected = Channel.connect().await.map_err(|E| {
-		VineError::RPCError(format!("Failed to connect: {}", E))
-	})?;
+	let Connected =
+		V!(RPC_Error(Channel.connect().await, "Failed to connect"))?;
 
 	// Pin the codec limits to `Message::Const` so the wire bound
 	// matches `ValidateMessageSize` instead of tonic's implicit defaults.

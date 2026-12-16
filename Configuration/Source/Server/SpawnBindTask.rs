@@ -23,7 +23,7 @@ use std::{io, net::SocketAddr};
 use tokio_stream::wrappers::TcpListenerStream;
 use tonic::transport::server::Router;
 
-use crate::{Error::VineError, dev_log};
+use crate::{Error::VineError, Template::V, dev_log};
 
 /// A running server: the address it bound and its completion handle.
 pub struct ServerHandle {
@@ -39,9 +39,11 @@ pub struct ServerHandle {
 pub(crate) fn Bind(
 	Address:SocketAddr,
 ) -> Result<(SocketAddr, TcpListenerStream), VineError> {
-	let Listener = std::net::TcpListener::bind(Address).map_err(|Error| {
-		VineError::RPCError(format!("failed to bind {}: {}", Address, Error))
-	})?;
+	let Listener = V!(RPC_Formatted(
+		std::net::TcpListener::bind(Address),
+		"failed to bind {}: {}",
+		Address
+	))?;
 
 	Listener.set_nonblocking(true).map_err(|Error| {
 		VineError::RPCError(format!(
@@ -50,12 +52,10 @@ pub(crate) fn Bind(
 		))
 	})?;
 
-	let Bound = Listener.local_addr().map_err(|Error| {
-		VineError::RPCError(format!(
-			"failed to read the bound address: {}",
-			Error
-		))
-	})?;
+	let Bound = V!(RPC_Error(
+		Listener.local_addr(),
+		"failed to read the bound address"
+	))?;
 
 	let Listener = tokio::net::TcpListener::from_std(Listener).map_err(
 		|Error:io::Error| {

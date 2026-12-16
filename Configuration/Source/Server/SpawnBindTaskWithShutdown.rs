@@ -18,6 +18,7 @@
 use std::{future::Future, net::SocketAddr};
 
 use tonic::transport::server::Router;
+use FactoryMacro::T;
 
 use crate::{Error::VineError, Server::SpawnBindTask::ServerHandle, dev_log};
 
@@ -65,7 +66,7 @@ where
 			},
 		}
 
-		Result_.map_err(|Error| Error.to_string())
+		T!(Result_ |> Text)
 	});
 
 	Ok(ServerHandle { Endpoint, Completion })

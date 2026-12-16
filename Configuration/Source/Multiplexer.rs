@@ -38,6 +38,7 @@ use std::{
 };
 
 use lazy_static::lazy_static;
+use FactoryMacro::T;
 use parking_lot::Mutex;
 use serde_json::Value;
 use tokio::sync::{Semaphore, mpsc, oneshot, watch};
@@ -56,6 +57,7 @@ use crate::{
 		cocoon_service_client::CocoonServiceClient,
 		envelope::Payload,
 	},
+	Template::V,
 	dev_log,
 };
 
@@ -159,15 +161,10 @@ impl Multiplexer {
 
 		let OutboundStream = ReceiverStream::new(OutboundReceiver);
 
-		let Response = Client
-			.open_channel_from_mountain(OutboundStream)
-			.await
-			.map_err(|Status| {
-				crate::Error::VineError::RPCError(format!(
-					"OpenChannelFromMountain failed: {}",
-					Status
-				))
-			})?;
+		let Response = V!(RPC_Error(
+			Client.open_channel_from_mountain(OutboundStream).await,
+			"OpenChannelFromMountain failed"
+		))?;
 
 		let InboundStream:Streaming<Envelope> = Response.into_inner();
 
@@ -222,10 +219,10 @@ impl Multiplexer {
 	pub fn DeregisterIf(SideCarIdentifier:&str, Instance:&Arc<Self>) {
 		let mut Registry = MULTIPLEXERS.lock();
 
-		let IsSameInstance = Registry
+		let IsSameInstance = T!(Registry
 			.get(SideCarIdentifier)
-			.map(|Existing| Arc::ptr_eq(Existing, Instance))
-			.unwrap_or(false);
+			|> Map(|Existing| Arc::ptr_eq(Existing, Instance))
+			|> Or(false));
 
 		if IsSameInstance {
 			Registry.remove(SideCarIdentifier);
@@ -267,15 +264,12 @@ impl Multiplexer {
 			)));
 		}
 
-		crate::Transfer::Envelope::ValidateMethod(&Method)
-			.map_err(|Error| Delivery::NotAdmitted(Error.to_string()))?;
+		V!(Delivery_NotAdmitted(crate::Transfer::Envelope::ValidateMethod(
+			&Method
+		)))?;
 
-		let Bytes = serde_json::to_vec(&Parameters).map_err(|Error| {
-			Delivery::NotAdmitted(format!(
-				"parameter serialization failed: {}",
-				Error
-			))
-		})?;
+		let Bytes =
+			V!(Delivery_Serialization(serde_json::to_vec(&Parameters)))?;
 
 		let Frame = Envelope {
 			payload:Some(Payload::Notification(GenericNotification {
@@ -287,11 +281,12 @@ impl Multiplexer {
 			channel_id:0,
 		};
 
-		crate::Transfer::Envelope::ValidateWholeMessage(
-			&Frame,
-			MAX_FRAME_BYTES,
-		)
-		.map_err(|Error| Delivery::NotAdmitted(Error.to_string()))?;
+		V!(Delivery_NotAdmitted(
+			crate::Transfer::Envelope::ValidateWholeMessage(
+				&Frame,
+				MAX_FRAME_BYTES
+			)
+		))?;
 
 		match tokio::time::timeout(NOTIFY_BUDGET, self.Sink.send(Frame)).await {
 			Ok(Ok(())) => Ok(()),
@@ -333,21 +328,17 @@ impl Multiplexer {
 			)));
 		}
 
-		crate::Transfer::Envelope::ValidateMethod(&Method)
-			.map_err(|Error| Delivery::NotAdmitted(Error.to_string()))?;
+		V!(Delivery_NotAdmitted(crate::Transfer::Envelope::ValidateMethod(
+			&Method
+		)))?;
 
-		let Bytes = serde_json::to_vec(&Parameters).map_err(|Error| {
-			Delivery::NotAdmitted(format!(
-				"parameter serialization failed: {}",
-				Error
-			))
-		})?;
+		let Bytes =
+			V!(Delivery_Serialization(serde_json::to_vec(&Parameters)))?;
 
-		let Identifier = self.AllocateIdentifier().ok_or_else(|| {
-			Delivery::NotAdmitted(
-				"request identifier space exhausted without a free slot".into(),
-			)
-		})?;
+		let Identifier = V!(Delivery_Required(
+			self.AllocateIdentifier(),
+			"request identifier space exhausted without a free slot"
+		))?;
 
 		let (Tx, Rx) = oneshot::channel();
 
@@ -372,11 +363,12 @@ impl Multiplexer {
 			channel_id:0,
 		};
 
-		crate::Transfer::Envelope::ValidateWholeMessage(
-			&Frame,
-			MAX_FRAME_BYTES,
-		)
-		.map_err(|Error| Delivery::NotAdmitted(Error.to_string()))?;
+		V!(Delivery_NotAdmitted(
+			crate::Transfer::Envelope::ValidateWholeMessage(
+				&Frame,
+				MAX_FRAME_BYTES
+			)
+		))?;
 
 		if *Cancel.borrow() {
 			return Err(Delivery::CanceledBeforeSend);

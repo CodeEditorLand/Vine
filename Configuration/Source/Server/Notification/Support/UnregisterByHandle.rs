@@ -9,6 +9,7 @@
 //! `TypeName` is the provider kind string used in the log line
 //! (e.g. `"authentication"`, `"debug_adapter"`, `"task"`).
 
+use FactoryMacro::T;
 use serde_json::Value;
 
 use crate::{Host::VineHost, dev_log};
@@ -31,10 +32,7 @@ use crate::{Host::VineHost, dev_log};
 /// dev-log warning. Otherwise `Host.UnregisterProvider` is invoked with
 /// the parsed handle.
 pub fn Fn(Host:&dyn VineHost, Parameter:&Value, TypeName:&str) {
-	let Handle = (Parameter)
-		.get("handle")
-		.and_then(::serde_json::Value::as_u64)
-		.unwrap_or(0) as u32;
+	let Handle = T!(Numbered(Parameter, "handle", 0)) as u32;
 
 	if Handle == 0 {
 		dev_log!(

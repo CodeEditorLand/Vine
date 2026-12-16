@@ -8,6 +8,7 @@
 //! observe the change. Without this round-trip, only the extension that
 //! called `addBreakpoints`/`removeBreakpoints` knows about its own write.
 
+use FactoryMacro::T;
 use serde_json::{Value, json};
 
 use crate::{Host::VineHost, dev_log};
@@ -29,21 +30,13 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 		|| MethodName == "debug.removeBreakpoints"
 	{
 		let Added:Vec<Value> = if MethodName == "debug.addBreakpoints" {
-			Parameter
-				.get("breakpoints")
-				.and_then(Value::as_array)
-				.cloned()
-				.unwrap_or_default()
+			T!(Parameter |> Key("breakpoints") |> Listed |> Clone |> Default)
 		} else {
 			Vec::new()
 		};
 
 		let Removed:Vec<Value> = if MethodName == "debug.removeBreakpoints" {
-			Parameter
-				.get("breakpoints")
-				.and_then(Value::as_array)
-				.cloned()
-				.unwrap_or_default()
+			T!(Parameter |> Key("breakpoints") |> Listed |> Clone |> Default)
 		} else {
 			Vec::new()
 		};

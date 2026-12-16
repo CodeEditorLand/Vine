@@ -27,33 +27,28 @@
 //! Implementation detail: `BuildURLFromComponents` is read by `Fn` alone, so it
 //! lives here rather than at its own address.
 
+use FactoryMacro::T;
 use serde_json::{Value, json};
 
-use crate::{Host::VineHost, dev_log};
+use crate::{Host::VineHost, Template::V, dev_log};
 
 /// Rebuilds a full URL string from a VS Code `URIComponents` JSON object
 /// (`{ scheme, authority, path, query, fragment }`). Returns `None` when
 /// the scheme field is absent or empty.
 fn BuildURLFromComponents(O:&serde_json::Map<String, Value>) -> Option<String> {
-	let Scheme = (O).get("scheme").and_then(::serde_json::Value::as_str)?;
+	let Scheme = T!(O |> Key("scheme") |> Texted)?;
 
 	if Scheme.is_empty() {
 		return None;
 	}
 
-	let Authority = (O)
-		.get("authority")
-		.and_then(::serde_json::Value::as_str)
-		.unwrap_or("");
+	let Authority = T!(Texted(O, "authority", ""));
 
-	let Path =
-		(O).get("path").and_then(::serde_json::Value::as_str).unwrap_or("");
+	let Path = T!(Texted(O, "path", ""));
 
-	let Query =
-		(O).get("query").and_then(::serde_json::Value::as_str).unwrap_or("");
+	let Query = T!(Texted(O, "query", ""));
 
-	let Fragment =
-		(O).get("fragment").and_then(::serde_json::Value::as_str).unwrap_or("");
+	let Fragment = T!(Texted(O, "fragment", ""));
 
 	let mut URL = format!("{}://{}{}", Scheme, Authority, Path);
 
@@ -88,32 +83,14 @@ fn BuildURLFromComponents(O:&serde_json::Map<String, Value>) -> Option<String> {
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	// Wire-shape: camelCase first (current Cocoon), snake_case fallback for
 	// transitional compatibility when Mountain is ahead of Cocoon.
-	let SCMID = Parameter
-		.get("id")
-		.or_else(|| Parameter.get("scmId"))
-		.or_else(|| Parameter.get("scm_id"))
-		.and_then(Value::as_str)
-		.unwrap_or("")
-		.to_string();
+	let SCMID = V!(Alias3_Owned(Parameter, "id", "scmId", "scm_id", ""));
 
-	let Label = (Parameter)
-		.get("label")
-		.and_then(::serde_json::Value::as_str)
-		.unwrap_or(SCMID.as_str())
-		.to_string();
+	let Label = T!(Owned(Parameter, "label", SCMID.as_str()));
 
-	let ExtensionID = (Parameter)
-		.get("extensionId")
-		.or_else(|| (Parameter).get("extension_id"))
-		.and_then(::serde_json::Value::as_str)
-		.unwrap_or("")
-		.to_string();
+	let ExtensionID =
+		V!(Alias_Owned(Parameter, "extensionId", "extension_id", ""));
 
-	let RootURI = Parameter
-		.get("rootUri")
-		.or_else(|| Parameter.get("root_uri"))
-		.cloned()
-		.unwrap_or(Value::Null);
+	let RootURI = V!(Alias_Valued(Parameter, "rootUri", "root_uri"));
 
 	if SCMID.is_empty() {
 		dev_log!(
@@ -126,17 +103,13 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	// Preserve Cocoon's sequential handle verbatim so all subsequent
 	// resource-group / update notifications key under the same value.
-	let Handle = Parameter
-		.get("handle")
-		.or_else(|| Parameter.get("scmHandle"))
-		.or_else(|| Parameter.get("scm_handle"))
-		.and_then(Value::as_u64)
-		.map(|H| H as u32)
-		.unwrap_or_else(|| {
-			SCMID.as_bytes().iter().fold(0u32, |Acc, B| {
-				Acc.wrapping_mul(31).wrapping_add(*B as u32)
-			})
-		});
+	let Handle =
+		V!(Alias3_Handle(Parameter, "handle", "scmHandle", "scm_handle"))
+			.unwrap_or_else(|| {
+				SCMID.as_bytes().iter().fold(0u32, |Acc, B| {
+					Acc.wrapping_mul(31).wrapping_add(*B as u32)
+				})
+			});
 
 	// Side effect 1 - register in provider table.
 	Host.RegisterSCMInRegistry(Handle, &SCMID, &Label, &ExtensionID);

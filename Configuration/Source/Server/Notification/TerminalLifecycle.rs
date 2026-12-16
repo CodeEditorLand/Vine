@@ -9,6 +9,7 @@
 //!    receives SIGHUP on dispose. (No-op for embedders without terminal
 //!    support.)
 
+use FactoryMacro::T;
 use serde_json::Value;
 
 use crate::{Host::VineHost, dev_log};
@@ -37,11 +38,7 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 		Some(TerminalID) => {
 			match MethodName {
 				"terminal.sendText" => {
-					let Text = Parameter
-						.get("text")
-						.and_then(|T| T.as_str())
-						.unwrap_or("")
-						.to_string();
+					let Text = T!(Owned(Parameter, "text", ""));
 
 					dev_log!(
 						"grpc",

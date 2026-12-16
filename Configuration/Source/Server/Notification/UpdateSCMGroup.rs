@@ -10,9 +10,10 @@
 //! Splits on `/` to expose a flat `groupID` for the renderer payload;
 //! legacy `provider_id`/`group_id` flat keys are probed as fallback.
 
+use FactoryMacro::T;
 use serde_json::{Value, json};
 
-use crate::{Host::VineHost, dev_log};
+use crate::{Host::VineHost, Template::V, dev_log};
 
 /// Handles : → `update_scm_group` Fire-and-forget resource-state update for an
 /// SCM group. Two side effects: 1. Persist the snapshot via
@@ -25,38 +26,18 @@ use crate::{Host::VineHost, dev_log};
 /// renderer payload; legacy `provider_id`/`group_id` flat keys are probed as
 /// fallback..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let SCMHandle = (Parameter)
-		.get("scmHandle")
-		.or_else(|| (Parameter).get("scm_handle"))
-		.and_then(::serde_json::Value::as_u64)
-		.map(|Each| Each as u32);
+	let SCMHandle = V!(Alias_Handle(Parameter, "scmHandle", "scm_handle"));
 
-	let GroupHandle = (Parameter)
-		.get("groupHandle")
-		.or_else(|| (Parameter).get("group_handle"))
-		.and_then(::serde_json::Value::as_str)
-		.unwrap_or("")
-		.to_string();
+	let GroupHandle =
+		V!(Alias_Owned(Parameter, "groupHandle", "group_handle", ""));
 
-	let LegacyProviderID = (Parameter)
-		.get("providerId")
-		.or_else(|| (Parameter).get("provider_id"))
-		.and_then(::serde_json::Value::as_str)
-		.unwrap_or("")
-		.to_string();
+	let LegacyProviderID =
+		V!(Alias_Owned(Parameter, "providerId", "provider_id", ""));
 
-	let LegacyGroupID = (Parameter)
-		.get("groupId")
-		.or_else(|| (Parameter).get("group_id"))
-		.and_then(::serde_json::Value::as_str)
-		.unwrap_or("")
-		.to_string();
+	let LegacyGroupID = V!(Alias_Owned(Parameter, "groupId", "group_id", ""));
 
-	let ResourceStates = (Parameter)
-		.get("resourceStates")
-		.or_else(|| (Parameter).get("resource_states"))
-		.cloned()
-		.unwrap_or_else(|| ::serde_json::Value::Array(::std::vec::Vec::new()));
+	let ResourceStates =
+		V!(Alias_Value(Parameter, "resourceStates", "resource_states"));
 
 	// Split `"<scm_handle>/<group_id>"` into its components.
 	let (HandleFromString, GroupIDFromHandle) =
@@ -129,6 +110,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		"[SCMGroup] scm_handle={:?} group={} resources={}",
 		ResolvedSCMHandle,
 		ResolvedGroupID,
-		ResourceStates.as_array().map(Vec::len).unwrap_or(0)
+		T!(ResourceStates |> Listed |> Map(Vec::len) |> Or(0))
 	);
 }

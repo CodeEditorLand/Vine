@@ -26,6 +26,7 @@
 
 use std::{sync::Arc, time::Duration};
 
+use FactoryMacro::T;
 use serde_json::{Value, json};
 use tokio::sync::mpsc::unbounded_channel;
 
@@ -137,10 +138,7 @@ pub(crate) fn FlushBarrier() {
 /// Handles `registerCommand`: register synchronously, then queue for the
 /// batched Sky emit.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let CommandID = (Parameter)
-		.get("commandId")
-		.and_then(::serde_json::Value::as_str)
-		.unwrap_or("");
+	let CommandID = T!(Texted(Parameter, "commandId", ""));
 
 	dev_log!("command-register", "[RegisterCommand] id={}", CommandID);
 
@@ -148,11 +146,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		return;
 	}
 
-	let Kind = Parameter
-		.get("kind")
-		.and_then(Value::as_str)
-		.unwrap_or("command")
-		.to_string();
+	let Kind = T!(Owned(Parameter, "kind", "command"));
 
 	// Synchronous registry insert so executeCommand works immediately.
 	Host.RegisterCommandInRegistry(CommandID, "cocoon-main");

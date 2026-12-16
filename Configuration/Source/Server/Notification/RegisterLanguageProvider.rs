@@ -14,6 +14,7 @@
 //! - `_provider` suffix:    `register_hover_provider`,
 //!   `register_code_lens_provider`
 
+use FactoryMacro::T;
 use serde_json::Value;
 
 use crate::{Host::VineHost, dev_log};
@@ -71,10 +72,8 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) -> bool {
 		return false;
 	};
 
-	let Selector = Parameter
-		.get("languageSelector")
-		.or_else(|| Parameter.get("language_selector"))
-		.and_then(Value::as_str)
+	let Selector = T!(Parameter |> Key("languageSelector") |> Texted)
+		.or_else(|| T!(Parameter |> Key("language_selector") |> Texted))
 		.unwrap_or("*");
 
 	dev_log!(
