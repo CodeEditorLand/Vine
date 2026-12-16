@@ -27,7 +27,6 @@
 //! Implementation detail: `BuildURLFromComponents` is read by `Fn` alone, so it
 //! lives here rather than at its own address.
 
-use FactoryMacro::T;
 use serde_json::{Value, json};
 
 use crate::{Host::VineHost, dev_log};
@@ -36,19 +35,19 @@ use crate::{Host::VineHost, dev_log};
 /// (`{ scheme, authority, path, query, fragment }`). Returns `None` when
 /// the scheme field is absent or empty.
 fn BuildURLFromComponents(O:&serde_json::Map<String, Value>) -> Option<String> {
-	let Scheme = T!(O |> Key("scheme") |> Texted)?;
+	let Scheme = V!(O |> Key("scheme") |> Texted)?;
 
 	if Scheme.is_empty() {
 		return None;
 	}
 
-	let Authority = T!(Texted(O, "authority", ""));
+	let Authority = V!(Texted(O, "authority", ""));
 
-	let Path = T!(Texted(O, "path", ""));
+	let Path = V!(Texted(O, "path", ""));
 
-	let Query = T!(Texted(O, "query", ""));
+	let Query = V!(Texted(O, "query", ""));
 
-	let Fragment = T!(Texted(O, "fragment", ""));
+	let Fragment = V!(Texted(O, "fragment", ""));
 
 	let mut URL = format!("{}://{}{}", Scheme, Authority, Path);
 
@@ -85,7 +84,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	// transitional compatibility when Mountain is ahead of Cocoon.
 	let SCMID = V!(Alias3_Owned(Parameter, "id", "scmId", "scm_id", ""));
 
-	let Label = T!(Owned(Parameter, "label", SCMID.as_str()));
+	let Label = V!(Owned(Parameter, "label", SCMID.as_str()));
 
 	let ExtensionID =
 		V!(Alias_Owned(Parameter, "extensionId", "extension_id", ""));

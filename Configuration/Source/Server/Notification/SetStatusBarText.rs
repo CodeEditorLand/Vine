@@ -3,7 +3,6 @@
 //! Distinct from the typed `statusBar.update` notification (which carries
 //! colour/tooltip/command fields). Forwards onto `sky://statusbar/set-entry`.
 
-use FactoryMacro::T;
 use serde_json::{Value, json};
 
 use crate::{Host::VineHost, dev_log};
@@ -13,11 +12,11 @@ use crate::{Host::VineHost, dev_log};
 /// `statusBar.update` notification (which carries colour/tooltip/command
 /// fields). Forwards onto `sky://statusbar/set-entry`..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let ID = T!(Texted(Parameter, "id", ""));
+	let ID = V!(Texted(Parameter, "id", ""));
 
-	let Text = T!(Texted(Parameter, "text", ""));
+	let Text = V!(Texted(Parameter, "text", ""));
 
-	let Tooltip = T!(Texted(Parameter, "tooltip", ""));
+	let Tooltip = V!(Texted(Parameter, "tooltip", ""));
 
 	Host.EmitToRenderer(
 		"sky://statusbar/set-entry",

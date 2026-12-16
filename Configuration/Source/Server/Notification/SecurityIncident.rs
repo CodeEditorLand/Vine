@@ -4,7 +4,6 @@
 //! yet; the atom surfaces the incident via `dev_log!` and re-emits on
 //! `sky://security/incident` for future listeners.
 
-use FactoryMacro::T;
 use serde_json::Value;
 
 use crate::{Host::VineHost, dev_log};
@@ -20,8 +19,8 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	dev_log!(
 		"grpc",
 		"warn: [Security] incident type={} severity={} ext={}",
-		T!(Texted(Parameter, "type", "?")),
-		T!(Texted(Parameter, "severity", "?")),
-		T!(Texted(Parameter, "extensionId", "?"))
+		V!(Texted(Parameter, "type", "?")),
+		V!(Texted(Parameter, "severity", "?")),
+		V!(Texted(Parameter, "extensionId", "?"))
 	);
 }

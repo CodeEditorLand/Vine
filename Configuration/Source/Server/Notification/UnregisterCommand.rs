@@ -4,7 +4,6 @@
 //! extension. Also notifies Sky so the workbench command-service view and
 //! Mountain's registry stay in sync when an extension disposes a command.
 
-use FactoryMacro::T;
 use serde_json::{Value, json};
 
 use crate::{Host::VineHost, dev_log};
@@ -15,7 +14,7 @@ use crate::{Host::VineHost, dev_log};
 /// command-service view and Mountain's registry stay in sync when an extension
 /// disposes a command..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let CommandID = T!(Texted(Parameter, "commandId", ""));
+	let CommandID = V!(Texted(Parameter, "commandId", ""));
 
 	if CommandID.is_empty() {
 		return;

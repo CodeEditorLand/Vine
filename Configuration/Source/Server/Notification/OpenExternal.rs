@@ -22,7 +22,6 @@
 //! - A blocking launch on the async runtime: `open::that` runs on a blocking
 //!   task and its outcome is logged.
 
-use FactoryMacro::T;
 use serde_json::Value;
 
 use crate::{Host::VineHost, dev_log};
@@ -44,7 +43,7 @@ pub fn Policy(URI:&str) -> Result<(), String> {
 	}
 
 	let (Scheme, Rest) =
-		T!(URI.split_once(':') |> Require("uri has no scheme"))?;
+		V!(URI.split_once(':') |> Require("uri has no scheme"))?;
 
 	if Scheme.is_empty() || Rest.is_empty() {
 		return Err("uri has an empty scheme or body".to_string());
@@ -57,7 +56,7 @@ pub fn Policy(URI:&str) -> Result<(), String> {
 	// The web schemes must carry an authority; the opaque schemes need not.
 	if matches!(Scheme, "http" | "https") {
 		let Parsed =
-			T!(URI.parse::<http::Uri>() |> Context("uri is not parseable"))?;
+			V!(URI.parse::<http::Uri>() |> Context("uri is not parseable"))?;
 
 		if Parsed.authority().is_none() {
 			return Err("web uri has no authority".to_string());
@@ -69,7 +68,7 @@ pub fn Policy(URI:&str) -> Result<(), String> {
 
 /// Handles `openExternal`: validate, authorize, then launch off the runtime.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let URI = T!(Texted(Parameter, "uri", ""));
+	let URI = V!(Texted(Parameter, "uri", ""));
 
 	if let Err(Reason) = Policy(URI) {
 		dev_log!(

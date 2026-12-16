@@ -2,7 +2,6 @@
 //! Spawns a PTY via `VineHost::CreateTerminal`, then emits
 //! `sky://terminal/create` with the provider-minted `{ id, pid, name }`.
 
-use FactoryMacro::T;
 use serde_json::{Value, json};
 
 use crate::{Host::VineHost, dev_log};
@@ -11,12 +10,12 @@ use crate::{Host::VineHost, dev_log};
 /// `VineHost::CreateTerminal`, then emits `sky://terminal/create` with the
 /// provider-minted `{ id, pid, name }`..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let Handle = T!(Owned(Parameter, "handle", ""));
+	let Handle = V!(Owned(Parameter, "handle", ""));
 
 	let Options =
-		T!(Parameter |> Key("options") |> Clone |> Or(Parameter.clone()));
+		V!(Parameter |> Key("options") |> Clone |> Or(Parameter.clone()));
 
-	let Name = T!(Owned(Options, "name", "Terminal"));
+	let Name = V!(Owned(Options, "name", "Terminal"));
 
 	dev_log!("grpc", "[WindowCreateTerminal] handle={} name={}", Handle, Name);
 
@@ -29,11 +28,11 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		return;
 	};
 
-	let ID = T!(Numbered(Result, "id", 0));
+	let ID = V!(Numbered(Result, "id", 0));
 
-	let PID = T!(Numbered(Result, "pid", 0));
+	let PID = V!(Numbered(Result, "pid", 0));
 
-	let ResultName = T!(Owned(Result, "name", Name.as_str()));
+	let ResultName = V!(Owned(Result, "name", Name.as_str()));
 
 	dev_log!("grpc", "[WindowCreateTerminal] created id={} pid={}", ID, PID);
 

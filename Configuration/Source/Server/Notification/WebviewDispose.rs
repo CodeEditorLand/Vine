@@ -3,7 +3,6 @@
 //! listens on `sky://webview/dispose` and tears down the DOM container
 //! and unregisters the handle.
 
-use FactoryMacro::T;
 use serde_json::Value;
 
 use crate::{Host::VineHost, dev_log};
@@ -18,6 +17,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	dev_log!(
 		"grpc",
 		"[Webview] dispose handle={}",
-		T!(Texted(Parameter, "handle", "?"))
+		V!(Texted(Parameter, "handle", "?"))
 	);
 }

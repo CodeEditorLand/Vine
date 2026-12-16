@@ -8,7 +8,6 @@
 //! 2. `sky://scm/registerGroup` renderer event materialises the group header
 //!    row in the SCM viewlet.
 
-use FactoryMacro::T;
 use serde_json::{Value, json};
 
 use crate::{Host::VineHost, dev_log};
@@ -29,7 +28,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	let GroupID = V!(Alias_Owned(Parameter, "groupId", "group_id", ""));
 
-	let Label = T!(Owned(Parameter, "label", GroupID.as_str()));
+	let Label = V!(Owned(Parameter, "label", GroupID.as_str()));
 
 	if GroupID.is_empty() {
 		dev_log!(

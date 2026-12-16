@@ -7,7 +7,6 @@
 //! to `grpc`, everything else to `output-verbose`.
 
 use serde_json::Value;
-use FactoryMacro::T;
 
 use crate::{
 	Host::{RendererEmitter, VineHost},
@@ -24,7 +23,7 @@ use crate::{
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let ChannelName = V!(Alias_Text(Parameter, "channel", "name", "?"));
 
-	match T!(
+	match V!(
 		Parameter
 			|> Key("value")
 			|> Texted
@@ -59,7 +58,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 				"grpc",
 				"[OutputChannel:{}] {}",
 				ChannelName,
-				T!(
+				V!(
 					Parameter
 						|> Key("value")
 						|> Texted

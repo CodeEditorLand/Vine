@@ -2,7 +2,6 @@
 //! `vscode.window.withProgress(...)` call. Normalised onto
 //! `sky://notification/progress-begin`.
 
-use FactoryMacro::T;
 use serde_json::{Value, json};
 
 use crate::Host::VineHost;
@@ -11,12 +10,12 @@ use crate::Host::VineHost;
 /// `vscode.window.withProgress(...)` call. Normalised onto
 /// `sky://notification/progress-begin`..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let Handle = T!(Texted(Parameter, "handle", ""));
+	let Handle = V!(Texted(Parameter, "handle", ""));
 
-	let Title = T!(Texted(Parameter, "title", ""));
+	let Title = V!(Texted(Parameter, "title", ""));
 
 	let Cancellable =
-		T!(Parameter |> Key("cancellable") |> Flagged |> Or(false));
+		V!(Parameter |> Key("cancellable") |> Flagged |> Or(false));
 
 	Host.EmitToRenderer(
 		"sky://notification/progress-begin",

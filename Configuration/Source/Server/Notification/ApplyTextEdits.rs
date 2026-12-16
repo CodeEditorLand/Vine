@@ -4,7 +4,6 @@
 //! Mountain relays `sky://editor/apply-text-edits` so Sky can apply them
 //! via `ICodeEditorService.listCodeEditors()` → `editor.executeEdits(...)`.
 
-use FactoryMacro::T;
 use serde_json::Value;
 
 use crate::{Host::VineHost, dev_log};
@@ -15,9 +14,9 @@ use crate::{Host::VineHost, dev_log};
 /// so Sky can apply them via `ICodeEditorService.listCodeEditors()` →
 /// `editor.executeEdits(...)`..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let URI = T!(Owned(Parameter, "uri", ""));
+	let URI = V!(Owned(Parameter, "uri", ""));
 
-	let EditCount = T!(Parameter
+	let EditCount = V!(Parameter
 		|> Key("edits")
 		|> Listed
 		|> Map(|A| A.len())

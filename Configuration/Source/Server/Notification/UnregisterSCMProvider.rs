@@ -5,7 +5,6 @@
 //! that `RegisterSCMProvider` used when it originally registered the provider
 //! (necessary because Cocoon's dispose path only carries the string id).
 
-use FactoryMacro::T;
 use serde_json::{Value, json};
 
 use crate::{Host::VineHost, dev_log};
@@ -20,7 +19,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let SCMID = V!(Alias_Owned(Parameter, "scmId", "scm_id", ""));
 
 	let DirectHandle =
-		T!(Parameter |> Key("handle") |> Numbered).map(|H| H as u32);
+		V!(Parameter |> Key("handle") |> Numbered).map(|H| H as u32);
 
 	if SCMID.is_empty() && DirectHandle.is_none() {
 		dev_log!(

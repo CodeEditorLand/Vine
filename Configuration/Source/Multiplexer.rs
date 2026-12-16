@@ -38,7 +38,6 @@ use std::{
 };
 
 use lazy_static::lazy_static;
-use FactoryMacro::T;
 use parking_lot::Mutex;
 use serde_json::Value;
 use tokio::sync::{Semaphore, mpsc, oneshot, watch};
@@ -218,7 +217,7 @@ impl Multiplexer {
 	pub fn DeregisterIf(SideCarIdentifier:&str, Instance:&Arc<Self>) {
 		let mut Registry = MULTIPLEXERS.lock();
 
-		let IsSameInstance = T!(Registry
+		let IsSameInstance = V!(Registry
 			.get(SideCarIdentifier)
 			|> Map(|Existing| Arc::ptr_eq(Existing, Instance))
 			|> Or(false));

@@ -10,7 +10,6 @@
 //! Splits on `/` to expose a flat `groupID` for the renderer payload;
 //! legacy `provider_id`/`group_id` flat keys are probed as fallback.
 
-use FactoryMacro::T;
 use serde_json::{Value, json};
 
 use crate::{Host::VineHost, dev_log};
@@ -110,6 +109,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		"[SCMGroup] scm_handle={:?} group={} resources={}",
 		ResolvedSCMHandle,
 		ResolvedGroupID,
-		T!(ResourceStates.as_array() |> Map(Vec::len) |> Or(0))
+		V!(ResourceStates.as_array() |> Map(Vec::len) |> Or(0))
 	);
 }

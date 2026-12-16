@@ -26,7 +26,6 @@
 
 use std::{sync::Arc, time::Duration};
 
-use FactoryMacro::T;
 use serde_json::{Value, json};
 
 use crate::{
@@ -131,11 +130,11 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 
 /// Handles `progress.report`: enqueue one item per call.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let ProgressHandle = T!(Owned(Parameter, "handle", ""));
+	let ProgressHandle = V!(Owned(Parameter, "handle", ""));
 
-	let Message = T!(Owned(Parameter, "message", ""));
+	let Message = V!(Owned(Parameter, "message", ""));
 
-	let Increment = T!(Parameter
+	let Increment = V!(Parameter
 		|> Key("increment")
 		|> Map(|Each| Each.as_f64().unwrap_or(0.0))
 		|> Or(0.0));

@@ -3,7 +3,6 @@
 //! `sky://output/append` listener stays a single append code path (no
 //! dedicated `appendLine` listener in Sky).
 
-use FactoryMacro::T;
 use serde_json::{Value, json};
 
 use crate::{Host::VineHost, dev_log};
@@ -11,9 +10,9 @@ use crate::{Host::VineHost, dev_log};
 /// Handles `output.appendLine` by appending `text` plus a newline to the
 /// named channel and emitting on `sky://output/append`.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let Channel = T!(Texted(Parameter, "channel", ""));
+	let Channel = V!(Texted(Parameter, "channel", ""));
 
-	let Text = T!(Texted(Parameter, "text", ""));
+	let Text = V!(Texted(Parameter, "text", ""));
 
 	Host.EmitToRenderer(
 		"sky://output/append",
