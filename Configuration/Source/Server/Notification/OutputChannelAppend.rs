@@ -11,7 +11,6 @@ use serde_json::Value;
 use crate::{
 	Host::{RendererEmitter, VineHost},
 	Server::Notification::OutputChannelCoalesce,
-	
 	dev_log,
 };
 
@@ -22,9 +21,21 @@ use crate::{
 /// Channel-aware dev_log tagging routes Git/SCM to `grpc`, everything else to
 /// `output-verbose`..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let ChannelName = (Parameter).get("channel").or_else(|| (Parameter).get("name")).and_then(::serde_json::Value::as_str).unwrap_or("?");
+	let ChannelName = (Parameter)
+		.get("channel")
+		.or_else(|| (Parameter).get("name"))
+		.and_then(::serde_json::Value::as_str)
+		.unwrap_or("?");
 
-	match (Parameter).get("value").and_then(::serde_json::Value::as_str).map(|Text| {OutputChannelCoalesce::Fn(Host.RendererEmitter(), ChannelName.to_string(), Text.to_string(),)}) {
+	match (Parameter).get("value").and_then(::serde_json::Value::as_str).map(
+		|Text| {
+			OutputChannelCoalesce::Fn(
+				Host.RendererEmitter(),
+				ChannelName.to_string(),
+				Text.to_string(),
+			)
+		},
+	) {
 		Some(true) => return,
 
 		_ => {},
@@ -46,8 +57,25 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 				"grpc",
 				"[OutputChannel:{}] {}",
 				ChannelName,
-				(Parameter).get("value").and_then(::serde_json::Value::as_str).map(|S| match S.len() > 200 {true => {let CutAt = S.char_indices().map(|(Index, _)| Index).take_while(|Index| *Index <= 200).last().unwrap_or(0); format!("{}...", &S[..CutAt])}, false => S.to_string(),}).unwrap_or(String::from("<no-value>"))
-				.trim_end_matches('\n')
+				(Parameter)
+					.get("value")
+					.and_then(::serde_json::Value::as_str)
+					.map(|S| {
+						match S.len() > 200 {
+							true => {
+								let CutAt = S
+									.char_indices()
+									.map(|(Index, _)| Index)
+									.take_while(|Index| *Index <= 200)
+									.last()
+									.unwrap_or(0);
+								format!("{}...", &S[..CutAt])
+							},
+							false => S.to_string(),
+						}
+					})
+					.unwrap_or(String::from("<no-value>"))
+					.trim_end_matches('\n')
 			);
 		},
 

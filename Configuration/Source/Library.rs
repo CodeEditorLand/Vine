@@ -60,8 +60,6 @@
 //! - `50052` — extension host Vine server (Mountain → extension host callbacks)
 //! - `50053` — Air Vine server (Mountain / external → Air)
 
-
-
 #[macro_use]
 pub mod DevLog;
 

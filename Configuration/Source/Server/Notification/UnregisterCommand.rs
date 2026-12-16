@@ -14,7 +14,10 @@ use crate::{Host::VineHost, dev_log};
 /// command-service view and Mountain's registry stay in sync when an extension
 /// disposes a command..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let CommandID = (Parameter).get("commandId").and_then(::serde_json::Value::as_str).unwrap_or("");
+	let CommandID = (Parameter)
+		.get("commandId")
+		.and_then(::serde_json::Value::as_str)
+		.unwrap_or("");
 
 	if CommandID.is_empty() {
 		return;

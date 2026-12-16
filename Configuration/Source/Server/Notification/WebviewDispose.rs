@@ -5,7 +5,6 @@
 
 use serde_json::Value;
 
-
 use crate::{Host::VineHost, dev_log};
 
 /// Handles : `webview.dispose` notification: extension disposed a webview panel
@@ -18,6 +17,9 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	dev_log!(
 		"grpc",
 		"[Webview] dispose handle={}",
-		(Parameter).get("handle").and_then(::serde_json::Value::as_str).unwrap_or("?")
+		(Parameter)
+			.get("handle")
+			.and_then(::serde_json::Value::as_str)
+			.unwrap_or("?")
 	);
 }

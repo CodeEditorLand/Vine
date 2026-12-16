@@ -29,8 +29,7 @@
 
 use serde_json::{Value, json};
 
-
-use crate::{Host::VineHost,  dev_log};
+use crate::{Host::VineHost, dev_log};
 
 /// Rebuilds a full URL string from a VS Code `URIComponents` JSON object
 /// (`{ scheme, authority, path, query, fragment }`). Returns `None` when
@@ -42,13 +41,19 @@ fn BuildURLFromComponents(O:&serde_json::Map<String, Value>) -> Option<String> {
 		return None;
 	}
 
-	let Authority = (O).get("authority").and_then(::serde_json::Value::as_str).unwrap_or("");
+	let Authority = (O)
+		.get("authority")
+		.and_then(::serde_json::Value::as_str)
+		.unwrap_or("");
 
-	let Path = (O).get("path").and_then(::serde_json::Value::as_str).unwrap_or("");
+	let Path =
+		(O).get("path").and_then(::serde_json::Value::as_str).unwrap_or("");
 
-	let Query = (O).get("query").and_then(::serde_json::Value::as_str).unwrap_or("");
+	let Query =
+		(O).get("query").and_then(::serde_json::Value::as_str).unwrap_or("");
 
-	let Fragment = (O).get("fragment").and_then(::serde_json::Value::as_str).unwrap_or("");
+	let Fragment =
+		(O).get("fragment").and_then(::serde_json::Value::as_str).unwrap_or("");
 
 	let mut URL = format!("{}://{}{}", Scheme, Authority, Path);
 
@@ -91,10 +96,18 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		.unwrap_or("")
 		.to_string();
 
-	let Label = (Parameter).get("label").and_then(::serde_json::Value::as_str).unwrap_or(SCMID.as_str()).to_string();
+	let Label = (Parameter)
+		.get("label")
+		.and_then(::serde_json::Value::as_str)
+		.unwrap_or(SCMID.as_str())
+		.to_string();
 
-	let ExtensionID =
-		(Parameter).get("extensionId").or_else(|| (Parameter).get("extension_id")).and_then(::serde_json::Value::as_str).unwrap_or("").to_string();
+	let ExtensionID = (Parameter)
+		.get("extensionId")
+		.or_else(|| (Parameter).get("extension_id"))
+		.and_then(::serde_json::Value::as_str)
+		.unwrap_or("")
+		.to_string();
 
 	let RootURI = Parameter
 		.get("rootUri")

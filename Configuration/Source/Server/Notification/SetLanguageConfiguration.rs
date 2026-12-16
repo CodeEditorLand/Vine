@@ -5,7 +5,6 @@
 
 use serde_json::Value;
 
-
 use crate::{Host::VineHost, dev_log};
 
 /// Handles : → `set_language_configuration` Carries brackets / indent rules /
@@ -18,6 +17,9 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	dev_log!(
 		"grpc",
 		"[Language] configure id={}",
-		(Parameter).get("languageId").and_then(::serde_json::Value::as_str).unwrap_or("?")
+		(Parameter)
+			.get("languageId")
+			.and_then(::serde_json::Value::as_str)
+			.unwrap_or("?")
 	);
 }

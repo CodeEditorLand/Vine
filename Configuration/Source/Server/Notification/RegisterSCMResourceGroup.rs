@@ -10,7 +10,7 @@
 
 use serde_json::{Value, json};
 
-use crate::{Host::VineHost,  dev_log};
+use crate::{Host::VineHost, dev_log};
 
 /// Handles : → `register_scm_resource_group`  Pairs with `RegisterSCMProvider`.
 /// An SCM provider creates one or more resource groups (Git's "Changes",
@@ -20,15 +20,31 @@ use crate::{Host::VineHost,  dev_log};
 /// `sky://scm/registerGroup` renderer event materialises the group header row
 /// in the SCM viewlet..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let SCMHandle =
-		(Parameter).get("scmHandle").or_else(|| (Parameter).get("scm_handle")).and_then(::serde_json::Value::as_u64).unwrap_or(0) as u32;
+	let SCMHandle = (Parameter)
+		.get("scmHandle")
+		.or_else(|| (Parameter).get("scm_handle"))
+		.and_then(::serde_json::Value::as_u64)
+		.unwrap_or(0) as u32;
 
-	let GroupHandleStr =
-		(Parameter).get("groupHandle").or_else(|| (Parameter).get("group_handle")).and_then(::serde_json::Value::as_str).unwrap_or("").to_string();
+	let GroupHandleStr = (Parameter)
+		.get("groupHandle")
+		.or_else(|| (Parameter).get("group_handle"))
+		.and_then(::serde_json::Value::as_str)
+		.unwrap_or("")
+		.to_string();
 
-	let GroupID = (Parameter).get("groupId").or_else(|| (Parameter).get("group_id")).and_then(::serde_json::Value::as_str).unwrap_or("").to_string();
+	let GroupID = (Parameter)
+		.get("groupId")
+		.or_else(|| (Parameter).get("group_id"))
+		.and_then(::serde_json::Value::as_str)
+		.unwrap_or("")
+		.to_string();
 
-	let Label = (Parameter).get("label").and_then(::serde_json::Value::as_str).unwrap_or(GroupID.as_str()).to_string();
+	let Label = (Parameter)
+		.get("label")
+		.and_then(::serde_json::Value::as_str)
+		.unwrap_or(GroupID.as_str())
+		.to_string();
 
 	if GroupID.is_empty() {
 		dev_log!(
