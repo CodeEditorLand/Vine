@@ -20,9 +20,9 @@ use crate::{Host::VineHost, dev_log};
 /// # Parameters
 ///
 /// * `Host` - the embedder host interface.
-/// * `SkyEvent` - the `sky://…` renderer event name.
+/// * `SkyEvent` - the `sky://...` renderer event name.
 /// * `Parameter` - JSON payload to emit.
-/// * `LogTag` - dev-log tag (`"grpc"`, `"output-verbose"`, …).
+/// * `LogTag` - dev-log tag (`"grpc"`, `"output-verbose"`, ...).
 /// * `LogLine` - pre-formatted message; skipped when empty.
 pub fn Fn(
 	Host:&dyn VineHost,

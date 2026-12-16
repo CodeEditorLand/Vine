@@ -90,7 +90,7 @@ pub trait RendererEmitter: Send + Sync + 'static {
 
 /// The embedder-facing seam between Vine and its host runtime.
 ///
-/// Implementations belong in the embedder crate (Mountain, Air, …), not in
+/// Implementations belong in the embedder crate (Mountain, Air, ...), not in
 /// Vine.
 pub trait VineHost: Send + Sync {
 	/// Returns the embedder's application state for handler use.

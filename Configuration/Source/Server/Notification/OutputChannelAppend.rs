@@ -7,13 +7,12 @@
 //! to `grpc`, everything else to `output-verbose`.
 
 use serde_json::Value;
-
 use Factory::T;
 
 use crate::{
 	Host::{RendererEmitter, VineHost},
-	Template::V,
 	Server::Notification::OutputChannelCoalesce,
+	Template::V,
 	dev_log,
 };
 
@@ -26,22 +25,21 @@ use crate::{
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let ChannelName = V!(Alias_Text(Parameter, "channel", "name", "?"));
 
-	let TextValue = T!(Parameter |> Key("value") |> Texted);
+	match T!(
+		Parameter
+			|> Key("value")
+			|> Texted
+			|> Map(|Text| {
+				OutputChannelCoalesce::Fn(
+					Host.RendererEmitter(),
+					ChannelName.to_string(),
+					Text.to_string(),
+				)
+			})
+	) {
+		Some(true) => return,
 
-	let CoalesceEnqueued = match TextValue {
-		Some(Text) => {
-			OutputChannelCoalesce::Fn(
-				Host.RendererEmitter(),
-				ChannelName.to_string(),
-				Text.to_string(),
-			)
-		},
-
-		None => false,
-	};
-
-	if CoalesceEnqueued {
-		return;
+		_ => {},
 	}
 
 	Host.EmitToRenderer("sky://output/append", Parameter.clone());
@@ -50,40 +48,46 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	// 200 lands inside a multi-byte UTF-8 codepoint (vscode.git's
 	// progress messages contain `•` which is 3 bytes); walk char
 	// boundaries instead.
-	let TruncatedValue = Parameter
-		.get("value")
-		.and_then(Value::as_str)
-		.map(|S| {
-			if S.len() > 200 {
-				let CutAt = S
-					.char_indices()
-					.map(|(Index, _)| Index)
-					.take_while(|Index| *Index <= 200)
-					.last()
-					.unwrap_or(0);
 
-				format!("{}…", &S[..CutAt])
-			} else {
-				S.to_string()
-			}
-		})
-		.unwrap_or_else(|| "<no-value>".to_string());
-
-	if ChannelName.eq_ignore_ascii_case("git")
+	match ChannelName.eq_ignore_ascii_case("git")
 		|| ChannelName.eq_ignore_ascii_case("source control")
 		|| ChannelName.eq_ignore_ascii_case("scm")
 	{
-		dev_log!(
-			"grpc",
-			"[OutputChannel:{}] {}",
-			ChannelName,
-			TruncatedValue.trim_end_matches('\n')
-		);
-	} else {
-		dev_log!(
-			"output-verbose",
-			"[OutputChannel] append channel={}",
-			ChannelName
-		);
+		true => {
+			dev_log!(
+				"grpc",
+				"[OutputChannel:{}] {}",
+				ChannelName,
+				T!(
+					Parameter
+						|> Key("value")
+						|> Texted
+						|> Map(|S| match S.len() > 200 {
+							true => {
+								let CutAt = S
+									.char_indices()
+									.map(|(Index, _)| Index)
+									.take_while(|Index| *Index <= 200)
+									.last()
+									.unwrap_or(0);
+
+								format!("{}...", &S[..CutAt])
+							},
+
+							false => S.to_string(),
+						})
+						|> Or(String::from("<no-value>"))
+				)
+				.trim_end_matches('\n')
+			);
+		},
+
+		false => {
+			dev_log!(
+				"output-verbose",
+				"[OutputChannel] append channel={}",
+				ChannelName
+			);
+		},
 	}
 }

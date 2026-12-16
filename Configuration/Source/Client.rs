@@ -2,7 +2,7 @@
 //!
 //! Client-side gRPC wrappers for embedders that need to *call* Vine
 //! services (Air talking to Mountain, extension host talking to Mountain,
-//! …). One entry-point per file:
+//! ...). One entry-point per file:
 //!
 //! - [`MarkShutdown::Fn`] / [`IsShuttingDown::Fn`] — process-wide flag.
 //! - [`NotificationFrame::Struct`] — broadcast payload.

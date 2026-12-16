@@ -3,7 +3,7 @@
 //! Tag-gated, debug-only logging macro. Gates on `cfg!(debug_assertions)`
 //! and the `LAND_DEV_LOG` environment variable, then emits through the
 //! `log` crate so the embedder's configured logger (Air's `env_logger`,
-//! Mountain's tracing layer, …) decides where it lands.
+//! Mountain's tracing layer, ...) decides where it lands.
 //!
 //! ## Usage
 //!
