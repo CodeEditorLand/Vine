@@ -32,7 +32,9 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 			|> Map(|Text| {
 				OutputChannelCoalesce::Fn(
 					Host.RendererEmitter(),
+
 					ChannelName.to_string(),
+
 					Text.to_string(),
 				)
 			})
