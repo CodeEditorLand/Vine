@@ -70,6 +70,8 @@ pub mod Host;
 
 pub mod Policy;
 
+pub mod Template;
+
 pub mod Protocol;
 
 pub mod Transfer;

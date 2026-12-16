@@ -29,6 +29,8 @@ name = "DescriptorMain"
 path = "Source/Bin/DescriptorMain.rs"
 
 [dependencies]
+Factory = { path = "../../Shared/Factory" }
+Lexicon = { path = "../../Shared/Lexicon" }
 tokio = { workspace = true }
 tokio-stream = { workspace = true, features = ["net"] }
 tonic = { workspace = true }

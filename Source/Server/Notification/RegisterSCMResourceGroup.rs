@@ -10,7 +10,9 @@
 
 use serde_json::{Value, json};
 
-use crate::{Host::VineHost, dev_log};
+use Factory::T;
+
+use crate::{Host::VineHost, Template::V, dev_log};
 
 /// Handles : → `register_scm_resource_group`  Pairs with `RegisterSCMProvider`.
 /// An SCM provider creates one or more resource groups (Git's "Changes",
@@ -20,31 +22,15 @@ use crate::{Host::VineHost, dev_log};
 /// `sky://scm/registerGroup` renderer event materialises the group header row
 /// in the SCM viewlet..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let SCMHandle = Parameter
-		.get("scmHandle")
-		.or_else(|| Parameter.get("scm_handle"))
-		.and_then(Value::as_u64)
-		.unwrap_or(0) as u32;
+	let SCMHandle =
+		V!(Alias_Number(Parameter, "scmHandle", "scm_handle", 0)) as u32;
 
-	let GroupHandleStr = Parameter
-		.get("groupHandle")
-		.or_else(|| Parameter.get("group_handle"))
-		.and_then(Value::as_str)
-		.unwrap_or("")
-		.to_string();
+	let GroupHandleStr =
+		V!(Alias_Owned(Parameter, "groupHandle", "group_handle", ""));
 
-	let GroupID = Parameter
-		.get("groupId")
-		.or_else(|| Parameter.get("group_id"))
-		.and_then(Value::as_str)
-		.unwrap_or("")
-		.to_string();
+	let GroupID = V!(Alias_Owned(Parameter, "groupId", "group_id", ""));
 
-	let Label = Parameter
-		.get("label")
-		.and_then(Value::as_str)
-		.unwrap_or(&GroupID)
-		.to_string();
+	let Label = T!(Owned(Parameter, "label", GroupID.as_str()));
 
 	if GroupID.is_empty() {
 		dev_log!(

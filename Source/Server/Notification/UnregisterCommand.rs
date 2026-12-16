@@ -6,6 +6,8 @@
 
 use serde_json::{Value, json};
 
+use Factory::T;
+
 use crate::{Host::VineHost, dev_log};
 
 /// Handles : → `unregisterCommand` Removes the proxied `CommandHandler` from
@@ -14,8 +16,7 @@ use crate::{Host::VineHost, dev_log};
 /// command-service view and Mountain's registry stay in sync when an extension
 /// disposes a command..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let CommandID =
-		Parameter.get("commandId").and_then(Value::as_str).unwrap_or("");
+	let CommandID = T!(Texted(Parameter, "commandId", ""));
 
 	if CommandID.is_empty() {
 		return;
