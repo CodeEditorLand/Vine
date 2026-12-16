@@ -4,16 +4,17 @@
 
 use serde_json::{Value, json};
 
+use Factory::T;
+
 use crate::{Host::VineHost, dev_log};
 
 /// Handles : `output.replace` notification: swap the channel's entire contents.
 /// Mapped to `clear` + `append` since Sky has no dedicated
 /// `sky://output/replace` listener yet..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let Channel =
-		Parameter.get("channel").and_then(Value::as_str).unwrap_or("");
+	let Channel = T!(Texted(Parameter, "channel", ""));
 
-	let Text = Parameter.get("text").and_then(Value::as_str).unwrap_or("");
+	let Text = T!(Texted(Parameter, "text", ""));
 
 	Host.EmitToRenderer("sky://output/clear", json!({ "channel": Channel }));
 

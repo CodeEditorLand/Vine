@@ -5,6 +5,8 @@
 
 use serde_json::Value;
 
+use Factory::T;
+
 use crate::{Host::VineHost, dev_log};
 
 /// Handles : `window.showMessage` notification: fire-and-forget toast. Distinct
@@ -14,7 +16,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	dev_log!(
 		"grpc",
 		"[WindowShowMessage] message={:?}",
-		Parameter.get("message").and_then(Value::as_str).unwrap_or("")
+		T!(Texted(Parameter, "message", ""))
 	);
 
 	Host.EmitToRenderer("sky://notification/show", Parameter.clone());

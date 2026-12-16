@@ -29,6 +29,8 @@
 
 use serde_json::{Value, json};
 
+use Factory::T;
+
 use crate::{Host::VineHost, dev_log};
 
 /// Rebuilds a full URL string from a VS Code `URIComponents` JSON object
@@ -41,13 +43,13 @@ fn BuildURLFromComponents(O:&serde_json::Map<String, Value>) -> Option<String> {
 		return None;
 	}
 
-	let Authority = O.get("authority").and_then(Value::as_str).unwrap_or("");
+	let Authority = T!(Texted(O, "authority", ""));
 
-	let Path = O.get("path").and_then(Value::as_str).unwrap_or("");
+	let Path = T!(Texted(O, "path", ""));
 
-	let Query = O.get("query").and_then(Value::as_str).unwrap_or("");
+	let Query = T!(Texted(O, "query", ""));
 
-	let Fragment = O.get("fragment").and_then(Value::as_str).unwrap_or("");
+	let Fragment = T!(Texted(O, "fragment", ""));
 
 	let mut URL = format!("{}://{}{}", Scheme, Authority, Path);
 

@@ -4,18 +4,20 @@
 
 use serde_json::{Value, json};
 
+use Factory::T;
+
 use crate::Host::VineHost;
 
 /// Handles : `progress.start` Fires at the top of every
 /// `vscode.window.withProgress(...)` call. Normalised onto
 /// `sky://notification/progress-begin`..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let Handle = Parameter.get("handle").and_then(Value::as_str).unwrap_or("");
+	let Handle = T!(Texted(Parameter, "handle", ""));
 
-	let Title = Parameter.get("title").and_then(Value::as_str).unwrap_or("");
+	let Title = T!(Texted(Parameter, "title", ""));
 
 	let Cancellable =
-		Parameter.get("cancellable").and_then(Value::as_bool).unwrap_or(false);
+		T!(Parameter |> Key("cancellable") |> Flagged |> Or(false));
 
 	Host.EmitToRenderer(
 		"sky://notification/progress-begin",

@@ -4,13 +4,15 @@
 
 use serde_json::{Value, json};
 
+use Factory::T;
+
 use crate::Host::VineHost;
 
 /// Handles : `progress.end` Fires once per `vscode.window.withProgress(...)`
 /// call when the task settles. Forwarded onto
 /// `sky://notification/progress-end`..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let Handle = Parameter.get("handle").and_then(Value::as_str).unwrap_or("");
+	let Handle = T!(Texted(Parameter, "handle", ""));
 
 	Host.EmitToRenderer(
 		"sky://notification/progress-end",

@@ -6,6 +6,8 @@
 
 use serde_json::Value;
 
+use Factory::T;
+
 use crate::{Host::VineHost, dev_log};
 
 /// Handles : → `window.applyTextEdits` Emitted when an extension calls
@@ -14,8 +16,7 @@ use crate::{Host::VineHost, dev_log};
 /// so Sky can apply them via `ICodeEditorService.listCodeEditors()` →
 /// `editor.executeEdits(...)`..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let URI =
-		Parameter.get("uri").and_then(Value::as_str).unwrap_or("").to_string();
+	let URI = T!(Owned(Parameter, "uri", ""));
 
 	let EditCount = Parameter
 		.get("edits")

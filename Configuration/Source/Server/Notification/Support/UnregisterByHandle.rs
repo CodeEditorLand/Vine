@@ -11,6 +11,8 @@
 
 use serde_json::Value;
 
+use Factory::T;
+
 use crate::{Host::VineHost, dev_log};
 
 /// Centralised provider-unregistration handler shared by all
@@ -32,7 +34,7 @@ use crate::{Host::VineHost, dev_log};
 /// the parsed handle.
 pub fn Fn(Host:&dyn VineHost, Parameter:&Value, TypeName:&str) {
 	let Handle =
-		Parameter.get("handle").and_then(Value::as_u64).unwrap_or(0) as u32;
+		T!(Parameter |> Key("handle") |> Numbered |> Or(0)) as u32;
 
 	if Handle == 0 {
 		dev_log!(
