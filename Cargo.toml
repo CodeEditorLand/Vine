@@ -30,7 +30,6 @@ path = "Configuration/Source/Bin/DescriptorMain.rs"
 
 [dependencies]
 FactoryMacro = { path = "../../Shared/Factory/Macro" }
-Lexicon = { path = "../../Shared/Lexicon" }
 
 tokio = { workspace = true }
 tokio-stream = { workspace = true, features = ["net"] }
