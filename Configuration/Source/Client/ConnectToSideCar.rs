@@ -18,7 +18,7 @@
 
 use std::time::{Duration, Instant};
 
-use dashmap::DashMap;
+use bbtree::BBTreeMap;
 use lazy_static::lazy_static;
 
 use crate::{
@@ -44,8 +44,9 @@ lazy_static! {
 
 	/// One gate per sidecar identifier, so concurrent connects share a single
 	/// attempt instead of racing to insert two clients.
-	static ref CONNECT_GATES:DashMap<String, std::sync::Arc<tokio::sync::Mutex<()>>> =
-		DashMap::new();
+	static ref CONNECT_GATES:
+		BBTreeMap<String, std::sync::Arc<tokio::sync::Mutex<()>>> =
+		BBTreeMap::new();
 }
 
 /// Establish a gRPC connection to a Cocoon sidecar with exponential back-off
@@ -67,10 +68,17 @@ pub async fn Fn(
 
 	// Single-flight: one attempt per identifier at a time.
 	let Gate = {
-		CONNECT_GATES
-			.entry(SideCarIdentifier.clone())
-			.or_insert_with(|| std::sync::Arc::new(tokio::sync::Mutex::new(())))
-			.clone()
+		let mut Gate = None;
+
+		let _ = CONNECT_GATES.update_or_insert(
+			SideCarIdentifier.clone(),
+			std::sync::Arc::new(tokio::sync::Mutex::new(())),
+			|_, Existing, _| {
+				Gate = Some(Existing.clone());
+			},
+		);
+
+		Gate.unwrap_or_else(|| std::sync::Arc::new(tokio::sync::Mutex::new(())))
 	};
 
 	let _GateGuard = Gate.lock().await;

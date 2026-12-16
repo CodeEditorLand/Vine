@@ -22,7 +22,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-use dashmap::DashMap;
 use lazy_static::lazy_static;
 
 pub mod Attempts;
@@ -90,9 +89,10 @@ lazy_static! {
 	///
 	/// Populated by `ConnectToSideCar` on success; consumed by
 	/// `SendRequest`, `SendNotification`, and `DisconnectFromSideCar`.
-	/// Sharded `DashMap` so concurrent `SendRequest` client lookups
-	/// (parallel LSP calls) never serialize on a single global lock.
-	pub static ref SIDECAR_CLIENTS: DashMap<String, CocoonClient> = DashMap::new();
+	/// Concurrent `BBTreeMap` so parallel LSP `SendRequest` lookups do
+	/// not serialize on a single global lock.
+	pub static ref SIDECAR_CLIENTS: BBTreeMap<String, CocoonClient> =
+		BBTreeMap::new();
 
 	/// Per-connection metadata keyed by sidecar identifier.
 	///

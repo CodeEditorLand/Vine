@@ -72,7 +72,8 @@ pub async fn FnWithEndpoint(
 		.max_decoding_message_size(Message::Const)
 		.max_encoding_message_size(Message::Const);
 
-	SIDECAR_CLIENTS.insert(SideCarIdentifier.to_string(), Client.clone());
+	let _ =
+		SIDECAR_CLIENTS.insert(SideCarIdentifier.to_string(), Client.clone());
 
 	#[cfg(feature = "multiplexer")]
 	{

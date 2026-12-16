@@ -113,9 +113,8 @@ pub async fn Fn(
 
 	ValidateMessageSize(&ParameterBytes)?;
 
-	let mut Client = SIDECAR_CLIENTS
-		.get(&SideCarIdentifier)
-		.map(|Entry| Entry.value().clone());
+	let mut Client =
+		SIDECAR_CLIENTS.read(&SideCarIdentifier, |_, Client| Client.clone());
 
 	match Client {
 		Some(ref mut Client) => {

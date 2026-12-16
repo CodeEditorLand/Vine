@@ -162,9 +162,8 @@ pub async fn Fn(
 
 	ValidateMessageSize(&ParameterBytes)?;
 
-	let Client = SIDECAR_CLIENTS
-		.get(SideCarIdentifier)
-		.map(|Entry| Entry.value().clone());
+	let Client =
+		SIDECAR_CLIENTS.read(SideCarIdentifier, |_, Client| Client.clone());
 
 	let Some(mut Client) = Client else {
 		return Err(VineError::ClientNotConnected(
