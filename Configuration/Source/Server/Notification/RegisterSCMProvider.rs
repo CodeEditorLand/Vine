@@ -30,7 +30,7 @@
 use FactoryMacro::T;
 use serde_json::{Value, json};
 
-use crate::{Host::VineHost, Template::V, dev_log};
+use crate::{Host::VineHost, dev_log};
 
 /// Rebuilds a full URL string from a VS Code `URIComponents` JSON object
 /// (`{ scheme, authority, path, query, fragment }`). Returns `None` when

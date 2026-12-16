@@ -12,7 +12,6 @@ use FactoryMacro::T;
 use crate::{
 	Host::{RendererEmitter, VineHost},
 	Server::Notification::OutputChannelCoalesce,
-	Template::V,
 	dev_log,
 };
 

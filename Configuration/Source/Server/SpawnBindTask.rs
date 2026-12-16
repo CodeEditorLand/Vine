@@ -23,7 +23,7 @@ use std::{io, net::SocketAddr};
 use tokio_stream::wrappers::TcpListenerStream;
 use tonic::transport::server::Router;
 
-use crate::{Error::VineError, Template::V, dev_log};
+use crate::{Error::VineError, dev_log};
 
 /// A running server: the address it bound and its completion handle.
 pub struct ServerHandle {

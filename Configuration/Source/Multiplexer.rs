@@ -57,7 +57,6 @@ use crate::{
 		cocoon_service_client::CocoonServiceClient,
 		envelope::Payload,
 	},
-	Template::V,
 	dev_log,
 };
 

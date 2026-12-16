@@ -17,7 +17,6 @@ use crate::{
 		Shared::{CocoonClient, Message, SIDECAR_CLIENTS},
 	},
 	Error::VineError,
-	Template::V,
 	dev_log,
 };
 

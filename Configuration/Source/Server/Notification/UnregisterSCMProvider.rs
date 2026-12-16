@@ -8,7 +8,7 @@
 use FactoryMacro::T;
 use serde_json::{Value, json};
 
-use crate::{Host::VineHost, Template::V, dev_log};
+use crate::{Host::VineHost, dev_log};
 
 /// Handles : → `unregister_scm_provider` Emitted when
 /// `vscode.scm.createSourceControl(...).dispose()` fires. Resolves the provider

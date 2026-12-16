@@ -5,7 +5,7 @@
 
 use serde_json::{Value, json};
 
-use crate::{Host::VineHost, Template::V, dev_log};
+use crate::{Host::VineHost, dev_log};
 
 /// Handles : `outputChannel.hide` Forwards to Sky as `sky://output/show {
 /// visible: false, channel }` so the workbench panel can dismiss the channel

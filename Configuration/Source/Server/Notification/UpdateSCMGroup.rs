@@ -13,7 +13,7 @@
 use FactoryMacro::T;
 use serde_json::{Value, json};
 
-use crate::{Host::VineHost, Template::V, dev_log};
+use crate::{Host::VineHost, dev_log};
 
 /// Handles : → `update_scm_group` Fire-and-forget resource-state update for an
 /// SCM group. Two side effects: 1. Persist the snapshot via

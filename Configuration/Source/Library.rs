@@ -61,6 +61,9 @@
 //! - `50053` — Air Vine server (Mountain / external → Air)
 
 #[macro_use]
+pub mod Template;
+
+#[macro_use]
 pub mod DevLog;
 
 pub mod Error;
@@ -71,7 +74,6 @@ pub mod Host;
 
 pub mod Policy;
 
-pub mod Template;
 
 pub mod Protocol;
 
