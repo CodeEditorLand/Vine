@@ -5,7 +5,6 @@
 
 use serde_json::{Value, json};
 
-use Factory::T;
 
 use crate::{Host::VineHost, dev_log};
 
@@ -13,9 +12,9 @@ use crate::{Host::VineHost, dev_log};
 /// `vscode.window.setStatusBarMessage` (one-shot text, optional auto-hide).
 /// Canonical channel is `sky://statusbar/set-message`..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let Text = T!(Texted(Parameter, "text", ""));
+	let Text = (Parameter).get("text").and_then(::serde_json::Value::as_str).unwrap_or("");
 
-	let HideAfter = T!(Parameter |> Key("hideAfter") |> Numbered);
+	let HideAfter = (Parameter).get("hideAfter").and_then(::serde_json::Value::as_u64);
 
 	Host.EmitToRenderer(
 		"sky://statusbar/set-message",

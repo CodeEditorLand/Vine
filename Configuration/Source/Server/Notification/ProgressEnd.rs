@@ -4,7 +4,6 @@
 
 use serde_json::{Value, json};
 
-use Factory::T;
 
 use crate::Host::VineHost;
 
@@ -12,7 +11,7 @@ use crate::Host::VineHost;
 /// call when the task settles. Forwarded onto
 /// `sky://notification/progress-end`..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let Handle = T!(Texted(Parameter, "handle", ""));
+	let Handle = (Parameter).get("handle").and_then(::serde_json::Value::as_str).unwrap_or("");
 
 	Host.EmitToRenderer(
 		"sky://notification/progress-end",

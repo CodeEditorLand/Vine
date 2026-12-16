@@ -24,7 +24,6 @@
 
 use serde_json::Value;
 
-use Factory::T;
 
 use crate::{Host::VineHost, dev_log};
 
@@ -71,7 +70,7 @@ pub fn Policy(URI:&str) -> Result<(), String> {
 
 /// Handles `openExternal`: validate, authorize, then launch off the runtime.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let URI = T!(Texted(Parameter, "uri", ""));
+	let URI = (Parameter).get("uri").and_then(::serde_json::Value::as_str).unwrap_or("");
 
 	if let Err(Reason) = Policy(URI) {
 		dev_log!(

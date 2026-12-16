@@ -7,9 +7,8 @@
 
 use serde_json::{Value, json};
 
-use Factory::T;
 
-use crate::{Host::VineHost, Template::V, dev_log};
+use crate::{Host::VineHost,  dev_log};
 
 /// Handles : → `unregister_scm_provider` Emitted when
 /// `vscode.scm.createSourceControl(...).dispose()` fires. Resolves the provider
@@ -18,10 +17,10 @@ use crate::{Host::VineHost, Template::V, dev_log};
 /// originally registered the provider (necessary because Cocoon's dispose path
 /// only carries the string id)..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let SCMID = V!(Alias_Owned(Parameter, "scmId", "scm_id", ""));
+	let SCMID = (Parameter).get("scmId").or_else(|| (Parameter).get("scm_id")).and_then(::serde_json::Value::as_str).unwrap_or("").to_string();
 
 	let DirectHandle =
-		T!(Parameter |> Key("handle") |> Numbered |> Map(|H| H as u32));
+		(Parameter).get("handle").and_then(::serde_json::Value::as_u64).map(|H| H as u32);
 
 	if SCMID.is_empty() && DirectHandle.is_none() {
 		dev_log!(

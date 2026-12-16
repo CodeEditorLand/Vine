@@ -5,7 +5,6 @@
 
 use serde_json::Value;
 
-use Factory::T;
 
 use crate::{Host::VineHost, dev_log};
 
@@ -19,6 +18,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	dev_log!(
 		"grpc",
 		"[Language] configure id={}",
-		T!(Texted(Parameter, "languageId", "?"))
+		(Parameter).get("languageId").and_then(::serde_json::Value::as_str).unwrap_or("?")
 	);
 }

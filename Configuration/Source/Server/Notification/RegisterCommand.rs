@@ -29,7 +29,6 @@ use std::{sync::Arc, time::Duration};
 use serde_json::{Value, json};
 use tokio::sync::mpsc::unbounded_channel;
 
-use Factory::T;
 
 use crate::{
 	Host::{RendererEmitter, VineHost},
@@ -139,7 +138,7 @@ pub(crate) fn FlushBarrier() {
 /// Handles `registerCommand`: register synchronously, then queue for the
 /// batched Sky emit.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let CommandID = T!(Texted(Parameter, "commandId", ""));
+	let CommandID = (Parameter).get("commandId").and_then(::serde_json::Value::as_str).unwrap_or("");
 
 	dev_log!("command-register", "[RegisterCommand] id={}", CommandID);
 

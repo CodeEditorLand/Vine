@@ -6,7 +6,6 @@
 
 use serde_json::Value;
 
-use Factory::T;
 
 use crate::{Host::VineHost, dev_log};
 
@@ -21,8 +20,8 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	dev_log!(
 		"grpc",
 		"warn: [Security] incident type={} severity={} ext={}",
-		T!(Texted(Parameter, "type", "?")),
-		T!(Texted(Parameter, "severity", "?")),
-		T!(Texted(Parameter, "extensionId", "?"))
+		(Parameter).get("type").and_then(::serde_json::Value::as_str).unwrap_or("?"),
+		(Parameter).get("severity").and_then(::serde_json::Value::as_str).unwrap_or("?"),
+		(Parameter).get("extensionId").and_then(::serde_json::Value::as_str).unwrap_or("?")
 	);
 }

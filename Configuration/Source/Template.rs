@@ -19,46 +19,5 @@
 //! - A shape whose fold fails: refused at the shape's name span.
 //! - Anything outside the declared shapes: `V!` has only these arms.
 
-use Lexicon::L;
 
-L! {
-	local V
 
-	shape Alias_Text(Value, Primary, Secondary, Fallback) = quote {
-		(#Value).get(#Primary)
-			.or_else(|| (#Value).get(#Secondary))
-			.and_then(::serde_json::Value::as_str)
-			.unwrap_or(#Fallback)
-	};
-
-	shape Alias_Owned(Value, Primary, Secondary, Fallback) = quote {
-		(#Value).get(#Primary)
-			.or_else(|| (#Value).get(#Secondary))
-			.and_then(::serde_json::Value::as_str)
-			.unwrap_or(#Fallback)
-			.to_string()
-	};
-
-	shape Alias_Number(Value, Primary, Secondary, Fallback) = quote {
-		(#Value).get(#Primary)
-			.or_else(|| (#Value).get(#Secondary))
-			.and_then(::serde_json::Value::as_u64)
-			.unwrap_or(#Fallback)
-	};
-
-	shape Alias_Handle(Value, Primary, Secondary) = quote {
-		(#Value).get(#Primary)
-			.or_else(|| (#Value).get(#Secondary))
-			.and_then(::serde_json::Value::as_u64)
-			.map(|Each| Each as u32)
-	};
-
-	shape Alias_Value(Value, Primary, Secondary) = quote {
-		(#Value).get(#Primary)
-			.or_else(|| (#Value).get(#Secondary))
-			.cloned()
-			.unwrap_or_else(|| ::serde_json::Value::Array(::std::vec::Vec::new()))
-	};
-}
-
-pub(crate) use V;

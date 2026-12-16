@@ -6,7 +6,6 @@
 
 use serde_json::Value;
 
-use Factory::T;
 
 use crate::{Host::VineHost, dev_log};
 
@@ -16,7 +15,7 @@ use crate::{Host::VineHost, dev_log};
 /// so Sky can apply them via `ICodeEditorService.listCodeEditors()` →
 /// `editor.executeEdits(...)`..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let URI = T!(Owned(Parameter, "uri", ""));
+	let URI = (Parameter).get("uri").and_then(::serde_json::Value::as_str).unwrap_or("").to_string();
 
 	let EditCount = Parameter
 		.get("edits")

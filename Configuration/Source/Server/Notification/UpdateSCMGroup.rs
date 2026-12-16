@@ -11,9 +11,8 @@
 //! legacy `provider_id`/`group_id` flat keys are probed as fallback.
 
 use serde_json::{Value, json};
-use Factory::T;
 
-use crate::{Host::VineHost, Template::V, dev_log};
+use crate::{Host::VineHost,  dev_log};
 
 /// Handles : → `update_scm_group` Fire-and-forget resource-state update for an
 /// SCM group. Two side effects: 1. Persist the snapshot via
@@ -26,18 +25,18 @@ use crate::{Host::VineHost, Template::V, dev_log};
 /// renderer payload; legacy `provider_id`/`group_id` flat keys are probed as
 /// fallback..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let SCMHandle = V!(Alias_Handle(Parameter, "scmHandle", "scm_handle"));
+	let SCMHandle = (Parameter).get("scmHandle").or_else(|| (Parameter).get("scm_handle")).and_then(::serde_json::Value::as_u64).map(|Each| Each as u32);
 
 	let GroupHandle =
-		V!(Alias_Owned(Parameter, "groupHandle", "group_handle", ""));
+		(Parameter).get("groupHandle").or_else(|| (Parameter).get("group_handle")).and_then(::serde_json::Value::as_str).unwrap_or("").to_string();
 
 	let LegacyProviderID =
-		V!(Alias_Owned(Parameter, "providerId", "provider_id", ""));
+		(Parameter).get("providerId").or_else(|| (Parameter).get("provider_id")).and_then(::serde_json::Value::as_str).unwrap_or("").to_string();
 
-	let LegacyGroupID = V!(Alias_Owned(Parameter, "groupId", "group_id", ""));
+	let LegacyGroupID = (Parameter).get("groupId").or_else(|| (Parameter).get("group_id")).and_then(::serde_json::Value::as_str).unwrap_or("").to_string();
 
 	let ResourceStates =
-		V!(Alias_Value(Parameter, "resourceStates", "resource_states"));
+		(Parameter).get("resourceStates").or_else(|| (Parameter).get("resource_states")).cloned().unwrap_or_else(||::serde_json::Value::Array(::std::vec::Vec::new()));
 
 	// Split `"<scm_handle>/<group_id>"` into its components.
 	let (HandleFromString, GroupIDFromHandle) =

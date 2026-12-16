@@ -159,7 +159,7 @@ pub fn RecordSideCarFailure(SideCarIdentifier:&str, Generation:Option<u64>) {
 	};
 
 	if ShouldEvict && SIDECAR_CLIENTS.remove(SideCarIdentifier).is_some() {
-		crate::dev_log!(
+		dev_log!(
 			"grpc",
 			"warn: [VineClient] evicting pooled client for sidecar '{}' after \
 			 {} consecutive failures",
@@ -210,7 +210,7 @@ pub fn UpdateSideCarActivity(SideCarIdentifier:&str, Generation:Option<u64>) {
 /// * `SubscriberIdentity` - label identifying the lagging subscriber.
 /// * `SkippedFrames` - number of frames that were dropped.
 pub fn ReportNotificationLag(SubscriberIdentity:&str, SkippedFrames:u64) {
-	crate::dev_log!(
+	dev_log!(
 		"grpc",
 		"warn: [VineClient] notification subscriber '{}' lagged; {} frame(s) \
 		 dropped by the broadcast channel",
