@@ -17,9 +17,7 @@
 //! This is the documented exception to one-definition-per-file for a mechanism.
 
 use std::{
-	sync::{
-		atomic::{AtomicBool, Ordering},
-	},
+	sync::atomic::{AtomicBool, Ordering},
 	time::Instant,
 };
 
@@ -82,7 +80,8 @@ pub fn NextGeneration() -> u64 {
 
 /// The generation currently owning `SideCarIdentifier`, if any.
 pub fn ConnectionGeneration(SideCarIdentifier:&str) -> Option<u64> {
-	CONNECTION_METADATA.read(SideCarIdentifier, |_, Metadata| Metadata.Generation)
+	CONNECTION_METADATA
+		.read(SideCarIdentifier, |_, Metadata| Metadata.Generation)
 }
 
 lazy_static! {
@@ -140,7 +139,8 @@ pub fn RecordSideCarFailure(SideCarIdentifier:&str, Generation:Option<u64>) {
 
 				Connection.IsHealthy = false;
 
-				Connection.FailureCount >= crate::Client::Shared::Attempts::Const
+				Connection.FailureCount
+					>= crate::Client::Shared::Attempts::Const
 			}
 		})
 		.unwrap_or(false);
@@ -166,8 +166,7 @@ pub fn UpdateSideCarActivity(SideCarIdentifier:&str, Generation:Option<u64>) {
 	CONNECTION_METADATA.update(SideCarIdentifier, |_, Connection| {
 		// A completion from an older generation is not activity of this
 		// one.
-		if Generation
-			.is_some_and(|Expected| Connection.Generation != Expected)
+		if Generation.is_some_and(|Expected| Connection.Generation != Expected)
 		{
 			return;
 		}
