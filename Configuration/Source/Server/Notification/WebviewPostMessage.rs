@@ -6,6 +6,8 @@
 
 use serde_json::Value;
 
+use Factory::T;
+
 use crate::{Host::VineHost, dev_log};
 
 /// Handles : `webview.postMessage` notification: extension called
@@ -19,6 +21,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	dev_log!(
 		"grpc",
 		"[Webview] postMessage handle={}",
-		Parameter.get("handle").and_then(Value::as_str).unwrap_or("?")
+		T!(Texted(Parameter, "handle", "?"))
 	);
 }

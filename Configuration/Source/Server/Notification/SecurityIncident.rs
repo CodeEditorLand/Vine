@@ -6,6 +6,8 @@
 
 use serde_json::Value;
 
+use Factory::T;
+
 use crate::{Host::VineHost, dev_log};
 
 /// Handles : `security.incident` notification: Cocoon-side security policy
@@ -19,8 +21,8 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	dev_log!(
 		"grpc",
 		"warn: [Security] incident type={} severity={} ext={}",
-		Parameter.get("type").and_then(Value::as_str).unwrap_or("?"),
-		Parameter.get("severity").and_then(Value::as_str).unwrap_or("?"),
-		Parameter.get("extensionId").and_then(Value::as_str).unwrap_or("?")
+		T!(Texted(Parameter, "type", "?")),
+		T!(Texted(Parameter, "severity", "?")),
+		T!(Texted(Parameter, "extensionId", "?"))
 	);
 }

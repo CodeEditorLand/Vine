@@ -31,13 +31,13 @@ use serde_json::{Value, json};
 
 use Factory::T;
 
-use crate::{Host::VineHost, dev_log};
+use crate::{Host::VineHost, Template::V, dev_log};
 
 /// Rebuilds a full URL string from a VS Code `URIComponents` JSON object
 /// (`{ scheme, authority, path, query, fragment }`). Returns `None` when
 /// the scheme field is absent or empty.
 fn BuildURLFromComponents(O:&serde_json::Map<String, Value>) -> Option<String> {
-	let Scheme = O.get("scheme").and_then(Value::as_str)?;
+	let Scheme = T!(O |> Key("scheme") |> Texted)?;
 
 	if Scheme.is_empty() {
 		return None;
@@ -92,18 +92,10 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		.unwrap_or("")
 		.to_string();
 
-	let Label = Parameter
-		.get("label")
-		.and_then(Value::as_str)
-		.unwrap_or(&SCMID)
-		.to_string();
+	let Label = T!(Owned(Parameter, "label", SCMID.as_str()));
 
-	let ExtensionID = Parameter
-		.get("extensionId")
-		.or_else(|| Parameter.get("extension_id"))
-		.and_then(Value::as_str)
-		.unwrap_or("")
-		.to_string();
+	let ExtensionID =
+		V!(Alias_Owned(Parameter, "extensionId", "extension_id", ""));
 
 	let RootURI = Parameter
 		.get("rootUri")

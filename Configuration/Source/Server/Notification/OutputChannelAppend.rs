@@ -8,8 +8,11 @@
 
 use serde_json::Value;
 
+use Factory::T;
+
 use crate::{
-	Host::VineHost,
+	Host::{RendererEmitter, VineHost},
+	Template::V,
 	Server::Notification::OutputChannelCoalesce,
 	dev_log,
 };
@@ -21,13 +24,9 @@ use crate::{
 /// Channel-aware dev_log tagging routes Git/SCM to `grpc`, everything else to
 /// `output-verbose`..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let ChannelName = Parameter
-		.get("channel")
-		.or_else(|| Parameter.get("name"))
-		.and_then(Value::as_str)
-		.unwrap_or("?");
+	let ChannelName = V!(Alias_Text(Parameter, "channel", "name", "?"));
 
-	let TextValue = Parameter.get("value").and_then(Value::as_str);
+	let TextValue = T!(Parameter |> Key("value") |> Texted);
 
 	let CoalesceEnqueued = match TextValue {
 		Some(Text) => {
