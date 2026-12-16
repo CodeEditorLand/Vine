@@ -92,7 +92,7 @@ pub mod UnregisterCommand;
 
 // --- Provider unregistration (multi-step logic only) ---
 
-pub mod UnregisterScmProvider;
+pub mod UnregisterSCMProvider;
 
 // --- Terminal ---
 
@@ -102,9 +102,9 @@ pub mod WindowCreateTerminal;
 
 // --- SCM registration ---
 
-pub mod RegisterScmProvider;
+pub mod RegisterSCMProvider;
 
-pub mod RegisterScmResourceGroup;
+pub mod RegisterSCMResourceGroup;
 
 // --- Language-feature provider registration ---
 
@@ -112,4 +112,4 @@ pub mod RegisterLanguageProvider;
 
 // --- SCM group update ---
 
-pub mod UpdateScmGroup;
+pub mod UpdateSCMGroup;

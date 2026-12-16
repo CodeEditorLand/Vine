@@ -1,12 +1,12 @@
 //! Extension Host → `update_scm_group` notification.
 //! Fire-and-forget resource-state update for an SCM group. Two side effects:
-//! 1. Persist the snapshot via `VineHost::UpdateScmGroupMarkers` so the
+//! 1. Persist the snapshot via `VineHost::UpdateSCMGroupMarkers` so the
 //!    boot-time replay (`sky:replay-events`) can re-emit it for late
 //!    subscribers (without this, only live arrivals are visible).
 //! 2. `sky://scm/updateGroup` renderer event so the SCM viewlet updates without
 //!    waiting for a request/response round-trip.
 //!
-//! `group_handle` is `"<scm_handle>/<group_id>"` per `ScmNamespace.ts:77`.
+//! `group_handle` is `"<scm_handle>/<group_id>"` per `SCMNamespace.ts:77`.
 //! Splits on `/` to expose a flat `groupID` for the renderer payload;
 //! legacy `provider_id`/`group_id` flat keys are probed as fallback.
 
@@ -16,16 +16,16 @@ use crate::{Host::VineHost, dev_log};
 
 /// Handles : → `update_scm_group` Fire-and-forget resource-state update for an
 /// SCM group. Two side effects: 1. Persist the snapshot via
-/// `VineHost::UpdateScmGroupMarkers` so the boot-time replay
+/// `VineHost::UpdateSCMGroupMarkers` so the boot-time replay
 /// (`sky:replay-events`) can re-emit it for late subscribers (without this,
 /// only live arrivals are visible). 2. `sky://scm/updateGroup` renderer event
 /// so the SCM viewlet updates without waiting for a request/response
 /// round-trip.  `group_handle` is `"<scm_handle>/<group_id>"` per
-/// `ScmNamespace.ts:77`. Splits on `/` to expose a flat `groupID` for the
+/// `SCMNamespace.ts:77`. Splits on `/` to expose a flat `groupID` for the
 /// renderer payload; legacy `provider_id`/`group_id` flat keys are probed as
 /// fallback..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let ScmHandle = Parameter
+	let SCMHandle = Parameter
 		.get("scmHandle")
 		.or_else(|| Parameter.get("scm_handle"))
 		.and_then(Value::as_u64)
@@ -66,7 +66,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 			None => (None, String::new()),
 		};
 
-	let ResolvedScmHandle = ScmHandle.or(HandleFromString);
+	let ResolvedSCMHandle = SCMHandle.or(HandleFromString);
 
 	let ResolvedGroupID = if !GroupIDFromHandle.is_empty() {
 		GroupIDFromHandle
@@ -76,10 +76,10 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		String::new()
 	};
 
-	if ResolvedScmHandle.is_none() && LegacyProviderID.is_empty() {
+	if ResolvedSCMHandle.is_none() && LegacyProviderID.is_empty() {
 		dev_log!(
 			"grpc",
-			"[ScmGroup] skip: missing scm_handle / provider_id \
+			"[SCMGroup] skip: missing scm_handle / provider_id \
 			 (group_handle={:?} group={:?})",
 			GroupHandle,
 			ResolvedGroupID
@@ -91,9 +91,9 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	if ResolvedGroupID.is_empty() {
 		dev_log!(
 			"grpc",
-			"[ScmGroup] skip: missing group_id (scm_handle={:?} \
+			"[SCMGroup] skip: missing group_id (scm_handle={:?} \
 			 group_handle={:?})",
-			ResolvedScmHandle,
+			ResolvedSCMHandle,
 			GroupHandle
 		);
 
@@ -101,9 +101,9 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	}
 
 	// Persist snapshot for boot-time replay.
-	match ResolvedScmHandle {
+	match ResolvedSCMHandle {
 		Some(Handle) => {
-			Host.UpdateScmGroupMarkers(
+			Host.UpdateSCMGroupMarkers(
 				Handle,
 				&ResolvedGroupID,
 				&ResourceStates,
@@ -116,7 +116,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	Host.EmitToRenderer(
 		"sky://scm/updateGroup",
 		json!({
-			"scmHandle": ResolvedScmHandle,
+			"scmHandle": ResolvedSCMHandle,
 			"providerId": &LegacyProviderID,
 			"groupHandle": &GroupHandle,
 			"groupId": &ResolvedGroupID,
@@ -126,8 +126,8 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	dev_log!(
 		"grpc",
-		"[ScmGroup] scm_handle={:?} group={} resources={}",
-		ResolvedScmHandle,
+		"[SCMGroup] scm_handle={:?} group={} resources={}",
+		ResolvedSCMHandle,
 		ResolvedGroupID,
 		ResourceStates.as_array().map(Vec::len).unwrap_or(0)
 	);

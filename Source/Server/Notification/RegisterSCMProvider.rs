@@ -1,4 +1,4 @@
-//! # Notification::RegisterScmProvider: `register_scm_provider`
+//! # Notification::RegisterSCMProvider: `register_scm_provider`
 //!
 //! ## What this is
 //!
@@ -11,7 +11,7 @@
 //!
 //! ## Why it exists
 //!
-//! Cocoon's `ScmNamespace.ts` allocates a process-local sequential handle and
+//! Cocoon's `SCMNamespace.ts` allocates a process-local sequential handle and
 //! puts it on the wire; every later `register_scm_resource_group`,
 //! `update_scm_group` and `unregister_scm_provider` references that same
 //! handle. Preserving it verbatim is what keeps the marker maps keyed
@@ -21,7 +21,7 @@
 //!
 //! - A provider with no id: an empty `scmId` is logged and dropped before any
 //!   side effect runs.
-//! - An invented handle when one was sent: the DJB hash of `ScmID` is only the
+//! - An invented handle when one was sent: the DJB hash of `SCMID` is only the
 //!   fallback for legacy callers that omit the field.
 //!
 //! Implementation detail: `BuildURLFromComponents` is read by `Fn` alone, so it
@@ -67,22 +67,22 @@ fn BuildURLFromComponents(O:&serde_json::Map<String, Value>) -> Option<String> {
 }
 
 /// Handles : → `register_scm_provider`  Three side effects, all best-effort and
-/// independent: 1. `VineHost::RegisterScmInRegistry` records the handle in the
+/// independent: 1. `VineHost::RegisterSCMInRegistry` records the handle in the
 /// embedder's `ProviderRegistration` table so future handle-keyed dispatches
 /// resolve. 2. `VineHost::CreateSourceControl` mutates the embedder's SCM
 /// marker state and emits `SkyEvent::SCMProviderAdded`: the canonical path the
 /// SCM view uses. 3. `Host.EmitToRenderer("sky://scm/register", ...)` covers
 /// renderer code that listens for the legacy simpler event shape.  Handle
-/// disambiguation: Cocoon's `ScmNamespace.ts` allocates a process-local
+/// disambiguation: Cocoon's `SCMNamespace.ts` allocates a process-local
 /// sequential handle and includes it on the wire. Subsequent
 /// `register_scm_resource_group`, `update_scm_group`, and
 /// `unregister_scm_provider` notifications reference the SAME sequential
-/// handle. Falling back to a DJB hash of `ScmID` is only allowed when omits the
+/// handle. Falling back to a DJB hash of `SCMID` is only allowed when omits the
 /// field (legacy callers)..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	// Wire-shape: camelCase first (current Cocoon), snake_case fallback for
 	// transitional compatibility when Mountain is ahead of Cocoon.
-	let ScmID = Parameter
+	let SCMID = Parameter
 		.get("id")
 		.or_else(|| Parameter.get("scmId"))
 		.or_else(|| Parameter.get("scm_id"))
@@ -93,7 +93,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let Label = Parameter
 		.get("label")
 		.and_then(Value::as_str)
-		.unwrap_or(&ScmID)
+		.unwrap_or(&SCMID)
 		.to_string();
 
 	let ExtensionID = Parameter
@@ -109,7 +109,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		.cloned()
 		.unwrap_or(Value::Null);
 
-	if ScmID.is_empty() {
+	if SCMID.is_empty() {
 		dev_log!(
 			"provider-register",
 			"[ProviderRegister] scm skip: missing scm_id"
@@ -127,13 +127,13 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		.and_then(Value::as_u64)
 		.map(|H| H as u32)
 		.unwrap_or_else(|| {
-			ScmID.as_bytes().iter().fold(0u32, |Acc, B| {
+			SCMID.as_bytes().iter().fold(0u32, |Acc, B| {
 				Acc.wrapping_mul(31).wrapping_add(*B as u32)
 			})
 		});
 
 	// Side effect 1 - register in provider table.
-	Host.RegisterScmInRegistry(Handle, &ScmID, &Label, &ExtensionID);
+	Host.RegisterSCMInRegistry(Handle, &SCMID, &Label, &ExtensionID);
 
 	// Reconstruct a full URL from a VS Code URIComponents object if needed.
 	let RootURIString = match &RootURI {
@@ -165,7 +165,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	// reference.
 	let CreateData = json!({
 		"handle": Handle,
-		"id": &ScmID,
+		"id": &SCMID,
 		"label": &Label,
 		"rootUri": RootURIString,
 	});
@@ -177,7 +177,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	Host.EmitToRenderer(
 		"sky://scm/register",
 		json!({
-			"scmId": &ScmID,
+			"scmId": &SCMID,
 			"label": &Label,
 			"rootUri": &RootURIString,
 			"extensionId": &ExtensionID,
@@ -187,8 +187,8 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	dev_log!(
 		"grpc",
-		"[Scm] register provider scmId={} label={} ext={} handle={}",
-		ScmID,
+		"[SCM] register provider scmId={} label={} ext={} handle={}",
+		SCMID,
 		Label,
 		ExtensionID,
 		Handle

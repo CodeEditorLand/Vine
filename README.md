@@ -318,10 +318,10 @@ Element/Vine/
 |   |       |-- DebugLifecycle.rs    # Debug adapter lifecycle
 |   |       |-- TerminalLifecycle.rs # Terminal lifecycle management
 |   |       |-- WindowCreateTerminal.rs
-|   |       |-- RegisterScmProvider.rs # SCM provider registration
-|   |       |-- RegisterScmResourceGroup.rs
-|   |       |-- UnregisterScmProvider.rs
-|   |       |-- UpdateScmGroup.rs    # SCM group update dispatch
+|   |       |-- RegisterSCMProvider.rs # SCM provider registration
+|   |       |-- RegisterSCMResourceGroup.rs
+|   |       |-- UnregisterSCMProvider.rs
+|   |       |-- UpdateSCMGroup.rs    # SCM group update dispatch
 |   |       |-- OpenExternal.rs      # External URI/URL opening
 |   |       |-- SecurityIncident.rs  # Security incident notification
 |   |       +-- ...                  # Pure-relay atoms inlined in Mountain dispatcher

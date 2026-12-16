@@ -156,12 +156,12 @@ pub trait VineHost: Send + Sync {
 	/// Registers an SCM provider in the embedder's `ProviderRegistration`
 	/// table. Called once per `vscode.scm.createSourceControl(...)`
 	/// invocation.
-	fn RegisterScmInRegistry(
+	fn RegisterSCMInRegistry(
 		&self,
 
 		Handle:u32,
 
-		ScmID:&str,
+		SCMID:&str,
 
 		Label:&str,
 
@@ -181,7 +181,7 @@ pub trait VineHost: Send + Sync {
 	fn UpdateSourceControlGroup<'a>(
 		&'a self,
 
-		ScmHandle:u32,
+		SCMHandle:u32,
 
 		Payload:Value,
 	) -> futures::future::BoxFuture<'a, ()>;
@@ -205,14 +205,14 @@ pub trait VineHost: Send + Sync {
 	) -> bool;
 
 	/// Persists a resource-state snapshot for an SCM group in the embedder's
-	/// SCM marker registry. `ScmHandle` is the provider handle,
+	/// SCM marker registry. `SCMHandle` is the provider handle,
 	/// `GroupID` identifies the group within that provider, and
 	/// `ResourceStates` is the raw JSON array of resource state objects.
 	/// No-op for embedders without SCM marker support.
-	fn UpdateScmGroupMarkers(
+	fn UpdateSCMGroupMarkers(
 		&self,
 
-		ScmHandle:u32,
+		SCMHandle:u32,
 
 		GroupID:&str,
 

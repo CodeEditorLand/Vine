@@ -1,6 +1,6 @@
 //! Extension Host → `register_scm_resource_group` notification.
 //!
-//! Pairs with `RegisterScmProvider`. An SCM provider creates one or more
+//! Pairs with `RegisterSCMProvider`. An SCM provider creates one or more
 //! resource groups (Git's "Changes", "Staged Changes", "Merge Changes").
 //! Two side effects:
 //! 1. `VineHost::UpdateSourceControlGroup` seeds the group with an empty
@@ -12,7 +12,7 @@ use serde_json::{Value, json};
 
 use crate::{Host::VineHost, dev_log};
 
-/// Handles : → `register_scm_resource_group`  Pairs with `RegisterScmProvider`.
+/// Handles : → `register_scm_resource_group`  Pairs with `RegisterSCMProvider`.
 /// An SCM provider creates one or more resource groups (Git's "Changes",
 /// "Staged Changes", "Merge Changes"). Two side effects: 1.
 /// `VineHost::UpdateSourceControlGroup` seeds the group with an empty
@@ -20,7 +20,7 @@ use crate::{Host::VineHost, dev_log};
 /// `sky://scm/registerGroup` renderer event materialises the group header row
 /// in the SCM viewlet..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let ScmHandle = Parameter
+	let SCMHandle = Parameter
 		.get("scmHandle")
 		.or_else(|| Parameter.get("scm_handle"))
 		.and_then(Value::as_u64)
@@ -58,20 +58,20 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	// Field names match `SourceControlManagement::DTO::GroupUpdate::Struct`'s
 	// camelCase wire shape.
 	let GroupData = json!({
-		"providerHandle": ScmHandle,
+		"providerHandle": SCMHandle,
 		"groupId": &GroupID,
 		"label": &Label,
 		"resourceStates": [],
 	});
 
 	// Side effect 1 - seed group state (upsert on first call).
-	Host.UpdateSourceControlGroup(ScmHandle, GroupData).await;
+	Host.UpdateSourceControlGroup(SCMHandle, GroupData).await;
 
 	// Side effect 2 - renderer materialises the group header row.
 	Host.EmitToRenderer(
 		"sky://scm/registerGroup",
 		json!({
-			"scmHandle": ScmHandle,
+			"scmHandle": SCMHandle,
 			"groupHandle": &GroupHandleStr,
 			"groupId": &GroupID,
 			"label": &Label,
@@ -80,8 +80,8 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	dev_log!(
 		"grpc",
-		"[Scm] register group scm_handle={} group_id={} label={}",
-		ScmHandle,
+		"[SCM] register group scm_handle={} group_id={} label={}",
+		SCMHandle,
 		GroupID,
 		Label
 	);
