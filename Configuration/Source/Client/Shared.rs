@@ -17,18 +17,15 @@
 //! This is the documented exception to one-definition-per-file for a mechanism.
 
 use std::{
-	collections::HashMap,
 	sync::{
-		Arc,
-		OnceLock,
 		atomic::{AtomicBool, Ordering},
 	},
 	time::Instant,
 };
 
+use bbtree::BBTreeMap;
 use dashmap::DashMap;
 use lazy_static::lazy_static;
-use parking_lot::Mutex;
 
 pub mod Attempts;
 
@@ -85,10 +82,7 @@ pub fn NextGeneration() -> u64 {
 
 /// The generation currently owning `SideCarIdentifier`, if any.
 pub fn ConnectionGeneration(SideCarIdentifier:&str) -> Option<u64> {
-	CONNECTION_METADATA
-		.lock()
-		.get(SideCarIdentifier)
-		.map(|Metadata| Metadata.Generation)
+	CONNECTION_METADATA.read(SideCarIdentifier, |_, Metadata| Metadata.Generation)
 }
 
 lazy_static! {
@@ -106,8 +100,8 @@ lazy_static! {
 	/// Tracks activity timestamps, failure counts, and health flags
 	/// used by `CheckSideCarHealth` and the failure-eviction logic in
 	/// `RecordSideCarFailure`.
-	pub static ref CONNECTION_METADATA: Arc<Mutex<HashMap<String, ConnectionMetadata>>> =
-		Arc::new(Mutex::new(HashMap::new()));
+	pub static ref CONNECTION_METADATA: BBTreeMap<String, ConnectionMetadata> =
+		BBTreeMap::new();
 
 	/// Global notification broadcast channel.
 	///
@@ -134,29 +128,22 @@ lazy_static! {
 ///
 /// * `SideCarIdentifier` - identifies the sidecar that experienced a failure.
 pub fn RecordSideCarFailure(SideCarIdentifier:&str, Generation:Option<u64>) {
-	let ShouldEvict = {
-		let mut Metadata = CONNECTION_METADATA.lock();
+	let ShouldEvict = CONNECTION_METADATA
+		.update(SideCarIdentifier, |_, Connection| {
+			// A failure from an older generation is stale evidence.
+			if Generation
+				.is_some_and(|Expected| Connection.Generation != Expected)
+			{
+				false
+			} else {
+				Connection.FailureCount += 1;
 
-		match Metadata.get_mut(SideCarIdentifier) {
-			Some(Connection) => {
-				// A failure from an older generation is stale evidence.
-				if Generation
-					.is_some_and(|Expected| Connection.Generation != Expected)
-				{
-					false
-				} else {
-					Connection.FailureCount += 1;
+				Connection.IsHealthy = false;
 
-					Connection.IsHealthy = false;
-
-					Connection.FailureCount
-						>= crate::Client::Shared::Attempts::Const
-				}
-			},
-
-			None => false,
-		}
-	};
+				Connection.FailureCount >= crate::Client::Shared::Attempts::Const
+			}
+		})
+		.unwrap_or(false);
 
 	if ShouldEvict && SIDECAR_CLIENTS.remove(SideCarIdentifier).is_some() {
 		dev_log!(
@@ -176,27 +163,21 @@ pub fn RecordSideCarFailure(SideCarIdentifier:&str, Generation:Option<u64>) {
 ///
 /// * `SideCarIdentifier` - identifies the sidecar whose metadata to update.
 pub fn UpdateSideCarActivity(SideCarIdentifier:&str, Generation:Option<u64>) {
-	let mut Metadata = CONNECTION_METADATA.lock();
+	CONNECTION_METADATA.update(SideCarIdentifier, |_, Connection| {
+		// A completion from an older generation is not activity of this
+		// one.
+		if Generation
+			.is_some_and(|Expected| Connection.Generation != Expected)
+		{
+			return;
+		}
 
-	match Metadata.get_mut(SideCarIdentifier) {
-		Some(Connection) => {
-			// A completion from an older generation is not activity of this
-			// one.
-			if Generation
-				.is_some_and(|Expected| Connection.Generation != Expected)
-			{
-				return;
-			}
+		Connection.LastActivity = Instant::now();
 
-			Connection.LastActivity = Instant::now();
+		Connection.FailureCount = 0;
 
-			Connection.FailureCount = 0;
-
-			Connection.IsHealthy = true;
-		},
-
-		None => {},
-	}
+		Connection.IsHealthy = true;
+	});
 }
 
 /// Reports a notification subscriber falling behind the broadcast channel.

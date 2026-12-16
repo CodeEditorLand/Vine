@@ -14,15 +14,12 @@
 //!
 //! Schema index: this file declares its children and holds the one static.
 
-use std::{
-	collections::HashMap,
-	sync::{Arc, OnceLock},
-};
+use std::sync::{Arc, OnceLock};
 
-use parking_lot::RwLock;
+use bbtree::BBTreeMap;
 use tokio::sync::Notify;
 
-pub(crate) static Const:OnceLock<Arc<RwLock<HashMap<String, Arc<Notify>>>>> =
+pub(crate) static Const:OnceLock<BBTreeMap<String, Arc<Notify>>> =
 	OnceLock::new();
 
 pub mod Fire;

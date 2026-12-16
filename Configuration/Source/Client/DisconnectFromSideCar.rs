@@ -16,7 +16,7 @@ use crate::{
 pub fn Fn(SideCarIdentifier:String) -> Result<(), VineError> {
 	let Removed = SIDECAR_CLIENTS.remove(&SideCarIdentifier).is_some();
 
-	CONNECTION_METADATA.lock().remove(&SideCarIdentifier);
+	CONNECTION_METADATA.remove(&SideCarIdentifier);
 
 	#[cfg(feature = "multiplexer")]
 	if let Some(Multiplexer) =

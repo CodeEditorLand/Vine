@@ -7,7 +7,7 @@ autobenches = false
 autobins = false
 autoexamples = false
 autotests = false
-description = "Vine 🌿 - The gRPC Protocol Layer for Land"
+description = "Vine 🌿 - The gRPC Protocol Layer for Land"
 edition = "2024"
 license-file = "LICENSE"
 name = "Vine"
@@ -32,8 +32,9 @@ name = "DescriptorMain"
 path = "Configuration/Source/Bin/DescriptorMain.rs"
 
 [dependencies]
-FactoryMacro = { path = "../../Shared/Factory/Macro" }
+FactoryMacro = { workspace = true }
 
+bbtree = { workspace = true }
 tokio = { workspace = true }
 tokio-stream = { workspace = true, features = ["net"] }
 tonic = { workspace = true }

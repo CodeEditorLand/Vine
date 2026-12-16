@@ -26,14 +26,14 @@ use std::sync::{
 	atomic::{AtomicUsize, Ordering},
 };
 
-use dashmap::DashMap;
+use bbtree::BBTreeMap;
 use tokio::sync::oneshot;
 
 use crate::Generated::GenericResponse;
 
 /// The pending-request correlation map.
 pub struct Pending {
-	Map:DashMap<u64, oneshot::Sender<GenericResponse>>,
+	Map:BBTreeMap<u64, oneshot::Sender<GenericResponse>>,
 
 	Limit:usize,
 
@@ -50,7 +50,7 @@ pub struct Lease {
 impl Pending {
 	/// Create a map that admits at most `Limit` live entries.
 	pub fn New(Limit:usize) -> Arc<Self> {
-		Arc::new(Self { Map:DashMap::new(), Limit, Used:AtomicUsize::new(0) })
+		Arc::new(Self { Map:BBTreeMap::new(), Limit, Used:AtomicUsize::new(0) })
 	}
 
 	/// Reserve a slot and insert the sender.
@@ -70,7 +70,11 @@ impl Pending {
 			})
 			.ok()?;
 
-		self.Map.insert(Identifier, Sender);
+		if self.Map.insert(Identifier, Sender).is_err() {
+			self.Used.fetch_sub(1, Ordering::AcqRel);
+
+			return None;
+		}
 
 		Some(Lease { Pending:self.clone(), Identifier })
 	}
@@ -81,7 +85,7 @@ impl Pending {
 
 		Identifier:u64,
 	) -> Option<oneshot::Sender<GenericResponse>> {
-		let Sender = self.Map.remove(&Identifier).map(|Entry| Entry.1);
+		let Sender = self.Map.remove(&Identifier);
 
 		if Sender.is_some() {
 			self.Used.fetch_sub(1, Ordering::AcqRel);
@@ -92,8 +96,13 @@ impl Pending {
 
 	/// Deliver one error response to every waiting caller and empty the map.
 	pub fn FailAll(&self, Code:i32, Message:&str) {
-		let Identifiers:Vec<u64> =
-			self.Map.iter().map(|Entry| *Entry.key()).collect();
+		let mut Identifiers:Vec<u64> = Vec::new();
+
+		let _ = self.Map.scan::<u64, ()>(.., |Key, _| {
+			Identifiers.push(*Key);
+
+			std::ops::ControlFlow::Continue(())
+		});
 
 		for Identifier in Identifiers {
 			if let Some(Sender) = self.Remove(Identifier) {
@@ -115,7 +124,17 @@ impl Pending {
 	}
 
 	/// The number of live entries.
-	pub fn Len(&self) -> usize { self.Map.len() }
+	pub fn Len(&self) -> usize {
+		let mut Count = 0usize;
+
+		let _ = self.Map.scan::<u64, ()>(.., |_, _| {
+			Count += 1;
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Count
+	}
 
 	/// True when no request is waiting.
 	pub fn IsEmpty(&self) -> bool { self.Map.is_empty() }

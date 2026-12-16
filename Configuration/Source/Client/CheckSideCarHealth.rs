@@ -38,19 +38,17 @@ pub enum State {
 impl State {
 	/// Classify a connection.
 	pub fn Of(SideCarIdentifier:&str) -> Result<State, VineError> {
-		let Metadata = CONNECTION_METADATA.lock();
+		match CONNECTION_METADATA.read(SideCarIdentifier, |_, Connection| {
+			let Exhausted = Connection.FailureCount
+				>= crate::Client::Shared::Attempts::Const;
 
-		match Metadata.get(SideCarIdentifier) {
-			Some(Connection) => {
-				let Exhausted = Connection.FailureCount
-					>= crate::Client::Shared::Attempts::Const;
-
-				if !Connection.IsHealthy || Exhausted {
-					Ok(State::Degraded)
-				} else {
-					Ok(State::Ready)
-				}
-			},
+			if !Connection.IsHealthy || Exhausted {
+				State::Degraded
+			} else {
+				State::Ready
+			}
+		}) {
+			Some(State) => Ok(State),
 
 			None => Ok(State::Absent),
 		}
@@ -64,9 +62,7 @@ impl State {
 ///
 /// Idleness is reported separately from health: a quiet sidecar is still ready.
 pub fn IdleFor(SideCarIdentifier:&str) -> Option<Duration> {
-	let Metadata = CONNECTION_METADATA.lock();
-
-	Metadata.get(SideCarIdentifier).map(|Connection| {
+	CONNECTION_METADATA.read(SideCarIdentifier, |_, Connection| {
 		Instant::now().saturating_duration_since(Connection.LastActivity)
 	})
 }
@@ -99,7 +95,7 @@ mod Tests {
 	}
 
 	fn Install(Name:&str, Failures:usize, Healthy:bool, Idle:Duration) {
-		CONNECTION_METADATA.lock().insert(
+		let _ = CONNECTION_METADATA.insert(
 			Name.to_string(),
 			ConnectionMetadata {
 				Generation:NextGeneration(),

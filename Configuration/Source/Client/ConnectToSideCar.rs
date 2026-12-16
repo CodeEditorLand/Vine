@@ -99,7 +99,7 @@ pub async fn Fn(
 				.await;
 
 		if Result.is_ok() {
-			CONNECTION_METADATA.lock().insert(
+			let _ = CONNECTION_METADATA.insert(
 				SideCarIdentifier.clone(),
 				ConnectionMetadata {
 					Generation:NextGeneration(),

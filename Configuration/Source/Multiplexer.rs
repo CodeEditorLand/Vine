@@ -37,6 +37,7 @@ use std::{
 	time::Duration,
 };
 
+use bbtree::BBTreeMap;
 use lazy_static::lazy_static;
 use parking_lot::Mutex;
 use serde_json::Value;
@@ -137,7 +138,7 @@ lazy_static! {
 	/// Process-wide registry, one entry per sidecar identifier.
 	/// Lookup site for `SendNotification` / `SendRequest` to consult
 	/// when `LAND_VINE_STREAMING=1`.
-	static ref MULTIPLEXERS:Arc<Mutex<std::collections::HashMap<String, Arc<Multiplexer>>>> = Arc::new(Mutex::new(std::collections::HashMap::new()));
+	static ref MULTIPLEXERS:BBTreeMap<String, Arc<Multiplexer>> = BBTreeMap::new();
 
 	/// Process-wide reverse-RPC request handler. Read lazily by every
 	/// read pump on each inbound `Request` frame so installation order
@@ -193,7 +194,7 @@ impl Multiplexer {
 		*SelfReference.ReadTask.lock() = Some(Handle);
 
 		// Register globally so consumers can look us up.
-		MULTIPLEXERS.lock().insert(SideCarIdentifier, SelfReference.clone());
+		let _ = MULTIPLEXERS.insert(SideCarIdentifier, SelfReference.clone());
 
 		Ok(SelfReference)
 	}
@@ -202,7 +203,7 @@ impl Multiplexer {
 	/// streaming connection has been opened for that sidecar (the
 	/// caller should fall back to the unary path).
 	pub fn Lookup(SideCarIdentifier:&str) -> Option<Arc<Self>> {
-		MULTIPLEXERS.lock().get(SideCarIdentifier).cloned()
+		MULTIPLEXERS.get_cloned(SideCarIdentifier)
 	}
 
 	/// Drop the registry entry unconditionally.
@@ -210,20 +211,19 @@ impl Multiplexer {
 	/// Legacy: prefer [`Multiplexer::DeregisterIf`], which cannot remove a
 	/// newer generation's entry.
 	pub fn Deregister(SideCarIdentifier:&str) {
-		MULTIPLEXERS.lock().remove(SideCarIdentifier);
+		MULTIPLEXERS.remove(SideCarIdentifier);
 	}
 
 	/// Drop the registry entry only if it is still `Instance`.
 	pub fn DeregisterIf(SideCarIdentifier:&str, Instance:&Arc<Self>) {
-		let mut Registry = MULTIPLEXERS.lock();
-
-		let IsSameInstance = V!(Registry
-			.get(SideCarIdentifier)
-			|> Map(|Existing| Arc::ptr_eq(Existing, Instance))
-			|> Or(false));
+		let IsSameInstance = MULTIPLEXERS
+			.read(SideCarIdentifier, |_, Existing| {
+				Arc::ptr_eq(Existing, Instance)
+			})
+			.unwrap_or(false);
 
 		if IsSameInstance {
-			Registry.remove(SideCarIdentifier);
+			MULTIPLEXERS.remove(SideCarIdentifier);
 		}
 	}
 
@@ -508,8 +508,10 @@ impl Multiplexer {
 
 	/// Close every registered multiplexer. Used on process shutdown.
 	pub fn CloseAll() {
-		let Instances:Vec<Arc<Self>> =
-			MULTIPLEXERS.lock().values().cloned().collect();
+		let Instances:Vec<Arc<Self>> = MULTIPLEXERS
+			.range_cloned::<String, _>(..)
+			.map(|(_, Instance)| Instance)
+			.collect();
 
 		for Instance in Instances {
 			Instance.Close();
@@ -1011,22 +1013,20 @@ mod Tests {
 
 		let New = Fixture("cocoon-main");
 
-		MULTIPLEXERS.lock().insert("cocoon-main".to_string(), New.clone());
+		let _ = MULTIPLEXERS.insert("cocoon-main".to_string(), New.clone());
 
 		Multiplexer::DeregisterIf("cocoon-main", &Old);
 
 		assert!(
 			MULTIPLEXERS
-				.lock()
-				.get("cocoon-main")
-				.map(|Entry| Arc::ptr_eq(Entry, &New))
+				.read("cocoon-main", |_, Entry| Arc::ptr_eq(Entry, &New))
 				.unwrap_or(false),
 			"the old instance removed the new generation"
 		);
 
 		Multiplexer::DeregisterIf("cocoon-main", &New);
 
-		assert!(MULTIPLEXERS.lock().get("cocoon-main").is_none());
+		assert!(!MULTIPLEXERS.contains_key("cocoon-main"));
 	}
 
 	#[test]

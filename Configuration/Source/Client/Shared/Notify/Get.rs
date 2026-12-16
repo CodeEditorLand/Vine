@@ -9,30 +9,23 @@
 //! - A second notifier for one sidecar: the read path returns the existing one
 //!   and the write path inserts only when absent.
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
-use parking_lot::RwLock;
+use bbtree::BBTreeMap;
 use tokio::sync::Notify;
 
 use super::Const;
 
 pub fn Fn(SideCarIdentifier:&str) -> Arc<Notify> {
-	let Map = Const.get_or_init(|| Arc::new(RwLock::new(HashMap::new())));
+	let Map = Const.get_or_init(BBTreeMap::new);
 
-	{
-		let Read = Map.read();
+	match Map.get_or_insert(
+		SideCarIdentifier.to_string(),
+		Arc::new(Notify::new()),
+		|_, Notifier| Notifier.clone(),
+	) {
+		Ok(Notifier) => Notifier,
 
-		match Read.get(SideCarIdentifier) {
-			Some(Notify) => return Notify.clone(),
-
-			None => {},
-		}
+		Err(_) => Arc::new(Notify::new()),
 	}
-
-	let mut Write = Map.write();
-
-	Write
-		.entry(SideCarIdentifier.to_string())
-		.or_insert_with(|| Arc::new(Notify::new()))
-		.clone()
 }
