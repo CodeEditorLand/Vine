@@ -9,7 +9,6 @@
 //!    row in the SCM viewlet.
 
 use serde_json::{Value, json};
-
 use Factory::T;
 
 use crate::{Host::VineHost, Template::V, dev_log};

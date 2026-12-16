@@ -11,7 +11,6 @@
 //! legacy `provider_id`/`group_id` flat keys are probed as fallback.
 
 use serde_json::{Value, json};
-
 use Factory::T;
 
 use crate::{Host::VineHost, Template::V, dev_log};

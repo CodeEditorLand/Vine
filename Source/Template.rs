@@ -23,6 +23,7 @@ use Lexicon::L;
 
 L! {
 	local V
+
 	shape Alias_Text(Value, Primary, Secondary, Fallback) = quote {
 		(#Value).get(#Primary)
 			.or_else(|| (#Value).get(#Secondary))

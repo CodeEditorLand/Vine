@@ -4,7 +4,6 @@
 //! colour/tooltip/command fields). Forwards onto `sky://statusbar/set-entry`.
 
 use serde_json::{Value, json};
-
 use Factory::T;
 
 use crate::{Host::VineHost, dev_log};

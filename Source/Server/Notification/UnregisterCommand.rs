@@ -5,7 +5,6 @@
 //! Mountain's registry stay in sync when an extension disposes a command.
 
 use serde_json::{Value, json};
-
 use Factory::T;
 
 use crate::{Host::VineHost, dev_log};
