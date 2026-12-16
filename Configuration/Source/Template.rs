@@ -116,4 +116,3 @@ L! {
 		(#Value).map_err(|Each| crate::Error::VineError::RPCError(format!(#Format, #Address, Each)))
 	};
 }
-
