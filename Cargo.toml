@@ -1,5 +1,5 @@
 [package]
-build = "Build.rs"
+build = "Configuration/Build.rs"
 autobenches = false
 autobins = false
 autoexamples = false
@@ -22,11 +22,11 @@ targets = [
 
 [lib]
 name = "Vine"
-path = "Source/Library.rs"
+path = "Configuration/Source/Library.rs"
 
 [[bin]]
 name = "DescriptorMain"
-path = "Source/Bin/DescriptorMain.rs"
+path = "Configuration/Source/Bin/DescriptorMain.rs"
 
 [dependencies]
 Factory = { path = "../../Shared/Factory" }

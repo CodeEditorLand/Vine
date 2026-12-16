@@ -21,15 +21,15 @@
 //! ## What this refuses
 //!
 //! - Writing into the source tree. A build script owns `OUT_DIR` only; the
-//!   tracked `Source/Generated/vine.rs` is retained as a pre-migration witness
-//!   and is no longer compiled.
+//!   tracked `Configuration/Source/Generated/vine.rs` is retained as a
+//!   pre-migration witness and is no longer compiled.
 //! - A build without a descriptor: the descriptor is the artifact other
 //!   Elements consume, so its absence is a build failure, not a warning.
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	println!("cargo:rerun-if-changed=Proto/Vine.proto");
 
-	println!("cargo:rerun-if-changed=Build.rs");
+	println!("cargo:rerun-if-changed=Configuration/Build.rs");
 
 	let OutDir = std::path::PathBuf::from(
 		std::env::var_os("OUT_DIR").ok_or("OUT_DIR is not set")?,
