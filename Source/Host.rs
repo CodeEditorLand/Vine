@@ -126,7 +126,7 @@ pub trait VineHost: Send + Sync {
 	/// scheme allowlist in `OpenExternal` still applies before this is called.
 	/// An embedder with a consent UI or a URI policy should override this and
 	/// return `false` for anything it has not authorized.
-	fn AuthorizeExternalUri(&self, _Uri:&str) -> bool { true }
+	fn AuthorizeExternalURI(&self, _Uri:&str) -> bool { true }
 
 	/// Removes a command from the embedder's dispatch registry.
 	/// No-op for embedders without a command registry.

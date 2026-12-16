@@ -4,7 +4,7 @@
 //! ## What this is
 //!
 //! Validates the URI against a declared scheme allowlist, asks the embedder for
-//! authorization through [`crate::Host::VineHost::AuthorizeExternalUri`], and
+//! authorization through [`crate::Host::VineHost::AuthorizeExternalURI`], and
 //! only then hands it to the platform opener on a blocking task.
 //!
 //! ## Why it exists
@@ -82,7 +82,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		return;
 	}
 
-	if !Host.AuthorizeExternalUri(URI) {
+	if !Host.AuthorizeExternalURI(URI) {
 		dev_log!(
 			"grpc",
 			"warn: [OpenExternal] refused uri={} reason=host did not \
@@ -131,7 +131,7 @@ mod Tests {
 	}
 
 	#[test]
-	fn AnEmptyUriIsRefused() {
+	fn AnEmptyURIIsRefused() {
 		assert!(Policy("").is_err());
 	}
 
@@ -148,7 +148,7 @@ mod Tests {
 	}
 
 	#[test]
-	fn AnOversizeUriIsRefused() {
+	fn AnOversizeURIIsRefused() {
 		let Long = format!("https://example.test/{}", "a".repeat(MaxURIBytes));
 
 		assert!(Policy(&Long).is_err());

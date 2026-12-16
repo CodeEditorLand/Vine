@@ -926,7 +926,7 @@ mod Tests {
 	}
 
 	#[test]
-	fn AValidJsonResultDecodes() {
+	fn AValidJSONResultDecodes() {
 		let Frame = GenericResponse {
 			request_identifier:1,
 
@@ -939,7 +939,7 @@ mod Tests {
 	}
 
 	#[test]
-	fn AnInvalidJsonResultIsAProtocolViolation() {
+	fn AnInvalidJSONResultIsAProtocolViolation() {
 		let Frame = GenericResponse {
 			request_identifier:1,
 

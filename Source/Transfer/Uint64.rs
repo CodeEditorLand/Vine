@@ -177,7 +177,7 @@ mod Tests {
 	}
 
 	#[test]
-	fn OtherJsonIsRefused() {
+	fn OtherJSONIsRefused() {
 		assert!(FromJSON(&Value::Null).is_err());
 
 		assert!(FromJSON(&serde_json::json!(1.5)).is_err());
