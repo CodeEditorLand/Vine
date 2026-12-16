@@ -110,6 +110,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		"[SCMGroup] scm_handle={:?} group={} resources={}",
 		ResolvedSCMHandle,
 		ResolvedGroupID,
-		T!(ResourceStates |> Listed |> Map(Vec::len) |> Or(0))
+		T!(ResourceStates.as_array() |> Map(Vec::len) |> Or(0))
 	);
 }
