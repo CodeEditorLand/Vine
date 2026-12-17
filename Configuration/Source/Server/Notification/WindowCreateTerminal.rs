@@ -1,6 +1,15 @@
-//! Extension Host → `window.createTerminal` notification.
-//! Spawns a PTY via `VineHost::CreateTerminal`, then emits
-//! `sky://terminal/create` with the provider-minted `{ id, pid, name }`.
+//! # Vine::Server::Notification::WindowCreateTerminal: `window.createTerminal`
+//!
+//! ## What this is
+//!
+//! Handles `window.createTerminal`: spawns a PTY via `Host.CreateTerminal` and
+//! emits `sky://terminal/create` with the provider-minted `{ handle, id, pid,
+//! name }`.
+//!
+//! ## What it refuses
+//!
+//! - A `CreateTerminal` returning `None`: logs a warning and returns without
+//!   emitting.
 
 use serde_json::{Value, json};
 

@@ -1,21 +1,17 @@
-//! Default configuration constants for Vine gRPC servers.
+//! # Vine::Server::Constants: default configuration constants
 //!
-//! Canonical home for the values every Vine bind site shares: default
-//! ports, connection timeout, max concurrent connection budget, max message
-//! size. Consumers (Mountain's `MountainVinegRPCService`, Air's
-//! `AirVinegRPCService`, any Rust-side Cocoon client) reference these
-//! constants instead of redefining them.
+//! ## What this is
 //!
-//! ## Why six constants share this file
+//! The one table of defaults every Vine bind site shares: Mountain/Cocoon/Air
+//! ports, max connections, connection timeout and the 4 MB message-size cap,
+//! all views of `crate::Policy`. Six constants share this file as the
+//! documented exception to one-definition-per-file for a table of defaults;
+//! they exist for bind sites to adopt and are not read inside the tree today.
 //!
-//! They are one table: the defaults a Vine server binds with. Splitting them
-//! one-per-file would produce six modules whose only content is a single number
-//! and whose paths say less than the constant names do. This is the documented
-//! exception to one-definition-per-file for a table of defaults.
+//! ## What it refuses
 //!
-//! Note that none of these values is read inside the tree today - they exist
-//! for the bind sites named above to adopt, and appear only in this module's
-//! own documentation examples.
+//! - Nothing at this level: it is a constant table; bind sites apply the
+//!   values through tonic's service-wrapper limits.
 
 use std::time::Duration;
 

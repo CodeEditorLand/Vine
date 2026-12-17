@@ -1,14 +1,15 @@
-//! Shared helper for notification atoms that are pure renderer-event
-//! relays.
+//! # Vine::Server::Notification::Support::RelayToSky: emit + dev log
 //!
-//! Many Extension Host → Mountain notification atoms do exactly two things:
+//! ## What this is
 //!
-//! 1. `Host.EmitToRenderer(SkyEvent, Parameter)`
-//! 2. `dev_log!(tag, "...")`
+//! Collapses the `Host.EmitToRenderer(SkyEvent, Parameter)` + `dev_log!(tag,
+//! line)` pair used by pure-relay notification atoms into one call, taking
+//! `&dyn VineHost` so handlers stay decoupled from the embedder runtime.
 //!
-//! This function collapses that pair so each such atom is a one-liner. It
-//! takes `&dyn VineHost`, decoupling the handler tree from any specific
-//! embedder runtime.
+//! ## What it refuses
+//!
+//! - Nothing locally: an empty `LogLine` skips the log call; the event is
+//!   always emitted.
 
 use serde_json::Value;
 

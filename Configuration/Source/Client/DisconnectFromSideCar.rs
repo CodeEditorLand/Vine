@@ -1,5 +1,15 @@
-//! Disconnect from a sidecar process. Removes the entry from both the
-//! connection pool and the metadata tracker.
+//! # Client::DisconnectFromSideCar: disconnect from a sidecar
+//!
+//! ## What this is
+//!
+//! Removes a sidecar from both the connection pool and the metadata tracker
+//! and, under the `multiplexer` feature, closes its streaming multiplexer by
+//! instance so a newer generation's stream is not disturbed.
+//!
+//! ## What it refuses
+//!
+//! - An unknown sidecar: returns `VineError::ClientNotConnected` when no pool
+//!   entry was removed.
 
 use crate::{
 	Client::Shared::{CONNECTION_METADATA, SIDECAR_CLIENTS},

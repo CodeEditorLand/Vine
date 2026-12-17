@@ -1,36 +1,16 @@
-//! # Server
+//! # Server: gRPC scaffolding shared by every embedder
 //!
-//! Server-side gRPC scaffolding shared by every embedder that hosts a Vine
-//! service: Mountain (MountainService), Air (AirService), and Rust-side
-//! extension host services. The pieces below are the boilerplate every bind
-//! site needs; concrete service implementations stay in their owning crate.
+//! ## What this is
 //!
-//! ## Modules
+//! The server-side gRPC scaffolding every embedder hosting a Vine service
+//! shares (Mountain, Air, extension-host services): `Constants`,
+//! `ValidateSocketAddress`, `SpawnBindTask`, `SpawnBindTaskWithShutdown` and
+//! the `Notification` handlers; concrete services stay in their owning crate.
 //!
-//! - [`Constants`] — default ports / timeouts / message-size cap.
-//! - [`ValidateSocketAddress`] — port-and-format pre-flight check.
-//! - [`SpawnBindTask`] — detached `tokio::spawn` that runs
-//!   `Router::serve(Address)` until process termination.
-//! - [`SpawnBindTaskWithShutdown`] — same shape but takes a shutdown future so
-//!   daemons can drain in-flight calls before exit.
-//! - [`Notification`] — one-entry-point-per-file extension host → Mountain
-//!   notification handlers dispatched against [`crate::Host::VineHost`].
+//! ## What it refuses
 //!
-//! ## Embedder call pattern
-//!
-//! ```ignore
-//! use Vine::Server::{Constants, SpawnBindTask, ValidateSocketAddress};
-//!
-//! let Address = ValidateSocketAddress::Fn("[::1]:50051", "MountainService")?;
-//! let Service = MyMountainServiceImpl::new(state);
-//! let Wrapped = MountainServiceServer::new(Service)
-//!     .max_decoding_message_size(Constants::MAX_MESSAGE_SIZE)
-//!     .max_encoding_message_size(Constants::MAX_MESSAGE_SIZE);
-//! let Router  = tonic::transport::Server::builder().add_service(Wrapped);
-//! let Handle  = SpawnBindTask::Fn("MountainService".to_string(), Address, Router)?;
-//! println!("listening on {}", Handle.Endpoint);
-//! ```
-//!
+//! - Nothing at this level: it is a declaration file; `ValidateSocketAddress`
+//!   and the bind helpers own pre-flight and bind failures.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

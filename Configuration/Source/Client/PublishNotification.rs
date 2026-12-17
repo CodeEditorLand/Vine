@@ -1,8 +1,16 @@
-//! Internal: publish a notification to the broadcast. Called from
-//! `SendNotification::Fn` after the wire send succeeds, and from the
-//! streaming multiplexer once it lands. `try_send` semantics - no
-//! awaiting, no failure surfaced (a slow subscriber must not stall
-//! the producer).
+//! # Client::PublishNotification: fan out one notification
+//!
+//! ## What this is
+//!
+//! Internal publisher called from `SendNotification::Fn` after a wire send
+//! succeeds (and from the streaming multiplexer once it lands): builds a
+//! sequenced `NotificationFrame` with timestamp and sends it on
+//! `NOTIFICATION_BROADCAST`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing surfaced: `try_send` semantics mean a slow subscriber or full
+//!   broadcast does not stall the producer and no failure is returned.
 
 use serde_json::Value;
 

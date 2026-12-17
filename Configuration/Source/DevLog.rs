@@ -1,29 +1,16 @@
-//! # Vine::DevLog
+//! # Vine::DevLog: tag-gated, debug-only logging
 //!
-//! Tag-gated, debug-only logging macro. Gates on `cfg!(debug_assertions)`
-//! and the `LAND_DEV_LOG` environment variable, then emits through the
-//! `log` crate so the embedder's configured logger (Air's `env_logger`,
-//! Mountain's tracing layer, ...) decides where it lands.
+//! ## What this is
 //!
-//! ## Usage
+//! The `dev_log!` macro and its `Enabled`/`Now` children: gates on
+//! `cfg!(debug_assertions)` and `LAND_DEV_LOG` (`all`, or comma-separated
+//! tags), then emits through the `log` crate so the embedder's logger decides
+//! routing.
 //!
-//! ```ignore
-//! use Vine::dev_log;
+//! ## What it refuses
 //!
-//! dev_log!("grpc", "Connecting to sidecar '{}' at '{}'", id, addr);
-//! ```
-//!
-//! ## Tag filter
-//!
-//! `LAND_DEV_LOG` accepts:
-//! - unset / empty - no dev-log output (release default).
-//! - `all` - every tag emits.
-//! - comma-separated tags (e.g. `LAND_DEV_LOG=grpc,vine,boot`) - only the
-//!   listed tags emit.
-//!
-//! The check is `O(1)` for `all` and `O(tag-count)` for the list form.
-//! Release builds short-circuit at the `cfg!(debug_assertions)` gate so the
-//! environment read never executes.
+//! - A release build: short-circuits at `cfg!(debug_assertions)` so the
+//!   environment read never runs; unset/empty `LAND_DEV_LOG` emits nothing.
 
 pub mod Enabled;
 
