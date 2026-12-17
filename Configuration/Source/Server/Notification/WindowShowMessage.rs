@@ -14,7 +14,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	dev_log!(
 		"grpc",
 		"[WindowShowMessage] message={:?}",
-		V!(Texted(Parameter, "message", ""))
+		V!(Parameter |> Key("message") |> Texted |> Or(""))
 	);
 
 	Host.EmitToRenderer("sky://notification/show", Parameter.clone());

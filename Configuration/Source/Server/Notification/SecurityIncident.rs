@@ -19,8 +19,8 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	dev_log!(
 		"grpc",
 		"warn: [Security] incident type={} severity={} ext={}",
-		V!(Texted(Parameter, "type", "?")),
-		V!(Texted(Parameter, "severity", "?")),
-		V!(Texted(Parameter, "extensionId", "?"))
+		V!(Parameter |> Key("type") |> Texted |> Or("?")),
+		V!(Parameter |> Key("severity") |> Texted |> Or("?")),
+		V!(Parameter |> Key("extensionId") |> Texted |> Or("?"))
 	);
 }

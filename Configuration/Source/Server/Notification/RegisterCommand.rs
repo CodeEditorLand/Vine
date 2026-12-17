@@ -137,7 +137,7 @@ pub(crate) fn FlushBarrier() {
 /// Handles `registerCommand`: register synchronously, then queue for the
 /// batched Sky emit.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let CommandID = V!(Texted(Parameter, "commandId", ""));
+	let CommandID = V!(Parameter |> Key("commandId") |> Texted |> Or(""));
 
 	dev_log!("command-register", "[RegisterCommand] id={}", CommandID);
 
@@ -145,7 +145,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		return;
 	}
 
-	let Kind = V!(Owned(Parameter, "kind", "command"));
+	let Kind = V!(Parameter |> Key("kind") |> Texted |> Or("command") |> Genic);
 
 	// Synchronous registry insert so executeCommand works immediately.
 	Host.RegisterCommandInRegistry(CommandID, "cocoon-main");

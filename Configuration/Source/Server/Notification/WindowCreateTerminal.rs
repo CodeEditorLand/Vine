@@ -10,12 +10,12 @@ use crate::{Host::VineHost, dev_log};
 /// `VineHost::CreateTerminal`, then emits `sky://terminal/create` with the
 /// provider-minted `{ id, pid, name }`..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let Handle = V!(Owned(Parameter, "handle", ""));
+	let Handle = V!(Parameter |> Key("handle") |> Texted |> Or("") |> Genic);
 
 	let Options =
 		V!(Parameter |> Key("options") |> Clone |> Or(Parameter.clone()));
 
-	let Name = V!(Owned(Options, "name", "Terminal"));
+	let Name = V!(Options |> Key("name") |> Texted |> Or("Terminal") |> Genic);
 
 	dev_log!("grpc", "[WindowCreateTerminal] handle={} name={}", Handle, Name);
 
@@ -28,11 +28,11 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		return;
 	};
 
-	let ID = V!(Numbered(Result, "id", 0));
+	let ID = V!(Result |> Key("id") |> Numbered |> Or(0));
 
-	let PID = V!(Numbered(Result, "pid", 0));
+	let PID = V!(Result |> Key("pid") |> Numbered |> Or(0));
 
-	let ResultName = V!(Owned(Result, "name", Name.as_str()));
+	let ResultName = V!(Result |> Key("name") |> Texted |> Or(Name.as_str()) |> Genic);
 
 	dev_log!("grpc", "[WindowCreateTerminal] created id={} pid={}", ID, PID);
 

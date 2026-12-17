@@ -9,7 +9,7 @@ use crate::{Host::VineHost, dev_log};
 /// Handles : → `disposeStatusBarItem` Forwarded onto
 /// `sky://statusbar/dispose-entry` so the Sky shim removes the DOM node..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let ID = V!(Texted(Parameter, "id", ""));
+	let ID = V!(Parameter |> Key("id") |> Texted |> Or(""));
 
 	if ID.is_empty() {
 		dev_log!("grpc", "[StatusBar] dispose skip: missing id");

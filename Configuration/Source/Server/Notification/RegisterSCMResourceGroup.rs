@@ -28,7 +28,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	let GroupID = V!(Alias_Owned(Parameter, "groupId", "group_id", ""));
 
-	let Label = V!(Owned(Parameter, "label", GroupID.as_str()));
+	let Label = V!(Parameter |> Key("label") |> Texted |> Or(GroupID.as_str()) |> Genic);
 
 	if GroupID.is_empty() {
 		dev_log!(

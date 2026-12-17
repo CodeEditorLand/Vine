@@ -17,6 +17,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	dev_log!(
 		"grpc",
 		"[Language] configure id={}",
-		V!(Texted(Parameter, "languageId", "?"))
+		V!(Parameter |> Key("languageId") |> Texted |> Or("?"))
 	);
 }

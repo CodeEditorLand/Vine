@@ -10,9 +10,9 @@ use crate::Host::VineHost;
 /// `vscode.window.withProgress(...)` call. Normalised onto
 /// `sky://notification/progress-begin`..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let Handle = V!(Texted(Parameter, "handle", ""));
+	let Handle = V!(Parameter |> Key("handle") |> Texted |> Or(""));
 
-	let Title = V!(Texted(Parameter, "title", ""));
+	let Title = V!(Parameter |> Key("title") |> Texted |> Or(""));
 
 	let Cancellable =
 		V!(Parameter |> Key("cancellable") |> Flagged |> Or(false));

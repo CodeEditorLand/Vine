@@ -10,7 +10,7 @@ use crate::Host::VineHost;
 /// call when the task settles. Forwarded onto
 /// `sky://notification/progress-end`..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let Handle = V!(Texted(Parameter, "handle", ""));
+	let Handle = V!(Parameter |> Key("handle") |> Texted |> Or(""));
 
 	Host.EmitToRenderer(
 		"sky://notification/progress-end",

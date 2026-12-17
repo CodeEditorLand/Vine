@@ -68,7 +68,7 @@ pub fn Policy(URI:&str) -> Result<(), String> {
 
 /// Handles `openExternal`: validate, authorize, then launch off the runtime.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let URI = V!(Texted(Parameter, "uri", ""));
+	let URI = V!(Parameter |> Key("uri") |> Texted |> Or(""));
 
 	if let Err(Reason) = Policy(URI) {
 		dev_log!(

@@ -19,6 +19,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	dev_log!(
 		"grpc",
 		"[Webview] postMessage handle={}",
-		V!(Texted(Parameter, "handle", "?"))
+		V!(Parameter |> Key("handle") |> Texted |> Or("?"))
 	);
 }

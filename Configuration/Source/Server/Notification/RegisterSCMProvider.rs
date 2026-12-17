@@ -41,13 +41,13 @@ fn BuildURLFromComponents(O:&serde_json::Map<String, Value>) -> Option<String> {
 		return None;
 	}
 
-	let Authority = V!(Texted(O, "authority", ""));
+	let Authority = V!(O |> Key("authority") |> Texted |> Or(""));
 
-	let Path = V!(Texted(O, "path", ""));
+	let Path = V!(O |> Key("path") |> Texted |> Or(""));
 
-	let Query = V!(Texted(O, "query", ""));
+	let Query = V!(O |> Key("query") |> Texted |> Or(""));
 
-	let Fragment = V!(Texted(O, "fragment", ""));
+	let Fragment = V!(O |> Key("fragment") |> Texted |> Or(""));
 
 	let mut URL = format!("{}://{}{}", Scheme, Authority, Path);
 
@@ -84,7 +84,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	// transitional compatibility when Mountain is ahead of Cocoon.
 	let SCMID = V!(Alias3_Owned(Parameter, "id", "scmId", "scm_id", ""));
 
-	let Label = V!(Owned(Parameter, "label", SCMID.as_str()));
+	let Label = V!(Parameter |> Key("label") |> Texted |> Or(SCMID.as_str()) |> Genic);
 
 	let ExtensionID =
 		V!(Alias_Owned(Parameter, "extensionId", "extension_id", ""));

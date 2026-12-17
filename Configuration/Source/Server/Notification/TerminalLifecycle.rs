@@ -37,7 +37,7 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 		Some(TerminalID) => {
 			match MethodName {
 				"terminal.sendText" => {
-					let Text = V!(Owned(Parameter, "text", ""));
+					let Text = V!(Parameter |> Key("text") |> Texted |> Or("") |> Genic);
 
 					dev_log!(
 						"grpc",

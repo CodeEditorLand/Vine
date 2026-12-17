@@ -14,7 +14,7 @@ use crate::{Host::VineHost, dev_log};
 /// so Sky can apply them via `ICodeEditorService.listCodeEditors()` →
 /// `editor.executeEdits(...)`..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let URI = V!(Owned(Parameter, "uri", ""));
+	let URI = V!(Parameter |> Key("uri") |> Texted |> Or("") |> Genic);
 
 	let EditCount = V!(Parameter
 		|> Key("edits")
