@@ -1,4 +1,4 @@
-//! # Shared::Attempts: the retry budget
+//! # Shared::Attempt: the retry budget
 //!
 //! ## What this is
 //!

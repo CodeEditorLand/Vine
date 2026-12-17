@@ -24,7 +24,7 @@ use std::{
 use bbtree::BBTreeMap;
 use lazy_static::lazy_static;
 
-pub mod Attempts;
+pub mod Attempt;
 
 pub mod Broadcast;
 
@@ -115,10 +115,10 @@ lazy_static! {
 }
 
 /// Records a sidecar failure and evicts the pooled client after
-/// `crate::Client::Shared::Attempts::Const` consecutive failures.
+/// `crate::Client::Shared::Attempt::Const` consecutive failures.
 ///
 /// Increments the failure counter and marks the connection unhealthy.
-/// Once the counter passes `crate::Client::Shared::Attempts::Const` the pooled
+/// Once the counter passes `crate::Client::Shared::Attempt::Const` the pooled
 /// client is evicted from `SIDECAR_CLIENTS` so the next caller gets
 /// `ClientNotConnected` and triggers a fresh reconnect instead of
 /// hammering a dead channel.
@@ -140,7 +140,7 @@ pub fn RecordSideCarFailure(SideCarIdentifier:&str, Generation:Option<u64>) {
 				Connection.IsHealthy = false;
 
 				Connection.FailureCount
-					>= crate::Client::Shared::Attempts::Const
+					>= crate::Client::Shared::Attempt::Const
 			}
 		})
 		.unwrap_or(false);
@@ -151,7 +151,7 @@ pub fn RecordSideCarFailure(SideCarIdentifier:&str, Generation:Option<u64>) {
 			"warn: [VineClient] evicting pooled client for sidecar '{}' after \
 			 {} consecutive failures",
 			SideCarIdentifier,
-			crate::Client::Shared::Attempts::Const,
+			crate::Client::Shared::Attempt::Const,
 		);
 	}
 }

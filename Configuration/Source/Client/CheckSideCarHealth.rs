@@ -40,7 +40,7 @@ impl State {
 	pub fn Of(SideCarIdentifier:&str) -> Result<State, VineError> {
 		match CONNECTION_METADATA.read(SideCarIdentifier, |_, Connection| {
 			let Exhausted = Connection.FailureCount
-				>= crate::Client::Shared::Attempts::Const;
+				>= crate::Client::Shared::Attempt::Const;
 
 			if !Connection.IsHealthy || Exhausted {
 				State::Degraded
@@ -144,7 +144,7 @@ mod Tests {
 
 		Install(
 			&Name,
-			crate::Client::Shared::Attempts::Const - 1,
+			crate::Client::Shared::Attempt::Const - 1,
 			true,
 			Duration::from_secs(1),
 		);
@@ -153,7 +153,7 @@ mod Tests {
 
 		Install(
 			&Name,
-			crate::Client::Shared::Attempts::Const,
+			crate::Client::Shared::Attempt::Const,
 			true,
 			Duration::from_secs(1),
 		);

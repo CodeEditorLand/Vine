@@ -97,7 +97,7 @@ pub async fn Fn(
 
 	let mut LastError = None;
 
-	for Attempt in 1..=crate::Client::Shared::Attempts::Const {
+	for Attempt in 1..=crate::Client::Shared::Attempt::Const {
 		if Instant::now() >= Deadline {
 			break;
 		}
@@ -134,7 +134,7 @@ pub async fn Fn(
 
 		LastError = Some(Result.unwrap_err());
 
-		if Attempt < crate::Client::Shared::Attempts::Const {
+		if Attempt < crate::Client::Shared::Attempt::Const {
 			let DelayMilliseconds = crate::Client::Shared::Retry::Delay::Const
 				.saturating_mul(2_u64.saturating_pow((Attempt - 1) as u32))
 				.min(crate::Client::Shared::Retry::Ceiling::Const);
