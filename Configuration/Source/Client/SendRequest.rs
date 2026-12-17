@@ -40,26 +40,28 @@ use crate::{
 };
 
 pub mod Cancellable {
+
 	//! # Client::SendRequest::Cancellable: an RPC that can be cancelled
 	//!
 	//! ## What this is
 	//!
-	//! The cancellable form of `Client::SendRequest::Fn`: the call races a watch
-	//! signal, so a cancelled request returns rather than waiting out its deadline.
+	//! The cancellable form of `Client::SendRequest::Fn`: the call races a
+	//! watch signal, so a cancelled request returns rather than waiting out its
+	//! deadline.
 	//!
 	//! ## Why it exists
 	//!
-	//! The language-feature path can be abandoned by the editor (a hover superseded
-	//! by a keystroke), and a request that cannot be abandoned holds a worker until
-	//! the timeout.
+	//! The language-feature path can be abandoned by the editor (a hover
+	//! superseded by a keystroke), and a request that cannot be abandoned holds
+	//! a worker until the timeout.
 	//!
 	//! ## What it refuses
 	//!
 	//! - A silent cancellation: a cancelled call returns an error naming the
 	//!   cancellation rather than a timeout.
 	//!
-	//! Implementation detail: `WaitForCancel` is read by `Fn` alone, so it lives
-	//! here rather than at its own address.
+	//! Implementation detail: `WaitForCancel` is read by `Fn` alone, so it
+	//! lives here rather than at its own address.
 
 	use std::{sync::OnceLock, time::Duration};
 
@@ -112,20 +114,22 @@ pub mod Cancellable {
 			});
 		}
 
-		let TimeoutDuration = Duration::from_millis(if TimeoutMilliseconds > 0 {
-			TimeoutMilliseconds
-		} else {
-			crate::Client::Shared::Default::Const
-		});
+		let TimeoutDuration =
+			Duration::from_millis(if TimeoutMilliseconds > 0 {
+				TimeoutMilliseconds
+			} else {
+				crate::Client::Shared::Default::Const
+			});
 
-		// The generation that owns the connection now. A completion is applied only
-		// if it still belongs to this generation.
+		// The generation that owns the connection now. A completion is applied
+		// only if it still belongs to this generation.
 		let Generation = ConnectionGeneration(SideCarIdentifier);
 
 		#[cfg(feature = "multiplexer")]
 		{
 			if std::env::var("LAND_VINE_STREAMING").as_deref() == Ok("1") {
-				match crate::Multiplexer::Multiplexer::Lookup(SideCarIdentifier) {
+				match crate::Multiplexer::Multiplexer::Lookup(SideCarIdentifier)
+				{
 					Some(Mux) => {
 						match Mux.IsClosed() {
 							false => {
@@ -147,15 +151,15 @@ pub mod Cancellable {
 										return Ok(Result_);
 									},
 
-									// Nothing reached the peer: a unary attempt is
-									// the same request, not a replay.
+									// Nothing reached the peer: a unary attempt
+									// is the same request, not a replay.
 									Err(Delivery::NotAdmitted(Reason))
 									| Err(Delivery::NotSent(Reason)) => {
 										dev_log!(
 											"grpc",
 											"warn: [VineClient::SendRequest] \
-											 streaming attempt was not sent for \
-											 '{}::{}' ({}); trying unary",
+											 streaming attempt was not sent \
+											 for '{}::{}' ({}); trying unary",
 											SideCarIdentifier,
 											Method,
 											Reason
@@ -163,21 +167,28 @@ pub mod Cancellable {
 									},
 
 									Err(Delivery::Timeout { Milliseconds }) => {
-										return Err(VineError::RequestTimeout {
-											SideCarIdentifier:SideCarIdentifier
-												.to_string(),
-											MethodName:Method,
-											TimeoutMilliseconds:Milliseconds,
-										});
+										return Err(
+											VineError::RequestTimeout {
+												SideCarIdentifier:
+													SideCarIdentifier
+														.to_string(),
+												MethodName:Method,
+												TimeoutMilliseconds:
+													Milliseconds,
+											},
+										);
 									},
 
 									Err(Delivery::CanceledBeforeSend)
 									| Err(Delivery::CanceledAfterSend) => {
-										return Err(VineError::RequestCanceled {
-											SideCarIdentifier:SideCarIdentifier
-												.to_string(),
-											MethodName:Method,
-										});
+										return Err(
+											VineError::RequestCanceled {
+												SideCarIdentifier:
+													SideCarIdentifier
+														.to_string(),
+												MethodName:Method,
+											},
+										);
 									},
 
 									// A remote error, a protocol violation or a
@@ -199,7 +210,10 @@ pub mod Cancellable {
 		}
 
 		let ParameterBytes = to_vec(&Parameters).map_err(|E| {
-			VineError::RPCError(format!("Failed to serialize parameters: {}", E))
+			VineError::RPCError(format!(
+				"Failed to serialize parameters: {}",
+				E
+			))
 		})?;
 
 		ValidateMessageSize(&ParameterBytes)?;
@@ -300,23 +314,25 @@ pub mod Cancellable {
 				// The application envelope carries its own correlation id; a
 				// response for a different request must not settle this one.
 				if InnerResponse.request_identifier != RequestIdentifier {
-					return Err(VineError::Delivery(Delivery::ProtocolViolation(
-						format!(
+					return Err(VineError::Delivery(
+						Delivery::ProtocolViolation(format!(
 							"response id {} does not match request id {}",
 							InnerResponse.request_identifier, RequestIdentifier
-						),
-					)));
+						)),
+					));
 				}
 
-				// Read the error arm first: an error-only response with an empty
-				// result must not become a JSON decode failure.
+				// Read the error arm first: an error-only response with an
+				// empty result must not become a JSON decode failure.
 				match InnerResponse.error {
 					Some(ErrorData) => {
-						return Err(VineError::Delivery(Delivery::RemoteRefused {
-							Code:ErrorData.code,
+						return Err(VineError::Delivery(
+							Delivery::RemoteRefused {
+								Code:ErrorData.code,
 
-							Message:ErrorData.message,
-						}));
+								Message:ErrorData.message,
+							},
+						));
 					},
 
 					None => {},
@@ -326,12 +342,11 @@ pub mod Cancellable {
 					return Ok(Value::Null);
 				}
 
-				let ResultValue:Value =
-					from_slice(&InnerResponse.result).map_err(|Error| {
-						VineError::Delivery(Delivery::ProtocolViolation(format!(
-							"result is not JSON: {}",
-							Error
-						)))
+				let ResultValue:Value = from_slice(&InnerResponse.result)
+					.map_err(|Error| {
+						VineError::Delivery(Delivery::ProtocolViolation(
+							format!("result is not JSON: {}", Error),
+						))
 					})?;
 
 				Ok(ResultValue)
@@ -358,8 +373,9 @@ pub mod Cancellable {
 						Err(Status) => {
 							dev_log!(
 								"grpc",
-								"warn: [VineClient::SendRequest] CancelOperation \
-								 after timeout for request {} failed: {}",
+								"warn: [VineClient::SendRequest] \
+								 CancelOperation after timeout for request {} \
+								 failed: {}",
 								RequestIdentifier,
 								Status
 							);
@@ -378,8 +394,9 @@ pub mod Cancellable {
 		}
 	}
 
-	/// A shared, always-`false` cancel signal whose sender is held alive for the
-	/// process lifetime, so `Fn` callers never observe a spurious cancellation.
+	/// A shared, always-`false` cancel signal whose sender is held alive for
+	/// the process lifetime, so `Fn` callers never observe a spurious
+	/// cancellation.
 
 	async fn WaitForCancel(mut Signal:watch::Receiver<bool>) {
 		loop {

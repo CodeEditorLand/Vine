@@ -52,6 +52,7 @@ use crate::{
 };
 
 pub mod Pending {
+
 	//! # Multiplexer::Pending: bounded pending requests with RAII cleanup
 	//!
 	//! ## What this is
@@ -62,18 +63,19 @@ pub mod Pending {
 	//!
 	//! ## Why it exists
 	//!
-	//! The map used to be inserted into and removed from by hand on each exit path.
-	//! A future dropped while waiting for queue capacity skipped every removal, so
-	//! a cancelled or abandoned request left its entry (and its sender) behind. A
-	//! [`Lease`] removes the entry when it drops, which covers success, error,
-	//! timeout, cancellation and task abort with one rule.
+	//! The map used to be inserted into and removed from by hand on each exit
+	//! path. A future dropped while waiting for queue capacity skipped every
+	//! removal, so a cancelled or abandoned request left its entry (and its
+	//! sender) behind. A [`Lease`] removes the entry when it drops, which
+	//! covers success, error, timeout, cancellation and task abort with one
+	//! rule.
 	//!
 	//! ## What it refuses
 	//!
-	//! - An unbounded map: [`Pending::TryInsert`] refuses once `Limit` entries are
-	//!   live, so a stalled peer cannot grow the map without bound.
-	//! - A double release: only [`Pending::Remove`] decrements the counter, and the
-	//!   lease calls exactly that.
+	//! - An unbounded map: [`Pending::TryInsert`] refuses once `Limit` entries
+	//!   are live, so a stalled peer cannot grow the map without bound.
+	//! - A double release: only [`Pending::Remove`] decrements the counter, and
+	//!   the lease calls exactly that.
 
 	use std::sync::{
 		Arc,
@@ -94,7 +96,8 @@ pub mod Pending {
 		Used:AtomicUsize,
 	}
 
-	/// One live pending entry. Dropping it removes the entry and frees its slot.
+	/// One live pending entry. Dropping it removes the entry and frees its
+	/// slot.
 	pub struct Lease {
 		Pending:Arc<Pending>,
 
@@ -104,7 +107,11 @@ pub mod Pending {
 	impl Pending {
 		/// Create a map that admits at most `Limit` live entries.
 		pub fn New(Limit:usize) -> Arc<Self> {
-			Arc::new(Self { Map:BBTreeMap::new(), Limit, Used:AtomicUsize::new(0) })
+			Arc::new(Self {
+				Map:BBTreeMap::new(),
+				Limit,
+				Used:AtomicUsize::new(0),
+			})
 		}
 
 		/// Reserve a slot and insert the sender.
@@ -148,7 +155,8 @@ pub mod Pending {
 			Sender
 		}
 
-		/// Deliver one error response to every waiting caller and empty the map.
+		/// Deliver one error response to every waiting caller and empty the
+		/// map.
 		pub fn FailAll(&self, Code:i32, Message:&str) {
 			let mut Identifiers:Vec<u64> = Vec::new();
 
@@ -208,7 +216,11 @@ pub mod Pending {
 		use super::*;
 
 		fn Response() -> GenericResponse {
-			GenericResponse { request_identifier:0, result:Vec::new(), error:None }
+			GenericResponse {
+				request_identifier:0,
+				result:Vec::new(),
+				error:None,
+			}
 		}
 
 		#[test]
@@ -231,7 +243,8 @@ pub mod Pending {
 		fn TheBudgetIsAHardCeiling() {
 			let Pending = Pending::New(2);
 
-			let _First = Pending.TryInsert(1, oneshot::channel().0).expect("first");
+			let _First =
+				Pending.TryInsert(1, oneshot::channel().0).expect("first");
 
 			let _Second =
 				Pending.TryInsert(2, oneshot::channel().0).expect("second");
@@ -274,9 +287,15 @@ pub mod Pending {
 
 			let Second = SecondReceiver.try_recv().expect("second woken");
 
-			assert_eq!(First.error.as_ref().map(|Error| Error.code), Some(-32099));
+			assert_eq!(
+				First.error.as_ref().map(|Error| Error.code),
+				Some(-32099)
+			);
 
-			assert_eq!(Second.error.as_ref().map(|Error| Error.code), Some(-32099));
+			assert_eq!(
+				Second.error.as_ref().map(|Error| Error.code),
+				Some(-32099)
+			);
 
 			assert!(Pending.IsEmpty());
 		}

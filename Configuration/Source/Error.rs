@@ -21,6 +21,7 @@ use http::uri::InvalidUri;
 use thiserror::Error;
 
 pub mod Classification {
+
 	//! # Error::Classification: is this failure the connection, or the call?
 	//!
 	//! ## What this is
@@ -30,10 +31,10 @@ pub mod Classification {
 	//!
 	//! ## Why it exists
 	//!
-	//! `RecordSideCarFailure` counted every status as a connection failure, so an
-	//! `InvalidArgument` or a `PermissionDenied` from a healthy peer could evict
-	//! the client after ten calls. Only `Unavailable` says the transport is not
-	//! carrying calls; every other code is the peer answering.
+	//! `RecordSideCarFailure` counted every status as a connection failure, so
+	//! an `InvalidArgument` or a `PermissionDenied` from a healthy peer could
+	//! evict the client after ten calls. Only `Unavailable` says the transport
+	//! is not carrying calls; every other code is the peer answering.
 	//!
 	//! ## What it refuses
 	//!
@@ -70,7 +71,10 @@ pub mod Classification {
 
 		#[test]
 		fn UnavailableIsTheTransport() {
-			assert_eq!(Class::Transport, Of(&tonic::Status::unavailable("down")));
+			assert_eq!(
+				Class::Transport,
+				Of(&tonic::Status::unavailable("down"))
+			);
 		}
 
 		#[test]
@@ -85,7 +89,12 @@ pub mod Classification {
 				tonic::Status::resource_exhausted("full"),
 				tonic::Status::unknown("?"),
 			] {
-				assert_eq!(Class::Application, Of(&Status), "{:?}", Status.code());
+				assert_eq!(
+					Class::Application,
+					Of(&Status),
+					"{:?}",
+					Status.code()
+				);
 
 				assert!(!IsTransportFailure(&Status));
 			}
