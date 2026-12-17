@@ -34,6 +34,9 @@ path = "Configuration/Source/Bin/DescriptorMain.rs"
 [dependencies]
 FactoryMacro = { workspace = true }
 
+Backplane = { workspace = true }
+Materia = { workspace = true }
+
 bbtree = { workspace = true }
 tokio = { workspace = true }
 tokio-stream = { workspace = true, features = ["net"] }
@@ -71,3 +74,7 @@ client = []
 # The multiplexer module calls the client paths unconditionally, so the
 # feature must enable them rather than depend on the default set.
 multiplexer = ["client"]
+
+[[test]]
+name = "Assembly"
+path = "Test/Assembly.rs"

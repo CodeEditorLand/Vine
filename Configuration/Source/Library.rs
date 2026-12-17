@@ -63,6 +63,8 @@
 #[macro_use]
 pub mod Template;
 
+pub mod Assembly;
+
 #[macro_use]
 pub mod DevLog;
 
