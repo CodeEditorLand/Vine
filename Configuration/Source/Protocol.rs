@@ -6,5 +6,7 @@
 //!
 //! - [`Descriptor`] - the compiled `FileDescriptorSet`, decoded into typed
 //!   records for files, messages, fields, enums, services and methods.
+//!
+//! Schema index: `Protocol` declares its child modules.
 
 pub mod Descriptor;
