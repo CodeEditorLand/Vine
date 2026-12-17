@@ -1,16 +1,16 @@
-//! # Vine::Server::Notification
+//! # Vine::Server::Notification: non-trivial notification handlers
 //!
-//! Extension host → Mountain notification handlers with non-trivial logic.
-//! Pure relay atoms (single RelayToSky::Fn call, single EmitToRenderer,
-//! or single dev_log!) are inlined directly in the Mountain dispatcher
-//! rather than given their own file.
+//! ## What this is
 //!
-//! Every handler here has at least one of:
-//! - Payload reshape / field extraction
-//! - Channel-drain coalescer (OnceLock flusher)
-//! - Multiple side effects
-//! - Non-obvious sky-event mapping
+//! The module map for extension host → Mountain notification handlers with
+//! non-trivial logic (payload reshape, coalescers, multiple side effects,
+//! non-obvious sky-event mapping); pure relay atoms live inline in the
+//! Mountain dispatcher.
 //!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; each handler owns its
+//!   own skip conditions.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

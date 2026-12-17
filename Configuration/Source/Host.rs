@@ -1,38 +1,17 @@
-//! # Vine::Host
+//! # Vine::Host: the embedder-facing seam
 //!
-//! [`VineHost`] is the embedder-facing seam between Vine and its consumer
-//! runtime. Mountain (Tauri runtime), Air (background daemon), and any
-//! Rust-side extension host client implement this trait to expose the
-//! minimum surface Vine's notification handlers need: application-state
-//! access, renderer event emission, and an [`IPCProvider`] handle for
-//! cross-channel re-entrancy. Handlers operate on `&dyn VineHost` so a
-//! single handler tree can be hosted against any embedder runtime.
+//! ## What this is
 //!
-//! ## Design notes
+//! The `VineHost` trait embedders (Mountain, Air, extension-host clients)
+//! implement so Vine's notification handlers can reach application state
+//! (`ApplicationStateAccess`), emit renderer events (`RendererEmitter`) and
+//! re-enter the IPC bus (`IPCProvider`); handlers take `&dyn VineHost`. The
+//! four traits share this file as one contract (the documented exception).
 //!
-//! - [`ApplicationState`](VineHost::ApplicationState) returns `&dyn
-//!   ApplicationStateAccess`. Vine treats application state as opaque;
-//!   embedders decide what their state exposes via embedder-local sub-traits
-//!   and downcasting.
-//! - [`EmitToRenderer`](VineHost::EmitToRenderer) is the single entry point for
-//!   "send a value to the workbench / Sky window." Mountain wires it to
-//!   `tauri::WebviewWindow::emit`; Air leaves it as a no-op (no renderer).
-//! - [`IPCProvider`](VineHost::IPCProvider) returns `Arc<dyn IPCProvider>` for
-//!   handlers that need to re-enter the IPC bus.
+//! ## What it refuses
 //!
-//! ## Stability
-//!
-//! Adding methods to [`VineHost`] is a compatible change so long as every
-//! impl is updated in the same revision. Removing a method requires
-//! sweeping every consumer.
-//!
-//! ## Why four traits share this file
-//!
-//! [`VineHost`], [`ApplicationStateAccess`], [`IPCProvider`] and
-//! [`RendererEmitter`] are one contract: `VineHost` is composed of the other
-//! three, and no consumer takes one without the host that returns it. They
-//! share this address deliberately. Splitting them into four files would
-//! rewrite the import path at more than a hundred call sites without changing
+//! - Nothing at this level: the trait's methods are infallible; embedders own
+//!   what their state exposes and what a renderer emit does.
 //! what any of them can express, and would leave the contract with no single
 //! place to read it from.
 //!

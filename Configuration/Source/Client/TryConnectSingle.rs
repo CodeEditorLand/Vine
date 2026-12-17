@@ -1,13 +1,16 @@
-//! Single connection attempt without retry logic. Tunes h2 transport
-//! windows for loopback-to-Cocoon traffic (4 MB stream / 16 MB connection)
-//! so a single rust-analyzer diagnostic emit (200-500 KB) doesn't cause
-//! `WINDOW_UPDATE` ping-pong.
+//! # Client::TryConnectSingle: one connection attempt
 //!
-//! On success stores the connected `CocoonClient` in
-//! `Shared::SIDECAR_CLIENTS`. If `LAND_VINE_STREAMING=1` is set and the
-//! crate is built with the `multiplexer` cargo feature, we also open the
-//! bidirectional streaming multiplexer alongside the unary client;
-//! failures there are logged and tolerated.
+//! ## What this is
+//!
+//! Single attempt without retry: parses the endpoint, tunes h2 windows
+//! (4 MB stream / 16 MB connection) for loopback-to-Cocoon traffic, stores
+//! the client in `SIDECAR_CLIENTS` and, under `LAND_VINE_STREAMING=1` with
+//! the `multiplexer` feature, opens the streaming multiplexer too.
+//!
+//! ## What it refuses
+//!
+//! - A malformed endpoint: returns the parse error; a multiplexer open failure
+//!   is logged and tolerated so the unary client still works.
 
 use std::time::Duration;
 

@@ -1,13 +1,16 @@
-//! Extension Host → `terminal.sendText` / `terminal.show` / `terminal.hide` /
-//! `terminal.dispose` notifications.
+//! # Vine::Server::Notification::TerminalLifecycle: `terminal.*` notifications
 //!
-//! Two concerns per invocation:
-//! 1. Relay `sky://terminal/<suffix>` to the renderer so the xterm panel can
-//!    show/hide / print text / remove itself.
-//! 2. Drive the underlying PTY via `VineHost::SpawnSendTextToTerminal` or
-//!    `VineHost::SpawnDisposeTerminal` so the OS process sees the text /
-//!    receives SIGHUP on dispose. (No-op for embedders without terminal
-//!    support.)
+//! ## What this is
+//!
+//! Handles `terminal.sendText` / `show` / `hide` / `dispose`: relays
+//! `sky://terminal/<suffix>` to the renderer and drives the underlying PTY via
+//! `SpawnSendTextToTerminal` / `SpawnDisposeTerminal`, stripping the
+//! `terminal:` handle prefix.
+//!
+//! ## What it refuses
+//!
+//! - An unparsable or missing handle: the PTY call is skipped; embedders
+//!   without terminal support see a no-op.
 
 use serde_json::Value;
 

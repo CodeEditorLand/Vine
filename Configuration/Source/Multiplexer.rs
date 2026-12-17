@@ -1,33 +1,24 @@
-//! Bidirectional streaming multiplexer for the Vine gRPC bus.
+//! # Multiplexer: bidirectional streaming for the Vine bus
 //!
-//! Owns one bidirectional h2 stream per sidecar. Inbound notifications fan
-//! out to the process-wide broadcast
-//! ([`crate::Client::SubscribeNotifications::Fn`]); inbound responses route
-//! to the matching pending-request `oneshot` sender; inbound reverse-RPC
-//! requests dispatch to the process-wide [`RequestHandlerFn`] installed via
-//! [`Multiplexer::InstallRequestHandler`], with the `GenericResponse` pushed
-//! back over the same stream under the original correlation id. An inbound
-//! `Cancel` settles the matching pending request with a typed cancellation.
+//! ## What this is
 //!
-//! ## One deadline, one cleanup rule
+//! One bidirectional h2 stream per sidecar: inbound notifications fan out to
+//! the process-wide broadcast, responses route to pending `oneshot` senders,
+//! reverse-RPC requests dispatch to the installed `RequestHandlerFn`, and
+//! `Cancel` settles the matching pending request. `Request` takes one absolute
+//! deadline and a `Pending::Lease` removes correlation entries on drop.
+//! Activated when `LAND_VINE_STREAMING=1` and the `multiplexer` feature are
+//! on.
 //!
-//! [`Multiplexer::Request`] takes one absolute deadline at admission and races
-//! it against queue admission and the response wait. A [`Pending::Lease`]
-//! removes the correlation entry on drop, so success, error, timeout,
-//! cancellation and task abort all clean up by the same rule.
+//! ## What it refuses
 //!
-//! ## What this refuses
-//!
-//! - An unsafe replay: every failure is a typed [`Delivery`], and only
-//!   `NotAdmitted`/`NotSent` mean the frame never left. The caller decides
-//!   whether to fall back; this module never silently retries.
+//! - An unsafe replay: every failure is a typed `Delivery`, and only
+//!   `NotAdmitted`/`NotSent` mean the frame never left; the module never
+//!   silently retries.
 //! - An unbounded map or task set: pending requests and reverse-RPC tasks each
 //!   have a hard ceiling.
 //! - A stale deregistration: the read pump removes its registry entry only when
 //!   the entry is still its own instance.
-//!
-//! Activated when `LAND_VINE_STREAMING=1` is set and the `multiplexer`
-//! cargo feature is on; this is the LAND-PATCH B7-S6 P14.1 foundation.
 
 use std::{
 	sync::{

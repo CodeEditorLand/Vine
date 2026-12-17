@@ -1,10 +1,15 @@
-//! Extension Host `outputChannel.append` notification. Twin of `output.append`;
-//! see `OutputCreate.rs` for the duplicate-wire rationale.
+//! # Vine::Server::Notification::OutputChannelAppend: `outputChannel.append`
 //!
-//! Tries the per-channel coalescer first; falls back to legacy
-//! per-append emit when `OutputCoalesce=0` is set or when the payload
-//! has no `value` field. Channel-aware dev_log tagging routes Git/SCM
-//! to `grpc`, everything else to `output-verbose`.
+//! ## What this is
+//!
+//! Twin of `output.append`: tries the per-channel coalescer first and falls
+//! back to a legacy per-append emit when `OutputCoalesce=0` or the payload has
+//! no `value`; channel-aware dev-log tagging routes Git/SCM to `grpc`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: a payload without `value` falls back to the legacy
+//!   emit path.
 
 use serde_json::Value;
 

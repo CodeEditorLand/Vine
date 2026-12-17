@@ -1,18 +1,16 @@
-//! Extension Host → `register_*` / `register_*_provider` notification
-//! dispatcher.
+//! # Vine::Server::Notification::RegisterLanguageProvider: `register_*` dispatcher
 //!
-//! Handles all 46+ language-feature provider registration wire methods that
-//! Cocoon's vscode-API shim emits. Strips the `register_` prefix and optional
-//! `_provider` suffix from the method name to derive a normalised `TypeName`,
-//! logs the registration, then delegates to
-//! `VineHost::RegisterLanguageProvider` which maps `TypeName` to the embedder's
-//! internal provider-type enum and inserts a `ProviderRegistrationDTO`. Returns
-//! `true` if the type was recognised.
+//! ## What this is
 //!
-//! Wire-method naming uses snake_case with two trailing shapes:
-//! - plain verbs:           `register_rename`, `register_debug_adapter`
-//! - `_provider` suffix:    `register_hover_provider`,
-//!   `register_code_lens_provider`
+//! Dispatches all 46+ language-feature provider registration wire methods:
+//! strips `register_` and optional `_provider` to derive a normalised
+//! `TypeName`, logs, and delegates to `VineHost::RegisterLanguageProvider`,
+//! returning `true` when the type was recognised.
+//!
+//! ## What it refuses
+//!
+//! - An unrecognised provider type: returns `false` rather than registering a
+//!   guessed type.
 
 use serde_json::Value;
 

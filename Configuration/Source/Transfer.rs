@@ -1,14 +1,18 @@
-//! # Vine::Transfer
+//! # Vine::Transfer: declared representation transfers
 //!
-//! Declared representation transfers between the wire and the semantic values
-//! Vine carries. A transfer record states what the schema can represent, what
-//! it cannot, and which unit or precision obligation applies - it is a
-//! declaration, not a second DTO and not a codec.
+//! ## What this is
 //!
-//! - [`Uint64`] - canonical decimal strings for values JavaScript cannot hold.
-//! - [`Envelope`] - payload presence, method length and whole-message size.
-//! - [`Stat`] - the `StatResponse` field/unit/loss record.
-//! - [`Bytes`] - arbitrary binary content round-tripped through the codec.
+//! Declared transfers between the wire and the semantic values Vine carries
+//! (`Uint64` canonical decimal strings, `Envelope` payload/length/size,
+//! `Stat` field/unit/loss record, `Bytes` round-trip), plus `TransferError`
+//! naming what a transfer refused.
+//!
+//! ## What it refuses
+//!
+//! - Non-canonical or overflowing `uint64` strings, a `uint64` above 2^53-1
+//!   sent as a JSON number, an envelope without a payload arm, and a
+//!   whole-message size over the admitted ceiling: each is a named
+//!   `TransferError` variant.
 
 pub mod Bytes;
 

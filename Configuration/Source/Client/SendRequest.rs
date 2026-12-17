@@ -1,24 +1,20 @@
-//! Send a request and await a response. Validates method-name length and
-//! message size, prefers the streaming multiplexer when
-//! `LAND_VINE_STREAMING=1` is on and the `multiplexer` cargo feature is
-//! enabled (falls through to unary only when the streaming attempt was
-//! provably not sent), enforces a per-call deadline, and updates
-//! per-connection activity / failure metadata on completion.
+//! # Client::SendRequest: send a request and await the reply
 //!
-//! ## Timeout policy
+//! ## What this is
 //!
-//! A caller's non-zero `TimeoutMilliseconds` is used as given; `0` selects
-//! [`crate::Policy::RequestTimeoutMs`] (5 000 ms). There is no hidden ceiling
-//! and no claim of one: a caller that wants a bound passes it explicitly. The
-//! previous documentation named a 15 000 ms hard upper bound that no code
-//! enforced.
+//! Validates method-name length and message size, prefers the streaming
+//! multiplexer when `LAND_VINE_STREAMING=1` and the `multiplexer` feature are
+//! on (falling through to unary only when the stream attempt was provably not
+//! sent), enforces a per-call deadline and updates per-connection metadata.
+//! `FnCancellable` adds a `watch` cancel signal (`CancelOperation` sent,
+//! `RequestCanceled` returned); a non-zero timeout is used as given, `0` uses
+//! `Policy::RequestTimeoutMs`.
 //!
-//! [`FnCancellable`] additionally accepts a `watch::Receiver<bool>` cancel
-//! signal; when the sender flips it to `true` mid-flight the call is abandoned,
-//! a `CancelOperation` carrying the wire `RequestIdentifier` is sent on the
-//! same client channel, and [`VineError::RequestCanceled`] is returned. A
-//! timeout does the same before returning [`VineError::RequestTimeout`].
-//! [`Fn`] delegates to it with a never-cancelled signal.
+//! ## What it refuses
+//!
+//! - An oversized method name or message, a timeout (`RequestTimeout`), a
+//!   cancellation (`RequestCanceled`), and sends after `MarkShutdown`.
+//!
 //! Implementation detail: `NeverCancelled` is read by `Fn` alone - it hands
 //! back a receiver whose sender is never dropped, so the plain call cannot be
 //! cancelled - and so it lives here rather than at its own address.

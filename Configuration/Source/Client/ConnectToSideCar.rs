@@ -1,20 +1,17 @@
-//! Establish a gRPC connection to a Cocoon sidecar with exponential
-//! back-off retry. On success initialises the per-connection metadata
-//! tracked by `Shared::CONNECTION_METADATA`.
+//! # Client::ConnectToSideCar: connect with backoff
 //!
-//! ## One attempt per peer
+//! ## What this is
 //!
-//! Concurrent callers for the same identifier share one connection attempt
-//! through a per-identifier gate, and a caller that arrives after the client is
-//! already pooled returns immediately. Without the gate two attempts could both
-//! insert a client and publish metadata in the wrong order.
+//! Establishes a gRPC connection to a Cocoon sidecar with exponential
+//! backoff and initialises per-connection metadata. One attempt per peer
+//! through a per-identifier gate (a caller arriving after the client is pooled
+//! returns immediately), and one monotonic deadline covers resolution, connect
+//! and backoff (first wait 200 ms, each wait clamped to remaining budget).
 //!
-//! ## One budget
+//! ## What it refuses
 //!
-//! The retry loop runs against a single monotonic deadline that covers
-//! resolution, connect and back-off. The first retry waits
-//! `Retry::Delay::Const` (200 ms), not twice it, and every wait is clamped to
-//! the remaining budget.
+//! - Nothing locally: a failed connect returns its error after the budget is
+//!   spent rather than hanging.
 
 use std::time::{Duration, Instant};
 

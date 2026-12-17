@@ -1,16 +1,15 @@
-//! Extension Host → `webview.setTitle` / `webview.setIconPath` /
-//! `webview.setHtml` / `webview.postMessage` / `webview.updateView` /
-//! `webview.viewState` / `webview.dispose` notifications.
+//! # Vine::Server::Notification::WebviewLifecycle: `webview.*` notifications
 //!
-//! Wire-shape canonicalisation: SkyBridge listeners read named keys
-//! (`Payload.viewID`, `Payload.html`, `Payload.message`). Cocoon's legacy
-//! positional `[Handle, Value]` arrays are projected to named aliases here so
-//! every producer shape lands on the same Sky channel. Mirrors the reshape
-//! `Track/Effect/CreateEffectForRequest/Webview.rs` applies on the request
-//! path.
+//! ## What this is
 //!
-//! Suffix mapping: `setHtml` → `set-html` (kebab) to match the typed-RPC
-//! channel; other suffixes pass through camelCase.
+//! Handles `webview.setTitle` / `setIconPath` / `setHtml` / `postMessage` /
+//! `updateView` / `viewState` / `dispose`, projecting legacy positional
+//! `[Handle, Value]` payloads to named keys (`viewID`, `html`, `message`) and
+//! mapping `setHtml` to the kebab `set-html` channel.
+//!
+//! ## What it refuses
+//!
+//! - A method without the `webview.` prefix: logs a warning and refuses it.
 
 use serde_json::{Map, Value, json};
 

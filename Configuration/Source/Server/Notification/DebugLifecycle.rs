@@ -1,12 +1,15 @@
-//! Extension Host → `debug.addBreakpoints` / `debug.removeBreakpoints` /
-//! `debug.consoleAppend` notifications.
-//! Fans on `sky://debug/<suffix>` so the Sky-side debug view picks up
-//! breakpoint changes and console output from the extension's
-//! `vscode.debug.*` surface.
-//! For breakpoint mutations specifically, also fans back to Extension Host so
-//! `vscode.debug.onDidChangeBreakpoints` subscribers in OTHER extensions
-//! observe the change. Without this round-trip, only the extension that
-//! called `addBreakpoints`/`removeBreakpoints` knows about its own write.
+//! # Vine::Server::Notification::DebugLifecycle: `debug.*` notifications
+//!
+//! ## What this is
+//!
+//! Handles `debug.addBreakpoints` / `debug.removeBreakpoints` /
+//! `debug.consoleAppend`, fanning on `sky://debug/<suffix>`; breakpoint
+//! mutations also fan back to the Extension Host so other extensions'
+//! `onDidChangeBreakpoints` subscribers observe the change.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: a missing breakpoint list defaults to empty.
 
 use serde_json::{Value, json};
 

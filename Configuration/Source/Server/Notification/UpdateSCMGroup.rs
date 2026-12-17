@@ -1,14 +1,16 @@
-//! Extension Host → `update_scm_group` notification.
-//! Fire-and-forget resource-state update for an SCM group. Two side effects:
-//! 1. Persist the snapshot via `VineHost::UpdateSCMGroupMarkers` so the
-//!    boot-time replay (`sky:replay-events`) can re-emit it for late
-//!    subscribers (without this, only live arrivals are visible).
-//! 2. `sky://scm/updateGroup` renderer event so the SCM viewlet updates without
-//!    waiting for a request/response round-trip.
+//! # Vine::Server::Notification::UpdateSCMGroup: `update_scm_group`
 //!
-//! `group_handle` is `"<scm_handle>/<group_id>"` per `SCMNamespace.ts:77`.
-//! Splits on `/` to expose a flat `groupID` for the renderer payload;
-//! legacy `provider_id`/`group_id` flat keys are probed as fallback.
+//! ## What this is
+//!
+//! Fire-and-forget resource-state update for an SCM group: persists the
+//! snapshot via `UpdateSCMGroupMarkers` for boot-time replay and emits
+//! `sky://scm/updateGroup`; `group_handle` (`"<scm_handle>/<group_id>"`) is
+//! split on `/` to expose a flat `groupID`, with legacy flat keys as fallback.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: missing fields fall back to the legacy keys and empty
+//!   defaults.
 
 use serde_json::{Value, json};
 

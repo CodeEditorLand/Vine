@@ -1,31 +1,16 @@
-//! Per-channel coalescing buffer for `outputChannel.append` notifications.
+//! # Vine::Server::Notification::OutputChannelCoalesce: per-channel append buffer
 //!
-//! Cocoon's Git extension emits 30+ `append` notifications per `git status`
-//! (one per `[trace] [OperationManager][...]` line, one per executed
-//! sub-command). Each one previously crossed the gRPC boundary, fired its
-//! own renderer event, and wrote its own dev_log entry. For a workspace
-//! with the Git extension actively probing on file changes, this alone
-//! accounted for ~1.9k lines of one 28k-line session log.
+//! ## What this is
 //!
-//! This atom buffers appends per-channel for a short window
-//! (`Window::Const`) and flushes the concatenated payload as a single
-//! renderer emit + a single dev_log line. The downstream Output panel
-//! still sees identical text - just delivered in larger chunks.
+//! Buffers `outputChannel.append` payloads per channel for a short window and
+//! flushes the concatenated text as one renderer emit + one dev-log line,
+//! preserving per-channel order and append-only visibility; `OutputCoalesce=0`
+//! reverts to per-append emit.
 //!
-//! ## Why this is safe
+//! ## What it refuses
 //!
-//! - Per-channel buffer means ordering is preserved within a channel.
-//! - Append-only semantics mean partial-payload visibility cannot expose torn
-//!   writes - the buffered text is always a prefix of the eventual full
-//!   payload.
-//! - The flusher task running on the tokio runtime keeps the same back-pressure
-//!   shape the per-call path had.
-//!
-//! ## Disable hook
-//!
-//! `OutputCoalesce=0` reverts to per-append emit (debugging
-//! synchronisation issues where a single append must be flushed
-//! immediately to disk).
+//! - Nothing locally: buffered text is always a prefix of the full payload, so
+//!   a partial flush cannot expose torn writes.
 
 use std::{
 	collections::HashMap,

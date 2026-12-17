@@ -1,13 +1,14 @@
-//! Shared helper for provider-unregistration notification atoms.
+//! # Vine::Server::Notification::Support::UnregisterByHandle: provider unregister
 //!
-//! Every `unregister_*_provider` wire method does the same three steps:
-//! read the `handle` u32 from the parameter, call
-//! `VineHost::UnregisterProvider`, and emit a tagged dev-log line. This
-//! function centralises that triple so each atom shrinks to a single
-//! delegation call.
+//! ## What this is
 //!
-//! `TypeName` is the provider kind string used in the log line
-//! (e.g. `"authentication"`, `"debug_adapter"`, `"task"`).
+//! Shared helper for every `unregister_*_provider` atom: reads the `handle`
+//! u32 from the parameter, calls `VineHost::UnregisterProvider` and emits a
+//! tagged dev-log line with the provider kind label.
+//!
+//! ## What it refuses
+//!
+//! - A zero or missing handle: logs a skip and returns without unregistering.
 
 use serde_json::Value;
 

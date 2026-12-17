@@ -1,10 +1,17 @@
-//! Fire-and-forget notification to a sidecar. No response, no per-call
-//! timeout. Prefers the streaming multiplexer under
-//! `LAND_VINE_STREAMING=1` when the `multiplexer` cargo feature is
-//! enabled; falls through to unary on any failure. After a successful
-//! wire send, fans out via `PublishNotification::Fn` so broadcast
-//! subscribers (Effect-TS fibers, OTel emitters, future Mist-WS bridge,
-//! dev log) can observe the same flow concurrently.
+//! # Client::SendNotification: fire-and-forget notification
+//!
+//! ## What this is
+//!
+//! Sends a notification with no response and no per-call timeout; prefers the
+//! streaming multiplexer under `LAND_VINE_STREAMING=1` with the `multiplexer`
+//! feature and falls through to unary on failure. After a successful wire
+//! send it fans out via `PublishNotification` so broadcast subscribers see
+//! the same flow.
+//!
+//! ## What it refuses
+//!
+//! - A send after `MarkShutdown` or an oversized message: returns a typed
+//!   delivery error rather than a silent success.
 
 use serde_json::{Value, to_vec};
 

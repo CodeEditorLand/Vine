@@ -1,7 +1,16 @@
-//! One observed notification frame fanned out from `SendNotification`
-//! (or, once the streaming-channel multiplexer is live, from
-//! `Multiplexer`). Subscribers consume frames from the broadcast channel
-//! managed by `Shared::NOTIFICATION_BROADCAST`.
+//! # Client::NotificationFrame: one observed notification frame
+//!
+//! ## What this is
+//!
+//! A single notification frame fanned out from `SendNotification` (or the
+//! streaming multiplexer) with direction, process-wide monotonic sequence,
+//! sidecar id, method and payload; subscribers read it from
+//! `Shared::NOTIFICATION_BROADCAST`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a plain data struct; `NextSequence` is
+//!   monotonic so a subscriber can detect gaps.
 
 use std::sync::atomic::{AtomicU64, Ordering};
 

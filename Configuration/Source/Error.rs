@@ -1,34 +1,16 @@
-//! # Vine::Error
+//! # Vine::Error: structured error types
 //!
-//! Canonical, structured error types for every operation that flows through
-//! Vine — the gRPC IPC layer that connects Mountain, the extension host,
-//! and Air.
+//! ## What this is
 //!
-//! ## Error Categories
+//! The canonical structured error type for every operation through Vine:
+//! connection (`ClientNotConnected`, `ConnectionFailed`, `ConnectionLost`),
+//! RPC (`RPCError`, `RequestTimeout`, `RequestCanceled`), serialization,
+//! transport and internal categories, with `Delivery` outcomes.
 //!
-//! ### Connection Errors
-//! - `ClientNotConnected`: Sidecar not in connection pool
-//! - `ConnectionFailed`: Unable to establish connection
-//! - `ConnectionLost`: Established connection was lost
+//! ## What it refuses
 //!
-//! ### RPC Errors
-//! - `RPCError`: Generic gRPC status error
-//! - `RequestTimeout`: Request exceeded configured timeout
-//! - `RequestCanceled`: Request was explicitly canceled
-//!
-//! ### Serialization Errors
-//! - `SerializationError`: JSON serialization/deserialization failure
-//! - `MessageTooLarge`: Message exceeds size limits
-//! - `InvalidMessageFormat`: Message format validation failed
-//!
-//! ### Transport Errors
-//! - `TonicTransportError`: Low-level tonic transport failure
-//! - `InvalidURI`: Invalid URI format
-//! - `AddressParseError`: Invalid socket address format
-//!
-//! ### Internal Errors
-//! - `InternalLockError`: Mutex poisoned (panic in another thread)
-//! - `InvalidState`: Invalid internal state detected
+//! - Nothing at this level: it is the error type itself; every fallible Vine
+//!   operation returns it.
 
 use std::{
 	net::AddrParseError,

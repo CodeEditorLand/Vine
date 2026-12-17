@@ -1,12 +1,15 @@
-//! Extension Host → `register_scm_resource_group` notification.
+//! # Vine::Server::Notification::RegisterSCMResourceGroup: `register_scm_resource_group`
 //!
-//! Pairs with `RegisterSCMProvider`. An SCM provider creates one or more
-//! resource groups (Git's "Changes", "Staged Changes", "Merge Changes").
-//! Two side effects:
-//! 1. `VineHost::UpdateSourceControlGroup` seeds the group with an empty
-//!    `resourceStates` list so subsequent `update_scm_group` calls find it.
-//! 2. `sky://scm/registerGroup` renderer event materialises the group header
-//!    row in the SCM viewlet.
+//! ## What this is
+//!
+//! Handles `register_scm_resource_group` (pairs with `RegisterSCMProvider`):
+//! seeds the group through `UpdateSourceControlGroup` with an empty
+//! `resourceStates` list and emits `sky://scm/registerGroup` to materialise the
+//! group header row.
+//!
+//! ## What it refuses
+//!
+//! - A missing `groupId`: logs a skip and returns without registering.
 
 use serde_json::{Value, json};
 
