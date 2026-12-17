@@ -1,8 +1,14 @@
-//! Extension Host → `unregisterCommand` notification.
-//! Removes the proxied `CommandHandler` from the embedder's dispatch registry
-//! so subsequent `commands.executeCommand` no longer routes back to the
-//! extension. Also notifies Sky so the workbench command-service view and
-//! Mountain's registry stay in sync when an extension disposes a command.
+//! # Vine::Server::Notification::UnregisterCommand: `unregisterCommand`
+//!
+//! ## What this is
+//!
+//! Handles `unregisterCommand`: flushes any queued registration barrier,
+//! removes the proxied handler from the embedder registry and notifies Sky on
+//! `sky://command/unregister` so workbench and Mountain stay in sync.
+//!
+//! ## What it refuses
+//!
+//! - An empty command id: returns without unregistering or emitting.
 
 use serde_json::{Value, json};
 

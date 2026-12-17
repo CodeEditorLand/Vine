@@ -1,7 +1,14 @@
-//! Extension Host → `statusBar.message` notification.
-//! Emitted when an extension calls `vscode.window.setStatusBarMessage`
-//! (one-shot text, optional auto-hide). Canonical channel is
-//! `sky://statusbar/set-message`.
+//! # Vine::Server::Notification::StatusBarMessage: `statusBar.message`
+//!
+//! ## What this is
+//!
+//! Handles the `statusBar.message` notification (one-shot text with optional
+//! `hideAfter`) and emits on `sky://statusbar/set-message`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: missing text defaults to empty and missing `hideAfter`
+//!   to null.
 
 use serde_json::{Value, json};
 

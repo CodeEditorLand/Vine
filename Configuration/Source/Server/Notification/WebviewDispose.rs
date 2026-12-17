@@ -1,7 +1,14 @@
-//! Extension Host `webview.dispose` notification - extension disposed a
-//! webview panel or the user closed the tab. Sky's webview shim
-//! listens on `sky://webview/dispose` and tears down the DOM container
-//! and unregisters the handle.
+//! # Vine::Server::Notification::WebviewDispose: `webview.dispose`
+//!
+//! ## What this is
+//!
+//! Handles the `webview.dispose` notification (extension disposed a panel or
+//! the user closed the tab) and emits on `sky://webview/dispose` so the Sky
+//! shim tears down the DOM container and unregisters the handle.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: a missing handle logs as `?`.
 
 use serde_json::Value;
 

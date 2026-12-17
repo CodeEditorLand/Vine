@@ -1,7 +1,13 @@
-//! Extension Host `output.appendLine` notification. Appends `text` to the
-//! named output channel; we suffix the newline here so the downstream
-//! `sky://output/append` listener stays a single append code path (no
-//! dedicated `appendLine` listener in Sky).
+//! # Vine::Server::Notification::OutputAppendLine: `output.appendLine`
+//!
+//! ## What this is
+//!
+//! Handles `output.appendLine` by appending `text` plus a newline to the named
+//! channel on `sky://output/append`, keeping one append code path in Sky.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: missing channel/text default to empty.
 
 use serde_json::{Value, json};
 

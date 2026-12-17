@@ -1,7 +1,15 @@
-//! Extension Host `outputChannel.hide` notification. Forwards to Sky as
-//! `sky://output/show { visible: false, channel }` so the workbench
-//! panel can dismiss the channel via the same handler that processes
-//! `show()` calls.
+//! # Vine::Server::Notification::OutputChannelHide: `outputChannel.hide`
+//!
+//! ## What this is
+//!
+//! Handles the `outputChannel.hide` notification and forwards to Sky as
+//! `sky://output/show { visible: false, channel }` so the workbench panel
+//! dismisses the channel through the same handler as `show()`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: the channel is read from `channel`/`name`/`handle`,
+//!   defaulting to empty.
 
 use serde_json::{Value, json};
 

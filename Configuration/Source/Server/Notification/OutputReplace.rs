@@ -1,6 +1,14 @@
-//! Extension Host `output.replace` notification - swap the channel's entire
-//! contents. Mapped to `clear` + `append` since Sky has no dedicated
-//! `sky://output/replace` listener yet.
+//! # Vine::Server::Notification::OutputReplace: `output.replace`
+//!
+//! ## What this is
+//!
+//! Handles the `output.replace` notification (swap the channel's contents),
+//! mapped to `sky://output/clear` followed by `sky://output/append` since Sky
+//! has no dedicated replace listener.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: missing channel/text default to empty.
 
 use serde_json::{Value, json};
 

@@ -1,8 +1,14 @@
-//! Extension Host → `window.applyTextEdits` notification.
-//! Emitted when an extension calls `editor.edit(editBuilder => {...})`.
-//! Cocoon's TextEditor shim collects the edits and sends them here.
-//! Mountain relays `sky://editor/apply-text-edits` so Sky can apply them
-//! via `ICodeEditorService.listCodeEditors()` → `editor.executeEdits(...)`.
+//! # Vine::Server::Notification::ApplyTextEdits: `window.applyTextEdits`
+//!
+//! ## What this is
+//!
+//! Handles `window.applyTextEdits` (from `editor.edit(...)`), logs the URI and
+//! edit count and emits `sky://editor/apply-text-edits` so Sky applies them
+//! through `editor.executeEdits`.
+//!
+//! ## What it refuses
+//!
+//! - An empty URI or zero edits: returns without emitting.
 
 use serde_json::Value;
 

@@ -1,8 +1,14 @@
-//! Extension Host `security.incident` notification - Cocoon-side security
-//! policy flagged a breach (extension violated permission set, blocked
-//! filesystem access, etc.). Land has no central security dashboard
-//! yet; the atom surfaces the incident via `dev_log!` and re-emits on
+//! # Vine::Server::Notification::SecurityIncident: `security.incident`
+//!
+//! ## What this is
+//!
+//! Handles the `security.incident` notification (Cocoon-side policy flagged a
+//! breach), logs type/severity/extension and re-emits on
 //! `sky://security/incident` for future listeners.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: missing fields log as `?`.
 
 use serde_json::Value;
 

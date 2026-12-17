@@ -1,7 +1,14 @@
-//! Extension Host → `set_language_configuration` notification.
-//! Carries brackets / indent rules / word-pattern / comments.
-//! Forwarded on `sky://language/configure`; Monaco's config side reads
-//! the payload and calls `monaco.languages.setLanguageConfiguration(...)`.
+//! # Vine::Server::Notification::SetLanguageConfiguration: `set_language_configuration`
+//!
+//! ## What this is
+//!
+//! Handles the `set_language_configuration` notification (brackets, indent
+//! rules, word pattern, comments) and forwards it on
+//! `sky://language/configure` for Monaco's `setLanguageConfiguration`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: a missing language id logs as `?`.
 
 use serde_json::Value;
 

@@ -1,7 +1,14 @@
-//! Extension Host → `setStatusBarText` notification.
-//! Pure text-only fast path for `vscode.window.setStatusBarMessage(...)`.
-//! Distinct from the typed `statusBar.update` notification (which carries
-//! colour/tooltip/command fields). Forwards onto `sky://statusbar/set-entry`.
+//! # Vine::Server::Notification::SetStatusBarText: `setStatusBarText`
+//!
+//! ## What this is
+//!
+//! Handles the text-only fast path `setStatusBarText` (distinct from the typed
+//! `statusBar.update`) and forwards `{ id, text, tooltip }` onto
+//! `sky://statusbar/set-entry`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: missing fields default to empty.
 
 use serde_json::{Value, json};
 
