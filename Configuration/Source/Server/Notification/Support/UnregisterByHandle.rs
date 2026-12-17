@@ -31,7 +31,7 @@ use crate::{Host::VineHost, dev_log};
 /// dev-log warning. Otherwise `Host.UnregisterProvider` is invoked with
 /// the parsed handle.
 pub fn Fn(Host:&dyn VineHost, Parameter:&Value, TypeName:&str) {
-	let Handle = V!(Numbered(Parameter, "handle", 0)) as u32;
+	let Handle = V!(Parameter |> Key("handle") |> Numbered |> Or(0)) as u32;
 
 	if Handle == 0 {
 		dev_log!(
