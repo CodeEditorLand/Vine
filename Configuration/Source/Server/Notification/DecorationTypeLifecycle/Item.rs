@@ -17,6 +17,7 @@ use serde_json::Value;
 use crate::Host::RendererEmitter;
 
 pub struct Struct {
+
 	pub(crate) Emitter:Arc<dyn RendererEmitter>,
 
 	pub(crate) Channel:String,

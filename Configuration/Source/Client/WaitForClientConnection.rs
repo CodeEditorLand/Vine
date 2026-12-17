@@ -35,6 +35,7 @@ const Const:u64 = 100;
 /// Await Cocoon's gRPC connection without polling. `GetConnectionNotify`
 /// returns a shared `tokio::sync::Notify` that `Conne
 pub async fn Fn(SideCarIdentifier:&str, BudgetMilliseconds:u64) -> bool {
+
 	if IsShuttingDown::Fn() {
 		return false;
 	}

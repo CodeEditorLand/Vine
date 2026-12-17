@@ -24,12 +24,14 @@ use crate::Error::VineError;
 /// The transport scheme of an endpoint.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Scheme {
+
 	HTTP,
 
 	HTTPS,
 }
 
 impl Scheme {
+
 	/// The scheme as it appears in a URL.
 	pub fn AsStr(self) -> &'static str {
 		match self {
@@ -43,12 +45,14 @@ impl Scheme {
 /// A parsed endpoint: scheme plus authority (`host:port`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Endpoint {
+
 	Scheme:Scheme,
 
 	Authority:String,
 }
 
 impl Endpoint {
+
 	/// Parse `Text` as an endpoint, accepting `host:port`, `http://host:port`
 	/// and `https://host:port`.
 	pub fn Parse(Text:&str) -> Result<Self, VineError> {
@@ -80,6 +84,7 @@ impl Endpoint {
 					Other => {
 						return Err(VineError::InvalidMessageFormat(format!(
 							"unsupported endpoint scheme '{}'",
+
 							Other
 						)));
 					},

@@ -27,6 +27,7 @@ use crate::{Host::VineHost, dev_log};
 /// renderer payload; legacy `provider_id`/`group_id` flat keys are probed as
 /// fallback..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
+
 	let SCMHandle = V!(Alias_Handle(Parameter, "scmHandle", "scm_handle"));
 
 	let GroupHandle =
@@ -61,9 +62,11 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	if ResolvedSCMHandle.is_none() && LegacyProviderID.is_empty() {
 		dev_log!(
 			"grpc",
+
 			"[SCMGroup] skip: missing scm_handle / provider_id \
 			 (group_handle={:?} group={:?})",
 			GroupHandle,
+
 			ResolvedGroupID
 		);
 
@@ -73,9 +76,11 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	if ResolvedGroupID.is_empty() {
 		dev_log!(
 			"grpc",
+
 			"[SCMGroup] skip: missing group_id (scm_handle={:?} \
 			 group_handle={:?})",
 			ResolvedSCMHandle,
+
 			GroupHandle
 		);
 
@@ -87,7 +92,9 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		Some(Handle) => {
 			Host.UpdateSCMGroupMarkers(
 				Handle,
+
 				&ResolvedGroupID,
+
 				&ResourceStates,
 			);
 		},
@@ -97,6 +104,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	Host.EmitToRenderer(
 		"sky://scm/updateGroup",
+
 		json!({
 			"scmHandle": ResolvedSCMHandle,
 			"providerId": &LegacyProviderID,
@@ -108,9 +116,13 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	dev_log!(
 		"grpc",
+
 		"[SCMGroup] scm_handle={:?} group={} resources={}",
+
 		ResolvedSCMHandle,
+
 		ResolvedGroupID,
+
 		V!(ResourceStates.as_array() |> Map(Vec::len) |> Or(0))
 	);
 }

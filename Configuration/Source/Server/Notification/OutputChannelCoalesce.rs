@@ -19,6 +19,7 @@ use std::{
 };
 
 use serde_json::{Value, json};
+
 use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
 
 use crate::{Host::RendererEmitter, dev_log};
@@ -42,6 +43,7 @@ pub mod Window;
 /// What happened to a submitted append.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Outcome {
+
 	/// The coalescer owns the item and will flush it within `Window::Const`.
 	Queued,
 
@@ -60,6 +62,7 @@ pub fn Submit(
 
 	Value:String,
 ) -> Outcome {
+
 	if Disabled::Fn() {
 		return Outcome::Disabled;
 	}
@@ -83,5 +86,6 @@ pub fn Fn(
 
 	Value:String,
 ) -> bool {
+
 	Submit(Emitter, Channel, Value) == Outcome::Queued
 }

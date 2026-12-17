@@ -36,6 +36,7 @@ pub fn Fn(
 
 	LogLine:&str,
 ) {
+
 	Host.EmitToRenderer(SkyEvent, Parameter.clone());
 
 	if !LogLine.is_empty() {

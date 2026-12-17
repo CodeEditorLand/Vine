@@ -10,6 +10,7 @@
 //!   the flusher never holds the host.
 
 pub(crate) struct Struct {
+
 	pub(crate) Channel:String,
 
 	pub(crate) Value:String,

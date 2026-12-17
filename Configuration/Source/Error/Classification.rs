@@ -19,6 +19,7 @@
 /// What a status is evidence about.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Class {
+
 	/// The transport is not carrying calls (`Unavailable`).
 	Transport,
 
@@ -28,6 +29,7 @@ pub enum Class {
 
 /// Classify a status by its gRPC code.
 pub fn Of(Status:&tonic::Status) -> Class {
+
 	match Status.code() {
 		tonic::Code::Unavailable => Class::Transport,
 
@@ -37,6 +39,7 @@ pub fn Of(Status:&tonic::Status) -> Class {
 
 /// True only when the status is transport-level evidence.
 pub fn IsTransportFailure(Status:&tonic::Status) -> bool {
+
 	Of(Status) == Class::Transport
 }
 
@@ -54,12 +57,19 @@ mod Tests {
 	fn AnApplicationRefusalIsNotAConnectionFailure() {
 		for Status in [
 			tonic::Status::invalid_argument("bad"),
+
 			tonic::Status::permission_denied("no"),
+
 			tonic::Status::not_found("missing"),
+
 			tonic::Status::cancelled("stopped"),
+
 			tonic::Status::deadline_exceeded("late"),
+
 			tonic::Status::internal("bug"),
+
 			tonic::Status::resource_exhausted("full"),
+
 			tonic::Status::unknown("?"),
 		] {
 			assert_eq!(Class::Application, Of(&Status), "{:?}", Status.code());

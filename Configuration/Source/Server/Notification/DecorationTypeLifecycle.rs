@@ -46,6 +46,7 @@ pub mod State;
 const WINDOW:Duration = Duration::from_millis(16);
 
 fn GetOrInitChannel() -> &'static Channel::Struct {
+
 	State::Const.get_or_init(|| {
 		let (Tx, mut Rx) =
 			tokio::sync::mpsc::unbounded_channel::<Item::Struct>();
@@ -74,7 +75,9 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 				// first-seen order, which a HashMap would not.
 				let mut Groups:Vec<(
 					(usize, String),
+
 					Arc<dyn RendererEmitter>,
+
 					Vec<Value>,
 				)> = Vec::new();
 
@@ -84,6 +87,7 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 					match Groups
 						.iter_mut()
 						.find(|(Existing, ..)| *Existing == Key)
+
 					{
 						Some((_, _, Payloads)) => Payloads.push(Item.Payload),
 
@@ -100,8 +104,11 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 
 					dev_log!(
 						"sky-emit",
+
 						"[SkyEmit] ok channel={} batch={}",
+
 						ChannelName,
+
 						Count
 					);
 				}
@@ -114,9 +121,11 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 
 /// Handles the decoration-type notifications: enqueue one item per call.
 pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
+
 	let Some(Suffix) = MethodName.strip_prefix("window.") else {
 		dev_log!(
 			"sky-emit",
+
 			"warn: [DecorationTypeLifecycle] refused a method without the \
 			 window. prefix: {}",
 			MethodName

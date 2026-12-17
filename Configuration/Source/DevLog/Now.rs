@@ -17,6 +17,7 @@
 use std::time::Instant;
 
 pub fn Fn() -> u64 {
+
 	static START:once_cell::sync::Lazy<Instant> =
 		once_cell::sync::Lazy::new(Instant::now);
 

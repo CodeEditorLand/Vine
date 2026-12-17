@@ -24,6 +24,7 @@ use crate::{Host::VineHost, dev_log};
 /// the OS process sees the text / receives SIGHUP on dispose. (No-op for
 /// embedders without terminal support.).
 pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
+
 	let EventName =
 		format!("sky://terminal/{}", &MethodName["terminal.".len()..]);
 
@@ -44,8 +45,11 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 
 					dev_log!(
 						"grpc",
+
 						"[TerminalLifecycle] sendText id={} len={}",
+
 						TerminalID,
+
 						Text.len()
 					);
 
@@ -55,7 +59,9 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 				"terminal.dispose" => {
 					dev_log!(
 						"grpc",
+
 						"[TerminalLifecycle] dispose id={}",
+
 						TerminalID
 					);
 

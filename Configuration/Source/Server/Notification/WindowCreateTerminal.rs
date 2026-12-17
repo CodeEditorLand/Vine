@@ -19,6 +19,7 @@ use crate::{Host::VineHost, dev_log};
 /// `VineHost::CreateTerminal`, then emits `sky://terminal/create` with the
 /// provider-minted `{ id, pid, name }`..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
+
 	let Handle = V!(Parameter |> Key("handle") |> Texted |> Or("") |> Genic);
 
 	let Options =
@@ -31,6 +32,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let Some(Result) = Host.CreateTerminal(&Options).await else {
 		dev_log!(
 			"grpc",
+
 			"warn: [WindowCreateTerminal] CreateTerminal returned None"
 		);
 
@@ -48,6 +50,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	Host.EmitToRenderer(
 		"sky://terminal/create",
+
 		json!({
 			"handle": Handle,
 			"id": ID,

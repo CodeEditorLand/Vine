@@ -19,11 +19,14 @@ use crate::{Host::VineHost, dev_log};
 /// `sky://webview/dispose` and tears down the DOM container and unregisters the
 /// handle..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
+
 	Host.EmitToRenderer("sky://webview/dispose", Parameter.clone());
 
 	dev_log!(
 		"grpc",
+
 		"[Webview] dispose handle={}",
+
 		V!(Parameter |> Key("handle") |> Texted |> Or("?"))
 	);
 }

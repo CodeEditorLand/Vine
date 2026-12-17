@@ -13,10 +13,12 @@
 use std::sync::Arc;
 
 use serde_json::Value;
+
 use tokio::sync::mpsc::UnboundedSender;
 
 use crate::Host::RendererEmitter;
 
 pub struct Struct {
+
 	pub(crate) Sender:UnboundedSender<(Arc<dyn RendererEmitter>, Value)>,
 }

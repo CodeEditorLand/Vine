@@ -24,6 +24,7 @@
 use std::{sync::Arc, time::Duration};
 
 use serde_json::{Value, json};
+
 use tokio::sync::mpsc::unbounded_channel;
 
 use crate::{
@@ -40,6 +41,7 @@ pub mod State;
 const WINDOW:Duration = Duration::from_millis(16);
 
 fn GetOrInitChannel() -> &'static Channel::Struct {
+
 	State::Const.get_or_init(|| {
 		let (Tx, mut Rx) =
 			unbounded_channel::<(Arc<dyn RendererEmitter>, Value)>();
@@ -56,7 +58,9 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 			loop {
 				let Collected = Batch::Collect(
 					&mut Rx,
+
 					&Policy,
+
 					|(_, Value):&(Arc<dyn RendererEmitter>, Value)| {
 						Batch::Estimate(Value)
 					},
@@ -69,7 +73,9 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 
 				let mut Groups:Vec<(
 					usize,
+
 					Arc<dyn RendererEmitter>,
+
 					Vec<Value>,
 				)> = Vec::new();
 
@@ -88,6 +94,7 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 
 					Emitter.Emit(
 						"sky://decoration/set-ranges",
+
 						json!({ "batch": Values }),
 					);
 
@@ -103,6 +110,7 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 /// Handles `window.setTextEditorDecorations`: hand the payload to the drain
 /// task.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
+
 	let Ch = GetOrInitChannel();
 
 	let _ = Ch.Sender.send((Host.RendererEmitter(), Parameter.clone()));

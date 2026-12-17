@@ -19,6 +19,7 @@ use crate::{Host::VineHost, dev_log};
 /// `statusBar.update` notification (which carries colour/tooltip/command
 /// fields). Forwards onto `sky://statusbar/set-entry`..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
+
 	let ID = V!(Parameter |> Key("id") |> Texted |> Or(""));
 
 	let Text = V!(Parameter |> Key("text") |> Texted |> Or(""));
@@ -27,6 +28,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	Host.EmitToRenderer(
 		"sky://statusbar/set-entry",
+
 		json!({
 			"id": ID,
 			"text": Text,

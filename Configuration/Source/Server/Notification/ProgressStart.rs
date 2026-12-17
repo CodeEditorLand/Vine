@@ -18,6 +18,7 @@ use crate::Host::VineHost;
 /// `vscode.window.withProgress(...)` call. Normalised onto
 /// `sky://notification/progress-begin`..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
+
 	let Handle = V!(Parameter |> Key("handle") |> Texted |> Or(""));
 
 	let Title = V!(Parameter |> Key("title") |> Texted |> Or(""));
@@ -27,6 +28,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	Host.EmitToRenderer(
 		"sky://notification/progress-begin",
+
 		json!({
 			"id": Handle,
 			"title": Title,

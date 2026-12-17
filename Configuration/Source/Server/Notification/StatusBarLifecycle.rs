@@ -20,6 +20,7 @@ use crate::{Host::VineHost, dev_log};
 /// `sky://statusbar/<suffix>`. Canonical prefix is `sky://statusbar/` (no
 /// hyphen) to match every other emit site in the statusbar group..
 pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
+
 	let EventName =
 		format!("sky://statusbar/{}", &MethodName["statusBar.".len()..]);
 

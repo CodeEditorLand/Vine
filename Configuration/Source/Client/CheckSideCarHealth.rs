@@ -25,6 +25,7 @@ use crate::{Client::Shared::CONNECTION_METADATA, Error::VineError};
 /// The typed health of one connection.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum State {
+
 	/// No client is registered for this identifier.
 	Absent,
 
@@ -36,6 +37,7 @@ pub enum State {
 }
 
 impl State {
+
 	/// Classify a connection.
 	pub fn Of(SideCarIdentifier:&str) -> Result<State, VineError> {
 		match CONNECTION_METADATA.read(SideCarIdentifier, |_, Connection| {
@@ -62,6 +64,7 @@ impl State {
 ///
 /// Idleness is reported separately from health: a quiet sidecar is still ready.
 pub fn IdleFor(SideCarIdentifier:&str) -> Option<Duration> {
+
 	CONNECTION_METADATA.read(SideCarIdentifier, |_, Connection| {
 		Instant::now().saturating_duration_since(Connection.LastActivity)
 	})
@@ -69,6 +72,7 @@ pub fn IdleFor(SideCarIdentifier:&str) -> Option<Duration> {
 
 /// Health check: a client exists and has not exhausted its failure budget.
 pub fn Fn(SideCarIdentifier:&str) -> Result<bool, VineError> {
+
 	match State::Of(SideCarIdentifier)? {
 		State::Ready => Ok(true),
 
@@ -86,6 +90,7 @@ mod Tests {
 	use std::sync::atomic::{AtomicUsize, Ordering};
 
 	use super::*;
+
 	use crate::Client::Shared::{ConnectionMetadata, NextGeneration};
 
 	static COUNTER:AtomicUsize = AtomicUsize::new(0);
@@ -97,6 +102,7 @@ mod Tests {
 	fn Install(Name:&str, Failures:usize, Healthy:bool, Idle:Duration) {
 		let _ = CONNECTION_METADATA.insert(
 			Name.to_string(),
+
 			ConnectionMetadata {
 				Generation:NextGeneration(),
 
@@ -144,8 +150,11 @@ mod Tests {
 
 		Install(
 			&Name,
+
 			crate::Client::Shared::Attempt::Const - 1,
+
 			true,
+
 			Duration::from_secs(1),
 		);
 
@@ -153,8 +162,11 @@ mod Tests {
 
 		Install(
 			&Name,
+
 			crate::Client::Shared::Attempt::Const,
+
 			true,
+
 			Duration::from_secs(1),
 		);
 

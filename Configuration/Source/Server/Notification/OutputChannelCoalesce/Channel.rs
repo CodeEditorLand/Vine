@@ -14,8 +14,10 @@ use std::sync::Arc;
 use tokio::sync::mpsc::UnboundedSender;
 
 use crate::Host::RendererEmitter;
+
 use super::Item;
 
 pub(crate) struct Struct {
+
 	pub(crate) Sender:UnboundedSender<(Arc<dyn RendererEmitter>, Item::Struct)>,
 }

@@ -15,6 +15,7 @@ use std::sync::Arc;
 use crate::Host::RendererEmitter;
 
 pub struct Struct {
+
 	pub(crate) Emitter:Arc<dyn RendererEmitter>,
 
 	pub(crate) ProgressHandle:String,

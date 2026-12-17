@@ -44,6 +44,7 @@ pub mod State;
 const WINDOW:Duration = Duration::from_millis(16);
 
 fn GetOrInitChannel() -> &'static Channel::Struct {
+
 	State::Const.get_or_init(|| {
 		let (Tx, mut Rx) =
 			tokio::sync::mpsc::unbounded_channel::<Item::Struct>();
@@ -70,8 +71,11 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 
 				let mut Groups:Vec<(
 					(usize, String),
+
 					Arc<dyn RendererEmitter>,
+
 					String,
+
 					f64,
 				)> = Vec::new();
 
@@ -82,6 +86,7 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 					match Groups
 						.iter_mut()
 						.find(|(Existing, ..)| *Existing == Key)
+
 					{
 						Some((_, _, Message, Increment)) => {
 							if !Item.Message.is_empty() {
@@ -94,8 +99,11 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 						None => {
 							Groups.push((
 								Key,
+
 								Item.Emitter,
+
 								Item.Message,
+
 								Item.Increment,
 							))
 						},
@@ -104,9 +112,11 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 
 				for ((_, ProgressHandleID), Emitter, Message, Increment) in
 					Groups.drain(..)
+
 				{
 					Emitter.Emit(
 						"sky://notification/progress-update",
+
 						json!({
 							"id": ProgressHandleID,
 							"message": Message,
@@ -116,8 +126,11 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 
 					dev_log!(
 						"sky-emit",
+
 						"[ProgressReport] emit handle={} increment={}",
+
 						ProgressHandleID,
+
 						Increment
 					);
 				}
@@ -130,6 +143,7 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 
 /// Handles `progress.report`: enqueue one item per call.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
+
 	let ProgressHandle =
 		V!(Parameter |> Key("handle") |> Texted |> Or("") |> Genic);
 
