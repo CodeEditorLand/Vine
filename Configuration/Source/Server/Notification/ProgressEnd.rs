@@ -1,6 +1,15 @@
-//! Extension Host `progress.end` notification. Fires once per
-//! `vscode.window.withProgress(...)` call when the task settles.
-//! Forwarded onto `sky://notification/progress-end`.
+//! # Vine::Server::Notification::ProgressEnd: `progress.end`
+//!
+//! ## What this is
+//!
+//! Handles the extension host `progress.end` notification, fired once per
+//! `vscode.window.withProgress(...)` call when the task settles, and forwards
+//! it to the renderer on `sky://notification/progress-end` with the handle id.
+//!
+//! ## What it refuses
+//!
+//! - A missing handle: defaults to the empty string; nothing is refused
+//!   locally.
 
 use serde_json::{Value, json};
 

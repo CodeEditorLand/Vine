@@ -1,11 +1,16 @@
-//! Flip the global Vine-client shutdown flag and close every streaming
-//! multiplexer. Embedders call this immediately before SIGKILL'ing the sidecar
-//! so inflight work settles with an explicit `NotSent`/`StreamClosed` outcome
-//! instead of logging a `Connection refused` error.
+//! # Client::MarkShutdown: mark the client shutting down
 //!
-//! A notification attempted after this point returns
-//! `VineError::Delivery(NotSent("client is shutting down"))`; it no longer
-//! claims a silent success.
+//! ## What this is
+//!
+//! Flips the global Vine-client shutdown flag and, under the `multiplexer`
+//! feature, closes every streaming multiplexer so inflight work settles with
+//! an explicit `NotSent`/`StreamClosed` outcome before the sidecar exits.
+//!
+//! ## What it refuses
+//!
+//! - A notification after shutdown: returns
+//!   `VineError::Delivery(NotSent("client is shutting down"))` rather than a
+//!   silent success.
 
 use crate::Client::Shared;
 

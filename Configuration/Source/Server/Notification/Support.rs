@@ -1,13 +1,15 @@
-//! # Vine::Server::Notification::Support
+//! # Vine::Server::Notification::Support: shared notification helpers
 //!
-//! Reusable helpers shared by multiple notification atoms.
+//! ## What this is
 //!
-//! - [`RelayToSky::Fn`] — collapse the `host.EmitToRenderer(SkyEvent,
-//!   Parameter); dev_log!(tag, line);` pair that ~25% of the notification atoms
-//!   use into a one-liner call.
-//! - [`UnregisterByHandle::UnregisterByHandle`] — provider-unregistration
-//!   helper shared by the five `unregister_*` atoms.
+//! Reusable helpers shared by multiple notification atoms: `RelayToSky::Fn`
+//! (emit to renderer + dev log), `UnregisterByHandle` (provider
+//! unregistration) and `Batch`; it holds no definition of its own.
 //!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; each helper owns its
+//!   behaviour.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
