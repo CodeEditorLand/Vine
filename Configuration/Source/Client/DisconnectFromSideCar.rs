@@ -19,10 +19,12 @@ pub fn Fn(SideCarIdentifier:String) -> Result<(), VineError> {
 	CONNECTION_METADATA.remove(&SideCarIdentifier);
 
 	#[cfg(feature = "multiplexer")]
-	if let Some(Multiplexer) =
-		crate::Multiplexer::Multiplexer::Lookup(&SideCarIdentifier)
-	{
-		Multiplexer.Close();
+	match crate::Multiplexer::Multiplexer::Lookup(&SideCarIdentifier) {
+		Some(Multiplexer) => {
+			Multiplexer.Close();
+		},
+
+		None => {},
 	}
 
 	if Removed {

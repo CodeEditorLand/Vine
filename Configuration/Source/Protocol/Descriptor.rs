@@ -191,8 +191,12 @@ pub fn ParseSet(Bytes:&[u8]) -> Vec<File> {
 		if Field == 1 && Wire == 2 {
 			match Reader.BytesField() {
 				Some(Encoded) => {
-					if let Some(File) = ParseFile(Encoded) {
-						Files.push(File);
+					match ParseFile(Encoded) {
+						Some(File) => {
+							Files.push(File);
+						},
+
+						None => {},
 					}
 				},
 

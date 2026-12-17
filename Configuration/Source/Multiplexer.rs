@@ -491,8 +491,12 @@ impl Multiplexer {
 			return;
 		}
 
-		if let Some(Handle) = self.ReadTask.lock().take() {
-			Handle.abort();
+		match self.ReadTask.lock().take() {
+			Some(Handle) => {
+				Handle.abort();
+			},
+
+			None => {},
 		}
 
 		self.Pending.FailAll(CodeLocalClose, "multiplexer closed locally");
@@ -571,16 +575,23 @@ enum Outcome {
 /// The error arm is read first: an error-only response with empty result must
 /// not become a JSON decode failure that loses the structured remote error.
 fn DecodeResponse(Response:GenericResponse) -> Result<Value, Delivery> {
-	if let Some(Error) = Response.error {
-		return Err(match Error.code {
-			CodeCanceled => Delivery::RemoteCancelled,
+	match Response.error {
+		Some(Error) => {
+			return Err(match Error.code {
+				CodeCanceled => Delivery::RemoteCancelled,
 
-			CodeStreamClosed | CodeLocalClose => {
-				Delivery::StreamClosed(Error.message)
-			},
+				CodeStreamClosed | CodeLocalClose => {
+					Delivery::StreamClosed(Error.message)
+				},
 
-			Code => Delivery::RemoteRefused { Code, Message:Error.message },
-		});
+				Code => Delivery::RemoteRefused {
+					Code,
+					Message:Error.message,
+				},
+			});
+		},
+
+		None => {},
 	}
 
 	if Response.result.is_empty() {

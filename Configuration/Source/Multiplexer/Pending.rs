@@ -105,20 +105,24 @@ impl Pending {
 		});
 
 		for Identifier in Identifiers {
-			if let Some(Sender) = self.Remove(Identifier) {
-				let _ = Sender.send(GenericResponse {
-					request_identifier:Identifier,
+			match self.Remove(Identifier) {
+				Some(Sender) => {
+					let _ = Sender.send(GenericResponse {
+						request_identifier:Identifier,
 
-					result:Vec::new(),
+						result:Vec::new(),
 
-					error:Some(crate::Generated::RpcError {
-						code:Code,
+						error:Some(crate::Generated::RpcError {
+							code:Code,
 
-						message:Message.to_string(),
+							message:Message.to_string(),
 
-						data:Vec::new(),
-					}),
-				});
+							data:Vec::new(),
+						}),
+					});
+				},
+
+				None => {},
 			}
 		}
 	}

@@ -13,8 +13,12 @@
 use super::Const;
 
 pub fn Fn(SideCarIdentifier:&str) {
-	if let Some(Map) = Const.get() {
-		let _ = Map
-			.read(SideCarIdentifier, |_, Notifier| Notifier.notify_waiters());
+	match Const.get() {
+		Some(Map) => {
+			let _ = Map
+				.read(SideCarIdentifier, |_, Notifier| Notifier.notify_waiters());
+		},
+
+		None => {},
 	}
 }

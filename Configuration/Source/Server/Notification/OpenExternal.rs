@@ -70,15 +70,19 @@ pub fn Policy(URI:&str) -> Result<(), String> {
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let URI = V!(Parameter |> Key("uri") |> Texted |> Or(""));
 
-	if let Err(Reason) = Policy(URI) {
-		dev_log!(
-			"grpc",
-			"warn: [OpenExternal] refused uri={} reason={}",
-			URI,
-			Reason
-		);
+	match Policy(URI) {
+		Err(Reason) => {
+			dev_log!(
+				"grpc",
+				"warn: [OpenExternal] refused uri={} reason={}",
+				URI,
+				Reason
+			);
 
-		return;
+			return;
+		},
+
+		Ok(_) => {},
 	}
 
 	if !Host.AuthorizeExternalURI(URI) {

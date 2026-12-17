@@ -268,12 +268,16 @@ pub async fn Fn(
 
 			// Read the error arm first: an error-only response with an empty
 			// result must not become a JSON decode failure.
-			if let Some(ErrorData) = InnerResponse.error {
-				return Err(VineError::Delivery(Delivery::RemoteRefused {
-					Code:ErrorData.code,
+			match InnerResponse.error {
+				Some(ErrorData) => {
+					return Err(VineError::Delivery(Delivery::RemoteRefused {
+						Code:ErrorData.code,
 
-					Message:ErrorData.message,
-				}));
+						Message:ErrorData.message,
+					}));
+				},
+
+				None => {},
 			}
 
 			if InnerResponse.result.is_empty() {
