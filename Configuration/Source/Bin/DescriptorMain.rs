@@ -1,14 +1,3 @@
-#![allow(
-	non_snake_case,
-	non_camel_case_types,
-	non_upper_case_globals,
-	dead_code,
-	unused_imports,
-	unused_variables,
-	unused_assignments,
-	clippy::single_match
-)]
-
 //! # DescriptorMain: publish the protocol descriptor as JSON
 //!
 //! ## What this is
@@ -37,6 +26,17 @@
 //!   error, because a protocol with nothing in it is a mistake.
 //!
 //! Usage: `cargo run -p Vine --bin DescriptorMain -- <OutPath>`
+
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	clippy::single_match
+)]
 
 use std::path::Path;
 
