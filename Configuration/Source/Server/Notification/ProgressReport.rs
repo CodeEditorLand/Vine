@@ -130,7 +130,8 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 
 /// Handles `progress.report`: enqueue one item per call.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-	let ProgressHandle = V!(Parameter |> Key("handle") |> Texted |> Or("") |> Genic);
+	let ProgressHandle =
+		V!(Parameter |> Key("handle") |> Texted |> Or("") |> Genic);
 
 	let Message = V!(Parameter |> Key("message") |> Texted |> Or("") |> Genic);
 

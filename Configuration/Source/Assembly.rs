@@ -17,12 +17,18 @@
 
 Backplane::Element_Assembly! {
 	Name: "Vine",
+
 	Materials: [
 		("Protocol", Notation, "Encode", "message", "frame"),
+
 		("Client", Exchange, "Stream", "request", "response"),
+
 		("Server", Exchange, "Deliver", "frame", "response"),
+
 		("Policy", Formation, "Constrain", "rule", "decision")
 	],
+
 	Requires: ["socket"],
+
 	Provides: ["protocol"],
 }

@@ -84,12 +84,18 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	// transitional compatibility when Mountain is ahead of Cocoon.
 	let SCMID = V!(Alias3_Owned(Parameter, "id", "scmId", "scm_id", ""));
 
-	let Label = V!(Parameter |> Key("label") |> Texted |> Or(SCMID.as_str()) |> Genic);
+	let Label =
+		V!(Parameter |> Key("label") |> Texted |> Or(SCMID.as_str()) |> Genic);
 
 	let ExtensionID =
 		V!(Alias_Owned(Parameter, "extensionId", "extension_id", ""));
 
-	let RootURI = V!(Alias_Valued(Parameter, "rootUri", "root_uri", ::serde_json::Value::Null));
+	let RootURI = V!(Alias_Valued(
+		Parameter,
+		"rootUri",
+		"root_uri",
+		::serde_json::Value::Null
+	));
 
 	if SCMID.is_empty() {
 		dev_log!(

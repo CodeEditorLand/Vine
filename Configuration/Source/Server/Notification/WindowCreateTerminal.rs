@@ -32,7 +32,8 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	let PID = V!(Result |> Key("pid") |> Numbered |> Or(0));
 
-	let ResultName = V!(Result |> Key("name") |> Texted |> Or(Name.as_str()) |> Genic);
+	let ResultName =
+		V!(Result |> Key("name") |> Texted |> Or(Name.as_str()) |> Genic);
 
 	dev_log!("grpc", "[WindowCreateTerminal] created id={} pid={}", ID, PID);
 
