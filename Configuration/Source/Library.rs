@@ -9,57 +9,23 @@
 	clippy::single_match
 )]
 
-//! # Vine 🌿 — gRPC Protocol Layer for Land 🏞️
+//! # Vine::Library: gRPC protocol layer for Land
 //!
-//! Vine owns the gRPC IPC schema and runtime that connects the Land
-//! elements:
+//! ## What this is
 //!
-//! - **Mountain** (Tauri editor host) hosts the MountainService gRPC server;
-//!   routes notifications from the extension host into Tauri's renderer.
-//! - **Extension host** (Node.js) speaks Vine to invoke VS Code–shaped
-//!   operations on Mountain.
-//! - **Air** (background daemon) speaks Vine as a client to query Mountain for
-//!   editor state when running indexing, update, or download tasks; also hosts
-//!   its own AirService gRPC server on `[::1]:50053`.
+//! Vine owns the gRPC IPC schema and runtime connecting the Elements: Mountain
+//! hosts the Vine server on 50051, the extension host (Cocoon) on 50052, Air on
+//! 50053; declares `Template`, `Assembly`, `DevLog`, `Error`, `Generated`
+//! (prost/tonic output from `Proto/Vine.proto`), `Host` (the `VineHost` seam),
+//! `Client`, `Server` and `Multiplexer`, gated by the `client`, `server` and
+//! `multiplexer` cargo features.
 //!
-//! ## Architecture reference
+//! ## What it refuses
 //!
-//! See the [Architecture documentation](https://github.com/Editor-Land/Land/blob/main/Element/Vine/Documentation/GitHub/Architecture.md)
-//! for the full protocol specification, service definitions, message types,
-//! and wire-format details.
-//!
-//! ## Module layout
-//!
-//! - [`DevLog`] — tag-gated, debug-only logging macro.
-//! - [`Error`] — canonical [`VineError`](Error::VineError) variants and `From`
-//!   conversions for `serde_json`, `tonic::transport`, `tonic::Status`,
-//!   `http::uri::InvalidURI`, and `std::net::AddrParseError`.
-//! - [`Generated`] — prost-built message types and tonic clients and servers
-//!   produced from [`Proto/Vine.proto`](../Proto/Vine.proto) by `build.rs`.
-//! - [`Host`] — the [`VineHost`](Host::VineHost) trait,
-//!   [`IPCProvider`](Host::IPCProvider), and
-//!   [`ApplicationStateAccess`](Host::ApplicationStateAccess) — the seam
-//!   between Vine handlers and any embedder runtime.
-//! - [`Client`] — client building blocks (cargo feature `client`).
-//! - [`Server`] — server scaffolding and notification handler tree (cargo
-//!   feature `server`).
-//! - [`Multiplexer`] — bidirectional envelope multiplexer
-//!   (OpenChannelFromMountain / OpenChannelFromSidecar per LAND-PATCH B7-S6
-//!   P14.1; cargo feature `multiplexer`).
-//!
-//! ## Cargo features
-//!
-//! | Feature | Default | Pulls in |
-//! | --- | :---: | --- |
-//! | `client` | ✅ | `Source/Client/` — tonic-generated client stub wrappers + connection pool |
-//! | `server` | ✅ | `Source/Server/` — bind helpers + notification handler tree |
-//! | `multiplexer` | | bidirectional streaming envelope multiplexer |
-//!
-//! ## Port allocation
-//!
-//! - `50051` — Mountain Vine server (extension host ↔ Mountain)
-//! - `50052` — extension host Vine server (Mountain → extension host callbacks)
-//! - `50053` — Air Vine server (Mountain / external → Air)
+//! - Nothing at this level: it is a declaration file; feature-gated modules are
+//!   absent when their feature is off.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 #[macro_use]
 pub mod Template;
