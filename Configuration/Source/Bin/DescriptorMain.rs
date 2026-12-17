@@ -41,7 +41,7 @@
 use std::path::Path;
 
 use serde_json::{Value, json};
-use Vine::Protocol::Descriptor;
+use Vine::Protocol;
 
 /// Write one descriptor document.
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -51,7 +51,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		return Err("usage: DescriptorMain <OutPath>".into());
 	};
 
-	let Files = Descriptor::Files();
+	let Files = Protocol::Files();
 
 	let Service:Vec<Value> = Files
 		.iter()
@@ -75,7 +75,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		})
 		.collect();
 
-	let Message:Vec<Value> = Descriptor::Messages(&Files)
+	let Message:Vec<Value> = Protocol::Messages(&Files)
 		.iter()
 		.map(|Each| {
 			let Field:Vec<Value> = Each

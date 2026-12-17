@@ -21,7 +21,7 @@
 //!   filled with zero or with the current wall clock.
 //! - A silent unit change: `Size` is bytes, `Mtime` is milliseconds.
 
-use crate::Protocol::Descriptor;
+use crate::Protocol;
 
 /// One wire field and what it means on the semantic side.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -78,8 +78,8 @@ mod Tests {
 
 	use super::*;
 
-	fn StatFields() -> Vec<Descriptor::Field> {
-		Descriptor::Messages(&Descriptor::Files())
+	fn StatFields() -> Vec<Protocol::Field> {
+		Protocol::Messages(&Protocol::Files())
 			.into_iter()
 			.find(|Message| Message.Name == "StatResponse")
 			.expect("StatResponse is declared")

@@ -5,7 +5,7 @@
 //! Compiles `Proto/Vine.proto` with `tonic_prost_build` into `OUT_DIR`:
 //! `Vine.rs` (messages, clients and servers, included by `crate::Generated`)
 //! and `VineDescriptor.bin` (the `FileDescriptorSet`, read by
-//! `crate::Protocol::Descriptor`).
+//! `crate::Protocol`).
 //!
 //! ## What it refuses
 //!
