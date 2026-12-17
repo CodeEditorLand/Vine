@@ -26,10 +26,19 @@
 //! - A build without a descriptor: the descriptor is the artifact other
 //!   Elements consume, so its absence is a build failure, not a warning.
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-	println!("cargo:rerun-if-changed=Proto/Vine.proto");
+use Backplane::Build::Build;
 
-	println!("cargo:rerun-if-changed=Configuration/Build.rs");
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+	let mut Directives = Build::New();
+
+	Directives.Watch("Proto/Vine.proto");
+	Directives.Watch("Configuration/Build.rs");
+
+	Directives.Validate()?;
+
+	for Line in Directives.Lines() {
+		println!("{Line}");
+	}
 
 	let OutDir = std::path::PathBuf::from(
 		std::env::var_os("OUT_DIR").ok_or("OUT_DIR is not set")?,
