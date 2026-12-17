@@ -10,8 +10,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: it is state and operations; callers own their
-//!   error handling and `ValidateMessageSize` rejects oversized messages.
+//! - Nothing at this level: it is state and operations; callers own their error
+//!   handling and `ValidateMessageSize` rejects oversized messages.
 
 use std::{
 	sync::atomic::{AtomicBool, Ordering},
@@ -136,8 +136,7 @@ pub fn RecordSideCarFailure(SideCarIdentifier:&str, Generation:Option<u64>) {
 
 				Connection.IsHealthy = false;
 
-				Connection.FailureCount
-					>= crate::Client::Shared::Attempt::Const
+				Connection.FailureCount >= crate::Client::Shared::Attempt::Const
 			}
 		})
 		.unwrap_or(false);

@@ -15,8 +15,9 @@ use super::Const;
 pub fn Fn(SideCarIdentifier:&str) {
 	match Const.get() {
 		Some(Map) => {
-			let _ = Map
-				.read(SideCarIdentifier, |_, Notifier| Notifier.notify_waiters());
+			let _ = Map.read(SideCarIdentifier, |_, Notifier| {
+				Notifier.notify_waiters()
+			});
 		},
 
 		None => {},

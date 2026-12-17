@@ -10,8 +10,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: it is a constant table; bind sites apply the
-//!   values through tonic's service-wrapper limits.
+//! - Nothing at this level: it is a constant table; bind sites apply the values
+//!   through tonic's service-wrapper limits.
 
 use std::time::Duration;
 

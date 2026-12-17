@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing locally: no button selection is awaited; a missing message logs
-//!   as empty.
+//! - Nothing locally: no button selection is awaited; a missing message logs as
+//!   empty.
 
 use serde_json::Value;
 

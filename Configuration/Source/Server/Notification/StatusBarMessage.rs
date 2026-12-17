@@ -7,8 +7,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing locally: missing text defaults to empty and missing `hideAfter`
-//!   to null.
+//! - Nothing locally: missing text defaults to empty and missing `hideAfter` to
+//!   null.
 
 use serde_json::{Value, json};
 

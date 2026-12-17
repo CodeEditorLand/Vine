@@ -575,10 +575,7 @@ fn DecodeResponse(Response:GenericResponse) -> Result<Value, Delivery> {
 					Delivery::StreamClosed(Error.message)
 				},
 
-				Code => Delivery::RemoteRefused {
-					Code,
-					Message:Error.message,
-				},
+				Code => Delivery::RemoteRefused { Code, Message:Error.message },
 			});
 		},
 

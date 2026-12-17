@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing locally: a payload without `value` falls back to the legacy
-//!   emit path.
+//! - Nothing locally: a payload without `value` falls back to the legacy emit
+//!   path.
 
 use serde_json::Value;
 
