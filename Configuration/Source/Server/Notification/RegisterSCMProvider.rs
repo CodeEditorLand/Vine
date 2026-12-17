@@ -89,7 +89,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let ExtensionID =
 		V!(Alias_Owned(Parameter, "extensionId", "extension_id", ""));
 
-	let RootURI = V!(Alias_Valued(Parameter, "rootUri", "root_uri"));
+	let RootURI = V!(Alias_Valued(Parameter, "rootUri", "root_uri", ::serde_json::Value::Null));
 
 	if SCMID.is_empty() {
 		dev_log!(

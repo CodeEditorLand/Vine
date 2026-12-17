@@ -10,9 +10,10 @@
 //!
 //! The extension host sends `groupHandle` while older senders sent
 //! `group_handle`, and the same pair exists for handles, provider IDs and
-//! group IDs. The shared `Factory::T!` lexicon owns the generic extraction
-//! shapes; Vine owns the alias-key shapes because no other Element carries
-//! that motion.
+//! group IDs. The generic alias shapes (`Alias_Text`, `Alias_Owned`,
+//! `Alias_Number`, `Alias_Valued`) live in the shared `Factory` lexicon; Vine
+//! keeps only the alias shapes specific to its wire (handle casts, the
+//! resource-state array fallback, and the three-way `Alias3_*` forms).
 //!
 //! ## What it refuses
 //!
@@ -24,27 +25,9 @@ use FactoryMacro::L;
 L! {
 	local V
 
-	shape Alias_Text(Value, Primary, Secondary, Fallback) = quote {
-		(#Value).get(#Primary)
-			.or_else(|| (#Value).get(#Secondary))
-			.and_then(::serde_json::Value::as_str)
-			.unwrap_or(#Fallback)
-	};
-
-	shape Alias_Owned(Value, Primary, Secondary, Fallback) = quote {
-		(#Value).get(#Primary)
-			.or_else(|| (#Value).get(#Secondary))
-			.and_then(::serde_json::Value::as_str)
-			.unwrap_or(#Fallback)
-			.to_string()
-	};
-
-	shape Alias_Number(Value, Primary, Secondary, Fallback) = quote {
-		(#Value).get(#Primary)
-			.or_else(|| (#Value).get(#Secondary))
-			.and_then(::serde_json::Value::as_u64)
-			.unwrap_or(#Fallback)
-	};
+	// Alias_Text, Alias_Owned, Alias_Number and Alias_Valued are shared from
+	// the Factory lexicon; Vine keeps only the alias shapes specific to its
+	// wire (handle casts and the resource-state array fallback).
 
 	shape Alias_Handle(Value, Primary, Secondary) = quote {
 		(#Value).get(#Primary)
@@ -58,13 +41,6 @@ L! {
 			.or_else(|| (#Value).get(#Secondary))
 			.cloned()
 			.unwrap_or_else(|| ::serde_json::Value::Array(::std::vec::Vec::new()))
-	};
-
-	shape Alias_Valued(Value, Primary, Secondary) = quote {
-		(#Value).get(#Primary)
-			.or_else(|| (#Value).get(#Secondary))
-			.cloned()
-			.unwrap_or(::serde_json::Value::Null)
 	};
 
 	shape Alias3_Text(Value, Primary, Secondary, Tertiary, Fallback) = quote {
