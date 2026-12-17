@@ -57,6 +57,7 @@ dashmap = { workspace = true }
 open = { workspace = true }
 
 [build-dependencies]
+Backplane = { workspace = true }
 tonic-build = { workspace = true }
 tonic-prost-build = { workspace = true }
 
