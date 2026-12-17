@@ -34,11 +34,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	Directives.Watch("Proto/Vine.proto");
 	Directives.Watch("Configuration/Build.rs");
 
-	Directives.Validate()?;
-
-	for Line in Directives.Lines() {
-		println!("{Line}");
-	}
+	Directives.Emit()?;
 
 	let OutDir = std::path::PathBuf::from(
 		std::env::var_os("OUT_DIR").ok_or("OUT_DIR is not set")?,
