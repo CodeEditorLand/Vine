@@ -218,7 +218,9 @@ pub mod Pending {
 		fn Response() -> GenericResponse {
 			GenericResponse {
 				request_identifier:0,
+
 				result:Vec::new(),
+
 				error:None,
 			}
 		}
