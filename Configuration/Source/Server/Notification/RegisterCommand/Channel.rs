@@ -14,14 +14,12 @@
 use std::sync::Arc;
 
 use serde_json::Value;
-
 use tokio::sync::mpsc::UnboundedSender;
 
 use crate::Host::RendererEmitter;
 
 /// One queued item.
 pub enum Item {
-
 	/// A registration descriptor from one owner.
 	Registration { Emitter:Arc<dyn RendererEmitter>, Descriptor:Value },
 
@@ -31,6 +29,5 @@ pub enum Item {
 
 /// The queue handle.
 pub struct Struct {
-
 	pub(crate) Sender:UnboundedSender<Item>,
 }

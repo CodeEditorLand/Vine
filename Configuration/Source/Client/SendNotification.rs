@@ -42,7 +42,6 @@ pub async fn Fn(
 
 	Parameters:Value,
 ) -> Result<(), VineError> {
-
 	if IsShuttingDown::Fn() {
 		// Returning Ok here would claim a delivery that never happened.
 		return Err(VineError::Delivery(Delivery::NotSent(
@@ -76,17 +75,13 @@ pub async fn Fn(
 								Ok(()) => {
 									UpdateSideCarActivity(
 										&SideCarIdentifier,
-
 										Generation,
 									);
 
 									PublishNotification::Fn(
 										&SideCarIdentifier,
-
 										&MethodForPublish,
-
 										&ParametersForPublish,
-
 										NotificationFrame::Direction::Outbound,
 									);
 
@@ -96,12 +91,10 @@ pub async fn Fn(
 								Err(Error) if Error.IsSafeToFallback() => {
 									dev_log!(
 										"grpc",
-
 										"warn: [VineClient::SendNotification] \
 										 streaming frame was not sent for \
 										 '{}' ({}); trying unary",
 										SideCarIdentifier,
-
 										Error
 									);
 								},
@@ -143,7 +136,6 @@ pub async fn Fn(
 
 					dev_log!(
 						"grpc",
-
 						"[VineClient] Notification sent successfully to \
 						 sidecar '{}'",
 						SideCarIdentifier
@@ -151,11 +143,8 @@ pub async fn Fn(
 
 					PublishNotification::Fn(
 						&SideCarIdentifier,
-
 						&MethodForPublish,
-
 						&Parameters,
-
 						NotificationFrame::Direction::Outbound,
 					);
 
@@ -164,18 +153,15 @@ pub async fn Fn(
 
 				Err(Status) => {
 					if crate::Error::Classification::IsTransportFailure(&Status)
-
 					{
 						RecordSideCarFailure(&SideCarIdentifier, Generation);
 					}
 
 					dev_log!(
 						"grpc",
-
 						"error: [VineClient] Failed to send notification to \
 						 sidecar '{}': {}",
 						SideCarIdentifier,
-
 						Status
 					);
 

@@ -28,7 +28,6 @@ use crate::{Host::VineHost, dev_log};
 /// `register_debug_adapter`: `_provider` suffix:    `register_hover_provider`,
 /// `register_code_lens_provider`.
 pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) -> bool {
-
 	let TypeName = MethodName
 		.strip_prefix("register_")
 		.map(|S| S.strip_suffix("_provider").unwrap_or(S))
@@ -37,7 +36,6 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) -> bool {
 	if TypeName.is_empty() {
 		dev_log!(
 			"provider-register",
-
 			"warn: [ProviderRegister] refused method={} reason=not a \
 			 register_ method",
 			MethodName
@@ -63,7 +61,6 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) -> bool {
 	let Some(Handle) = Handle else {
 		dev_log!(
 			"provider-register",
-
 			"warn: [ProviderRegister] refused method={} reason=handle is \
 			 missing, non-numeric or above u32::MAX",
 			MethodName
@@ -78,15 +75,10 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) -> bool {
 
 	dev_log!(
 		"provider-register",
-
 		"[ProviderRegister] method={} type={} handle={} lang={}",
-
 		MethodName,
-
 		TypeName,
-
 		Handle,
-
 		Selector
 	);
 

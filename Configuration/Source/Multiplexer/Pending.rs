@@ -27,14 +27,12 @@ use std::sync::{
 };
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::oneshot;
 
 use crate::Generated::GenericResponse;
 
 /// The pending-request correlation map.
 pub struct Pending {
-
 	Map:BBTreeMap<u64, oneshot::Sender<GenericResponse>>,
 
 	Limit:usize,
@@ -44,14 +42,12 @@ pub struct Pending {
 
 /// One live pending entry. Dropping it removes the entry and frees its slot.
 pub struct Lease {
-
 	Pending:Arc<Pending>,
 
 	Identifier:u64,
 }
 
 impl Pending {
-
 	/// Create a map that admits at most `Limit` live entries.
 	pub fn New(Limit:usize) -> Arc<Self> {
 		Arc::new(Self { Map:BBTreeMap::new(), Limit, Used:AtomicUsize::new(0) })
@@ -149,7 +145,6 @@ impl Pending {
 }
 
 impl Drop for Lease {
-
 	fn drop(&mut self) { self.Pending.Remove(self.Identifier); }
 }
 

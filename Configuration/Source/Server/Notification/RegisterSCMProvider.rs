@@ -35,7 +35,6 @@ use crate::{Host::VineHost, dev_log};
 /// (`{ scheme, authority, path, query, fragment }`). Returns `None` when
 /// the scheme field is absent or empty.
 fn BuildURLFromComponents(O:&serde_json::Map<String, Value>) -> Option<String> {
-
 	let Scheme = V!(O |> Key("scheme") |> Texted)?;
 
 	if Scheme.is_empty() {
@@ -81,7 +80,6 @@ fn BuildURLFromComponents(O:&serde_json::Map<String, Value>) -> Option<String> {
 /// handle. Falling back to a DJB hash of `SCMID` is only allowed when omits the
 /// field (legacy callers)..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-
 	// Wire-shape: camelCase first (current Cocoon), snake_case fallback for
 	// transitional compatibility when Mountain is ahead of Cocoon.
 	let SCMID = V!(Alias3_Owned(Parameter, "id", "scmId", "scm_id", ""));
@@ -94,18 +92,14 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	let RootURI = V!(Alias_Valued(
 		Parameter,
-
 		"rootUri",
-
 		"root_uri",
-
 		::serde_json::Value::Null
 	));
 
 	if SCMID.is_empty() {
 		dev_log!(
 			"provider-register",
-
 			"[ProviderRegister] scm skip: missing scm_id"
 		);
 
@@ -166,7 +160,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	// Side effect 3 - legacy renderer channel.
 	Host.EmitToRenderer(
 		"sky://scm/register",
-
 		json!({
 			"scmId": &SCMID,
 			"label": &Label,
@@ -178,15 +171,10 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	dev_log!(
 		"grpc",
-
 		"[SCM] register provider scmId={} label={} ext={} handle={}",
-
 		SCMID,
-
 		Label,
-
 		ExtensionID,
-
 		Handle
 	);
 }

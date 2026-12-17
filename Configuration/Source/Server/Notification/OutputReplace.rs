@@ -18,7 +18,6 @@ use crate::{Host::VineHost, dev_log};
 /// Mapped to `clear` + `append` since Sky has no dedicated
 /// `sky://output/replace` listener yet..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-
 	let Channel = V!(Parameter |> Key("channel") |> Texted |> Or(""));
 
 	let Text = V!(Parameter |> Key("text") |> Texted |> Or(""));
@@ -27,7 +26,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	Host.EmitToRenderer(
 		"sky://output/append",
-
 		json!({
 			"channel": Channel,
 			"text": Text,
@@ -36,11 +34,8 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	dev_log!(
 		"grpc",
-
 		"[Output] replace channel={} bytes={}",
-
 		Channel,
-
 		Text.len()
 	);
 }

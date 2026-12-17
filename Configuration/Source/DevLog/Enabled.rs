@@ -18,7 +18,6 @@
 //!   nothing.
 
 pub fn Fn(Tag:&str) -> bool {
-
 	let Filter = match std::env::var("LAND_DEV_LOG") {
 		Ok(Value) => Value,
 

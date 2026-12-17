@@ -26,7 +26,6 @@ use crate::Protocol::Descriptor;
 /// One wire field and what it means on the semantic side.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Field {
-
 	/// The field name as declared in `Proto/Vine.proto`.
 	pub Wire:&'static str,
 
@@ -40,20 +39,15 @@ pub struct Field {
 /// The four fields `StatResponse` declares.
 pub const Fields:&[Field] = &[
 	Field { Wire:"IsFile", Semantic:"fileType is a regular file", Unit:"bool" },
-
 	Field {
-
 		Wire:"IsDirectory",
 
 		Semantic:"fileType is a directory",
 
 		Unit:"bool",
 	},
-
 	Field { Wire:"Size", Semantic:"size", Unit:"bytes (u64, exact)" },
-
 	Field {
-
 		Wire:"Mtime",
 
 		Semantic:"modificationTime",
@@ -65,20 +59,16 @@ pub const Fields:&[Field] = &[
 /// Semantic attributes the typed reply cannot carry.
 pub const Absent:&[&str] = &[
 	"creationTime (ctime)",
-
 	"fileType: symbolic link and dangling link",
-
 	"permissions",
 ];
 
 /// Obligations a consumer must honour when reading the reply.
 pub const Obligations:&[&str] = &[
 	"an absent attribute is reported absent, never zero or now()",
-
 	"a link is not reported as a regular file: IsFile and IsDirectory may \
 	 both be false",
 	"Size above 2^53-1 must cross a JavaScript boundary as a decimal string",
-
 	"a combined native file type must be read through the provider, not \
 	 inferred from two bools",
 ];

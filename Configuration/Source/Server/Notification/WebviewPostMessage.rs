@@ -21,14 +21,11 @@ use crate::{Host::VineHost, dev_log};
 /// `sky://webview/postMessage` and lets the Sky bridge relay into the specific
 /// webview DOM container keyed on `{ handle, message }`..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-
 	Host.EmitToRenderer("sky://webview/postMessage", Parameter.clone());
 
 	dev_log!(
 		"grpc",
-
 		"[Webview] postMessage handle={}",
-
 		V!(Parameter |> Key("handle") |> Texted |> Or("?"))
 	);
 }

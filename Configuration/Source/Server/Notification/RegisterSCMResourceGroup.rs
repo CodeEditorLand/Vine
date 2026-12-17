@@ -23,7 +23,6 @@ use crate::{Host::VineHost, dev_log};
 /// `sky://scm/registerGroup` renderer event materialises the group header row
 /// in the SCM viewlet..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-
 	let SCMHandle =
 		V!(Alias_Number(Parameter, "scmHandle", "scm_handle", 0)) as u32;
 
@@ -37,7 +36,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	if GroupID.is_empty() {
 		dev_log!(
 			"provider-register",
-
 			"[ProviderRegister] scm-group skip: missing group_id"
 		);
 
@@ -59,7 +57,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	// Side effect 2 - renderer materialises the group header row.
 	Host.EmitToRenderer(
 		"sky://scm/registerGroup",
-
 		json!({
 			"scmHandle": SCMHandle,
 			"groupHandle": &GroupHandleStr,
@@ -70,13 +67,9 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	dev_log!(
 		"grpc",
-
 		"[SCM] register group scm_handle={} group_id={} label={}",
-
 		SCMHandle,
-
 		GroupID,
-
 		Label
 	);
 }

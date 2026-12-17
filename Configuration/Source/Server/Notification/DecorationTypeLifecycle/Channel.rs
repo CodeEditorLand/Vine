@@ -14,6 +14,5 @@ use tokio::sync::mpsc::UnboundedSender;
 use super::Item;
 
 pub struct Struct {
-
 	pub(crate) Sender:UnboundedSender<Item::Struct>,
 }

@@ -19,12 +19,10 @@ use crate::{Host::VineHost, dev_log};
 /// visible: false, channel }` so the workbench panel can dismiss the channel
 /// via the same handler that processes `show()` calls..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-
 	let Channel = V!(Alias3_Text(Parameter, "channel", "name", "handle", ""));
 
 	Host.EmitToRenderer(
 		"sky://output/show",
-
 		json!({
 			"visible": false,
 			"channel": Channel,

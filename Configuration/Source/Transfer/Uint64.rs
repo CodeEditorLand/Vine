@@ -28,7 +28,6 @@ pub const MaxSafeInteger:u64 = 9_007_199_254_740_991;
 
 /// Parse canonical decimal text into a `uint64`.
 pub fn Parse(Text:&str) -> Result<u64, TransferError> {
-
 	if Text.is_empty() || Text.len() > 20 {
 		return if Text.is_empty() {
 			Err(TransferError::NotCanonical(Text.to_string()))
@@ -53,7 +52,6 @@ pub fn Format(Value:u64) -> String { Value.to_string() }
 
 /// Encode a `uint64` for JSON: a number when exact, a string when not.
 pub fn ToJSON(Value:u64) -> Value {
-
 	if Value <= MaxSafeInteger {
 		Value::Number(Number::from(Value))
 	} else {
@@ -63,7 +61,6 @@ pub fn ToJSON(Value:u64) -> Value {
 
 /// Decode a JSON `uint64`, accepting a number only within the safe range.
 pub fn FromJSON(Encoded:&Value) -> Result<u64, TransferError> {
-
 	match Encoded {
 		Value::Number(Number) => {
 			match Number.as_u64() {
@@ -111,7 +108,6 @@ mod Tests {
 	fn LeadingZeroIsRefused() {
 		assert_eq!(
 			Parse("007"),
-
 			Err(TransferError::NotCanonical("007".to_string()))
 		);
 	}
@@ -144,7 +140,6 @@ mod Tests {
 	fn AboveU64IsRefused() {
 		assert_eq!(
 			Parse("18446744073709551616"),
-
 			Err(TransferError::Overflow("18446744073709551616".to_string()))
 		);
 	}
@@ -160,7 +155,6 @@ mod Tests {
 	fn UnsafeValuesAreStrings() {
 		assert_eq!(
 			ToJSON(MaxSafeInteger + 1),
-
 			Value::String("9007199254740992".to_string())
 		);
 	}
@@ -171,7 +165,6 @@ mod Tests {
 
 		assert_eq!(
 			FromJSON(&Encoded),
-
 			Err(TransferError::RequiresString(9007199254740993))
 		);
 	}

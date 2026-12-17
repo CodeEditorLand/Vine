@@ -27,7 +27,6 @@
 use std::{sync::Arc, time::Duration};
 
 use serde_json::{Value, json};
-
 use tokio::sync::mpsc::unbounded_channel;
 
 use crate::{
@@ -44,7 +43,6 @@ pub mod State;
 const WINDOW:Duration = Duration::from_millis(16);
 
 fn GetOrInitChannel() -> &'static Channel::Struct {
-
 	State::Const.get_or_init(|| {
 		let (Tx, mut Rx) = unbounded_channel::<Channel::Item>();
 
@@ -90,7 +88,6 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 							match Groups
 								.iter_mut()
 								.find(|(Key, ..)| *Key == Owner)
-
 							{
 								Some((_, _, Descriptors)) => {
 									Descriptors.push(Descriptor);
@@ -99,9 +96,7 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 								None => {
 									Groups.push((
 										Owner,
-
 										Emitter,
-
 										vec![Descriptor],
 									))
 								},
@@ -119,7 +114,6 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 }
 
 fn FlushGroups(Groups:&mut Vec<(usize, Arc<dyn RendererEmitter>, Vec<Value>)>) {
-
 	for (_, Emitter, Descriptors) in Groups.drain(..) {
 		let Count = Descriptors.len();
 
@@ -135,7 +129,6 @@ fn FlushGroups(Groups:&mut Vec<(usize, Arc<dyn RendererEmitter>, Vec<Value>)>) {
 /// `UnregisterCommand` calls this so a queued registration cannot be emitted
 /// after its unregister event.
 pub(crate) fn FlushBarrier() {
-
 	let Ch = GetOrInitChannel();
 
 	let _ = Ch.Sender.send(Channel::Item::Barrier);
@@ -144,7 +137,6 @@ pub(crate) fn FlushBarrier() {
 /// Handles `registerCommand`: register synchronously, then queue for the
 /// batched Sky emit.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-
 	let CommandID = V!(Parameter |> Key("commandId") |> Texted |> Or(""));
 
 	dev_log!("command-register", "[RegisterCommand] id={}", CommandID);

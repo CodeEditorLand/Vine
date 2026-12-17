@@ -19,14 +19,11 @@ use crate::{Host::VineHost, dev_log};
 /// config side reads the payload and calls
 /// `monaco.languages.setLanguageConfiguration(...)`..
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-
 	Host.EmitToRenderer("sky://language/configure", Parameter.clone());
 
 	dev_log!(
 		"grpc",
-
 		"[Language] configure id={}",
-
 		V!(Parameter |> Key("languageId") |> Texted |> Or("?"))
 	);
 }

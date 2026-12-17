@@ -35,7 +35,6 @@ pub const Artifact:&[u8] =
 /// One `FileDescriptorProto`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct File {
-
 	pub Name:String,
 
 	pub Package:String,
@@ -52,7 +51,6 @@ pub struct File {
 /// One `DescriptorProto`, flattened with its fully qualified name.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Message {
-
 	pub Name:String,
 
 	/// `Package.Outer.Inner` - the name a `type_name` reference carries
@@ -75,7 +73,6 @@ pub struct Message {
 /// One `FieldDescriptorProto`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Field {
-
 	pub Name:String,
 
 	pub JSONName:String,
@@ -100,7 +97,6 @@ pub struct Field {
 /// One `EnumDescriptorProto`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Enumeration {
-
 	pub Name:String,
 
 	pub FullName:String,
@@ -111,7 +107,6 @@ pub struct Enumeration {
 /// One `ServiceDescriptorProto`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Service {
-
 	pub Name:String,
 
 	pub Methods:Vec<Method>,
@@ -120,7 +115,6 @@ pub struct Service {
 /// One `MethodDescriptorProto`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Method {
-
 	pub Name:String,
 
 	/// Fully qualified input message, without the leading dot.
@@ -136,7 +130,6 @@ pub struct Method {
 
 #[cfg(test)]
 impl Field {
-
 	/// The protobuf scalar type name for this field, or `"message"` /
 	/// `"enum"` for a resolved reference.
 	pub fn TypeName(&self) -> &'static str {
@@ -190,7 +183,6 @@ pub fn Files() -> Vec<File> { ParseSet(Artifact) }
 /// A malformed byte sequence stops the walk at the last complete field; the
 /// caller sees what could be read rather than a fabricated record.
 pub fn ParseSet(Bytes:&[u8]) -> Vec<File> {
-
 	let mut Reader = Reader::New(Bytes);
 
 	let mut Files = Vec::new();
@@ -219,7 +211,6 @@ pub fn ParseSet(Bytes:&[u8]) -> Vec<File> {
 }
 
 fn ParseFile(Bytes:&[u8]) -> Option<File> {
-
 	let mut Reader = Reader::New(Bytes);
 
 	let mut File = File::default();
@@ -256,7 +247,6 @@ fn ParseFile(Bytes:&[u8]) -> Option<File> {
 }
 
 fn ParseMessage(Bytes:&[u8], Package:&str, Parent:&str) -> Option<Message> {
-
 	let mut Reader = Reader::New(Bytes);
 
 	let mut Message = Message::default();
@@ -321,7 +311,6 @@ fn ParseMessage(Bytes:&[u8], Package:&str, Parent:&str) -> Option<Message> {
 }
 
 fn ParseMessageOptions(Bytes:&[u8]) -> Option<bool> {
-
 	let mut Reader = Reader::New(Bytes);
 
 	let mut MapEntry = false;
@@ -338,7 +327,6 @@ fn ParseMessageOptions(Bytes:&[u8]) -> Option<bool> {
 }
 
 fn ParseField(Bytes:&[u8]) -> Option<Field> {
-
 	let mut Reader = Reader::New(Bytes);
 
 	let mut Field = Field::default();
@@ -375,7 +363,6 @@ fn ParseEnumeration(
 
 	Parent:&str,
 ) -> Option<Enumeration> {
-
 	let mut Reader = Reader::New(Bytes);
 
 	let mut Enumeration = Enumeration::default();
@@ -404,7 +391,6 @@ fn ParseEnumeration(
 }
 
 fn ParseEnumValue(Bytes:&[u8]) -> Option<(String, i32)> {
-
 	let mut Reader = Reader::New(Bytes);
 
 	let mut Name = String::new();
@@ -425,7 +411,6 @@ fn ParseEnumValue(Bytes:&[u8]) -> Option<(String, i32)> {
 }
 
 fn ParseService(Bytes:&[u8]) -> Option<Service> {
-
 	let mut Reader = Reader::New(Bytes);
 
 	let mut Service = Service::default();
@@ -444,7 +429,6 @@ fn ParseService(Bytes:&[u8]) -> Option<Service> {
 }
 
 fn ParseMethod(Bytes:&[u8]) -> Option<Method> {
-
 	let mut Reader = Reader::New(Bytes);
 
 	let mut Method = Method::default();
@@ -469,7 +453,6 @@ fn ParseMethod(Bytes:&[u8]) -> Option<Method> {
 }
 
 fn ParseOneof(Bytes:&[u8]) -> Option<String> {
-
 	let mut Reader = Reader::New(Bytes);
 
 	let mut Name = String::new();
@@ -486,7 +469,6 @@ fn ParseOneof(Bytes:&[u8]) -> Option<String> {
 }
 
 fn Join(Prefix:&str, Name:&str) -> String {
-
 	if Prefix.is_empty() {
 		Name.to_string()
 	} else {
@@ -495,7 +477,6 @@ fn Join(Prefix:&str, Name:&str) -> String {
 }
 
 fn TrimDot(Bytes:&[u8]) -> String {
-
 	let Text = String::from_utf8_lossy(Bytes);
 
 	Text.strip_prefix('.').unwrap_or(&Text).to_string()
@@ -507,7 +488,6 @@ fn Text(Bytes:&[u8]) -> String { String::from_utf8_lossy(Bytes).into_owned() }
 
 /// Every message in the set, including nested messages and map entries.
 pub fn Messages(Files:&[File]) -> Vec<Message> {
-
 	fn Walk(Message:&Message, Out:&mut Vec<Message>) {
 		Out.push(Message.clone());
 
@@ -529,7 +509,6 @@ pub fn Messages(Files:&[File]) -> Vec<Message> {
 
 /// Every service and method in the set.
 pub fn Methods(Files:&[File]) -> Vec<(String, Method)> {
-
 	let mut Out = Vec::new();
 
 	for File in Files {
@@ -544,14 +523,12 @@ pub fn Methods(Files:&[File]) -> Vec<(String, Method)> {
 }
 
 struct Reader<'a> {
-
 	Bytes:&'a [u8],
 
 	Offset:usize,
 }
 
 impl<'a> Reader<'a> {
-
 	fn New(Bytes:&'a [u8]) -> Self { Self { Bytes, Offset:0 } }
 
 	fn Tag(&mut self) -> Option<(u32, u8)> {
@@ -694,15 +671,10 @@ mod Tests {
 			"descriptor: files={} methods={} mountain={} cocoon={} \
 			 messages={} enums={}",
 			Files.len(),
-
 			Methods.len(),
-
 			Mountain,
-
 			Cocoon,
-
 			Messages(&Files).len(),
-
 			Files[0].Enums.len()
 		);
 
@@ -723,25 +695,17 @@ mod Tests {
 		for (Service, Method) in Methods(&Files) {
 			assert!(
 				Declared.contains(&Method.InputType),
-
 				"{}::{} input {} is not a declared message",
-
 				Service,
-
 				Method.Name,
-
 				Method.InputType
 			);
 
 			assert!(
 				Declared.contains(&Method.OutputType),
-
 				"{}::{} output {} is not a declared message",
-
 				Service,
-
 				Method.Name,
-
 				Method.OutputType
 			);
 		}
@@ -762,16 +726,13 @@ mod Tests {
 		for (Service, Name, Client, Server) in &Streams {
 			println!(
 				"stream: {}::{} client={} server={}",
-
 				Service, Name, Client, Server
 			);
 
 			assert!(
 				*Client && *Server,
 				"{}::{} is not bidirectional",
-
 				Service,
-
 				Name
 			);
 		}
@@ -802,16 +763,11 @@ mod Tests {
 
 		assert_eq!(
 			Tags,
-
 			vec![
 				("notification".to_string(), 1),
-
 				("request".to_string(), 2),
-
 				("response".to_string(), 3),
-
 				("cancel".to_string(), 4),
-
 				("ChannelId".to_string(), 5),
 			]
 		);
@@ -836,14 +792,10 @@ mod Tests {
 
 		assert_eq!(
 			Tags,
-
 			vec![
 				("IsFile".to_string(), 1, "bool"),
-
 				("IsDirectory".to_string(), 2, "bool"),
-
 				("Size".to_string(), 3, "uint64"),
-
 				("Mtime".to_string(), 4, "uint64"),
 			]
 		);
@@ -855,9 +807,7 @@ mod Tests {
 
 		println!(
 			"top-level: messages={} enums={}",
-
 			Files[0].Messages.len(),
-
 			Files[0].Enums.len()
 		);
 
@@ -872,11 +822,8 @@ mod Tests {
 			for Field in &Message.Fields {
 				assert!(
 					Field.Number > 0,
-
 					"{}::{} has field number 0",
-
 					Message.FullName,
-
 					Field.Name
 				);
 			}

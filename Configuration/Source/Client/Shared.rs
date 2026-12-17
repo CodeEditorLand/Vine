@@ -19,7 +19,6 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use lazy_static::lazy_static;
 
 pub mod Attempt;
@@ -51,7 +50,6 @@ pub type CocoonClient = CocoonServiceClient<tonic::transport::Channel>;
 
 /// Per-sidecar connection metadata tracking health and last activity.
 pub struct ConnectionMetadata {
-
 	/// The connection generation that owns this entry. A completion from an
 	/// older generation must not update it.
 	pub Generation:u64,
@@ -69,7 +67,6 @@ pub struct ConnectionMetadata {
 /// Allocate a new connection generation. Generations are process-local and
 /// never reused, so a stale task can be told apart from the live connection.
 pub fn NextGeneration() -> u64 {
-
 	use std::sync::atomic::AtomicU64;
 
 	static NEXT:AtomicU64 = AtomicU64::new(1);
@@ -79,7 +76,6 @@ pub fn NextGeneration() -> u64 {
 
 /// The generation currently owning `SideCarIdentifier`, if any.
 pub fn ConnectionGeneration(SideCarIdentifier:&str) -> Option<u64> {
-
 	CONNECTION_METADATA
 		.read(SideCarIdentifier, |_, Metadata| Metadata.Generation)
 }
@@ -128,13 +124,11 @@ lazy_static! {
 ///
 /// * `SideCarIdentifier` - identifies the sidecar that experienced a failure.
 pub fn RecordSideCarFailure(SideCarIdentifier:&str, Generation:Option<u64>) {
-
 	let ShouldEvict = CONNECTION_METADATA
 		.update(SideCarIdentifier, |_, Connection| {
 			// A failure from an older generation is stale evidence.
 			if Generation
 				.is_some_and(|Expected| Connection.Generation != Expected)
-
 			{
 				false
 			} else {
@@ -150,11 +144,9 @@ pub fn RecordSideCarFailure(SideCarIdentifier:&str, Generation:Option<u64>) {
 	if ShouldEvict && SIDECAR_CLIENTS.remove(SideCarIdentifier).is_some() {
 		dev_log!(
 			"grpc",
-
 			"warn: [VineClient] evicting pooled client for sidecar '{}' after \
 			 {} consecutive failures",
 			SideCarIdentifier,
-
 			crate::Client::Shared::Attempt::Const,
 		);
 	}
@@ -167,12 +159,10 @@ pub fn RecordSideCarFailure(SideCarIdentifier:&str, Generation:Option<u64>) {
 ///
 /// * `SideCarIdentifier` - identifies the sidecar whose metadata to update.
 pub fn UpdateSideCarActivity(SideCarIdentifier:&str, Generation:Option<u64>) {
-
 	CONNECTION_METADATA.update(SideCarIdentifier, |_, Connection| {
 		// A completion from an older generation is not activity of this
 		// one.
 		if Generation.is_some_and(|Expected| Connection.Generation != Expected)
-
 		{
 			return;
 		}
@@ -196,14 +186,11 @@ pub fn UpdateSideCarActivity(SideCarIdentifier:&str, Generation:Option<u64>) {
 /// * `SubscriberIdentity` - label identifying the lagging subscriber.
 /// * `SkippedFrames` - number of frames that were dropped.
 pub fn ReportNotificationLag(SubscriberIdentity:&str, SkippedFrames:u64) {
-
 	dev_log!(
 		"grpc",
-
 		"warn: [VineClient] notification subscriber '{}' lagged; {} frame(s) \
 		 dropped by the broadcast channel",
 		SubscriberIdentity,
-
 		SkippedFrames
 	);
 }
@@ -222,7 +209,6 @@ pub fn ReportNotificationLag(SubscriberIdentity:&str, SkippedFrames:u64) {
 ///
 /// Returns `VineError::MessageTooLarge` when the payload exceeds the limit.
 pub fn ValidateMessageSize(Data:&[u8]) -> Result<(), VineError> {
-
 	if Data.len() > crate::Client::Shared::Message::Const {
 		Err(VineError::MessageTooLarge {
 			ActualSize:Data.len(),

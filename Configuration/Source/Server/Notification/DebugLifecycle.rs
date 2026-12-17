@@ -24,7 +24,6 @@ use crate::{Host::VineHost, dev_log};
 /// extension that called `addBreakpoints`/`removeBreakpoints` knows about its
 /// own write..
 pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
-
 	let EventName = format!("sky://debug/{}", &MethodName["debug.".len()..]);
 
 	Host.EmitToRenderer(&EventName, Parameter.clone());
@@ -46,21 +45,15 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 
 		dev_log!(
 			"grpc",
-
 			"[DebugLifecycle] fan-back {} added={} removed={}",
-
 			MethodName,
-
 			Added.len(),
-
 			Removed.len()
 		);
 
 		Host.IPCProvider().SendNotification(
 			"cocoon-main",
-
 			"$onDidChangeBreakpoints",
-
 			json!({
 				"added": Added,
 				"removed": Removed,

@@ -26,7 +26,6 @@ use std::{collections::HashMap, sync::Arc};
 use tokio::sync::mpsc::unbounded_channel;
 
 use crate::Host::RendererEmitter;
-
 use super::{
 	super::Support::Batch,
 	Channel,
@@ -38,7 +37,6 @@ use super::{
 };
 
 pub(crate) fn Fn() -> &'static Channel::Struct {
-
 	State::Const.get_or_init(|| {
 		let (Tx, mut Rx) =
 			unbounded_channel::<(Arc<dyn RendererEmitter>, Item::Struct)>();
@@ -62,9 +60,7 @@ pub(crate) fn Fn() -> &'static Channel::Struct {
 			loop {
 				let Collected = Batch::Collect(
 					&mut Rx,
-
 					&Policy,
-
 					|(_, Item):&(Arc<dyn RendererEmitter>, Item::Struct)| {
 						Item.Value.len()
 					},
