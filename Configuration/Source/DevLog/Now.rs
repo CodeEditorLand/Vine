@@ -17,8 +17,8 @@
 use std::time::Instant;
 
 pub fn Fn() -> u64 {
-	static START:once_cell::sync::Lazy<Instant> =
+	static Start:once_cell::sync::Lazy<Instant> =
 		once_cell::sync::Lazy::new(Instant::now);
 
-	START.elapsed().as_nanos() as u64
+	Start.elapsed().as_nanos() as u64
 }

@@ -40,7 +40,7 @@ pub mod Channel;
 pub mod State;
 
 /// The window one registration may wait for company.
-const WINDOW:Duration = Duration::from_millis(16);
+const Window:Duration = Duration::from_millis(16);
 
 fn GetOrInitChannel() -> &'static Channel::Struct {
 	State::Const.get_or_init(|| {
@@ -52,7 +52,7 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 
 				MaxBytes:1 << 20,
 
-				MaxDelay:WINDOW,
+				MaxDelay:Window,
 			};
 
 			let mut Groups:Vec<(usize, Arc<dyn RendererEmitter>, Vec<Value>)> =

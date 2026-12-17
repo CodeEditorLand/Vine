@@ -308,25 +308,25 @@ pub mod Pending {
 }
 
 /// Outbound queue capacity per multiplexer, in frames. Combined with
-/// [`MAX_FRAME_BYTES`] this is the declared worst-case queue residency; it is a
+/// [`MaxFrameBytes`] this is the declared worst-case queue residency; it is a
 /// ceiling, not a memory guarantee, and a byte-aware admission policy belongs
 /// to the transport owner (Mist/Echo).
-const SINK_CAPACITY:usize = crate::Policy::SinkCapacity;
+const SinkCapacity:usize = crate::Policy::SinkCapacity;
 
 /// The largest encoded envelope this multiplexer admits.
-const MAX_FRAME_BYTES:usize = crate::Policy::MaxMessageBytes;
+const MaxFrameBytes:usize = crate::Policy::MaxMessageBytes;
 
 /// The largest number of concurrently pending requests.
-const MAX_PENDING:usize = crate::Policy::MaxPendingRequests;
+const MaxPending:usize = crate::Policy::MaxPendingRequests;
 
 /// The largest number of concurrently executing inbound reverse-RPC requests.
-const MAX_REVERSE_TASKS:usize = crate::Policy::MaxReverseTasks;
+const MaxReverseTasks:usize = crate::Policy::MaxReverseTasks;
 
 /// How long a cancellation frame may wait for queue capacity.
-const CANCEL_BUDGET:Duration = Duration::from_secs(1);
+const CancelBudget:Duration = Duration::from_secs(1);
 
 /// How long a notification may wait for queue capacity.
-const NOTIFY_BUDGET:Duration = Duration::from_secs(5);
+const NotifyBudget:Duration = Duration::from_secs(5);
 
 /// gRPC `CANCELLED`.
 const CodeCanceled:i32 = 1;
@@ -401,7 +401,7 @@ impl Multiplexer {
 
 		mut Client:CocoonServiceClient<tonic::transport::Channel>,
 	) -> Result<Arc<Self>, crate::Error::VineError> {
-		let (Sink, OutboundReceiver) = mpsc::channel::<Envelope>(SINK_CAPACITY);
+		let (Sink, OutboundReceiver) = mpsc::channel::<Envelope>(SinkCapacity);
 
 		let OutboundStream = ReceiverStream::new(OutboundReceiver);
 
@@ -417,13 +417,13 @@ impl Multiplexer {
 
 			Sink,
 
-			Pending:Pending::Pending::New(MAX_PENDING),
+			Pending:Pending::Pending::New(MaxPending),
 
 			NextRequestIdentifier:AtomicU64::new(1),
 
 			Closed:AtomicBool::new(false),
 
-			Reverse:Arc::new(Semaphore::new(MAX_REVERSE_TASKS)),
+			Reverse:Arc::new(Semaphore::new(MaxReverseTasks)),
 
 			Handler:Mutex::new(None),
 
@@ -527,11 +527,11 @@ impl Multiplexer {
 		V!(Delivery_NotAdmitted(
 			crate::Transfer::Envelope::ValidateWholeMessage(
 				&Frame,
-				MAX_FRAME_BYTES
+				MaxFrameBytes
 			)
 		))?;
 
-		match tokio::time::timeout(NOTIFY_BUDGET, self.Sink.send(Frame)).await {
+		match tokio::time::timeout(NotifyBudget, self.Sink.send(Frame)).await {
 			Ok(Ok(())) => Ok(()),
 
 			Ok(Err(_)) => {
@@ -590,7 +590,7 @@ impl Multiplexer {
 			self.Pending.TryInsert(Identifier, Tx).ok_or_else(|| {
 				Delivery::NotAdmitted(format!(
 					"pending-request budget of {} is exhausted",
-					MAX_PENDING
+					MaxPending
 				))
 			})?;
 
@@ -609,7 +609,7 @@ impl Multiplexer {
 		V!(Delivery_NotAdmitted(
 			crate::Transfer::Envelope::ValidateWholeMessage(
 				&Frame,
-				MAX_FRAME_BYTES
+				MaxFrameBytes
 			)
 		))?;
 
@@ -713,7 +713,7 @@ impl Multiplexer {
 			channel_id:0,
 		};
 
-		match tokio::time::timeout(CANCEL_BUDGET, self.Sink.send(Frame)).await {
+		match tokio::time::timeout(CancelBudget, self.Sink.send(Frame)).await {
 			Ok(Ok(())) => Ok(()),
 
 			Ok(Err(_)) => {

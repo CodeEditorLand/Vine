@@ -18,26 +18,26 @@ use std::time::Duration;
 /// Default port for the MountainService gRPC server.
 ///
 /// Mountain binds this port and listens for connections from Cocoon and Air.
-pub const DEFAULT_MOUNTAIN_PORT:u16 = crate::Policy::MountainPort;
+pub const DefaultMountainPort:u16 = crate::Policy::MountainPort;
 
 /// Default port for the Extension Host gRPC server.
 ///
 /// The extension host binds this port; Mountain connects as a client.
-pub const DEFAULT_COCOON_PORT:u16 = crate::Policy::CocoonPort;
+pub const DefaultCocoonPort:u16 = crate::Policy::CocoonPort;
 
 /// Default port for the AirService gRPC server.
 ///
 /// Air binds this port; Mountain (and external clients) connect as clients.
-pub const DEFAULT_AIR_PORT:u16 = crate::Policy::AirPort;
+pub const DefaultAirPort:u16 = crate::Policy::AirPort;
 
 /// Maximum concurrent connections per server. Tonic does not directly enforce
 /// this today; the constant is exposed so the embedder can apply it via
 /// `tower::limit::ConcurrencyLimitLayer` if needed.
-pub const MAX_CONNECTIONS:usize = crate::Policy::MaxConnections;
+pub const MaxConnections:usize = crate::Policy::MaxConnections;
 
 /// Default connection timeout used by the bind helper when configuring the
 /// underlying tonic Server.
-pub const CONNECTION_TIMEOUT:Duration = crate::Policy::ConnectionTimeout;
+pub const ConnectionTimeout:Duration = crate::Policy::ConnectionTimeout;
 
 /// Default message size limit (4 MB).
 ///
@@ -45,4 +45,4 @@ pub const CONNECTION_TIMEOUT:Duration = crate::Policy::ConnectionTimeout;
 /// wrapper via `.max_decoding_message_size()` /
 /// `.max_encoding_message_size()` before `add_service` so unary calls fail fast
 /// for oversized payloads.
-pub const MAX_MESSAGE_SIZE:usize = crate::Policy::MaxMessageBytes;
+pub const MaxMessageSize:usize = crate::Policy::MaxMessageBytes;

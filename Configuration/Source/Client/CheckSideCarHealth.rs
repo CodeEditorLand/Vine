@@ -88,10 +88,10 @@ mod Tests {
 	use super::*;
 	use crate::Client::Shared::{ConnectionMetadata, NextGeneration};
 
-	static COUNTER:AtomicUsize = AtomicUsize::new(0);
+	static Counter:AtomicUsize = AtomicUsize::new(0);
 
 	fn Identifier() -> String {
-		format!("health-test-{}", COUNTER.fetch_add(1, Ordering::AcqRel))
+		format!("health-test-{}", Counter.fetch_add(1, Ordering::AcqRel))
 	}
 
 	fn Install(Name:&str, Failures:usize, Healthy:bool, Idle:Duration) {

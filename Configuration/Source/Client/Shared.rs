@@ -69,9 +69,9 @@ pub struct ConnectionMetadata {
 pub fn NextGeneration() -> u64 {
 	use std::sync::atomic::AtomicU64;
 
-	static NEXT:AtomicU64 = AtomicU64::new(1);
+	static Next:AtomicU64 = AtomicU64::new(1);
 
-	NEXT.fetch_add(1, Ordering::AcqRel)
+	Next.fetch_add(1, Ordering::AcqRel)
 }
 
 /// The generation currently owning `SideCarIdentifier`, if any.

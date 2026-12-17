@@ -215,9 +215,9 @@ pub mod Cancellable {
 
 		use std::sync::atomic::{AtomicU64, Ordering as AO};
 
-		static REQ_SEQ:AtomicU64 = AtomicU64::new(1);
+		static Sequence:AtomicU64 = AtomicU64::new(1);
 
-		let RequestIdentifier = REQ_SEQ.fetch_add(1, AO::Relaxed);
+		let RequestIdentifier = Sequence.fetch_add(1, AO::Relaxed);
 
 		let MethodForLog = Method.clone();
 
@@ -416,8 +416,8 @@ pub async fn Fn(
 }
 
 fn NeverCancelled() -> watch::Receiver<bool> {
-	static CHANNEL:OnceLock<(watch::Sender<bool>, watch::Receiver<bool>)> =
+	static Signal:OnceLock<(watch::Sender<bool>, watch::Receiver<bool>)> =
 		OnceLock::new();
 
-	CHANNEL.get_or_init(|| watch::channel(false)).1.clone()
+	Signal.get_or_init(|| watch::channel(false)).1.clone()
 }

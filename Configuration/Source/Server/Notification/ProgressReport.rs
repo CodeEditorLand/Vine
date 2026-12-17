@@ -41,7 +41,7 @@ pub mod Item;
 pub mod State;
 
 /// The window one report may wait for company.
-const WINDOW:Duration = Duration::from_millis(16);
+const Window:Duration = Duration::from_millis(16);
 
 fn GetOrInitChannel() -> &'static Channel::Struct {
 	State::Const.get_or_init(|| {
@@ -54,7 +54,7 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 
 				MaxBytes:1 << 20,
 
-				MaxDelay:WINDOW,
+				MaxDelay:Window,
 			};
 
 			loop {

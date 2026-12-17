@@ -31,9 +31,9 @@ pub enum Direction {
 /// Monotonic per process; a subscriber can detect a gap even when the frame
 /// itself carries no identifier.
 pub fn NextSequence() -> u64 {
-	static NEXT:AtomicU64 = AtomicU64::new(1);
+	static Next:AtomicU64 = AtomicU64::new(1);
 
-	NEXT.fetch_add(1, Ordering::Relaxed)
+	Next.fetch_add(1, Ordering::Relaxed)
 }
 
 /// A single notification frame observed by a broadcast subscriber.

@@ -35,7 +35,7 @@ use crate::{
 };
 
 /// The total wall-clock budget for one connect, including every retry.
-const CONNECT_BUDGET:Duration = crate::Policy::ConnectBudget;
+const ConnectBudget:Duration = crate::Policy::ConnectBudget;
 
 lazy_static! {
 
@@ -90,7 +90,7 @@ pub async fn Fn(
 		return Ok(());
 	}
 
-	let Deadline = Instant::now() + CONNECT_BUDGET;
+	let Deadline = Instant::now() + ConnectBudget;
 
 	let mut LastError = None;
 
