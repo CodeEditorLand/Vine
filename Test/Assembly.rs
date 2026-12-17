@@ -1,4 +1,5 @@
-//! Tests for `Vine::Assembly` (the Vine Element's `Materia::Assembly` declaration).
+//! Tests for `Vine::Assembly` (the Vine Element's `Materia::Assembly`
+//! declaration).
 //!
 //! `Assembly::Graph` must fold and validate, and the declaration must pass
 //! `Check` with every material carrying an address.
@@ -26,9 +27,7 @@ fn Assembly_Graph_Validates() {
 
 	assert!(!Assembly::Addresses().is_empty());
 
-	Assembly::Declaration()
-		.Check()
-		.expect("the Vine declaration passes Check");
+	Assembly::Declaration().Check().expect("the Vine declaration passes Check");
 
 	let Declaration = Assembly::Declaration();
 
