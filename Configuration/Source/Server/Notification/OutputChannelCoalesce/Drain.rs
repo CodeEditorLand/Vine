@@ -86,24 +86,29 @@ pub(crate) fn Fn() -> &'static Channel::Struct {
 
 					// A channel at its ceiling does not wait for the window.
 					if Entry.1.len() >= Limit::Const {
-						if let Some((OwnerEmitter, Payload)) =
-							Buffers.remove(&Key)
-						{
-							Order.retain(|Existing| Existing != &Key);
+						match Buffers.remove(&Key) {
+							Some((OwnerEmitter, Payload)) => {
+								Order.retain(|Existing| Existing != &Key);
 
-							if !Payload.is_empty() {
-								Flush::Fn(&OwnerEmitter, &Key.1, &Payload);
-							}
+								if !Payload.is_empty() {
+									Flush::Fn(&OwnerEmitter, &Key.1, &Payload);
+								}
+							},
+
+							None => {},
 						}
 					}
 				}
 
 				for Key in Order.drain(..) {
-					if let Some((OwnerEmitter, Payload)) = Buffers.remove(&Key)
-					{
-						if !Payload.is_empty() {
-							Flush::Fn(&OwnerEmitter, &Key.1, &Payload);
-						}
+					match Buffers.remove(&Key) {
+						Some((OwnerEmitter, Payload)) => {
+							if !Payload.is_empty() {
+								Flush::Fn(&OwnerEmitter, &Key.1, &Payload);
+							}
+						},
+
+						None => {},
 					}
 				}
 
