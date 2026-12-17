@@ -1,3 +1,18 @@
+//! # Vine::Build: Vine build script
+//!
+//! ## What this is
+//!
+//! Compiles `Proto/Vine.proto` with `tonic_prost_build` into `OUT_DIR`:
+//! `Vine.rs` (messages, clients and servers, included by `crate::Generated`)
+//! and `VineDescriptor.bin` (the `FileDescriptorSet`, read by
+//! `crate::Protocol::Descriptor`).
+//!
+//! ## What it refuses
+//!
+//! - Writing into the source tree (a build script owns `OUT_DIR` only; the
+//!   tracked `Generated/vine.rs` is a pre-migration witness, no longer
+//!   compiled); a build without a descriptor is a build failure.
+
 #![allow(
 	non_snake_case,
 	non_camel_case_types,
@@ -8,24 +23,6 @@
 	unused_assignments,
 	clippy::single_match
 )]
-
-//! # Vine build.rs
-//!
-//! Compiles `Proto/Vine.proto` with `tonic_prost_build` and writes every
-//! output into `OUT_DIR`:
-//!
-//! - `Vine.rs` - the generated Rust messages, clients and servers, included by
-//!   [`crate::Generated`] through `tonic::include_proto!`.
-//! - `VineDescriptor.bin` - the compiled `FileDescriptorSet`, read by
-//!   [`crate::Protocol::Descriptor`].
-//!
-//! ## What this refuses
-//!
-//! - Writing into the source tree. A build script owns `OUT_DIR` only; the
-//!   tracked `Configuration/Source/Generated/vine.rs` is retained as a
-//!   pre-migration witness and is no longer compiled.
-//! - A build without a descriptor: the descriptor is the artifact other
-//!   Elements consume, so its absence is a build failure, not a warning.
 
 use Backplane::Build::Build;
 
