@@ -35,8 +35,6 @@ pub mod Notify;
 
 pub mod Shutdown;
 
-pub mod Legacy;
-
 pub mod Retry;
 
 use crate::{
