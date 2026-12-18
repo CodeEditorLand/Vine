@@ -28,14 +28,14 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	dev_log!("grpc", "[WindowCreateTerminal] handle={} name={}", Handle, Name);
 
-	let Some(Result) = Host.CreateTerminal(&Options).await else {
+	let Result = V!(Let_Some(Host.CreateTerminal(&Options).await, Result, {
 		dev_log!(
 			"grpc",
 			"warn: [WindowCreateTerminal] CreateTerminal returned None"
 		);
 
 		return;
-	};
+	}));
 
 	let ID = V!(Result |> Key("id") |> Numbered |> Or(0));
 

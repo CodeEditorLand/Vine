@@ -58,7 +58,7 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) -> bool {
 		_ => None,
 	};
 
-	let Some(Handle) = Handle else {
+	let Handle = V!(Let_Some(Handle, Handle, {
 		dev_log!(
 			"provider-register",
 			"warn: [ProviderRegister] refused method={} reason=handle is \
@@ -67,7 +67,7 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) -> bool {
 		);
 
 		return false;
-	};
+	}));
 
 	let Selector = V!(Parameter |> Key("languageSelector") |> Texted)
 		.or_else(|| V!(Parameter |> Key("language_selector") |> Texted))

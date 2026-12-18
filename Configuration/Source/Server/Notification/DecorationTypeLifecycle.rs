@@ -114,7 +114,7 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 
 /// Handles the decoration-type notifications: enqueue one item per call.
 pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
-	let Some(Suffix) = MethodName.strip_prefix("window.") else {
+	let Suffix = V!(Let_Some(MethodName.strip_prefix("window."), Suffix, {
 		dev_log!(
 			"sky-emit",
 			"warn: [DecorationTypeLifecycle] refused a method without the \
@@ -123,7 +123,7 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 		);
 
 		return;
-	};
+	}));
 
 	if Suffix.is_empty() {
 		return;

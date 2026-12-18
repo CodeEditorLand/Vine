@@ -898,38 +898,39 @@ async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 			break;
 		}));
 
-		let Payload = match Frame.payload {
-			Some(Payload) => Payload,
+		let Payload = M!(Take_Some_Or(Frame.payload, Payload, {
+			dev_log!(
+				"grpc",
+				"warn: [Vine::Multiplexer] dropping envelope with no payload \
+				 sidecar={}",
+				State.SideCarIdentifier
+			);
 
-			None => {
-				dev_log!(
-					"grpc",
-					"warn: [Vine::Multiplexer] dropping envelope with no \
-					 payload sidecar={}",
-					State.SideCarIdentifier
-				);
-
-				continue;
-			},
-		};
+			continue;
+		}));
 
 		match Payload {
 			Payload::Notification(Notification) => {
 				let Parameters:Value = if Notification.parameter.is_empty() {
 					Value::Null
 				} else {
-					M!(Take_Ok(serde_json::from_slice(&Notification.parameter), Value, Error, {
-						dev_log!(
-							"grpc",
-							"warn: [Vine::Multiplexer] malformed \
-							 notification method={} sidecar={}: {}",
-							Notification.method,
-							State.SideCarIdentifier,
-							Error
-						);
+					M!(Take_Ok(
+						serde_json::from_slice(&Notification.parameter),
+						Value,
+						Error,
+						{
+							dev_log!(
+								"grpc",
+								"warn: [Vine::Multiplexer] malformed \
+								 notification method={} sidecar={}: {}",
+								Notification.method,
+								State.SideCarIdentifier,
+								Error
+							);
 
-						continue;
-					}))
+							continue;
+						}
+					))
 				};
 
 				crate::Client::PublishNotification::Fn(
@@ -967,7 +968,7 @@ async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 					.clone()
 					.or_else(|| REQUEST_HANDLER.lock().clone());
 
-				let Some(Handler) = Handler else {
+				let Handler = V!(Let_Some(Handler, Handler, {
 					SendErrorResponse(
 						&State,
 						RequestIdentifier,
@@ -976,7 +977,7 @@ async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 					);
 
 					continue;
-				};
+				}));
 
 				let Permit = M!(Take_Ok_Or(
 					State.Reverse.clone().try_acquire_owned(),
