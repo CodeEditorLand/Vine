@@ -32,10 +32,10 @@ name = "DescriptorMain"
 path = "Configuration/Source/Bin/DescriptorMain.rs"
 
 [dependencies]
-FactoryMacro = { workspace = true }
+Lexeme = { workspace = true }
 
-Backplane = { workspace = true }
-Materia = { workspace = true }
+Connective = { workspace = true }
+Composite = { workspace = true }
 
 bbtree = { workspace = true }
 tokio = { workspace = true }
@@ -60,7 +60,7 @@ dashmap = { workspace = true }
 open = { workspace = true }
 
 [build-dependencies]
-Backplane = { workspace = true }
+Connective = { workspace = true }
 tonic-build = { workspace = true }
 tonic-prost-build = { workspace = true }
 

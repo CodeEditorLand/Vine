@@ -1,8 +1,8 @@
-//! # Vine::Assembly: the Vine Element's Materia assembly
+//! # Vine::Assembly: the Vine Element's Composite assembly
 //!
 //! ## What this is
 //!
-//! The `Materia::Assembly` for Vine: the materials it implements and the
+//! The `Composite::Assembly` for Vine: the materials it implements and the
 //! provider keys it requires and provides.
 //!
 //! ## Why it exists
@@ -15,7 +15,7 @@
 //! - A material whose Operation is outside its Division.
 //! - An assembly with an unnamed material or a duplicate key.
 
-Backplane::Element_Assembly! {
+Connective::Element_Assembly! {
 	Name: "Vine",
 
 	Materials: [

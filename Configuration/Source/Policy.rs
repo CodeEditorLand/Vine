@@ -9,9 +9,9 @@
 //! ## Why it exists
 //!
 //! The same facts were declared in three places with three different values:
-//! `Library::DefaultRequestTimeoutMs` said 15 000 ms while the client used
+//! `Rest::DefaultRequestTimeoutMs` said 15 000 ms while the client used
 //! 5 000 ms, and the port numbers appeared both as `Server::Constants` and as
-//! address strings in `Library`. A caller could not tell which number was in
+//! address strings in `Rest`. A caller could not tell which number was in
 //! force. This module is the declaration; the other modules are views of it.
 //!
 //! ## What it refuses
