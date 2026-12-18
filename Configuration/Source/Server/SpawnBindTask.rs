@@ -116,7 +116,6 @@ pub fn Fn(
 
 #[cfg(test)]
 mod Tests {
-
 	use super::*;
 
 	#[tokio::test]

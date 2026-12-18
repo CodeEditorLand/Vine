@@ -95,7 +95,6 @@ pub fn Validate(
 
 #[cfg(test)]
 mod Tests {
-
 	use super::*;
 	use crate::Generated::{
 		CancelOperationRequest,

@@ -52,7 +52,6 @@ use crate::{
 };
 
 pub mod Pending {
-
 	//! # Multiplexer::Pending: bounded pending requests with RAII cleanup
 	//!
 	//! ## What this is
@@ -212,7 +211,6 @@ pub mod Pending {
 
 	#[cfg(test)]
 	mod Tests {
-
 		use super::*;
 
 		fn Response() -> GenericResponse {
@@ -1130,7 +1128,6 @@ fn SendErrorResponse(
 
 #[cfg(test)]
 mod Tests {
-
 	use super::*;
 
 	fn Response(Identifier:u64) -> GenericResponse {

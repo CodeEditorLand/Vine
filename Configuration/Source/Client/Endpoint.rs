@@ -120,7 +120,6 @@ impl Endpoint {
 
 #[cfg(test)]
 mod Tests {
-
 	use super::*;
 
 	#[test]

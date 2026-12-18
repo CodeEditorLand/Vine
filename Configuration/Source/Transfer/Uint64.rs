@@ -80,7 +80,6 @@ pub fn FromJSON(Encoded:&Value) -> Result<u64, TransferError> {
 
 #[cfg(test)]
 mod Tests {
-
 	use super::*;
 
 	#[test]

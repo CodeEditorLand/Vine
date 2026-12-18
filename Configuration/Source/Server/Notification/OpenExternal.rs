@@ -118,7 +118,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 #[cfg(test)]
 mod Tests {
-
 	use super::*;
 
 	#[test]

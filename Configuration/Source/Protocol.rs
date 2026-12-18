@@ -616,7 +616,6 @@ impl<'a> Reader<'a> {
 
 #[cfg(test)]
 mod Tests {
-
 	use super::*;
 
 	fn Set() -> Vec<File> { Files() }

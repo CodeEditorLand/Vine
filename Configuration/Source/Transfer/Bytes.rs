@@ -37,7 +37,6 @@ pub fn RoundTrip(Content:&[u8]) -> Result<Vec<u8>, TransferError> {
 
 #[cfg(test)]
 mod Tests {
-
 	use super::*;
 
 	#[test]

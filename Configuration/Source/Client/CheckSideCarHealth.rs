@@ -82,7 +82,6 @@ pub fn Fn(SideCarIdentifier:&str) -> Result<bool, VineError> {
 
 #[cfg(test)]
 mod Tests {
-
 	use std::sync::atomic::{AtomicUsize, Ordering};
 
 	use super::*;

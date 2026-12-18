@@ -21,7 +21,6 @@ use http::uri::InvalidUri;
 use thiserror::Error;
 
 pub mod Classification {
-
 	//! # Error::Classification: is this failure the connection, or the call?
 	//!
 	//! ## What this is
@@ -66,7 +65,6 @@ pub mod Classification {
 
 	#[cfg(test)]
 	mod Tests {
-
 		use super::*;
 
 		#[test]

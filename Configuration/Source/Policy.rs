@@ -64,7 +64,6 @@ pub const AirAddress:&str = "[::1]:50053";
 
 #[cfg(test)]
 mod Tests {
-
 	use super::*;
 
 	#[test]

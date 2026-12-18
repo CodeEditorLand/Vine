@@ -40,7 +40,6 @@ use crate::{
 };
 
 pub mod Cancellable {
-
 	//! # Client::SendRequest::Cancellable: an RPC that can be cancelled
 	//!
 	//! ## What this is

@@ -75,7 +75,6 @@ pub const Obligations:&[&str] = &[
 
 #[cfg(test)]
 mod Tests {
-
 	use super::*;
 
 	fn StatFields() -> Vec<Protocol::Field> {

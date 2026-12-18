@@ -93,7 +93,6 @@ pub fn FnScoped(
 
 #[cfg(test)]
 mod Tests {
-
 	use super::*;
 
 	#[test]
