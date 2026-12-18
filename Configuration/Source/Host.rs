@@ -34,9 +34,9 @@ pub trait ApplicationStateAccess: Send + Sync {
 
 /// Cross-channel IPC provider abstraction.
 ///
-/// Mirrors the shape of `CommonLibrary::IPC::IPCProvider` so consumers can
+/// Mirrors the shape of `Common::IPC::IPCProvider` so consumers can
 /// swap between the two with a single `use` change. Kept local to Vine to
-/// avoid pulling `CommonLibrary` into the dependency graph.
+/// avoid pulling `Common` into the dependency graph.
 pub trait IPCProvider: Send + Sync {
 	/// Sends a request on the named channel and waits for a JSON response.
 	fn SendRequest(
