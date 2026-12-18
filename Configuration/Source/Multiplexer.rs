@@ -550,19 +550,38 @@ impl Multiplexer {
 			)
 		))?;
 
-		match tokio::time::timeout(NotifyBudget, self.Sink.send(Frame)).await {
-			Ok(Ok(())) => Ok(()),
+		// Fast path: the channel usually has room, and `timeout` registers a
+		// timer entry per notification even when the send completes
+		// immediately. Only a full queue arms the budget.
+		match self.Sink.try_send(Frame) {
+			Ok(()) => Ok(()),
 
-			Ok(Err(_)) => {
+			Err(mpsc::error::TrySendError::Closed(_)) => {
 				Err(Delivery::NotSent(
 					"sink closed before the frame was sent".into(),
 				))
 			},
 
-			Err(_) => {
-				Err(Delivery::NotSent(
-					"notification queue did not admit the frame in time".into(),
-				))
+			Err(mpsc::error::TrySendError::Full(Frame)) => {
+				match tokio::time::timeout(NotifyBudget, self.Sink.send(Frame))
+					.await
+				{
+					Ok(Ok(())) => Ok(()),
+
+					Ok(Err(_)) => {
+						Err(Delivery::NotSent(
+							"sink closed before the frame was sent".into(),
+						))
+					},
+
+					Err(_) => {
+						Err(Delivery::NotSent(
+							"notification queue did not admit the frame in \
+							 time"
+								.into(),
+						))
+					},
+				}
 			},
 		}
 	}
