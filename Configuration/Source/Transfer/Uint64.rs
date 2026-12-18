@@ -36,9 +36,10 @@ pub fn Parse(Text:&str) -> Result<u64, TransferError> {
 		};
 	}
 
-	if !Text.bytes().all(|Byte| Byte.is_ascii_digit()) {
-		return Err(TransferError::NotCanonical(Text.to_string()));
-	}
+	V!(Guard(
+		Text.bytes().all(|Byte| Byte.is_ascii_digit()),
+		TransferError::NotCanonical(Text.to_string())
+	));
 
 	if Text.len() > 1 && Text.starts_with('0') {
 		return Err(TransferError::NotCanonical(Text.to_string()));

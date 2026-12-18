@@ -18,11 +18,8 @@
 //!   nothing.
 
 pub fn Fn(Tag:&str) -> bool {
-	let Filter = match std::env::var("LAND_DEV_LOG") {
-		Ok(Value) => Value,
-
-		Err(_) => return false,
-	};
+	let Filter =
+		V!(Take_Ok_Or(std::env::var("LAND_DEV_LOG"), Value, _, return false));
 
 	if Filter.is_empty() {
 		return false;

@@ -49,9 +49,10 @@ pub fn Policy(URI:&str) -> Result<(), String> {
 		return Err("uri has an empty scheme or body".to_string());
 	}
 
-	if !AllowedSchemes.contains(&Scheme) {
-		return Err(format!("scheme '{}' is not allowed", Scheme));
-	}
+	V!(Guard(
+		AllowedSchemes.contains(&Scheme),
+		format!("scheme '{}' is not allowed", Scheme)
+	));
 
 	// The web schemes must carry an authority; the opaque schemes need not.
 	if matches!(Scheme, "http" | "https") {
