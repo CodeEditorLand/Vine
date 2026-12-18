@@ -887,20 +887,16 @@ async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 	use futures_util::StreamExt;
 
 	while let Some(FrameResult) = Stream.next().await {
-		let Frame = match FrameResult {
-			Ok(Frame) => Frame,
+		let Frame = M!(Take_Ok(FrameResult, Frame, Status, {
+			dev_log!(
+				"grpc",
+				"[Vine::Multiplexer] read err on {}: {}",
+				State.SideCarIdentifier,
+				Status
+			);
 
-			Err(Status) => {
-				dev_log!(
-					"grpc",
-					"[Vine::Multiplexer] read err on {}: {}",
-					State.SideCarIdentifier,
-					Status
-				);
-
-				break;
-			},
-		};
+			break;
+		}));
 
 		let Payload = match Frame.payload {
 			Some(Payload) => Payload,
@@ -922,22 +918,18 @@ async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 				let Parameters:Value = if Notification.parameter.is_empty() {
 					Value::Null
 				} else {
-					match serde_json::from_slice(&Notification.parameter) {
-						Ok(Value) => Value,
+					M!(Take_Ok(serde_json::from_slice(&Notification.parameter), Value, Error, {
+						dev_log!(
+							"grpc",
+							"warn: [Vine::Multiplexer] malformed \
+							 notification method={} sidecar={}: {}",
+							Notification.method,
+							State.SideCarIdentifier,
+							Error
+						);
 
-						Err(Error) => {
-							dev_log!(
-								"grpc",
-								"warn: [Vine::Multiplexer] malformed \
-								 notification method={} sidecar={}: {}",
-								Notification.method,
-								State.SideCarIdentifier,
-								Error
-							);
-
-							continue;
-						},
-					}
+						continue;
+					}))
 				};
 
 				crate::Client::PublishNotification::Fn(
@@ -986,10 +978,11 @@ async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 					continue;
 				};
 
-				let Permit = match State.Reverse.clone().try_acquire_owned() {
-					Ok(Permit) => Permit,
-
-					Err(_) => {
+				let Permit = M!(Take_Ok_Or(
+					State.Reverse.clone().try_acquire_owned(),
+					Permit,
+					_,
+					{
 						SendErrorResponse(
 							&State,
 							RequestIdentifier,
@@ -998,8 +991,8 @@ async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 						);
 
 						continue;
-					},
-				};
+					}
+				));
 
 				let Sink = State.Sink.clone();
 
