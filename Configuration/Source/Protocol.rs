@@ -57,7 +57,7 @@ pub struct Message {
 	/// (without its leading dot).
 	pub FullName:String,
 
-	pub Fields:Vec<Field>,
+	pub Field:Vec<Field>,
 
 	pub Oneofs:Vec<String>,
 
@@ -261,7 +261,7 @@ fn ParseMessage(Bytes:&[u8], Package:&str, Parent:&str) -> Option<Message> {
 		match (Field, Wire) {
 			(1, 2) => Message.Name = Text(Reader.BytesField()?),
 
-			(2, 2) => Message.Fields.push(ParseField(Reader.BytesField()?)?),
+			(2, 2) => Message.Field.push(ParseField(Reader.BytesField()?)?),
 
 			(3, 2) => NestedRaw.push(Reader.BytesField()?),
 
@@ -746,7 +746,7 @@ mod Tests {
 	}
 
 	#[test]
-	fn EnvelopeFieldsKeepTheirTags() {
+	fn EnvelopeFieldKeepTheirTags() {
 		let Files = Set();
 
 		let Envelope = Messages(&Files)
@@ -755,7 +755,7 @@ mod Tests {
 			.expect("Envelope is declared");
 
 		let Tags:Vec<(String, u32)> = Envelope
-			.Fields
+			.Field
 			.iter()
 			.map(|F| (F.Name.clone(), F.Number))
 			.collect();
@@ -784,7 +784,7 @@ mod Tests {
 			.expect("StatResponse is declared");
 
 		let Tags:Vec<(String, u32, &'static str)> = Stat
-			.Fields
+			.Field
 			.iter()
 			.map(|F| (F.Name.clone(), F.Number, F.TypeName()))
 			.collect();
@@ -818,7 +818,7 @@ mod Tests {
 	#[test]
 	fn EveryFieldHasAPositiveNumber() {
 		for Message in Messages(&Set()) {
-			for Field in &Message.Fields {
+			for Field in &Message.Field {
 				assert!(
 					Field.Number > 0,
 					"{}::{} has field number 0",

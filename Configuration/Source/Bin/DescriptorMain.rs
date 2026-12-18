@@ -79,7 +79,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		.iter()
 		.map(|Each| {
 			let Field:Vec<Value> = Each
-				.Fields
+				.Field
 				.iter()
 				.map(|One| {
 					json!({

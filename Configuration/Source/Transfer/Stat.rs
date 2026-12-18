@@ -37,7 +37,7 @@ pub struct Field {
 }
 
 /// The four fields `StatResponse` declares.
-pub const Fields:&[Field] = &[
+pub const Field:&[Field] = &[
 	Field { Wire:"IsFile", Semantic:"fileType is a regular file", Unit:"bool" },
 	Field {
 		Wire:"IsDirectory",
@@ -77,28 +77,28 @@ pub const Obligations:&[&str] = &[
 mod Tests {
 	use super::*;
 
-	fn StatFields() -> Vec<Protocol::Field> {
+	fn StatField() -> Vec<Protocol::Field> {
 		Protocol::Messages(&Protocol::Files())
 			.into_iter()
 			.find(|Message| Message.Name == "StatResponse")
 			.expect("StatResponse is declared")
-			.Fields
+			.Field
 	}
 
 	#[test]
 	fn RecordCoversEveryWireFieldExactlyOnce() {
 		let Wire:Vec<String> =
-			StatFields().iter().map(|Field| Field.Name.clone()).collect();
+			StatField().iter().map(|Field| Field.Name.clone()).collect();
 
 		let Recorded:Vec<String> =
-			Fields.iter().map(|Field| Field.Wire.to_string()).collect();
+			Field.iter().map(|Field| Field.Wire.to_string()).collect();
 
 		assert_eq!(Wire, Recorded);
 	}
 
 	#[test]
 	fn EveryFieldHasASemanticMeaningAndUnit() {
-		for Field in Fields {
+		for Field in Field {
 			assert!(!Field.Semantic.is_empty(), "{}", Field.Wire);
 
 			assert!(!Field.Unit.is_empty(), "{}", Field.Wire);
@@ -116,9 +116,9 @@ mod Tests {
 
 	#[test]
 	fn SizeIsBytesAndMtimeIsMilliseconds() {
-		let Size = Fields.iter().find(|Field| Field.Wire == "Size").unwrap();
+		let Size = Field.iter().find(|Field| Field.Wire == "Size").unwrap();
 
-		let Mtime = Fields.iter().find(|Field| Field.Wire == "Mtime").unwrap();
+		let Mtime = Field.iter().find(|Field| Field.Wire == "Mtime").unwrap();
 
 		assert!(Size.Unit.starts_with("bytes"));
 

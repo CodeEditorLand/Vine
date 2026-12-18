@@ -157,8 +157,8 @@ pub fn Estimate(Value:&serde_json::Value) -> usize {
 			2 + Items.len() + Items.iter().map(Estimate).sum::<usize>()
 		},
 
-		serde_json::Value::Object(Fields) => {
-			2 + Fields
+		serde_json::Value::Object(Field) => {
+			2 + Field
 				.iter()
 				.map(|(Key, Value)| Key.len() + Estimate(Value) + 4)
 				.sum::<usize>()
