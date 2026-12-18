@@ -754,11 +754,8 @@ mod Tests {
 			.find(|M| M.Name == "Envelope")
 			.expect("Envelope is declared");
 
-		let Tags:Vec<(String, u32)> = Envelope
-			.Field
-			.iter()
-			.map(|F| (F.Name.clone(), F.Number))
-			.collect();
+		let Tags:Vec<(String, u32)> =
+			Envelope.Field.iter().map(|F| (F.Name.clone(), F.Number)).collect();
 
 		assert_eq!(
 			Tags,

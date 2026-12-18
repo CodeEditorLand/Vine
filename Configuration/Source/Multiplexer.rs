@@ -657,6 +657,13 @@ impl Multiplexer {
 
 		let Deadline = tokio::time::Instant::now() + Timeout;
 
+		// One pinned timer for both the admission wait and the response wait:
+		// `timeout_at` plus a separate `sleep_until` registered two timers for
+		// the same deadline.
+		let DeadlineTimer = tokio::time::sleep_until(Deadline);
+
+		tokio::pin!(DeadlineTimer);
+
 		// Queue admission is part of the deadline, not outside it.
 		tokio::select! {
 			biased;
@@ -665,22 +672,22 @@ impl Multiplexer {
 				return Err(Delivery::CanceledBeforeSend);
 			},
 
-			Admitted = tokio::time::timeout_at(Deadline, self.Sink.send(Frame)) => {
+			Admitted = self.Sink.send(Frame) => {
 				match Admitted {
-					Ok(Ok(())) => {},
+					Ok(()) => {},
 
-					Ok(Err(_)) => {
+					Err(_) => {
 						return Err(Delivery::NotSent(
 							"sink closed before the frame was sent".into(),
 						));
 					},
-
-					Err(_) => {
-						return Err(Delivery::NotSent(
-							"deadline elapsed while waiting for queue capacity".into(),
-						));
-					},
 				}
+			},
+
+			_ = &mut DeadlineTimer => {
+				return Err(Delivery::NotSent(
+					"deadline elapsed while waiting for queue capacity".into(),
+				));
 			},
 		}
 
@@ -693,7 +700,7 @@ impl Multiplexer {
 
 			Response = Rx => Outcome::Response(Response),
 
-			_ = tokio::time::sleep_until(Deadline) => Outcome::TimedOut,
+			_ = &mut DeadlineTimer => Outcome::TimedOut,
 		};
 
 		match Outcome {
