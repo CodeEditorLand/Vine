@@ -56,8 +56,8 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 			"$onDidChangeBreakpoints",
 			json!({
 				"added": Added,
-				"removed": Removed,
 				"changed": [],
+				"removed": Removed,
 			}),
 		);
 	}

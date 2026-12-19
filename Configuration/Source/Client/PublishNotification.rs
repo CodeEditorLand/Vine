@@ -33,13 +33,13 @@ pub fn Fn(
 	let Frame = NotificationFrame::Struct {
 		Direction,
 
-		Sequence:NotificationFrame::NextSequence(),
-
-		SideCarIdentifier:SideCarIdentifier.to_string(),
-
 		Method:Method.to_string(),
 
 		Parameters:Parameters.clone(),
+
+		Sequence:NotificationFrame::NextSequence(),
+
+		SideCarIdentifier:SideCarIdentifier.to_string(),
 
 		TimestampNanos:DevLog::Now::Fn(),
 	};

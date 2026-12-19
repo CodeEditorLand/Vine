@@ -43,11 +43,11 @@ pub(crate) fn Fn() -> &'static Channel::Struct {
 
 		tokio::spawn(async move {
 			let Policy = Batch::Policy {
-				MaxItems:4096,
-
 				MaxBytes:1 << 20,
 
 				MaxDelay:Window::Const,
+
+				MaxItems:4096,
 			};
 
 			let mut Buffers:HashMap<

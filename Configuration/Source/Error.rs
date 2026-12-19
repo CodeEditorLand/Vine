@@ -434,19 +434,19 @@ impl From<tonic::Status> for VineError {
 
 			tonic::Code::Cancelled => {
 				VineError::RequestCanceled {
-					SideCarIdentifier:"unknown".to_string(),
-
 					MethodName:"unknown".to_string(),
+
+					SideCarIdentifier:"unknown".to_string(),
 				}
 			},
 
 			tonic::Code::Unavailable => {
 				VineError::ConnectionFailed {
-					SideCarIdentifier:"unknown".to_string(),
-
 					Address:"unknown".to_string(),
 
 					Reason:Status.message().to_string(),
+
+					SideCarIdentifier:"unknown".to_string(),
 				}
 			},
 

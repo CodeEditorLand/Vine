@@ -50,11 +50,11 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 
 		tokio::spawn(async move {
 			let Policy = Batch::Policy {
-				MaxItems:4096,
-
 				MaxBytes:1 << 20,
 
 				MaxDelay:Window,
+
+				MaxItems:4096,
 			};
 
 			loop {
@@ -109,8 +109,8 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 						"sky://notification/progress-update",
 						json!({
 							"id": ProgressHandleID,
-							"message": Message,
 							"increment": Increment,
+							"message": Message,
 						}),
 					);
 
@@ -145,10 +145,10 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let _ = Ch.Sender.send(Item::Struct {
 		Emitter:Host.RendererEmitter(),
 
-		ProgressHandle,
+		Increment,
 
 		Message,
 
-		Increment,
+		ProgressHandle,
 	});
 }

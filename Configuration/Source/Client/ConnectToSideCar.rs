@@ -107,13 +107,13 @@ pub async fn Fn(
 			let _ = CONNECTION_METADATA.insert(
 				SideCarIdentifier.clone(),
 				ConnectionMetadata {
-					Generation:NextGeneration(),
-
-					LastActivity:Instant::now(),
-
 					FailureCount:0,
 
+					Generation:NextGeneration(),
+
 					IsHealthy:true,
+
+					LastActivity:Instant::now(),
 				},
 			);
 

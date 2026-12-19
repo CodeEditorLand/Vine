@@ -97,13 +97,13 @@ mod Tests {
 		let _ = CONNECTION_METADATA.insert(
 			Name.to_string(),
 			ConnectionMetadata {
-				Generation:NextGeneration(),
-
-				LastActivity:Instant::now() - Idle,
-
 				FailureCount:Failures,
 
+				Generation:NextGeneration(),
+
 				IsHealthy:Healthy,
+
+				LastActivity:Instant::now() - Idle,
 			},
 		);
 	}

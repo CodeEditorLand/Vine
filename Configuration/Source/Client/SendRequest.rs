@@ -108,8 +108,8 @@ pub mod Cancellable {
 
 		if *CancelSignal.borrow() {
 			return Err(VineError::RequestCanceled {
-				SideCarIdentifier:SideCarIdentifier.to_string(),
 				MethodName:Method,
+				SideCarIdentifier:SideCarIdentifier.to_string(),
 			});
 		}
 
@@ -168,10 +168,10 @@ pub mod Cancellable {
 									Err(Delivery::Timeout { Milliseconds }) => {
 										return Err(
 											VineError::RequestTimeout {
+												MethodName:Method,
 												SideCarIdentifier:
 													SideCarIdentifier
 														.to_string(),
-												MethodName:Method,
 												TimeoutMilliseconds:
 													Milliseconds,
 											},
@@ -182,10 +182,10 @@ pub mod Cancellable {
 									| Err(Delivery::CanceledAfterSend) => {
 										return Err(
 											VineError::RequestCanceled {
+												MethodName:Method,
 												SideCarIdentifier:
 													SideCarIdentifier
 														.to_string(),
-												MethodName:Method,
 											},
 										);
 									},
@@ -235,11 +235,11 @@ pub mod Cancellable {
 		let MethodForLog = Method.clone();
 
 		let Request = GenericRequest {
-			request_identifier:RequestIdentifier,
-
 			method:Method,
 
 			parameter:ParameterBytes,
+
+			request_identifier:RequestIdentifier,
 		};
 
 		let mut CancelClient = Client.clone();
@@ -385,8 +385,8 @@ pub mod Cancellable {
 				});
 
 				Err(VineError::RequestTimeout {
-					SideCarIdentifier:SideCarIdentifier.to_string(),
 					MethodName:MethodForLog,
+					SideCarIdentifier:SideCarIdentifier.to_string(),
 					TimeoutMilliseconds:TimeoutDuration.as_millis() as u64,
 				})
 			},

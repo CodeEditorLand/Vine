@@ -70,16 +70,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 				.iter()
 				.map(|One| {
 					json!({
-						"Name": One.Name,
-						"InputType": One.InputType,
-						"OutputType": One.OutputType,
 						"ClientStreaming": One.ClientStreaming,
+						"InputType": One.InputType,
+						"Name": One.Name,
+						"OutputType": One.OutputType,
 						"ServerStreaming": One.ServerStreaming,
 					})
 				})
 				.collect();
 
-			json!({ "Name": Each.Name, "Method": Method })
+			json!({ "Method": Method, "Name": Each.Name })
 		})
 		.collect();
 
@@ -91,22 +91,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 				.iter()
 				.map(|One| {
 					json!({
-						"Name": One.Name,
 						"JSONName": One.JSONName,
-						"Number": One.Number,
 						"Label": One.Label,
+						"Name": One.Name,
+						"Number": One.Number,
+						"Proto3Optional": One.Proto3Optional,
 						"Type": One.Type,
 						"TypeName": One.TypeName,
-						"Proto3Optional": One.Proto3Optional,
 					})
 				})
 				.collect();
 
 			json!({
-				"Name": Each.Name,
+				"Field": Field,
 				"FullName": Each.FullName,
 				"MapEntry": Each.MapEntry,
-				"Field": Field,
+				"Name": Each.Name,
 			})
 		})
 		.collect();
@@ -121,7 +121,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 				.map(|(Name, Number)| json!({ "Name": Name, "Number": Number }))
 				.collect();
 
-			json!({ "Name": Each.Name, "FullName": Each.FullName, "Value": Value })
+			json!({ "FullName": Each.FullName, "Name": Each.Name, "Value": Value })
 		})
 		.collect();
 
@@ -134,12 +134,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	}
 
 	let Document = json!({
-		"Schema": "Vine.Protocol.Descriptor/v1",
-		"File": Files.iter().map(|Each| Each.Name.clone()).collect::<Vec<_>>(),
-		"Package": Files.iter().map(|Each| Each.Package.clone()).collect::<Vec<_>>(),
-		"Service": Service,
-		"Message": Message,
 		"Enum": Enumeration,
+		"File": Files.iter().map(|Each| Each.Name.clone()).collect::<Vec<_>>(),
+		"Message": Message,
+		"Package": Files.iter().map(|Each| Each.Package.clone()).collect::<Vec<_>>(),
+		"Schema": "Vine.Protocol.Descriptor/v1",
+		"Service": Service,
 	});
 
 	let Text = serde_json::to_string_pretty(&Document)?;

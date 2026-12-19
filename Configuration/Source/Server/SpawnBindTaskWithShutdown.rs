@@ -68,5 +68,5 @@ where
 		V!(Result_ |> Text)
 	});
 
-	Ok(ServerHandle { Endpoint, Completion })
+	Ok(ServerHandle { Completion, Endpoint })
 }

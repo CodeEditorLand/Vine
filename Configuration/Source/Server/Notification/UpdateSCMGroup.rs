@@ -98,11 +98,11 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	Host.EmitToRenderer(
 		"sky://scm/updateGroup",
 		json!({
-			"scmHandle": ResolvedSCMHandle,
-			"providerId": &LegacyProviderID,
 			"groupHandle": &GroupHandle,
 			"groupId": &ResolvedGroupID,
+			"providerId": &LegacyProviderID,
 			"resourceStates": ResourceStates,
+			"scmHandle": ResolvedSCMHandle,
 		}),
 	);
 

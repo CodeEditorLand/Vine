@@ -24,8 +24,8 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	Host.EmitToRenderer(
 		"sky://output/show",
 		json!({
-			"visible": false,
 			"channel": Channel,
+			"visible": false,
 		}),
 	);
 

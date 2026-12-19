@@ -25,8 +25,8 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	Host.EmitToRenderer(
 		"sky://statusbar/set-message",
 		json!({
-			"text": Text,
 			"hideAfter": HideAfter,
+			"text": Text,
 		}),
 	);
 

@@ -124,7 +124,7 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 				},
 
 				None => {
-					json!({ "method": MethodName, "handle": Parameter.clone() })
+					json!({ "handle": Parameter.clone(), "method": MethodName })
 				},
 			}
 		},

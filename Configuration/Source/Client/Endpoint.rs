@@ -103,7 +103,7 @@ impl Endpoint {
 			));
 		}
 
-		Ok(Self { Scheme, Authority:Authority.to_string() })
+		Ok(Self { Authority:Authority.to_string(), Scheme })
 	}
 
 	/// The scheme.

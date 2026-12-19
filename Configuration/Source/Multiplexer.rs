@@ -107,8 +107,8 @@ pub mod Pending {
 		/// Create a map that admits at most `Limit` live entries.
 		pub fn New(Limit:usize) -> Arc<Self> {
 			Arc::new(Self {
-				Map:BBTreeMap::new(),
 				Limit,
+				Map:BBTreeMap::new(),
 				Used:AtomicUsize::new(0),
 			})
 		}
@@ -136,7 +136,7 @@ pub mod Pending {
 				return None;
 			}
 
-			Some(Lease { Pending:self.clone(), Identifier })
+			Some(Lease { Identifier, Pending:self.clone() })
 		}
 
 		/// Remove and return the sender for `Identifier`.
@@ -169,17 +169,17 @@ pub mod Pending {
 				match self.Remove(Identifier) {
 					Some(Sender) => {
 						let _ = Sender.send(GenericResponse {
-							request_identifier:Identifier,
-
-							result:Vec::new(),
-
 							error:Some(crate::Generated::RpcError {
 								code:Code,
 
-								message:Message.to_string(),
-
 								data:Vec::new(),
+
+								message:Message.to_string(),
 							}),
+
+							request_identifier:Identifier,
+
+							result:Vec::new(),
 						});
 					},
 
@@ -215,11 +215,11 @@ pub mod Pending {
 
 		fn Response() -> GenericResponse {
 			GenericResponse {
+				error:None,
+
 				request_identifier:0,
 
 				result:Vec::new(),
-
-				error:None,
 			}
 		}
 
@@ -432,21 +432,21 @@ impl Multiplexer {
 		let InboundStream:Streaming<Envelope> = Response.into_inner();
 
 		let SelfReference = Arc::new(Self {
-			SideCarIdentifier:SideCarIdentifier.clone(),
-
-			Sink,
-
-			Pending:Pending::Pending::New(MaxPending),
-
-			NextRequestIdentifier:AtomicU64::new(1),
-
 			Closed:AtomicBool::new(false),
-
-			Reverse:Arc::new(Semaphore::new(MaxReverseTasks)),
 
 			Handler:Mutex::new(None),
 
+			NextRequestIdentifier:AtomicU64::new(1),
+
+			Pending:Pending::Pending::New(MaxPending),
+
 			ReadTask:Mutex::new(None),
+
+			Reverse:Arc::new(Semaphore::new(MaxReverseTasks)),
+
+			SideCarIdentifier:SideCarIdentifier.clone(),
+
+			Sink,
 		});
 
 		let SelfForReadPump = SelfReference.clone();
@@ -534,13 +534,13 @@ impl Multiplexer {
 			V!(Delivery_Serialization(serde_json::to_vec(&Parameters)))?;
 
 		let Frame = Envelope {
+			channel_id:0,
+
 			payload:Some(Payload::Notification(GenericNotification {
 				method:Method,
 
 				parameter:Bytes,
 			})),
-
-			channel_id:0,
 		};
 
 		V!(Delivery_NotAdmitted(
@@ -633,15 +633,15 @@ impl Multiplexer {
 			})?;
 
 		let Frame = Envelope {
-			payload:Some(Payload::Request(GenericRequest {
-				request_identifier:Identifier,
+			channel_id:0,
 
+			payload:Some(Payload::Request(GenericRequest {
 				method:Method.clone(),
 
 				parameter:Bytes,
-			})),
 
-			channel_id:0,
+				request_identifier:Identifier,
+			})),
 		};
 
 		V!(Delivery_NotAdmitted(
@@ -751,11 +751,11 @@ impl Multiplexer {
 		}
 
 		let Frame = Envelope {
+			channel_id:0,
+
 			payload:Some(Payload::Cancel(CancelOperationRequest {
 				request_identifier_to_cancel:RequestIdentifier,
 			})),
-
-			channel_id:0,
 		};
 
 		match tokio::time::timeout(CancelBudget, self.Sink.send(Frame)).await {
@@ -1047,9 +1047,9 @@ async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 					}
 
 					let Frame = Envelope {
-						payload:Some(Payload::Response(Response)),
-
 						channel_id:0,
+
+						payload:Some(Payload::Response(Response)),
 					};
 
 					if Sink.send(Frame).await.is_err() {
@@ -1069,18 +1069,18 @@ async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 				{
 					Some(Sender) => {
 						let _ = Sender.send(GenericResponse {
+							error:Some(RpcError {
+								code:CodeCanceled,
+
+								data:Vec::new(),
+
+								message:"cancelled by peer".into(),
+							}),
+
 							request_identifier:Cancel
 								.request_identifier_to_cancel,
 
 							result:Vec::new(),
-
-							error:Some(RpcError {
-								code:CodeCanceled,
-
-								message:"cancelled by peer".into(),
-
-								data:Vec::new(),
-							}),
 						});
 					},
 
@@ -1122,21 +1122,21 @@ fn SendErrorResponse(
 	Message:&str,
 ) {
 	let Frame = Envelope {
+		channel_id:0,
+
 		payload:Some(Payload::Response(GenericResponse {
-			request_identifier:RequestIdentifier,
-
-			result:Vec::new(),
-
 			error:Some(RpcError {
 				code:Code,
 
-				message:Message.to_string(),
-
 				data:Vec::new(),
-			}),
-		})),
 
-		channel_id:0,
+				message:Message.to_string(),
+			}),
+
+			request_identifier:RequestIdentifier,
+
+			result:Vec::new(),
+		})),
 	};
 
 	let Sink = State.Sink.clone();
@@ -1152,11 +1152,11 @@ mod Tests {
 
 	fn Response(Identifier:u64) -> GenericResponse {
 		GenericResponse {
+			error:None,
+
 			request_identifier:Identifier,
 
 			result:Vec::new(),
-
-			error:None,
 		}
 	}
 
@@ -1168,17 +1168,17 @@ mod Tests {
 		Message:&str,
 	) -> GenericResponse {
 		GenericResponse {
-			request_identifier:Identifier,
-
-			result:Vec::new(),
-
 			error:Some(RpcError {
 				code:Code,
 
-				message:Message.to_string(),
-
 				data:Vec::new(),
+
+				message:Message.to_string(),
 			}),
+
+			request_identifier:Identifier,
+
+			result:Vec::new(),
 		}
 	}
 
@@ -1211,11 +1211,11 @@ mod Tests {
 	#[test]
 	fn AValidJSONResultDecodes() {
 		let Frame = GenericResponse {
+			error:None,
+
 			request_identifier:1,
 
 			result:serde_json::to_vec(&serde_json::json!({"ok":true})).unwrap(),
-
-			error:None,
 		};
 
 		assert_eq!(DecodeResponse(Frame), Ok(serde_json::json!({"ok":true})));
@@ -1224,11 +1224,11 @@ mod Tests {
 	#[test]
 	fn AnInvalidJSONResultIsAProtocolViolation() {
 		let Frame = GenericResponse {
+			error:None,
+
 			request_identifier:1,
 
 			result:vec![0xFF, 0xFE],
-
-			error:None,
 		};
 
 		assert!(matches!(
@@ -1280,21 +1280,21 @@ mod Tests {
 		let (Sink, _Receiver) = mpsc::channel(1);
 
 		Arc::new(Multiplexer {
-			SideCarIdentifier:Name.to_string(),
-
-			Sink,
-
-			Pending:Pending::Pending::New(4),
-
-			NextRequestIdentifier:AtomicU64::new(1),
-
 			Closed:AtomicBool::new(false),
-
-			Reverse:Arc::new(Semaphore::new(1)),
 
 			Handler:Mutex::new(None),
 
+			NextRequestIdentifier:AtomicU64::new(1),
+
+			Pending:Pending::Pending::New(4),
+
 			ReadTask:Mutex::new(None),
+
+			Reverse:Arc::new(Semaphore::new(1)),
+
+			SideCarIdentifier:Name.to_string(),
+
+			Sink,
 		})
 	}
 

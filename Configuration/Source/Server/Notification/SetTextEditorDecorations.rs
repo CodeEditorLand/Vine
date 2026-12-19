@@ -46,11 +46,11 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 
 		tokio::spawn(async move {
 			let Policy = Batch::Policy {
-				MaxItems:4096,
-
 				MaxBytes:4 << 20,
 
 				MaxDelay:Window,
+
+				MaxItems:4096,
 			};
 
 			loop {

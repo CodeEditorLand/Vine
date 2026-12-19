@@ -28,9 +28,9 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	Host.EmitToRenderer(
 		"sky://notification/progress-begin",
 		json!({
+			"cancellable": Cancellable,
 			"id": Handle,
 			"title": Title,
-			"cancellable": Cancellable,
 		}),
 	);
 }

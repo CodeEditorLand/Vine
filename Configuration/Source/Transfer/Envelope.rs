@@ -105,19 +105,19 @@ mod Tests {
 
 	fn Notification(Method:&str, Parameter:Vec<u8>) -> Envelope {
 		Envelope {
+			channel_id:0,
+
 			payload:Some(Payload::Notification(GenericNotification {
 				method:Method.to_string(),
 
 				parameter:Parameter,
 			})),
-
-			channel_id:0,
 		}
 	}
 
 	#[test]
 	fn UnsetPayloadIsRefused() {
-		let Frame = Envelope { payload:None, channel_id:0 };
+		let Frame = Envelope { channel_id:0, payload:None };
 
 		assert_eq!(KindOf(&Frame), Err(TransferError::UnsetPayload));
 
@@ -131,39 +131,39 @@ mod Tests {
 		assert_eq!(KindOf(&NotificationFrame), Ok(PayloadKind::Notification));
 
 		let RequestFrame = Envelope {
-			payload:Some(Payload::Request(GenericRequest {
-				request_identifier:1,
+			channel_id:0,
 
+			payload:Some(Payload::Request(GenericRequest {
 				method:"m".into(),
 
 				parameter:Vec::new(),
-			})),
 
-			channel_id:0,
+				request_identifier:1,
+			})),
 		};
 
 		assert_eq!(KindOf(&RequestFrame), Ok(PayloadKind::Request));
 
 		let ResponseFrame = Envelope {
+			channel_id:0,
+
 			payload:Some(Payload::Response(GenericResponse {
+				error:None,
+
 				request_identifier:1,
 
 				result:Vec::new(),
-
-				error:None,
 			})),
-
-			channel_id:0,
 		};
 
 		assert_eq!(KindOf(&ResponseFrame), Ok(PayloadKind::Response));
 
 		let CancelFrame = Envelope {
+			channel_id:0,
+
 			payload:Some(Payload::Cancel(CancelOperationRequest {
 				request_identifier_to_cancel:1,
 			})),
-
-			channel_id:0,
 		};
 
 		assert_eq!(KindOf(&CancelFrame), Ok(PayloadKind::Cancel));

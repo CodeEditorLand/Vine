@@ -38,21 +38,21 @@ pub struct Field {
 
 /// The four fields `StatResponse` declares.
 pub const Field:&[Field] = &[
-	Field { Wire:"IsFile", Semantic:"fileType is a regular file", Unit:"bool" },
+	Field { Semantic:"fileType is a regular file", Unit:"bool", Wire:"IsFile" },
 	Field {
-		Wire:"IsDirectory",
-
 		Semantic:"fileType is a directory",
 
 		Unit:"bool",
-	},
-	Field { Wire:"Size", Semantic:"size", Unit:"bytes (u64, exact)" },
-	Field {
-		Wire:"Mtime",
 
+		Wire:"IsDirectory",
+	},
+	Field { Semantic:"size", Unit:"bytes (u64, exact)", Wire:"Size" },
+	Field {
 		Semantic:"modificationTime",
 
 		Unit:"milliseconds since the Unix epoch (u64, exact)",
+
+		Wire:"Mtime",
 	},
 ];
 

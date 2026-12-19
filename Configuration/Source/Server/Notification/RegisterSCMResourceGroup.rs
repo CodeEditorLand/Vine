@@ -45,9 +45,9 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	// Field names match `SourceControlManagement::DTO::GroupUpdate::Struct`'s
 	// camelCase wire shape.
 	let GroupData = json!({
-		"providerHandle": SCMHandle,
 		"groupId": &GroupID,
 		"label": &Label,
+		"providerHandle": SCMHandle,
 		"resourceStates": [],
 	});
 
@@ -58,10 +58,10 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	Host.EmitToRenderer(
 		"sky://scm/registerGroup",
 		json!({
-			"scmHandle": SCMHandle,
 			"groupHandle": &GroupHandleStr,
 			"groupId": &GroupID,
 			"label": &Label,
+			"scmHandle": SCMHandle,
 		}),
 	);
 

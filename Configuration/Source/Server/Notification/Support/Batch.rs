@@ -176,11 +176,11 @@ mod Tests {
 
 	fn Policy() -> Policy {
 		Policy {
-			MaxItems:4096,
-
 			MaxBytes:1 << 20,
 
 			MaxDelay:Duration::from_millis(25),
+
+			MaxItems:4096,
 		}
 	}
 
@@ -217,11 +217,11 @@ mod Tests {
 		}
 
 		let Slow = Policy {
-			MaxItems:4096,
-
 			MaxBytes:1 << 20,
 
 			MaxDelay:Duration::from_millis(50),
+
+			MaxItems:4096,
 		};
 
 		let Started = tokio::time::Instant::now();
@@ -247,11 +247,11 @@ mod Tests {
 		}
 
 		let Tight = Policy {
-			MaxItems:2,
-
 			MaxBytes:1 << 20,
 
 			MaxDelay:Duration::from_secs(5),
+
+			MaxItems:2,
 		};
 
 		let (Batch, Reason) =
@@ -271,11 +271,11 @@ mod Tests {
 		}
 
 		let ByteBound = Policy {
-			MaxItems:4096,
-
 			MaxBytes:6,
 
 			MaxDelay:Duration::from_secs(5),
+
+			MaxItems:4096,
 		};
 
 		let (Batch, Reason) = Collect(&mut Rx, &ByteBound, |Item| Item.len())

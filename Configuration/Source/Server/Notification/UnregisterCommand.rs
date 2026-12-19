@@ -35,6 +35,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	Host.EmitToRenderer(
 		"sky://command/unregister",
-		json!({ "id": CommandID, "commandId": CommandID }),
+		json!({ "commandId": CommandID, "id": CommandID }),
 	);
 }

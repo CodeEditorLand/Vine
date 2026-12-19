@@ -161,11 +161,11 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	Host.EmitToRenderer(
 		"sky://scm/register",
 		json!({
-			"scmId": &SCMID,
-			"label": &Label,
-			"rootUri": &RootURIString,
 			"extensionId": &ExtensionID,
 			"handle": Handle,
+			"label": &Label,
+			"rootUri": &RootURIString,
+			"scmId": &SCMID,
 		}),
 	);
 

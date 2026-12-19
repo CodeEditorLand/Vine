@@ -111,7 +111,7 @@ pub fn Fn(
 		Result_.map_err(|Error| Error.to_string())
 	});
 
-	Ok(ServerHandle { Endpoint, Completion })
+	Ok(ServerHandle { Completion, Endpoint })
 }
 
 #[cfg(test)]

@@ -48,11 +48,11 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 
 		tokio::spawn(async move {
 			let Policy = Batch::Policy {
-				MaxItems:4096,
-
 				MaxBytes:1 << 20,
 
 				MaxDelay:Window,
+
+				MaxItems:4096,
 			};
 
 			let mut Groups:Vec<(usize, Arc<dyn RendererEmitter>, Vec<Value>)> =
@@ -154,8 +154,8 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let Ch = GetOrInitChannel();
 
 	let _ = Ch.Sender.send(Channel::Item::Registration {
-		Emitter:Host.RendererEmitter(),
+		Descriptor:json!({ "commandId": CommandID, "id": CommandID, "kind": Kind }),
 
-		Descriptor:json!({ "id": CommandID, "commandId": CommandID, "kind": Kind }),
+		Emitter:Host.RendererEmitter(),
 	});
 }

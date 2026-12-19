@@ -52,11 +52,11 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 
 		tokio::spawn(async move {
 			let Policy = Batch::Policy {
-				MaxItems:4096,
-
 				MaxBytes:4 << 20,
 
 				MaxDelay:Window,
+
+				MaxItems:4096,
 			};
 
 			loop {
@@ -134,9 +134,9 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 	let Ch = GetOrInitChannel();
 
 	let _ = Ch.Sender.send(Item::Struct {
-		Emitter:Host.RendererEmitter(),
-
 		Channel:EventName,
+
+		Emitter:Host.RendererEmitter(),
 
 		Payload:Parameter.clone(),
 	});
