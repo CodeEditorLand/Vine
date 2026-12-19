@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Host>, <Parameter>)`: emits `sky://notification/progress-end` with
-//!   `{ "id": <Handle> }`, where `<Handle>` is the `handle` field or `""`.
+//! - `Fn(<Host>, <Parameter>)`: emits `sky://notification/progress-end` with `{
+//!   "id": <Handle> }`, where `<Handle>` is the `handle` field or `""`.
 //!
 //! ## Limits
 //!

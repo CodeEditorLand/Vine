@@ -4,9 +4,9 @@
 //!
 //! - `Fn(<Host>, <Parameter>)`: clones `<Parameter>` and enqueues it with the
 //!   host's renderer emitter.
-//! - `MUST` collect for one `Window` (16 ms) or batch ceiling (`4 MiB` /
-//!   `4096` items) and emit one `sky://decoration/set-ranges` with
-//!   `{ "batch": [...] }` per owner.
+//! - `MUST` collect for one `Window` (16 ms) or batch ceiling (`4 MiB` / `4096`
+//!   items) and emit one `sky://decoration/set-ranges` with `{ "batch": [...]
+//!   }` per owner.
 //! - `MUST NOT` merge two emitters' batches: groups are keyed by emitter
 //!   identity (`Batch::OwnerKey`).
 //!

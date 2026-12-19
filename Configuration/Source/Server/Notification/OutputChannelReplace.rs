@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<Host>, <Parameter>)`: relays `<Parameter>` unchanged to
-//!   `sky://output/replace` through `RelayToSky`, logging under `grpc` with
-//!   the line `[OutputChannel] replace`.
+//!   `sky://output/replace` through `RelayToSky`, logging under `grpc` with the
+//!   line `[OutputChannel] replace`.
 //!
 //! ## Limits
 //!

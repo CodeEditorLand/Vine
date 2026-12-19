@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<Host>, <Parameter>)`: emits `sky://output/clear` with the channel,
-//!   then `sky://output/append` with `{ "channel": <Channel>, "text": <Text> }`,
-//!   where both fields default to `""`; logs the channel and byte count.
+//!   then `sky://output/append` with `{ "channel": <Channel>, "text": <Text>
+//!   }`, where both fields default to `""`; logs the channel and byte count.
 //!
 //! ## Limits
 //!

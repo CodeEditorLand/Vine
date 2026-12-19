@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Host>, <MethodName>, <Parameter>) -> bool`: strips `register_` and
-//!   an optional `_provider` suffix to derive `<TypeName>`, reads `handle` as
-//!   a `u32` (JSON number or numeric string) and `languageSelector` /
+//! - `Fn(<Host>, <MethodName>, <Parameter>) -> bool`: strips `register_` and an
+//!   optional `_provider` suffix to derive `<TypeName>`, reads `handle` as a
+//!   `u32` (JSON number or numeric string) and `languageSelector` /
 //!   `language_selector` (default `"*"`), then delegates to
 //!   `VineHost::RegisterLanguageProvider` and returns its result.
 //! - `MUST` return `false` without delegating when `<MethodName>` has no

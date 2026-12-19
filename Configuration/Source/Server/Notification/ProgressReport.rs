@@ -2,17 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Host>, <Parameter>)`: reads `handle` and `message` (default `""`)
-//!   and `increment` (number, default `0.0`) and enqueues one item with the
-//!   host's renderer emitter.
+//! - `Fn(<Host>, <Parameter>)`: reads `handle` and `message` (default `""`) and
+//!   `increment` (number, default `0.0`) and enqueues one item with the host's
+//!   renderer emitter.
 //! - `MUST` merge queued items per `(owner, handle)` into one
-//!   `sky://notification/progress-update` with `{ "id", "increment",
-//!   "message" }` per `Window` (16 ms) or batch ceiling (`1 MiB` / `4096`
-//!   items).
+//!   `sky://notification/progress-update` with `{ "id", "increment", "message"
+//!   }` per `Window` (16 ms) or batch ceiling (`1 MiB` / `4096` items).
 //! - `MUST` keep the latest non-empty `message`: an empty one never overwrites
 //!   a non-empty one, and `increment` values are summed.
-//! - `MUST NOT` merge two emitters' updates: the group key includes the
-//!   emitter identity (`Batch::OwnerKey`).
+//! - `MUST NOT` merge two emitters' updates: the group key includes the emitter
+//!   identity (`Batch::OwnerKey`).
 //!
 //! ## Limits
 //!

@@ -8,9 +8,9 @@
 //!   sidecar `"cocoon-main"`, then enqueues a descriptor for batched emit.
 //! - `MUST` drop an empty `commandId` (logged) before any registration or
 //!   enqueue (mechanism: early return).
-//! - `MUST` emit queued descriptors as one `sky://command/register` with
-//!   `{ "commands": [...] }` per owner per `Window` (16 ms) or batch ceiling
-//!   (`1 MiB` / `4096` items), preserving enqueue order.
+//! - `MUST` emit queued descriptors as one `sky://command/register` with `{
+//!   "commands": [...] }` per owner per `Window` (16 ms) or batch ceiling (`1
+//!   MiB` / `4096` items), preserving enqueue order.
 //! - `MUST` emit everything queued before a `Barrier` item before processing
 //!   later items.
 //! - `MUST NOT` merge two emitters' descriptors: groups are keyed by emitter

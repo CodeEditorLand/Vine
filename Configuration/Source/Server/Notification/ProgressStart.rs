@@ -4,8 +4,8 @@
 //!
 //! - `Fn(<Host>, <Parameter>)`: emits `sky://notification/progress-begin` with
 //!   `{ "id": <Handle>, "title": <Title>, "cancellable": <Cancellable> }`,
-//!   reading `handle` and `title` as text (default `""`) and `cancellable` as
-//!   a flag (default `false`).
+//!   reading `handle` and `title` as text (default `""`) and `cancellable` as a
+//!   flag (default `false`).
 //!
 //! ## Limits
 //!

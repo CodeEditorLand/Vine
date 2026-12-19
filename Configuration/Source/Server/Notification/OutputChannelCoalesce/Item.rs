@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: carries the channel name and the text one `output.append`
-//!   call delivered.
+//! - `Struct`: carries the channel name and the text one `output.append` call
+//!   delivered.
 //!
 //! ## Limits
 //!

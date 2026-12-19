@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Host>, <MethodName>, <Parameter>)`: strips the `window.` prefix
-//!   from `<MethodName>`, builds `sky://decoration/<suffix>` and enqueues one
-//!   item carrying the host's renderer emitter, that channel and a clone of
+//! - `Fn(<Host>, <MethodName>, <Parameter>)`: strips the `window.` prefix from
+//!   `<MethodName>`, builds `sky://decoration/<suffix>` and enqueues one item
+//!   carrying the host's renderer emitter, that channel and a clone of
 //!   `<Parameter>`.
-//! - `MUST` drop a `<MethodName>` without the `window.` prefix (logged) or
-//!   with an empty suffix (mechanism: `match`/early return).
+//! - `MUST` drop a `<MethodName>` without the `window.` prefix (logged) or with
+//!   an empty suffix (mechanism: `match`/early return).
 //! - `MUST` group queued items by `(owner, channel)` in first-seen order and
 //!   emit one `sky://decoration/<suffix>` event with `{ "batch": [...] }` per
 //!   group per `Window` (16 ms) or batch ceiling (`4 MiB` / `4096` items).

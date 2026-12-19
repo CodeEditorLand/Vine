@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn() -> &'static Channel::Struct`: initialises (once per process) and
-//!   returns the queue handle; the spawned task collects batches with
-//!   `MaxBytes = 1 MiB`, `MaxDelay = Window::Const`, `MaxItems = 4096`.
+//!   returns the queue handle; the spawned task collects batches with `MaxBytes
+//!   = 1 MiB`, `MaxDelay = Window::Const`, `MaxItems = 4096`.
 //! - `MUST` buffer per `(owner, channel)` and flush every non-empty buffer as
 //!   one `sky://output/append` per group in first-seen order.
 //! - `MUST` flush a channel immediately when its buffered text reaches

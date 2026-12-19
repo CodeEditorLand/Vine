@@ -6,8 +6,8 @@
 //!   default `0`) and `groupId` / `group_id`; returns without registering when
 //!   `groupId` is empty, otherwise awaits `UpdateSourceControlGroup` with an
 //!   empty `resourceStates` list and emits `sky://scm/registerGroup`.
-//! - `MUST` log and drop an empty `groupId` before any side effect
-//!   (mechanism: early return).
+//! - `MUST` log and drop an empty `groupId` before any side effect (mechanism:
+//!   early return).
 //!
 //! ## Limits
 //!

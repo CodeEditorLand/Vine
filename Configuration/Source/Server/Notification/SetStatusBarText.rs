@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Host>, <Parameter>)`: emits `sky://statusbar/set-entry` with
-//!   `{ "id": <ID>, "text": <Text>, "tooltip": <Tooltip> }`, each defaulting
-//!   to `""`, and logs the id and text length.
+//! - `Fn(<Host>, <Parameter>)`: emits `sky://statusbar/set-entry` with `{ "id":
+//!   <ID>, "text": <Text>, "tooltip": <Tooltip> }`, each defaulting to `""`,
+//!   and logs the id and text length.
 //!
 //! ## Limits
 //!

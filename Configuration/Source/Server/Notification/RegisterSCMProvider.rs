@@ -5,10 +5,10 @@
 //! - `Fn(<Host>, <Parameter>)`: reads `id` / `scmId` / `scm_id` (first
 //!   non-empty text); returns without any side effect when it is empty.
 //!   Otherwise resolves the handle from `handle` / `scmHandle` / `scm_handle`
-//!   or a `SCMID`-derived fallback hash, reconstructs `rootUri` from
-//!   `rootUri` / `root_uri`, and runs three side effects: registers the
-//!   provider via `RegisterSCMInRegistry`, awaits `CreateSourceControl`, and
-//!   emits `sky://scm/register`.
+//!   or a `SCMID`-derived fallback hash, reconstructs `rootUri` from `rootUri`
+//!   / `root_uri`, and runs three side effects: registers the provider via
+//!   `RegisterSCMInRegistry`, awaits `CreateSourceControl`, and emits
+//!   `sky://scm/register`.
 //! - `MUST` preserve a handle sent on the wire verbatim, falling back to the
 //!   hash only when the field is absent or not a valid handle (mechanism:
 //!   `Option::unwrap_or_else`).

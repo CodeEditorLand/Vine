@@ -2,15 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Host>, <Parameter>)`: emits `sky://output/show` with
-//!   `{ "channel": <Channel>, "visible": false }`, reading `<Channel>` from
-//!   `channel`, else `name`, else `handle`, defaulting to `""`, and logs the
-//!   channel.
+//! - `Fn(<Host>, <Parameter>)`: emits `sky://output/show` with `{ "channel":
+//!   <Channel>, "visible": false }`, reading `<Channel>` from `channel`, else
+//!   `name`, else `handle`, defaulting to `""`, and logs the channel.
 //!
 //! ## Limits
 //!
-//! - Does not check that the channel exists: an absent name becomes `""` and
-//!   is still emitted.
+//! - Does not check that the channel exists: an absent name becomes `""` and is
+//!   still emitted.
 
 use serde_json::{Value, json};
 
