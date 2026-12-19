@@ -1,13 +1,14 @@
 //! # Shared::Interval: the health-check window
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! How long after its last successful activity a connection is still considered
-//! fresh.
+//! - `Const: u64 = 30000`: a 30000 millisecond window constant.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A stale connection reported healthy: past this window
-//!   `Client::CheckSideCarHealth::Fn` reports not-connected.
+//! - No client path reads it: `CheckSideCarHealth` treats an idle connection as
+//!   `Ready` and reports idleness separately through `IdleFor`. A connection
+//!   past this window is not reported unhealthy.
 
+/// A 30000 millisecond window constant.
 pub const Const:u64 = 30000;

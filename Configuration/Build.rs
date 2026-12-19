@@ -1,17 +1,21 @@
 //! # Vine::Build: Vine build script
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Compiles `Proto/Vine.proto` with `tonic_prost_build` into `OUT_DIR`:
-//! `Vine.rs` (messages, clients and servers, included by `crate::Generated`)
-//! and `VineDescriptor.bin` (the `FileDescriptorSet`, read by
-//! `crate::Protocol`).
+//! - `main() -> Result<(), Box<dyn std::error::Error>>`: declares the watch
+//!   list through `Connective::Build::Build` and compiles `Proto/Vine.proto`
+//!   with `tonic_prost_build`, writing `vine.rs` (messages, clients and
+//!   servers, included by `crate::Generated`) and `VineDescriptor.bin` (the
+//!   `FileDescriptorSet`, read by `crate::Protocol`) into `OUT_DIR`.
+//! - `MUST` write both artifacts under `OUT_DIR`; no path outside the build
+//!   directory is written.
+//! - Refuses a build without `OUT_DIR` or with a protobuf compile error
+//!   (`Result` from the environment lookup and `compile_protos`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Writing into the source tree (a build script owns `OUT_DIR` only; the
-//!   tracked `Generated/vine.rs` is a pre-migration witness, no longer
-//!   compiled); a build without a descriptor is a build failure.
+//! - Does not validate the `.proto` beyond what `prost` and `tonic` accept, and
+//!   does not check that a consumer includes the emitted files.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -34,6 +38,7 @@
 
 use Connective::Build::Build;
 
+/// Compile the protobuf sources and emit the generated module and descriptor.
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let mut Directives = Build::New();
 

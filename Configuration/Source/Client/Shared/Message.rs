@@ -1,13 +1,16 @@
 //! # Shared::Message: the message-size ceiling
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The largest payload `ValidateMessageSize` accepts: 4 MB, matching tonic's
-//! own default.
+//! - `Const: usize = crate::Policy::MaxMessageBytes`: the largest payload
+//!   `ValidateMessageSize` accepts.
+//! - Refuses an oversized payload before the codec round-trip with
+//!   `VineError::MessageTooLarge` (`Result` in `ValidateMessageSize`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An oversize frame: rejected before the codec round-trip, so an oversized
-//!   payload fails fast instead of paying for serialisation.
+//! - Does not guarantee the peer accepts the same limit;
+//!   `Policy::MaxMessageBytes` owns the value.
 
+/// Maximum payload size in bytes.
 pub const Const:usize = crate::Policy::MaxMessageBytes;

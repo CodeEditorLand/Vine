@@ -1,19 +1,20 @@
 //! # Vine::Assembly: the Vine Element's Composite assembly
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Composite::Assembly` for Vine: the materials it implements and the
-//! provider keys it requires and provides.
+//! - `Element_Assembly!` declares four materials (`Protocol`, `Client`,
+//!   `Server`, `Policy`), requires the `socket` key and provides `protocol`,
+//!   expanding `Materials`, `Addresses`, `Providers`, `Declaration` and
+//!   `Graph`.
+//! - `MUST` keep every material's Operation inside its Division; the macro's
+//!   `const` assertion fails compilation otherwise.
+//! - Refuses an unnamed node or a dangling edge when `Graph()` folds the
+//!   assembly (`Result<Connective, String>`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every Element is an assembly over Materials. Naming them here lets the
-//! backplane fold Vine into the same graph as every other Element.
-//!
-//! ## What it refuses
-//!
-//! - A material whose Operation is outside its Division.
-//! - An assembly with an unnamed material or a duplicate key.
+//! - Does not reject duplicate material or provider keys; `Connective::Fold`
+//!   deduplicates nodes instead.
 
 Connective::Element_Assembly! {
 	Name: "Vine",

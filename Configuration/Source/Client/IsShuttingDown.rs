@@ -1,14 +1,15 @@
 //! # Client::IsShuttingDown: the client shutdown flag
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads the global Vine-client shutdown flag from `Shared::Shutdown`, so
-//! callers can tell whether the client has been marked shutting down.
+//! - `Fn() -> bool`: reads the process-wide flag in `Shared::Shutdown::Const`
+//!   through `Shared::Shutdown::Load::Fn`.
+//! - `MUST NOT` set the flag; only `Client::MarkShutdown` stores it.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: it is a plain flag read; the flag is set only by
-//!   `Client::MarkShutdown`.
+//! - Does not synchronise with other threads beyond the `Relaxed` load, and
+//!   does not report which shutdown source set the flag.
 
 use crate::Client::Shared;
 

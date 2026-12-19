@@ -1,19 +1,17 @@
 //! # Shared::Attempt: the retry budget
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! How many consecutive failures evict a pooled client and force a reconnect.
+//! - `Const: usize = 10`: consecutive failures that evict a pooled client and
+//!   the maximum number of connect attempts.
+//! - `MUST NOT` allow an unbounded retry: `RecordSideCarFailure` evicts at this
+//!   count and `ConnectToSideCar` stops after this many attempts (`>=`
+//!   comparison, `for` bound).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Air's gRPC server takes ~150-500 ms to bind after the process spawns, so ten
-//! attempts at the base delay give a ~5 s window - enough for a cold start,
-//! short enough that a dead sidecar does not hold boot.
-//!
-//! ## What it refuses
-//!
-//! - An infinite retry: passing this count evicts the client, so the next
-//!   caller gets `ClientNotConnected` and triggers a fresh connect instead of
-//!   hammering a dead channel.
+//! - Does not guarantee a reconnect succeeds within the connect budget; it only
+//!   bounds the attempt count.
 
+/// Consecutive failures before eviction and the maximum connect attempts.
 pub const Const:usize = 10;

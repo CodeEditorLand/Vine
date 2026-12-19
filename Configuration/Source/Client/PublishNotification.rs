@@ -1,16 +1,17 @@
 //! # Client::PublishNotification: fan out one notification
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Internal publisher called from `SendNotification::Fn` after a wire send
-//! succeeds (and from the streaming multiplexer once it lands): builds a
-//! sequenced `NotificationFrame` with timestamp and sends it on
-//! `NOTIFICATION_BROADCAST`.
+//! - `Fn(<SideCarIdentifier>, <Method>, <Parameters>, <Direction>)`: builds a
+//!   `NotificationFrame::Struct` with a fresh sequence and `DevLog::Now::Fn()`
+//!   timestamp and sends it on `Shared::NOTIFICATION_BROADCAST`.
+//! - `MUST NOT` stall the producer: the broadcast `send` result is discarded.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing surfaced: `try_send` semantics mean a slow subscriber or full
-//!   broadcast does not stall the producer and no failure is returned.
+//! - Does not report a dropped frame or a lagging subscriber; recv loops call
+//!   `ReportNotificationLag` for that. With no receivers the frame is simply
+//!   discarded.
 
 use serde_json::Value;
 
@@ -19,8 +20,9 @@ use crate::{
 	DevLog,
 };
 
-/// Internal: publish a notification to the broadcast. Called from
-/// `SendNotification::Fn` after the wire send succeeds, and
+/// Publish one notification frame to the broadcast channel. Called from
+/// `SendNotification::Fn` after the wire send succeeds and from the streaming
+/// multiplexer; the send result is discarded.
 pub fn Fn(
 	SideCarIdentifier:&str,
 

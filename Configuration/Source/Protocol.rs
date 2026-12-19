@@ -1,27 +1,31 @@
 //! # Vine::Protocol: the compiled schema, decoded
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A reader for the `FileDescriptorSet` `Build.rs` emits to `OUT_DIR`. It
-//! decodes the protobuf wire format directly instead of depending on the same
-//! generator that produced the file, so the inventory it reports is an
-//! independent witness: if `prost` changed how it names or lays out a method,
-//! this reader would disagree and the tests would fail.
+//! - `Files() -> Vec<File>`: decodes the embedded `FileDescriptorSet` that
+//!   `Build.rs` emits to `OUT_DIR`.
+//! - `ParseSet(<Bytes>) -> Vec<File>`: walks the protobuf wire format directly,
+//!   without depending on the generator that produced the file, so the
+//!   inventory it reports is an independent witness.
+//! - `Messages(<Files>) -> Vec<Message>` / `Methods(<Files>) -> Vec<(String,
+//!   Method)>`: flatten messages (including nested and map entries) and service
+//!   methods.
+//! - `MUST` stop on a malformed byte sequence and return what was decoded so
+//!   far: a truncated varint, a length past the buffer or an unsupported wire
+//!   type ends the walk (`Option` / `break`) and never invents a field.
+//! - `MUST NOT` carry a hand-written message table: every name comes from
+//!   [`Artifact`].
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The RPC table in the handoff is a lexical scan of `.proto` text. Field
-//! numbers, streaming directions and resolved type references only exist in
-//! the compiled descriptor. This module turns those facts into values other
-//! modules and tests can assert on.
+//! - Does not validate the descriptor against the `.proto` source; it reports
+//!   only what the compiled bytes contain.
+//! - Invalid UTF-8 in a descriptor string is replaced (`from_utf8_lossy`), not
+//!   rejected.
 //!
-//! ## What it refuses
-//!
-//! - An unreadable descriptor: a truncated varint, a length past the buffer, or
-//!   an unsupported wire type stops the walk and returns what was decoded so
-//!   far - it never invents a field.
-//! - A second schema authority: there is no hand-written message table here.
-//!   Every name comes from [`Artifact`].
+//! Because: field numbers, streaming directions and resolved type references
+//! exist only in the compiled descriptor; a lexical scan of `.proto` text
+//! cannot see them.
 
 /// The compiled `FileDescriptorSet` for `Proto/Vine.proto`, written by the
 /// build script.
@@ -35,34 +39,45 @@ pub const Artifact:&[u8] =
 /// One `FileDescriptorProto`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct File {
+	/// File name as the compiler recorded it.
 	pub Name:String,
 
+	/// Protobuf package, e.g. `Vine`.
 	pub Package:String,
 
+	/// Syntax declaration, e.g. `proto3`.
 	pub Syntax:String,
 
+	/// Top-level messages in declaration order.
 	pub Messages:Vec<Message>,
 
+	/// Top-level enums in declaration order.
 	pub Enums:Vec<Enumeration>,
 
+	/// Services declared in this file.
 	pub Services:Vec<Service>,
 }
 
 /// One `DescriptorProto`, flattened with its fully qualified name.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Message {
+	/// Message name without its package or parent prefix.
 	pub Name:String,
 
 	/// `Package.Outer.Inner` - the name a `type_name` reference carries
 	/// (without its leading dot).
 	pub FullName:String,
 
+	/// Fields in declaration order.
 	pub Field:Vec<Field>,
 
+	/// Oneof names declared directly on this message.
 	pub Oneofs:Vec<String>,
 
+	/// Nested messages, decoded after this message's name is known.
 	pub Nested:Vec<Message>,
 
+	/// Enums declared inside this message.
 	pub Enums:Vec<Enumeration>,
 
 	/// True for a synthetic map-entry message. Its name is an implementation
@@ -73,10 +88,13 @@ pub struct Message {
 /// One `FieldDescriptorProto`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Field {
+	/// Field name as declared in the `.proto`.
 	pub Name:String,
 
+	/// JSON/camelCase name the compiler emitted.
 	pub JSONName:String,
 
+	/// Field number (tag) from the schema.
 	pub Number:u32,
 
 	/// 1 optional, 2 required, 3 repeated.
@@ -89,32 +107,41 @@ pub struct Field {
 	/// Resolved message/enum name for a message or enum field, else empty.
 	pub TypeName:String,
 
+	/// Index into the enclosing message's `Oneofs`, when the field belongs to
+	/// one.
 	pub OneofIndex:Option<u32>,
 
+	/// True for a `proto3` `optional` field.
 	pub Proto3Optional:bool,
 }
 
 /// One `EnumDescriptorProto`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Enumeration {
+	/// Enum name without its package or parent prefix.
 	pub Name:String,
 
+	/// Fully qualified enum name, without the leading dot.
 	pub FullName:String,
 
+	/// Value name and number pairs in declaration order.
 	pub Values:Vec<(String, i32)>,
 }
 
 /// One `ServiceDescriptorProto`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Service {
+	/// Service name.
 	pub Name:String,
 
+	/// Methods in declaration order.
 	pub Methods:Vec<Method>,
 }
 
 /// One `MethodDescriptorProto`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Method {
+	/// Method name.
 	pub Name:String,
 
 	/// Fully qualified input message, without the leading dot.
@@ -123,8 +150,10 @@ pub struct Method {
 	/// Fully qualified output message, without the leading dot.
 	pub OutputType:String,
 
+	/// True when the client streams requests.
 	pub ClientStreaming:bool,
 
+	/// True when the server streams responses.
 	pub ServerStreaming:bool,
 }
 
@@ -210,6 +239,7 @@ pub fn ParseSet(Bytes:&[u8]) -> Vec<File> {
 	Files
 }
 
+/// Decode one `FileDescriptorProto`; `None` on a malformed field.
 fn ParseFile(Bytes:&[u8]) -> Option<File> {
 	let mut Reader = Reader::New(Bytes);
 
@@ -246,6 +276,11 @@ fn ParseFile(Bytes:&[u8]) -> Option<File> {
 	Some(File)
 }
 
+/// Decode one `DescriptorProto` and qualify its name with `Package` and
+/// `Parent`.
+///
+/// Nested messages and enums are decoded after this message's own name is
+/// known, because their `FullName` resolves against it.
 fn ParseMessage(Bytes:&[u8], Package:&str, Parent:&str) -> Option<Message> {
 	let mut Reader = Reader::New(Bytes);
 
@@ -310,6 +345,7 @@ fn ParseMessage(Bytes:&[u8], Package:&str, Parent:&str) -> Option<Message> {
 	Some(Message)
 }
 
+/// Decode `MessageOptions` and return its `map_entry` flag (field 7).
 fn ParseMessageOptions(Bytes:&[u8]) -> Option<bool> {
 	let mut Reader = Reader::New(Bytes);
 
@@ -326,6 +362,8 @@ fn ParseMessageOptions(Bytes:&[u8]) -> Option<bool> {
 	Some(MapEntry)
 }
 
+/// Decode one `FieldDescriptorProto`, trimming the leading dot from
+/// `type_name`.
 fn ParseField(Bytes:&[u8]) -> Option<Field> {
 	let mut Reader = Reader::New(Bytes);
 
@@ -356,6 +394,8 @@ fn ParseField(Bytes:&[u8]) -> Option<Field> {
 	Some(Field)
 }
 
+/// Decode one `EnumDescriptorProto` and qualify its name with `Package` and
+/// `Parent`.
 fn ParseEnumeration(
 	Bytes:&[u8],
 
@@ -390,6 +430,7 @@ fn ParseEnumeration(
 	Some(Enumeration)
 }
 
+/// Decode one `EnumValueDescriptorProto` into its name and number.
 fn ParseEnumValue(Bytes:&[u8]) -> Option<(String, i32)> {
 	let mut Reader = Reader::New(Bytes);
 
@@ -410,6 +451,7 @@ fn ParseEnumValue(Bytes:&[u8]) -> Option<(String, i32)> {
 	Some((Name, Number))
 }
 
+/// Decode one `ServiceDescriptorProto` and its methods.
 fn ParseService(Bytes:&[u8]) -> Option<Service> {
 	let mut Reader = Reader::New(Bytes);
 
@@ -428,6 +470,8 @@ fn ParseService(Bytes:&[u8]) -> Option<Service> {
 	Some(Service)
 }
 
+/// Decode one `MethodDescriptorProto`, trimming the leading dot from its input
+/// and output type names.
 fn ParseMethod(Bytes:&[u8]) -> Option<Method> {
 	let mut Reader = Reader::New(Bytes);
 
@@ -452,6 +496,7 @@ fn ParseMethod(Bytes:&[u8]) -> Option<Method> {
 	Some(Method)
 }
 
+/// Decode one `OneofDescriptorProto` into its name.
 fn ParseOneof(Bytes:&[u8]) -> Option<String> {
 	let mut Reader = Reader::New(Bytes);
 
@@ -468,6 +513,8 @@ fn ParseOneof(Bytes:&[u8]) -> Option<String> {
 	Some(Name)
 }
 
+/// Join a qualification prefix and a name, leaving the name bare when the
+/// prefix is empty.
 fn Join(Prefix:&str, Name:&str) -> String {
 	if Prefix.is_empty() {
 		Name.to_string()
@@ -476,6 +523,8 @@ fn Join(Prefix:&str, Name:&str) -> String {
 	}
 }
 
+/// Decode a length-delimited string and drop one leading `.`, as `type_name`
+/// fields carry it.
 fn TrimDot(Bytes:&[u8]) -> String {
 	let Text = String::from_utf8_lossy(Bytes);
 
@@ -522,15 +571,22 @@ pub fn Methods(Files:&[File]) -> Vec<(String, Method)> {
 	Out
 }
 
+/// Cursor over a protobuf wire buffer; every read returns `None` past the end
+/// or on an unsupported wire type instead of panicking.
 struct Reader<'a> {
+	/// The buffer being walked.
 	Bytes:&'a [u8],
 
+	/// Next unread offset into `Bytes`.
 	Offset:usize,
 }
 
 impl<'a> Reader<'a> {
+	/// A reader positioned at the start of `Bytes`.
 	fn New(Bytes:&'a [u8]) -> Self { Self { Bytes, Offset:0 } }
 
+	/// Read a field key and split it into `(Field, Wire)`; `None` at the end of
+	/// the buffer or on field number `0`.
 	fn Tag(&mut self) -> Option<(u32, u8)> {
 		let Key = self.Varint()?;
 
@@ -545,6 +601,7 @@ impl<'a> Reader<'a> {
 		Some((Field, Wire))
 	}
 
+	/// Read a base-128 varint; `None` on truncation or a shift past 63 bits.
 	fn Varint(&mut self) -> Option<u64> {
 		let mut Result = 0u64;
 
@@ -569,6 +626,8 @@ impl<'a> Reader<'a> {
 		}
 	}
 
+	/// Read a length-delimited slice; `None` when the length runs past the
+	/// buffer.
 	fn BytesField(&mut self) -> Option<&'a [u8]> {
 		let Length = usize::try_from(self.Varint()?).ok()?;
 
@@ -581,6 +640,8 @@ impl<'a> Reader<'a> {
 		Some(Slice)
 	}
 
+	/// Skip a value of wire type `Wire`; `None` on an unsupported wire type or
+	/// a truncated value.
 	fn Skip(&mut self, Wire:u8) -> Option<()> {
 		match Wire {
 			0 => {

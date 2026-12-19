@@ -1,17 +1,24 @@
 //! # Client::ConnectToSideCar: connect with backoff
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Establishes a gRPC connection to a Cocoon sidecar with exponential
-//! backoff and initialises per-connection metadata. One attempt per peer
-//! through a per-identifier gate (a caller arriving after the client is pooled
-//! returns immediately), and one monotonic deadline covers resolution, connect
-//! and backoff (first wait 200 ms, each wait clamped to remaining budget).
+//! - `Fn(<SideCarIdentifier>, <Address>) -> Result<(), VineError>`: parses
+//!   `Address` through `Endpoint::Parse`, serialises attempts per identifier
+//!   behind a `tokio` mutex, returns `Ok(())` when the identifier is already
+//!   pooled, and otherwise calls `TryConnectSingle::FnWithEndpoint` up to
+//!   `Attempt::Const` times before the `Policy::ConnectBudget` deadline.
+//! - `MUST` clamp each wait to `Delay::Const * 2^(Attempt - 1)`, to
+//!   `Ceiling::Const`, and to the remaining budget.
+//! - On success inserts `ConnectionMetadata` (fresh generation, healthy, zero
+//!   failures) and fires `Notify::Fire::Fn`.
+//! - Refuses an unparsable endpoint and a connect that exhausts the budget
+//!   (`Result`; the last attempt error, or `VineError::RPCError` when no
+//!   attempt ran).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: a failed connect returns its error after the budget is
-//!   spent rather than hanging.
+//! - Does not verify the peer beyond the connect handshake, and does not retry
+//!   past `Attempt::Const`.
 
 use std::time::{Duration, Instant};
 

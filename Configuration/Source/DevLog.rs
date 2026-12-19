@@ -1,27 +1,28 @@
 //! # Vine::DevLog: tag-gated, debug-only logging
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `dev_log!` macro and its `Enabled`/`Now` children: gates on
-//! `cfg!(debug_assertions)` and `LAND_DEV_LOG` (`all`, or comma-separated
-//! tags), then emits through the `log` crate so the embedder's logger decides
-//! routing.
+//! - `dev_log!(<Tag>, <Format>, <Args...>)`: formats the message and emits
+//!   `::log::debug!` with `target: <Tag>` only when `cfg!(debug_assertions)`
+//!   and `Enabled::Fn(<Tag>)` are both true.
+//! - `MUST` short-circuit in a release build before reading `LAND_DEV_LOG`.
+//! - `MUST` leave routing to the embedder's `log` logger.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A release build: short-circuits at `cfg!(debug_assertions)` so the
-//!   environment read never runs; unset/empty `LAND_DEV_LOG` emits nothing.
+//! - Does not capture or persist logs; with no logger installed the record is
+//!   dropped.
 
 pub mod Enabled;
 
 pub mod Now;
 
-/// Tag-gated dev log. Compiled out in release builds via
+/// Tag-gated dev log. Compiled out in release builds via the
 /// `cfg!(debug_assertions)` short-circuit.
 ///
-/// The body of the macro lives in this crate's `log` crate facade so the
-/// embedder's logger decides routing. Mountain's tracing subscriber + Air's
-/// `env_logger` both pick this up automatically without further wiring.
+/// Emits through the `log` crate so the embedder's logger decides routing.
+/// Mountain's tracing subscriber and Air's `env_logger` both pick this up
+/// automatically without further wiring.
 #[macro_export]
 macro_rules! dev_log {
 

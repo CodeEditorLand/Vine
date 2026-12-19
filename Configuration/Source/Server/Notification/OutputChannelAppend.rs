@@ -1,15 +1,21 @@
 //! # Vine::Server::Notification::OutputChannelAppend: `outputChannel.append`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Twin of `output.append`: tries the per-channel coalescer first and falls
-//! back to a legacy per-append emit when `OutputCoalesce=0` or the payload has
-//! no `value`; channel-aware dev-log tagging routes Git/SCM to `grpc`.
+//! - `Fn(<Host>, <Parameter>)`: reads the channel name (`channel`, else `name`,
+//!   else `?`) and the `value`; tries the per-channel coalescer
+//!   (`OutputChannelCoalesce::Fn`) first and returns when it enqueued the text.
+//! - `MUST` fall back to a legacy per-append emit on `sky://output/append` when
+//!   `OutputCoalesce=0` is set or the payload has no `value` field.
+//! - `MUST` tag the dev log by channel: the git family (`git`, `source
+//!   control`, `scm`) logs at `grpc` with the value truncated at a char
+//!   boundary past 200 chars; everything else logs at `output-verbose`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: a payload without `value` falls back to the legacy emit
-//!   path.
+//! - Does not truncate the value it forwards: the coalescer and the renderer
+//!   emit see the full text; the 200-char truncation applies to the git-family
+//!   dev-log line only.
 
 use serde_json::Value;
 
@@ -19,12 +25,12 @@ use crate::{
 	dev_log,
 };
 
-/// Handles : `outputChannel.append` Twin of `output.append`; see
-/// `OutputCreate.rs` for the duplicate-wire rationale.  Tries the per-channel
-/// coalescer first; falls back to legacy per-append emit when
-/// `OutputCoalesce=0` is set or when the payload has no `value` field.
-/// Channel-aware dev_log tagging routes Git/SCM to `grpc`, everything else to
-/// `output-verbose`..
+/// Handle `outputChannel.append`, the twin of `output.append`.
+///
+/// Tries the per-channel coalescer first; falls back to a legacy per-append
+/// emit on `sky://output/append` when `OutputCoalesce=0` is set or when the
+/// payload has no `value` field. Channel-aware dev-log tagging routes the git
+/// family to `grpc`, everything else to `output-verbose`.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let ChannelName = V!(Alias_Text(Parameter, "channel", "name", "?"));
 

@@ -1,16 +1,27 @@
 //! # Client::TryConnectSingle: one connection attempt
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Single attempt without retry: parses the endpoint, tunes h2 windows
-//! (4 MB stream / 16 MB connection) for loopback-to-Cocoon traffic, stores
-//! the client in `SIDECAR_CLIENTS` and, under `LAND_VINE_STREAMING=1` with
-//! the `multiplexer` feature, opens the streaming multiplexer too.
+//! - `Fn(<SideCarIdentifier>, <Endpoint>) -> Result<(), VineError>`: parses the
+//!   endpoint string with `Endpoint::Parse` and delegates to `FnWithEndpoint`.
+//! - `FnWithEndpoint(<SideCarIdentifier>, <Endpoint>) -> Result<(),
+//!   VineError>`: builds a tonic channel, connects, pins the codec limits to
+//!   `Message::Const`, stores the client in `SIDECAR_CLIENTS` and, under
+//!   `LAND_VINE_STREAMING=1` with the `multiplexer` feature, opens the
+//!   streaming multiplexer.
+//! - `MUST` tune the channel unless `LAND_TONIC_TUNED=0`: `tcp_nodelay`, 4 MB
+//!   stream / 16 MB connection windows, adaptive window, 1024 concurrency, 30 s
+//!   request timeout and 5 s connect timeout.
+//! - `MUST` tolerate a multiplexer open failure: it is logged and the unary
+//!   client stays in the pool.
+//! - Refuses a malformed endpoint (`Endpoint::Parse`), a channel build or
+//!   connect failure (`VineError` via `V!`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A malformed endpoint: returns the parse error; a multiplexer open failure
-//!   is logged and tolerated so the unary client still works.
+//! - One attempt only: no retry and no `Policy::ConnectBudget` deadline.
+//! - Does not guarantee the multiplexer is open; unary remains the fallback,
+//!   and without the `multiplexer` feature `LAND_VINE_STREAMING=1` only logs.
 
 use std::time::Duration;
 

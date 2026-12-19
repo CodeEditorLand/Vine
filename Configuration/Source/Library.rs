@@ -1,20 +1,22 @@
 //! # Vine::Library: gRPC protocol layer for Land
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Vine owns the gRPC IPC schema and runtime connecting the Elements: Mountain
-//! hosts the Vine server on 50051, the extension host (Cocoon) on 50052, Air on
-//! 50053; declares `Template`, `Assembly`, `DevLog`, `Error`, `Generated`
-//! (prost/tonic output from `Proto/Vine.proto`), `Host` (the `VineHost` seam),
-//! `Client`, `Server` and `Multiplexer`, gated by the `client`, `server` and
-//! `multiplexer` cargo features.
+//! - Declares the module tree: `Template`, `Assembly`, `DevLog`, `Error`,
+//!   `Generated`, `Host`, `Policy`, `Protocol`, `Transfer`, plus the
+//!   feature-gated `Client` (`client`), `Server` (`server`) and `Multiplexer`
+//!   (`multiplexer`).
+//! - Declares the crate-root default constants: `ProtocolVersion`,
+//!   `DefaultMaxMessageSize`, `DefaultRequestTimeoutMs`,
+//!   `DefaultMountainAddress`, `DefaultCocoonAddress`, `DefaultAirAddress`. The
+//!   size, timeout and address constants are views of `crate::Policy`.
+//! - `MUST NOT` re-export: canonical paths live where the items are declared
+//!   (`Vine::Error::{Result, VineError}`, `Vine::Host::{...}`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; feature-gated modules are
-//!   absent when their feature is off.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Feature-gated modules are absent when their feature is off.
+//! - Does not enforce `ProtocolVersion` in this tree; no reader compares it.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -64,8 +66,9 @@ pub mod Server;
 #[cfg(feature = "multiplexer")]
 pub mod Multiplexer;
 
-/// Canonical Vine protocol version. Sent on every gRPC envelope; receivers
-/// reject mismatched versions early in the dispatch path.
+/// Canonical Vine protocol version.
+///
+/// Declared for envelope versioning; no reader in this tree compares it.
 pub const ProtocolVersion:u32 = 1;
 
 /// Default maximum gRPC message size, in bytes (4 MB).
@@ -73,9 +76,8 @@ pub const ProtocolVersion:u32 = 1;
 /// A view of [`crate::Policy::MaxMessageBytes`], which is the declaration.
 pub const DefaultMaxMessageSize:usize = crate::Policy::MaxMessageBytes;
 
-/// Default request timeout, in milliseconds, applied to every
-/// `SendRequestToSideCar` invocation that does not pass an explicit
-/// override. A view of [`crate::Policy::RequestTimeoutMs`].
+/// Default request timeout, in milliseconds, used by the client when a caller
+/// passes `0`. A view of [`crate::Policy::RequestTimeoutMs`].
 ///
 /// This is a default, not a ceiling: an explicit non-zero caller value is used
 /// as given.

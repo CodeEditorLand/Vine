@@ -1,16 +1,27 @@
 //! # Vine::Error: structured error types
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The canonical structured error type for every operation through Vine:
-//! connection (`ClientNotConnected`, `ConnectionFailed`, `ConnectionLost`),
-//! RPC (`RPCError`, `RequestTimeout`, `RequestCanceled`), serialization,
-//! transport and internal categories, with `Delivery` outcomes.
+//! - `VineError`: the canonical structured error enum for every fallible Vine
+//!   operation - connection, RPC, serialization, transport and internal
+//!   categories.
+//! - `Delivery`: the typed transport outcome of one attempt;
+//!   `IsSafeToFallback() -> bool` is `true` only for `NotAdmitted` and
+//!   `NotSent`.
+//! - `VineError::IsRecoverable(&self) -> bool`: `true` for `RequestTimeout`,
+//!   `ConnectionFailed`, `ConnectionLost` and `TonicTransportError`.
+//! - `VineError::ToTonicStatus(&self) -> tonic::Status`: maps each variant to a
+//!   gRPC code; `Delivery` is mapped by its own variant.
+//! - `Result<T>`: alias for `std::result::Result<T, VineError>`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
 //! - Nothing at this level: it is the error type itself; every fallible Vine
 //!   operation returns it.
+//!
+//! Because: collapsing a remote application error, a local codec failure and an
+//! unknown outcome into one string made the streaming path fall back to unary
+//! after a request that had already executed.
 
 use std::{
 	net::AddrParseError,
@@ -21,23 +32,26 @@ use http::uri::InvalidUri;
 use thiserror::Error;
 
 pub mod Classification {
-	//! # Error::Classification: is this failure the connection, or the call?
+	//! # Vine::Error::Classification: is this failure the connection, or the
+	//! call?
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! One rule for deciding whether a `tonic::Status` is evidence about the
-	//! transport or evidence about the operation.
+	//! - `Of(<Status>) -> Class`: reads the gRPC code; `Unavailable` is
+	//!   `Class::Transport`, every other code is `Class::Application`.
+	//! - `IsTransportFailure(<Status>) -> bool`: `true` only when `Of` returns
+	//!   `Class::Transport`.
+	//! - `MUST NOT` guess from the message text.
 	//!
-	//! ## Why it exists
+	//! ## Limits
 	//!
-	//! `RecordSideCarFailure` counted every status as a connection failure, so
-	//! an `InvalidArgument` or a `PermissionDenied` from a healthy peer could
-	//! evict the client after ten calls. Only `Unavailable` says the transport
-	//! is not carrying calls; every other code is the peer answering.
+	//! - Does not inspect the message, the endpoint or call history; the code
+	//!   is the only input.
 	//!
-	//! ## What it refuses
-	//!
-	//! - A guess from the message text: the classification reads the gRPC code.
+	//! Because: `RecordSideCarFailure` counted every status as a connection
+	//! failure, so an `InvalidArgument` or a `PermissionDenied` from a healthy
+	//! peer could evict the client after ten calls; only `Unavailable` says the
+	//! transport is not carrying calls.
 
 	/// What a status is evidence about.
 	#[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -321,6 +335,13 @@ impl VineError {
 	/// | `RPCError` | `Unknown` |
 	/// | `ConnectionLost` | `Aborted` |
 	/// | `TonicTransportError` | `Unavailable` |
+	/// | `Delivery` | by inner variant, see below |
+	///
+	/// `Delivery` is mapped by its inner variant: `Timeout` ->
+	/// `DeadlineExceeded`, `RemoteCancelled` / `CanceledBeforeSend` /
+	/// `CanceledAfterSend` -> `Cancelled`, `RemoteRefused` -> `Unknown`,
+	/// `NotAdmitted` / `NotSent` -> `Unavailable`, `ProtocolViolation` ->
+	/// `Internal`, `StreamClosed` -> `Aborted`.
 	///
 	/// ## Returns
 	///

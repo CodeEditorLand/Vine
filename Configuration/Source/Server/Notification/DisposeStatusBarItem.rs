@@ -1,22 +1,24 @@
 //! # Vine::Server::Notification::DisposeStatusBarItem: `disposeStatusBarItem`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Handles the `disposeStatusBarItem` notification and emits
-//! `sky://statusbar/dispose-entry` with the item id so the Sky shim removes
-//! the DOM node.
+//! - `Fn(<Host>, <Parameter>)`: reads `id` and emits
+//!   `sky://statusbar/dispose-entry` with `{"id": <Id>}` so the Sky shim
+//!   removes the DOM node.
+//! - Refuses a missing or empty `id`: logs `dispose skip: missing id` and
+//!   returns without emitting (`if`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing id: logs "dispose skip: missing id" and returns without
-//!   emitting.
+//! - Does not confirm the item existed in the renderer; the emit is
+//!   fire-and-forget.
 
 use serde_json::{Value, json};
 
 use crate::{Host::VineHost, dev_log};
 
-/// Handles : → `disposeStatusBarItem` Forwarded onto
-/// `sky://statusbar/dispose-entry` so the Sky shim removes the DOM node..
+/// Handle `disposeStatusBarItem`, forwarding it onto
+/// `sky://statusbar/dispose-entry` so the Sky shim removes the DOM node.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let ID = V!(Parameter |> Key("id") |> Texted |> Or(""));
 

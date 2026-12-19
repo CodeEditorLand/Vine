@@ -1,13 +1,15 @@
 //! # Shared::Notify::Get: fetch or create a notifier
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Returns the notifier for a sidecar, creating it on first use.
+//! - `Fn(<SideCarIdentifier>) -> Arc<Notify>`: initialises `Const` on first use
+//!   and returns the existing notifier or inserts a new one.
+//! - `MUST` return one shared notifier per identifier on the normal path.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second notifier for one sidecar: the read path returns the existing one
-//!   and the write path inserts only when absent.
+//! - On a map error returns a fresh unshared `Notify`, so two callers can hold
+//!   different notifiers for one identifier in that branch.
 
 use std::sync::Arc;
 
@@ -16,6 +18,7 @@ use tokio::sync::Notify;
 
 use super::Const;
 
+/// Return the notifier for `SideCarIdentifier`, creating it on first use.
 pub fn Fn(SideCarIdentifier:&str) -> Arc<Notify> {
 	let Map = Const.get_or_init(BBTreeMap::new);
 

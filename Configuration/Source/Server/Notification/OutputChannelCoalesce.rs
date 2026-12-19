@@ -1,16 +1,26 @@
-//! # Vine::Server::Notification::OutputChannelCoalesce: per-channel append buffer
+//! # Vine::Server::Notification::OutputChannelCoalesce: per-channel append
+//! buffer
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Buffers `outputChannel.append` payloads per channel for a short window and
-//! flushes the concatenated text as one renderer emit + one dev-log line,
-//! preserving per-channel order and append-only visibility; `OutputCoalesce=0`
-//! reverts to per-append emit.
+//! - `Submit(<Emitter>, <Channel>, <Value>) -> Outcome`: refuses when
+//!   `Disabled::Fn()` is true (`Outcome::Disabled`), otherwise enqueues the
+//!   `(Emitter, Item::Struct)` pair and reports `Outcome::Queued` or
+//!   `Outcome::Closed` when the flusher is gone.
+//! - `Fn(<Emitter>, <Channel>, <Value>) -> bool`: `true` only when `Submit`
+//!   returned `Outcome::Queued`.
+//! - `MUST` buffer per `(owner, channel)` and flush the concatenated text as
+//!   one `sky://output/append` emit plus one dev-log line per group, preserving
+//!   first-seen order.
+//! - `MUST` flush a channel at `Limit::Const` without waiting for the window.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: buffered text is always a prefix of the full payload, so
-//!   a partial flush cannot expose torn writes.
+//! - Flush latency is bounded by `Window::Const` (50 ms) and the per-channel
+//!   byte ceiling, not by a hard real-time guarantee.
+//! - Ordering holds within one process and one `(owner, channel)` group only.
+//! - `OutputCoalesce=0` reverts to per-append emit in the caller
+//!   (`OutputChannelAppend`).
 
 use std::{
 	collections::HashMap,

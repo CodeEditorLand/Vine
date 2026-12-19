@@ -1,17 +1,20 @@
 //! # Shared::Shutdown: the process-wide shutdown flag
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Set once the embedder has issued `$shutdown` (or been killed); after that
-//! every `SendNotification` and `SendRequest` short-circuits.
+//! - `Const: AtomicBool = false`: set by `Store::Fn` once the embedder has
+//!   issued `$shutdown`, read by `Load::Fn` in `SendNotification` and
+//!   `SendRequest` before touching the wire.
+//! - `MUST NOT` expose another access path: `Store` and `Load` are the only
+//!   modules over `Const`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A blocked send after shutdown: `Store` and `Load` are the only access, and
-//!   the send paths read `Const` before touching the wire.
+//! - Does not wait for in-flight calls to settle and does not reset the flag.
 
 use std::sync::atomic::AtomicBool;
 
+/// Process-wide shutdown flag; `false` until `Store::Fn` sets it.
 pub static Const:AtomicBool = AtomicBool::new(false);
 
 pub mod Load;

@@ -1,18 +1,20 @@
 //! # Client::IsClientConnected: is a sidecar in the connection pool
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Cheap read of the shared connection-pool map: true when the named sidecar
-//! has a live entry and the client is not shutting down; no RPC is issued.
+//! - `Fn(<SideCarIdentifier>) -> bool`: `false` while `IsShuttingDown::Fn()` is
+//!   true, otherwise `SIDECAR_CLIENTS.contains_key`; no RPC is issued.
+//! - `MUST NOT` treat a pooled entry as reachable; this only reports the map.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A shutting-down client: returns `false` even if a pool entry exists.
+//! - Does not check health, generation or a live channel, and can be stale
+//!   immediately after it returns.
 
 use crate::Client::{IsShuttingDown, Shared::SIDECAR_CLIENTS};
 
 /// Whether the named sidecar currently has a live entry in the connection pool.
-/// Cheap read of the shared map; no RPC issued
+/// Cheap read of the shared map; no RPC issued.
 pub fn Fn(SideCarIdentifier:&str) -> bool {
 	if IsShuttingDown::Fn() {
 		return false;

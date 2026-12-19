@@ -1,21 +1,22 @@
 //! # DevLog::Now: the process-relative clock
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A monotonic nanosecond timestamp relative to the first call.
+//! - `Fn() -> u64`: monotonic nanoseconds elapsed since the first call, read
+//!   from a `Lazy<Instant>` initialized once per process.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Vine's notification fan-out stamps every frame; a `SystemTime::now()`
-//! syscall per frame is the one cost this avoids.
+//! - Not a wall clock: the value cannot be compared across processes or to a
+//!   calendar time, and the nanosecond count is truncated to `u64`.
 //!
-//! ## What it refuses
-//!
-//! - A wall-clock claim: the value is monotonic and process-relative, so it
-//!   cannot be compared across processes or to a calendar time.
+//! Because: Vine's notification fan-out stamps every frame, and a
+//! `SystemTime::now()` syscall per frame is the one cost this avoids.
 
 use std::time::Instant;
 
+/// Nanoseconds since the first call in this process; monotonic and
+/// process-relative.
 pub fn Fn() -> u64 {
 	static Start:once_cell::sync::Lazy<Instant> =
 		once_cell::sync::Lazy::new(Instant::now);

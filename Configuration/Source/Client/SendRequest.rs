@@ -1,19 +1,28 @@
 //! # Client::SendRequest: send a request and await the reply
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Validates method-name length and message size, prefers the streaming
-//! multiplexer when `LAND_VINE_STREAMING=1` and the `multiplexer` feature are
-//! on (falling through to unary only when the stream attempt was provably not
-//! sent), enforces a per-call deadline and updates per-connection metadata.
-//! `FnCancellable` adds a `watch` cancel signal (`CancelOperation` sent,
-//! `RequestCanceled` returned); a non-zero timeout is used as given, `0` uses
-//! `Policy::RequestTimeoutMs`.
+//! - `Fn(<SideCarIdentifier>, <Method>, <Parameters>, <TimeoutMilliseconds>)`
+//!   returns `Result<Value, VineError>`: delegates to `Cancellable::Fn` with a
+//!   never-fired watch receiver; `0` milliseconds selects
+//!   `Client::Shared::Default::Const`.
+//! - `Cancellable::Fn` validates the method name and message size, prefers the
+//!   streaming multiplexer under `multiplexer` with `LAND_VINE_STREAMING=1`,
+//!   falls back to unary only for `Delivery::NotAdmitted` / `NotSent`, bounds
+//!   the call with a per-call deadline, and updates per-connection metadata.
+//! - `MUST` match the response `request_identifier` to the request and read the
+//!   error arm before the result bytes.
+//! - Refuses a send after `MarkShutdown` with `VineError::ClientNotConnected`,
+//!   a method name outside 1..=128 bytes, an oversized payload with
+//!   `VineError::MessageTooLarge`, a timeout with `VineError::RequestTimeout`,
+//!   a cancellation with `VineError::RequestCanceled`, a mismatched id or
+//!   non-JSON result with `Delivery::ProtocolViolation`, and a remote error
+//!   with `Delivery::RemoteRefused` (`Result` + `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An oversized method name or message, a timeout (`RequestTimeout`), a
-//!   cancellation (`RequestCanceled`), and sends after `MarkShutdown`.
+//! - Does not retry a stream error that may have executed, and `Fn` cannot be
+//!   cancelled once started.
 //!
 //! Implementation detail: `NeverCancelled` is read by `Fn` alone - it hands
 //! back a receiver whose sender is never dropped, so the plain call cannot be
@@ -42,22 +51,20 @@ use crate::{
 pub mod Cancellable {
 	//! # Client::SendRequest::Cancellable: an RPC that can be cancelled
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! The cancellable form of `Client::SendRequest::Fn`: the call races a
-	//! watch signal, so a cancelled request returns rather than waiting out its
-	//! deadline.
+	//! - `Fn(<SideCarIdentifier>, <Method>, <Parameters>,
+	//!   <TimeoutMilliseconds>, <CancelSignal>)` returns `Result<Value,
+	//!   VineError>`: races the call against `CancelSignal`, and on cancel
+	//!   sends `CancelOperation` for the request identifier in a spawned task.
+	//! - `MUST` return `Value::Null` for an empty result with no error arm.
+	//! - Refuses a pre-cancelled signal and a cancel during the call with
+	//!   `VineError::RequestCanceled` (`Result` + `match`).
 	//!
-	//! ## Why it exists
+	//! ## Limits
 	//!
-	//! The language-feature path can be abandoned by the editor (a hover
-	//! superseded by a keystroke), and a request that cannot be abandoned holds
-	//! a worker until the timeout.
-	//!
-	//! ## What it refuses
-	//!
-	//! - A silent cancellation: a cancelled call returns an error naming the
-	//!   cancellation rather than a timeout.
+	//! - Does not guarantee the peer receives `CancelOperation` before it
+	//!   completes the call.
 	//!
 	//! Implementation detail: `WaitForCancel` is read by `Fn` alone, so it
 	//! lives here rather than at its own address.
@@ -83,6 +90,15 @@ pub mod Cancellable {
 		dev_log,
 	};
 
+	/// Send one request and await its reply, racing `CancelSignal`.
+	///
+	/// # Errors
+	///
+	/// Returns `VineError::ClientNotConnected` while shutting down or when the
+	/// sidecar is not pooled, `VineError::RPCError` for a bad method name or
+	/// transport failure, `VineError::MessageTooLarge` for an oversized
+	/// payload, `VineError::RequestCanceled` for a cancel, and
+	/// `VineError::RequestTimeout` for an expired deadline.
 	pub async fn Fn(
 		SideCarIdentifier:&str,
 
@@ -393,10 +409,7 @@ pub mod Cancellable {
 		}
 	}
 
-	/// A shared, always-`false` cancel signal whose sender is held alive for
-	/// the process lifetime, so `Fn` callers never observe a spurious
-	/// cancellation.
-
+	/// Resolve when `Signal` becomes `true`; a closed channel pends forever.
 	async fn WaitForCancel(mut Signal:watch::Receiver<bool>) {
 		loop {
 			if *Signal.borrow_and_update() {
@@ -410,8 +423,12 @@ pub mod Cancellable {
 	}
 }
 
-/// Send a request and await a response. Validates method-name length and
-/// message size, prefers the streaming multiplexer wh
+/// Send a request and await its reply; `0` milliseconds selects
+/// `Client::Shared::Default::Const`.
+///
+/// # Errors
+///
+/// Returns the error of `Cancellable::Fn`; this call cannot be cancelled.
 pub async fn Fn(
 	SideCarIdentifier:&str,
 
@@ -431,6 +448,8 @@ pub async fn Fn(
 	.await
 }
 
+/// A shared, always-`false` cancel signal whose sender is held alive for the
+/// process lifetime, so `Fn` callers never observe a spurious cancellation.
 fn NeverCancelled() -> watch::Receiver<bool> {
 	static Signal:OnceLock<(watch::Sender<bool>, watch::Receiver<bool>)> =
 		OnceLock::new();

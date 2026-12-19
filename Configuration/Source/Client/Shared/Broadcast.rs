@@ -1,18 +1,15 @@
 //! # Shared::Broadcast: the notification fan-out capacity
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! How many notification frames the broadcast channel holds before it drops the
-//! oldest.
+//! - `Const: usize = 4096`: frames the `NOTIFICATION_BROADCAST` channel holds
+//!   before it drops the oldest for a lagging subscriber.
+//! - `MUST NOT` block the producer when a subscriber falls behind: the channel
+//!   drops the oldest frames and `ReportNotificationLag` reports the loss.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! 4096 covers the worst-case storms - `sky://diagnostics/changed` at 50-200/s
-//! during a rust-analyzer cargo check - with margin.
-//!
-//! ## What it refuses
-//!
-//! - A silent stall: a subscriber that falls behind loses the oldest frames and
-//!   `ReportNotificationLag` makes the loss visible.
+//! - Does not guarantee delivery of every frame to a slow subscriber.
 
+/// Notification frames buffered in the broadcast channel.
 pub const Const:usize = 4096;

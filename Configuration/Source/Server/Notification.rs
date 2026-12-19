@@ -1,16 +1,18 @@
 //! # Vine::Server::Notification: non-trivial notification handlers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The module map for extension host → Mountain notification handlers with
-//! non-trivial logic (payload reshape, coalescers, multiple side effects,
-//! non-obvious sky-event mapping); pure relay atoms live inline in the
-//! Mountain dispatcher.
+//! - Declares the module map for extension host -> Mountain notification
+//!   handlers with non-trivial logic (payload reshape, coalescers, multiple
+//!   side effects, non-obvious sky-event mapping).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
 //! - Nothing at this level: it is a declaration file; each handler owns its own
 //!   skip conditions.
+//! - Pure relay atoms are not here; they live inline in the Mountain
+//!   dispatcher.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

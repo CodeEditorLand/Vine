@@ -1,29 +1,22 @@
 //! # DescriptorMain: publish the protocol descriptor as JSON
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A local command that writes Vine's authoritative `FileDescriptorSet` - the
-//! one compiled from `Proto/Vine.proto` and embedded in this crate - as a
-//! dependency-free JSON document.
+//! - `main() -> Result<(), Box<dyn std::error::Error>>`: reads the embedded
+//!   descriptor through `Protocol::Files`, maps its services, methods,
+//!   messages, fields and enums to plain JSON values under schema
+//!   `Vine.Protocol.Descriptor/v1`, and writes the pretty document to the
+//!   single path given as the first argument.
+//! - `MUST NOT` require a protobuf library of a consumer: every value is a
+//!   string, number or boolean.
+//! - Refuses an argument count other than one, a descriptor with no service,
+//!   and a descriptor with no message (`Result`; the argument slice `match` and
+//!   the emptiness `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The descriptor is already the authority for 124 RPC methods, 182 messages
-//! and 3 enums, but it only exists inside the compiled crate. Every other
-//! Element that needs the protocol - Mountain generating its service
-//! implementation, Maintain deriving bindings - would otherwise have to parse
-//! the `.proto` text and reproduce the same facts. Publishing it is what turns
-//! one authority into one artifact.
-//!
-//! The output is deliberately plain: strings, numbers and booleans, no prost
-//! types, so a consumer needs no protobuf library to read it.
-//!
-//! ## What it refuses
-//!
-//! - A default path: the destination is required, so nothing lands somewhere
-//!   unstated.
-//! - A partial document: a descriptor with no service or no message is an
-//!   error, because a protocol with nothing in it is a mistake.
+//! - Does not create parent directories, and does not guarantee the write is
+//!   atomic.
 //!
 //! Usage: `cargo run -p Vine --bin DescriptorMain -- <OutPath>`
 

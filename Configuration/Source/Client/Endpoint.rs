@@ -1,31 +1,29 @@
 //! # Client::Endpoint: one typed endpoint, parsed once
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A connection endpoint split into its scheme and authority, with the
-//! accepted forms stated.
+//! - `Endpoint::Parse(<Text>) -> Result<Endpoint, VineError>`: accepts
+//!   `host:port`, `http://host:port` and `https://host:port`; a bare authority
+//!   defaults to `Scheme::HTTP`.
+//! - `Endpoint::URL() -> String`: renders `scheme://authority`.
+//! - Refuses an empty string, a string longer than 256 bytes, whitespace, a
+//!   scheme other than `http`/`https`, an empty authority, and an authority
+//!   carrying a path (`Result` + `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `ConnectToSideCar` prepended `http://` and `TryConnectSingle` prepended it
-//! again unless the string already started with a scheme. A caller that passed
-//! `https://` therefore reached a different path than one that passed a bare
-//! authority, and a typo such as `htps://` became the authority
-//! `htps://host:port` under a plaintext scheme. Parsing once makes the scheme
-//! explicit and refuses what cannot be dialled.
-//!
-//! ## What it refuses
-//!
-//! - A scheme other than `http`/`https`.
-//! - An empty authority, whitespace, or a string longer than 256 bytes.
+//! - Does not resolve or validate the host or port; any non-empty authority
+//!   without `/` is accepted.
 
 use crate::Error::VineError;
 
 /// The transport scheme of an endpoint.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Scheme {
+	/// Plaintext HTTP.
 	HTTP,
 
+	/// TLS HTTPS.
 	HTTPS,
 }
 

@@ -1,22 +1,26 @@
 //! # Vine::Policy: the one home for process-wide transport values
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The defaults every bind site, client call and server helper shares: the
-//! request timeout, the message ceiling, the connect budget and the loopback
-//! addresses.
+//! - Declares the defaults every bind site, client call and server helper
+//!   shares: the request timeout, the message ceiling, the connect budget, the
+//!   queue and pending ceilings, the ports, the loopback addresses and the
+//!   connection timeout.
+//! - `MUST` be the only declaration: `Library`, `Server::Constants` and
+//!   `Multiplexer` re-export views of these values rather than restating them.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The same facts were declared in three places with three different values:
-//! `Rest::DefaultRequestTimeoutMs` said 15 000 ms while the client used
+//! - Declarations only: nothing here enforces a value; the consumer named in
+//!   each doc applies it.
+//! - `MaxConnections` and `ConnectionTimeout` have no reader in this tree
+//!   today.
+//!
+//! Because: the same facts were declared in three places with different values
+//! (`Rest::DefaultRequestTimeoutMs` said 15 000 ms while the client used
 //! 5 000 ms, and the port numbers appeared both as `Server::Constants` and as
-//! address strings in `Rest`. A caller could not tell which number was in
-//! force. This module is the declaration; the other modules are views of it.
-//!
-//! ## What it refuses
-//!
-//! - A second declaration: change a value here and every view follows.
+//! address strings in `Rest`), so a caller could not tell which number was in
+//! force.
 
 use std::time::Duration;
 
@@ -39,9 +43,15 @@ pub const MaxPendingRequests:usize = 4096;
 pub const MaxReverseTasks:usize = 64;
 
 /// The largest number of concurrent connections a server should admit.
+///
+/// Not enforced in this tree; `Server::Constants` exposes it for an embedder to
+/// apply through a concurrency limit layer.
 pub const MaxConnections:usize = 100;
 
 /// The connection timeout a bind helper should configure.
+///
+/// Not enforced in this tree; `Server::Constants` exposes it for an embedder's
+/// bind helper.
 pub const ConnectionTimeout:Duration = Duration::from_secs(30);
 
 /// Default port for the MountainService gRPC server.

@@ -1,13 +1,16 @@
 //! # Shared::Retry::Delay: the first retry delay
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The base delay between retry attempts.
+//! - `Const: u64 = 200`: base delay in milliseconds; `ConnectToSideCar` doubles
+//!   it per attempt up to `Ceiling::Const`.
+//! - `MUST NOT` be zero: every retry waits at least this base before doubling.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An immediate retry storm: every attempt doubles from here.
+//! - Does not bound the number of attempts; `Attempt::Const` owns that.
 
 use std::time::Duration;
 
+/// First retry delay in milliseconds.
 pub const Const:u64 = 200;

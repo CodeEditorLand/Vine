@@ -1,14 +1,14 @@
 //! # Client::SubscriberCount: active broadcast subscribers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Diagnostic count of currently active notification broadcast subscribers,
-//! useful for validating that subscribers have not leaked.
+//! - `Fn() -> usize`: returns
+//!   `Shared::NOTIFICATION_BROADCAST.receiver_count()`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: it is a read of `receiver_count()`; dropping a receiver
-//!   unsubscribes.
+//! - Diagnostic only: the count names no subscriber and proves nothing about
+//!   which component holds a receiver; a dropped receiver stops being counted.
 
 use crate::Client::Shared;
 

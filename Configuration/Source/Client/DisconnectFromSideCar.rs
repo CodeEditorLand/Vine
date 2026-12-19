@@ -1,15 +1,18 @@
 //! # Client::DisconnectFromSideCar: disconnect from a sidecar
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Removes a sidecar from both the connection pool and the metadata tracker
-//! and, under the `multiplexer` feature, closes its streaming multiplexer by
-//! instance so a newer generation's stream is not disturbed.
+//! - `Fn(<SideCarIdentifier>) -> Result<(), VineError>`: removes the identifier
+//!   from `SIDECAR_CLIENTS` and `CONNECTION_METADATA`, and under the
+//!   `multiplexer` feature closes the multiplexer registered for it by
+//!   instance.
+//! - Refuses an identifier with no pool entry with
+//!   `VineError::ClientNotConnected` (`Result`, `Removed` flag).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unknown sidecar: returns `VineError::ClientNotConnected` when no pool
-//!   entry was removed.
+//! - Does not await or drain in-flight requests on the closed multiplexer, and
+//!   removes the metadata entry even when the pool entry was absent.
 
 use crate::{
 	Client::Shared::{CONNECTION_METADATA, SIDECAR_CLIENTS},

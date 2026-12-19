@@ -1,16 +1,18 @@
 //! # Client::MarkShutdown: mark the client shutting down
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Flips the global Vine-client shutdown flag and, under the `multiplexer`
-//! feature, closes every streaming multiplexer so inflight work settles with
-//! an explicit `NotSent`/`StreamClosed` outcome before the sidecar exits.
+//! - `Fn()`: stores `true` in `Shared::Shutdown::Const` and, under the
+//!   `multiplexer` feature, calls `Multiplexer::CloseAll`, which fails pending
+//!   requests locally and deregisters each multiplexer.
+//! - `MUST` make later `SendNotification` and `SendRequest` calls fail: they
+//!   read `IsShuttingDown::Fn()` first and return
+//!   `VineError::Delivery(NotSent)` or `VineError::ClientNotConnected`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A notification after shutdown: returns
-//!   `VineError::Delivery(NotSent("client is shutting down"))` rather than a
-//!   silent success.
+//! - Does not wait for in-flight unary calls to finish and does not clear or
+//!   reset the flag.
 
 use crate::Client::Shared;
 

@@ -1,13 +1,15 @@
 //! # Vine::Server::Notification::OutputAppendLine: `output.appendLine`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Handles `output.appendLine` by appending `text` plus a newline to the named
-//! channel on `sky://output/append`, keeping one append code path in Sky.
+//! - `Fn(<Host>, <Parameter>)`: reads `channel` and `text`, appends a newline
+//!   to `text`, and emits `sky://output/append` with `{"channel", "text"}`,
+//!   keeping one append code path in Sky.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: missing channel/text default to empty.
+//! - Nothing locally: missing `channel` or `text` defaults to empty, and the
+//!   newline is appended unconditionally.
 
 use serde_json::{Value, json};
 

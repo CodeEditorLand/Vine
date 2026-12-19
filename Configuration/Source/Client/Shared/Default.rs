@@ -1,13 +1,18 @@
 //! # Shared::Default: the default RPC timeout
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The timeout a call uses when the caller passes `0` milliseconds.
+//! - `Const: u64 = crate::Policy::RequestTimeoutMs`: timeout in milliseconds
+//!   used by `SendRequest::Cancellable::Fn` when the caller passes `0`.
+//! - `MUST NOT` treat `0` as "no timeout"; the `if TimeoutMilliseconds > 0`
+//!   branch selects this value.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unbounded wait: `0` means this value, never "no timeout".
+//! - Nothing at this level: one constant; `Policy::RequestTimeoutMs` owns the
+//!   value.
 //!
 //! Implementation detail: `Const` is read by the send paths alone.
 
+/// Default request timeout in milliseconds.
 pub const Const:u64 = crate::Policy::RequestTimeoutMs;

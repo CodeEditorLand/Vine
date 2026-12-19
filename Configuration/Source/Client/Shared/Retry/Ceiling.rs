@@ -1,18 +1,16 @@
 //! # Shared::Retry::Ceiling: the backoff ceiling
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The cap on the exponential retry backoff.
+//! - `Const: u64 = 5000`: cap in milliseconds on the doubling retry delay.
+//! - `MUST NOT` let the delay grow past this: `ConnectToSideCar` applies
+//!   `.min(Ceiling::Const)` and then clamps to the remaining budget.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Without this clamp the doubling series reaches ~102 s by attempt 9 and holds
-//! boot for over three minutes on a dead sidecar.
-//!
-//! ## What it refuses
-//!
-//! - An unbounded backoff.
+//! - Does not cap the total connect time; `Policy::ConnectBudget` owns that.
 
 use std::time::Duration;
 
+/// Backoff ceiling in milliseconds.
 pub const Const:u64 = 5000;

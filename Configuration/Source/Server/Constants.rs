@@ -1,17 +1,21 @@
 //! # Vine::Server::Constants: default configuration constants
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one table of defaults every Vine bind site shares: Mountain/Cocoon/Air
-//! ports, max connections, connection timeout and the 4 MB message-size cap,
-//! all views of `crate::Policy`. Six constants share this file as the
-//! documented exception to one-definition-per-file for a table of defaults;
-//! they exist for bind sites to adopt and are not read inside the tree today.
+//! - The one table of defaults every Vine bind site shares: Mountain / Cocoon /
+//!   Air ports, max connections, connection timeout and the 4 MB message-size
+//!   cap, all views of `crate::Policy`.
+//! - `MUST` stay a view: changing a value in `Policy` changes it here.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
 //! - Nothing at this level: it is a constant table; bind sites apply the values
 //!   through tonic's service-wrapper limits.
+//! - No constant here is read inside the tree today; they exist for bind sites
+//!   to adopt.
+//!
+//! Because: six constants share this file as the documented exception to
+//! one-definition-per-file for a table of defaults.
 
 use std::time::Duration;
 

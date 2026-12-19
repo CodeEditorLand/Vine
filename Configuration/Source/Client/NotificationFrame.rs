@@ -1,16 +1,18 @@
 //! # Client::NotificationFrame: one observed notification frame
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A single notification frame fanned out from `SendNotification` (or the
-//! streaming multiplexer) with direction, process-wide monotonic sequence,
-//! sidecar id, method and payload; subscribers read it from
-//! `Shared::NOTIFICATION_BROADCAST`.
+//! - `NextSequence() -> u64`: returns the next process-wide sequence number
+//!   from an `AtomicU64` starting at 1.
+//! - `Struct` carries `Direction`, `Sequence`, `SideCarIdentifier`, `Method`,
+//!   `Parameters` and `TimestampNanos`; subscribers read it from
+//!   `Shared::NOTIFICATION_BROADCAST`.
+//! - `MUST` assign each frame a unique sequence number within the process.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a plain data struct; `NextSequence` is
-//!   monotonic so a subscriber can detect gaps.
+//! - Does not guarantee frames arrive in sequence order across threads, and
+//!   sequence numbers reset on restart.
 
 use std::sync::atomic::{AtomicU64, Ordering};
 

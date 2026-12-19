@@ -1,22 +1,23 @@
-//! Health of one sidecar connection.
+//! # Client::CheckSideCarHealth: health of one sidecar connection
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! [`Fn`] answers "may this connection carry a call now?"; [`State::Of`]
-//! answers the finer question with a typed state.
+//! - `State::Of(<SideCarIdentifier>) -> Result<State, VineError>`: returns
+//!   `Absent` when no metadata entry exists, `Degraded` when `IsHealthy` is
+//!   false or `FailureCount >= Attempt::Const`, and `Ready` otherwise; always
+//!   returns `Ok`.
+//! - `Fn(<SideCarIdentifier>) -> Result<bool, VineError>`: `true` for `Ready`,
+//!   `false` for `Degraded`, and `Err(VineError::ClientNotConnected)` for
+//!   `Absent`.
+//! - `IdleFor(<SideCarIdentifier>) -> Option<Duration>`: time since
+//!   `LastActivity`, or `None` when absent.
+//! - `MUST NOT` treat idleness as failure; only `IsHealthy` and the failure
+//!   budget decide health.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The old predicate folded three different facts into one boolean: no
-//! activity for 30 seconds counted as unhealthy (an idle sidecar is not a dead
-//! one), and the failure comparison was `> 10`, so the eleventh consecutive
-//! failure - not the tenth - evicted the client.
-//!
-//! ## What it refuses
-//!
-//! - An inference from silence: idleness is reported, never treated as failure.
-//! - A business error as a connection failure: only transport-level evidence is
-//!   recorded (see [`crate::Error::Classification`]).
+//! - Does not record failures itself; `RecordSideCarFailure` in
+//!   `Client::Shared` owns the counter and eviction.
 
 use std::time::{Duration, Instant};
 
@@ -36,7 +37,8 @@ pub enum State {
 }
 
 impl State {
-	/// Classify a connection.
+	/// Classify a connection; returns `Ok(State::Absent)` when no metadata
+	/// entry is registered.
 	pub fn Of(SideCarIdentifier:&str) -> Result<State, VineError> {
 		match CONNECTION_METADATA.read(SideCarIdentifier, |_, Connection| {
 			let Exhausted = Connection.FailureCount
@@ -68,6 +70,11 @@ pub fn IdleFor(SideCarIdentifier:&str) -> Option<Duration> {
 }
 
 /// Health check: a client exists and has not exhausted its failure budget.
+///
+/// # Errors
+///
+/// Returns `VineError::ClientNotConnected` when no metadata entry is
+/// registered for `SideCarIdentifier`.
 pub fn Fn(SideCarIdentifier:&str) -> Result<bool, VineError> {
 	match State::Of(SideCarIdentifier)? {
 		State::Ready => Ok(true),

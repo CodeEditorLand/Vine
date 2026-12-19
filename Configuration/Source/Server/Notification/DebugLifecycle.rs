@@ -1,28 +1,34 @@
 //! # Vine::Server::Notification::DebugLifecycle: `debug.*` notifications
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Handles `debug.addBreakpoints` / `debug.removeBreakpoints` /
-//! `debug.consoleAppend`, fanning on `sky://debug/<suffix>`; breakpoint
-//! mutations also fan back to the Extension Host so other extensions'
-//! `onDidChangeBreakpoints` subscribers observe the change.
+//! - `Fn(<Host>, <MethodName>, <Parameter>)`: emits `sky://debug/<suffix>` with
+//!   `Parameter` unchanged, where `<suffix>` is `MethodName` after `debug.`.
+//! - For `debug.addBreakpoints` / `debug.removeBreakpoints` it also sends
+//!   `$onDidChangeBreakpoints` on the `cocoon-main` channel with the added or
+//!   removed breakpoints, so other extensions' subscribers observe the change.
+//! - `MUST` default a missing breakpoint list to empty.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: a missing breakpoint list defaults to empty.
+//! - Does not validate `MethodName`: the suffix is sliced at `"debug.".len()`
+//!   without a prefix check, so a shorter or non-boundary name panics (recorded
+//!   defect, not changed here).
+//!
+//! Because: without the fan-back, only the extension that called
+//! `addBreakpoints`/`removeBreakpoints` knows about its own write.
 
 use serde_json::{Value, json};
 
 use crate::{Host::VineHost, dev_log};
 
-/// Handles : → `debug.addBreakpoints` / `debug.removeBreakpoints` /
-/// `debug.consoleAppend` notifications. Fans on `sky://debug/<suffix>` so the
-/// Sky-side debug view picks up breakpoint changes and console output from the
-/// extension's `vscode.debug.*` surface. For breakpoint mutations specifically,
-/// also fans back to so `vscode.debug.onDidChangeBreakpoints` subscribers in
-/// OTHER extensions observe the change. Without this round-trip, only the
-/// extension that called `addBreakpoints`/`removeBreakpoints` knows about its
-/// own write..
+/// Handle `debug.addBreakpoints` / `debug.removeBreakpoints` /
+/// `debug.consoleAppend`, fanning on `sky://debug/<suffix>` so the Sky-side
+/// debug view picks up breakpoint changes and console output.
+///
+/// For breakpoint mutations it also fans back on `cocoon-main` so
+/// `vscode.debug.onDidChangeBreakpoints` subscribers in other extensions
+/// observe the change.
 pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 	let EventName = format!("sky://debug/{}", &MethodName["debug.".len()..]);
 

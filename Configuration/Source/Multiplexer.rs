@@ -1,24 +1,28 @@
-//! # Multiplexer: bidirectional streaming for the Vine bus
+//! # Vine::Multiplexer: bidirectional streaming for the Vine bus
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One bidirectional h2 stream per sidecar: inbound notifications fan out to
-//! the process-wide broadcast, responses route to pending `oneshot` senders,
-//! reverse-RPC requests dispatch to the installed `RequestHandlerFn`, and
-//! `Cancel` settles the matching pending request. `Request` takes one absolute
-//! deadline and a `Pending::Lease` removes correlation entries on drop.
-//! Activated when `LAND_VINE_STREAMING=1` and the `multiplexer` feature are
-//! on.
+//! - One bidirectional h2 stream per sidecar: inbound notifications fan out to
+//!   `Client::PublishNotification`, responses route to the pending `oneshot`
+//!   sender, reverse-RPC requests dispatch to the installed `RequestHandlerFn`,
+//!   and `Cancel` settles the matching pending request.
+//! - `Request(<Method>, <Parameters>, <Timeout>, <Cancel>) -> Result<Value,
+//!   Delivery>`: one absolute deadline covers queue admission, serialisation
+//!   and the response wait; a `Pending::Lease` removes the correlation entry on
+//!   every exit, including a dropped future.
+//! - `MUST NOT` retry: every failure is a typed `Delivery`, and only
+//!   `NotAdmitted`/`NotSent` mean the frame never left.
+//! - `MUST` bound the pending map (`MaxPending`) and the reverse-RPC task set
+//!   (`MaxReverseTasks`).
+//! - `MUST` remove a registry entry only when it is still its own instance:
+//!   `DeregisterIf` compares with `Arc::ptr_eq`.
+//! - Activated when `LAND_VINE_STREAMING=1` and the `multiplexer` feature are
+//!   on.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unsafe replay: every failure is a typed `Delivery`, and only
-//!   `NotAdmitted`/`NotSent` mean the frame never left; the module never
-//!   silently retries.
-//! - An unbounded map or task set: pending requests and reverse-RPC tasks each
-//!   have a hard ceiling.
-//! - A stale deregistration: the read pump removes its registry entry only when
-//!   the entry is still its own instance.
+//! - Success from `Notify` means local queue acceptance, not peer receipt.
+//! - Does not guarantee that a delivered `Cancel` stopped the remote work.
 
 use std::{
 	sync::{
@@ -52,29 +56,30 @@ use crate::{
 };
 
 pub mod Pending {
-	//! # Multiplexer::Pending: bounded pending requests with RAII cleanup
+	//! # Vine::Multiplexer::Pending: bounded pending requests with RAII cleanup
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! The correlation map from request identifier to the one-shot sender that
-	//! wakes the awaiting caller, plus the hard ceiling on how many entries may
-	//! exist at once.
+	//! - `Pending`: correlation map from request identifier to the one-shot
+	//!   sender that wakes the awaiting caller, plus the hard ceiling `Limit`
+	//!   on live entries.
+	//! - `TryInsert(<Identifier>, <Sender>) -> Option<Lease>`: reserves a slot
+	//!   and inserts; `None` once `Limit` entries are live or the identifier is
+	//!   already present.
+	//! - `Remove(<Identifier>) -> Option<Sender>`: removes the entry and
+	//!   decrements the counter only when one was present; `MUST` be the only
+	//!   place the counter is decremented.
+	//! - `MUST` remove a live entry exactly once: a `Lease`'s `Drop` calls
+	//!   `Remove`.
 	//!
-	//! ## Why it exists
+	//! ## Limits
 	//!
-	//! The map used to be inserted into and removed from by hand on each exit
-	//! path. A future dropped while waiting for queue capacity skipped every
-	//! removal, so a cancelled or abandoned request left its entry (and its
-	//! sender) behind. A [`Lease`] removes the entry when it drops, which
-	//! covers success, error, timeout, cancellation and task abort with one
-	//! rule.
+	//! - `Len()` counts the map by scan; it is a diagnostic, not a snapshot
+	//!   taken under the counter.
 	//!
-	//! ## What it refuses
-	//!
-	//! - An unbounded map: [`Pending::TryInsert`] refuses once `Limit` entries
-	//!   are live, so a stalled peer cannot grow the map without bound.
-	//! - A double release: only [`Pending::Remove`] decrements the counter, and
-	//!   the lease calls exactly that.
+	//! Because: manual insert/remove on each exit path leaked an entry when a
+	//! future was dropped while waiting for queue capacity; a `Lease` covers
+	//! success, error, timeout, cancellation and task abort with one rule.
 
 	use std::sync::{
 		Arc,
@@ -88,18 +93,23 @@ pub mod Pending {
 
 	/// The pending-request correlation map.
 	pub struct Pending {
+		/// Live requests: identifier to the sender that wakes the caller.
 		Map:BBTreeMap<u64, oneshot::Sender<GenericResponse>>,
 
+		/// Hard ceiling on live entries.
 		Limit:usize,
 
+		/// Reserved slots, kept in step with `Map` by `TryInsert`/`Remove`.
 		Used:AtomicUsize,
 	}
 
 	/// One live pending entry. Dropping it removes the entry and frees its
 	/// slot.
 	pub struct Lease {
+		/// The map the entry was inserted into.
 		Pending:Arc<Pending>,
 
+		/// The identifier to remove on drop.
 		Identifier:u64,
 	}
 
@@ -380,20 +390,28 @@ pub type RequestHandlerFn = Arc<
 /// the pending-request correlation map, and a shared-state shutdown
 /// flag.
 pub struct Multiplexer {
+	/// Which sidecar this stream is paired with.
 	SideCarIdentifier:String,
 
+	/// Outbound frame queue, bounded by `SinkCapacity`.
 	Sink:mpsc::Sender<Envelope>,
 
+	/// Correlation map for outbound requests awaiting a response.
 	Pending:Arc<Pending::Pending>,
 
+	/// Next correlation identifier; `AllocateIdentifier` refuses `u64::MAX`.
 	NextRequestIdentifier:AtomicU64,
 
+	/// Set once the stream closed locally or by the read pump.
 	Closed:AtomicBool,
 
+	/// Permits bounding concurrent inbound reverse-RPC tasks.
 	Reverse:Arc<Semaphore>,
 
+	/// Per-instance reverse-RPC handler, preferred over `REQUEST_HANDLER`.
 	Handler:Mutex<Option<RequestHandlerFn>>,
 
+	/// Handle of the detached read pump, aborted by `Close`.
 	ReadTask:Mutex<Option<tokio::task::JoinHandle<()>>>,
 }
 
@@ -824,6 +842,7 @@ impl Multiplexer {
 	/// The number of requests currently waiting for a response.
 	pub fn PendingCount(&self) -> usize { self.Pending.Len() }
 
+	/// Send a cancel frame for `Identifier`, ignoring the delivery result.
 	async fn SendCancel(&self, Identifier:u64) {
 		let _ = self.Cancel(Identifier).await;
 	}
@@ -852,11 +871,15 @@ impl Multiplexer {
 	}
 }
 
+/// Which branch of the response wait won in `Request`.
 enum Outcome {
+	/// A response arrived, or the pending sender was dropped.
 	Response(Result<GenericResponse, oneshot::error::RecvError>),
 
+	/// The absolute deadline elapsed.
 	TimedOut,
 
+	/// The caller's cancel signal fired.
 	Canceled,
 }
 
@@ -890,6 +913,10 @@ fn DecodeResponse(Response:GenericResponse) -> Result<Value, Delivery> {
 	})
 }
 
+/// Resolve once `Signal` is `true`.
+///
+/// A dropped sender parks the future forever instead of returning, so a closed
+/// cancel channel is not mistaken for a cancellation.
 async fn WaitForCancel(Signal:&mut watch::Receiver<bool>) {
 	loop {
 		if *Signal.borrow_and_update() {
@@ -1112,6 +1139,11 @@ async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 	);
 }
 
+/// Queue an error `Response` frame for `RequestIdentifier` on a detached task.
+///
+/// Used when an inbound reverse-RPC request is refused before a handler runs
+/// (no handler installed, or the reverse-task budget is exhausted); the send
+/// result is discarded.
 fn SendErrorResponse(
 	State:&Arc<Multiplexer>,
 

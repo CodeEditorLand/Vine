@@ -1,17 +1,24 @@
 //! # Client::SendNotification: fire-and-forget notification
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Sends a notification with no response and no per-call timeout; prefers the
-//! streaming multiplexer under `LAND_VINE_STREAMING=1` with the `multiplexer`
-//! feature and falls through to unary on failure. After a successful wire
-//! send it fans out via `PublishNotification` so broadcast subscribers see
-//! the same flow.
+//! - `Fn(<SideCarIdentifier>, <Method>, <Parameters>)` returns `Result<(),
+//!   VineError>`: sends a notification with no response and no per-call
+//!   timeout; under `multiplexer` with `LAND_VINE_STREAMING=1` it tries the
+//!   streaming multiplexer first and falls back to unary only for a delivery
+//!   error that `IsSafeToFallback`; after a successful send it publishes the
+//!   frame via `PublishNotification::Fn` and updates the connection metadata.
+//! - `MUST NOT` send while `IsShuttingDown::Fn()` is true.
+//! - Refuses a shutdown send with `VineError::Delivery(NotSent)`, a method name
+//!   outside 1..=128 bytes with `VineError::RPCError`, an oversized payload
+//!   with `VineError::MessageTooLarge`, an unknown sidecar with
+//!   `VineError::ClientNotConnected`, and an ambiguous stream error with
+//!   `VineError::Delivery` (`Result` + `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A send after `MarkShutdown` or an oversized message: returns a typed
-//!   delivery error rather than a silent success.
+//! - Does not wait for or report peer acknowledgement, and does not retry a
+//!   stream error that may already have delivered the frame.
 
 use serde_json::{Value, to_vec};
 
@@ -34,7 +41,16 @@ use crate::{
 };
 
 /// Fire-and-forget notification to a sidecar. No response, no per-call timeout.
-/// Prefers the streaming multiplexer under `LA
+/// Prefers the streaming multiplexer under `LAND_VINE_STREAMING=1` when the
+/// `multiplexer` feature is on.
+///
+/// # Errors
+///
+/// Returns `VineError::Delivery(NotSent)` while shutting down,
+/// `VineError::RPCError` for a method name outside 1..=128 bytes,
+/// `VineError::MessageTooLarge` for an oversized payload,
+/// `VineError::ClientNotConnected` when the sidecar is not pooled, and
+/// `VineError::Delivery` for an ambiguous stream error.
 pub async fn Fn(
 	SideCarIdentifier:String,
 

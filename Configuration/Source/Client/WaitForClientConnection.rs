@@ -1,39 +1,41 @@
 //! # Client::WaitForClientConnection: await the handshake without polling
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Waits for Cocoon's gRPC connection by awaiting the shared notifier
-//! `Shared::GetConnectionNotify` returns, in short slices, re-checking
-//! `IsClientConnected` between them.
+//! - `Fn(<SideCarIdentifier>, <BudgetMilliseconds>) -> bool`: returns `true`
+//!   once `IsClientConnected` reports the sidecar connected, and `false` when
+//!   `IsShuttingDown` is set or the budget expires.
+//! - `MUST` re-check `IsClientConnected` between `notified()` slices so a
+//!   handshake that fired before the waiter registered is not missed.
+//! - `MUST NOT` wait past shutdown: the flag is checked before the first await
+//!   and after every wake.
+//! - `MUST NOT` poll: every wait is a `notified()` slice bounded by `Const`.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `notify_waiters` only wakes waiters already registered, so a waiter that
-//! subscribes after the handshake fired would block for the whole budget even
-//! though the client is already in the pool. The re-check between slices closes
-//! that lost-wakeup window, and `BudgetMilliseconds` stays the hard cap for the
-//! pathological "Cocoon never starts" case.
+//! - Does not extend the budget: `BudgetMilliseconds` is the hard cap for the
+//!   case where Cocoon never starts.
 //!
-//! ## What it refuses
-//!
-//! - A poll loop: every wait is a `notified()` slice, so an idle wait costs
-//!   nothing.
-//! - A wait past shutdown: the flag is checked before the first await and after
-//!   every wake.
-//!
-//! Implementation detail: `Const` is the slice bound, read by `Fn` alone.
+//! Because: `notify_waiters` wakes only waiters already registered, so a waiter
+//! that subscribes after the handshake fired would block for the whole budget
+//! even though the client is already in the pool; the re-check between slices
+//! closes that lost-wakeup window.
 
 use std::time::Duration;
 
 use crate::Client::{IsClientConnected, IsShuttingDown, Shared};
 
 /// Upper bound on a single `notified()` slice before re-checking the
-/// connected flag. Wakeups via `FireConnectionNotify` still land
+/// connected flag. Wakeups from `Shared::Notify::Fire::Fn` still land
 /// immediately; the slice only bounds the lost-wakeup worst case.
 const Const:u64 = 100;
 
-/// Await Cocoon's gRPC connection without polling. `GetConnectionNotify`
-/// returns a shared `tokio::sync::Notify` that `Conne
+/// Await Cocoon's gRPC connection without polling.
+///
+/// `Shared::Notify::Get::Fn` returns a shared `tokio::sync::Notify` that
+/// `ConnectToSideCar` fires through `Shared::Notify::Fire::Fn` after inserting
+/// the client. Returns `true` once the sidecar is connected, `false` on
+/// shutdown or budget expiry.
 pub async fn Fn(SideCarIdentifier:&str, BudgetMilliseconds:u64) -> bool {
 	if IsShuttingDown::Fn() {
 		return false;

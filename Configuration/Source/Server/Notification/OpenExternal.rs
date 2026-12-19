@@ -1,26 +1,26 @@
-//! Extension Host `openExternal` notification - extension called
-//! `vscode.env.openExternal(uri)`.
+//! # Vine::Server::Notification::OpenExternal: `openExternal`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Validates the URI against a declared scheme allowlist, asks the embedder for
-//! authorization through [`crate::Host::VineHost::AuthorizeExternalURI`], and
-//! only then hands it to the platform opener on a blocking task.
+//! - `Policy(<URI>) -> Result<(), String>`: accepts only a non-empty URI of at
+//!   most `MaxURIBytes` bytes with a non-empty scheme and body, a scheme in
+//!   `AllowedSchemes`, and - for `http`/`https` - a parseable `http::Uri` with
+//!   an authority.
+//! - `Fn(<Host>, <Parameter>)`: reads `uri`, validates it with `Policy`, asks
+//!   the embedder through `VineHost::AuthorizeExternalURI`, and only then hands
+//!   the URI to `open::that` on a blocking task.
+//! - Refuses an empty URI, a URI without a scheme or body, an over-long URI, a
+//!   scheme outside `AllowedSchemes`, an `http`/`https` URI without authority
+//!   (`Policy`, `Result`) and a URI the embedder does not authorize (`if`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The old body called `open::that` for any non-empty string. A peer could ask
-//! the host to launch an arbitrary scheme, and the result was logged but not
-//! observed. The allowlist makes the accepted schemes a declaration; the host
-//! hook gives the embedder a consent point.
+//! - Does not inspect the path or host, and does not guarantee the OS launch
+//!   succeeded: the `open::that` outcome is logged, not returned.
 //!
-//! ## What it refuses
-//!
-//! - An empty URI, a URI without a scheme, an over-long URI, or a scheme
-//!   outside [`AllowedSchemes`].
-//! - A URI the embedder does not authorize.
-//! - A blocking launch on the async runtime: `open::that` runs on a blocking
-//!   task and its outcome is logged.
+//! Because: the allowlist makes the accepted schemes a declaration and the host
+//! hook gives the embedder a consent point; before it, any non-empty string was
+//! handed to the opener.
 
 use serde_json::Value;
 
@@ -33,6 +33,12 @@ pub const AllowedSchemes:&[&str] = &["http", "https", "mailto", "vscode"];
 pub const MaxURIBytes:usize = 4096;
 
 /// Validate an external URI against the declared policy.
+///
+/// # Errors
+///
+/// Returns the refusal reason when `URI` is empty, longer than [`MaxURIBytes`],
+/// lacks a scheme or a body, uses a scheme outside [`AllowedSchemes`], or is an
+/// `http`/`https` URI without an authority.
 pub fn Policy(URI:&str) -> Result<(), String> {
 	if URI.is_empty() {
 		return Err("uri is empty".to_string());

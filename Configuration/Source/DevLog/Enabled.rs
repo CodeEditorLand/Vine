@@ -1,22 +1,21 @@
 //! # DevLog::Enabled: the tag filter
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Whether `dev_log!` emits for a tag, read from `LAND_DEV_LOG`: unset or empty
-//! emits nothing, `all` / `1` / `true` emits everything, and a comma-separated
-//! list emits only the tags it names.
+//! - `Fn(<Tag>) -> bool`: reads `LAND_DEV_LOG` on every call. Unset or empty is
+//!   `false`; `all`, `1` or `true` is `true`; otherwise the tag matches when it
+//!   equals (trimmed, ASCII case-insensitive) one comma-separated entry.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The variable is read on every call rather than cached, so a test that flips
-//! it per case still sees the change - a `OnceLock`-backed parse would pin the
-//! value at boot.
+//! - Does not cache: the variable is re-read per call so a test that flips it
+//!   per case still sees the change.
 //!
-//! ## What it refuses
-//!
-//! - A silent default: an unset variable is `false`, so release builds log
-//!   nothing.
+//! Because: a `OnceLock`-backed parse would pin the value at boot.
 
+/// Whether `dev_log!` emits for `Tag` under the current `LAND_DEV_LOG` value.
+///
+/// An unset variable is `false`, so an unconfigured build logs nothing.
 pub fn Fn(Tag:&str) -> bool {
 	let Filter =
 		V!(Take_Ok_Or(std::env::var("LAND_DEV_LOG"), Value, _, return false));

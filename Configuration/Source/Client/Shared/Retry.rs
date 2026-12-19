@@ -1,16 +1,15 @@
 //! # Shared::Retry: the connection retry budget
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The delay between attempts and the ceiling the doubling series is clamped
-//! to.
+//! - Declares `Ceiling` and `Delay`, the backoff cap and base delay used by
+//!   `ConnectToSideCar`.
+//! - `MUST NOT` hold a definition of its own.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unbounded wait: the ceiling keeps a dead sidecar from holding boot.
-//!
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: declaration file; `Ceiling` and `Delay` own the
+//!   values.
 
 pub mod Ceiling;
 

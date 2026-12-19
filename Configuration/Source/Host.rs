@@ -1,22 +1,23 @@
 //! # Vine::Host: the embedder-facing seam
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `VineHost` trait embedders (Mountain, Air, extension-host clients)
-//! implement so Vine's notification handlers can reach application state
-//! (`ApplicationStateAccess`), emit renderer events (`RendererEmitter`) and
-//! re-enter the IPC bus (`IPCProvider`); handlers take `&dyn VineHost`. The
-//! four traits share this file as one contract (the documented exception).
+//! - `VineHost`: the trait embedders (Mountain, Air, extension-host clients)
+//!   implement so Vine's notification handlers can reach application state
+//!   (`ApplicationStateAccess`), emit renderer events (`RendererEmitter`) and
+//!   re-enter the IPC bus (`IPCProvider`); handlers take `&dyn VineHost`.
+//! - `MUST NOT` depend on any embedder crate: every method is infallible, and
+//!   the embedder owns what its state exposes and what a renderer emit does.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
 //! - Nothing at this level: the trait's methods are infallible; embedders own
 //!   what their state exposes and what a renderer emit does.
-//! what any of them can express, and would leave the contract with no single
-//! place to read it from.
 //!
-//! This is the documented exception to one-definition-per-file, and it is the
-//! only one left in the tree.
+//! Because: the four traits are one contract; splitting them would scatter what
+//! any of them can express, and would leave the contract with no single place
+//! to read it from. This is the documented exception to
+//! one-definition-per-file.
 
 use std::sync::Arc;
 

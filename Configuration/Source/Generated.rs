@@ -1,17 +1,15 @@
 //! # Vine::Generated: prost/tonic output for `Proto/Vine.proto`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The prost/tonic output for `Proto/Vine.proto` (messages, service clients
-//! and servers). The build script writes it into `OUT_DIR` and this module
-//! includes that generated file under the stable `Vine::Generated` path, so
-//! consumers never name a build directory.
+//! - Includes `$OUT_DIR/vine.rs` - the prost/tonic output for
+//!   `Proto/Vine.proto` (messages, service clients and servers) - under the
+//!   stable `Vine::Generated` path, so consumers never name a build directory.
+//! - `MUST NOT` be hand-edited: `vine.rs` is regenerated on every build.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A hand-edited generated module: the only content here is the generated
-//!   file plus the documentation above it; `vine.rs` is regenerated on every
-//!   build.
+//! - Defines no item of its own; every type here comes from the generated file.
 
 #![allow(
 	clippy::all,

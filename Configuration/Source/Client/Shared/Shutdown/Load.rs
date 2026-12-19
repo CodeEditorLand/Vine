@@ -1,16 +1,18 @@
 //! # Shared::Shutdown::Load: read the flag
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Whether the client has begun shutting down.
+//! - `Fn() -> bool`: returns `Const.load(Ordering::Relaxed)`.
+//! - `MUST NOT` clear the flag.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A stale read: `Relaxed` is enough because every send path reads it again
-//!   immediately before acting.
+//! - Does not provide acquire/release ordering: the load is `Relaxed`, so it is
+//!   a hint of shutdown rather than a synchronisation edge.
 
 use std::sync::atomic::Ordering;
 
 use super::Const;
 
+/// Whether the client has been marked shutting down.
 pub fn Fn() -> bool { Const.load(Ordering::Relaxed) }

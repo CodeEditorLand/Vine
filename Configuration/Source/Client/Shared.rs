@@ -1,17 +1,26 @@
-//! # Vine::Client::Shared: module-private client state
+//! # Vine::Client::Shared: shared client state and operations
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One mechanism over two private statics (`CONNECTION_METADATA`,
-//! `SIDECAR_CLIENTS`): the connection pool, per-connection metadata
-//! operations, broadcast fan-out, shutdown flag, constants and message-size
-//! validator; the public items share this file as the documented exception to
-//! one-definition-per-file.
+//! - Holds the connection pool `SIDECAR_CLIENTS`, per-connection metadata
+//!   `CONNECTION_METADATA` and the notification broadcast
+//!   `NOTIFICATION_BROADCAST`, plus the operations over them: `NextGeneration`,
+//!   `ConnectionGeneration`, `RecordSideCarFailure`, `UpdateSideCarActivity`,
+//!   `ReportNotificationLag` and `ValidateMessageSize`.
+//! - `RecordSideCarFailure` evicts the pooled client when `FailureCount`
+//!   reaches `Attempt::Const`, and ignores a stale generation;
+//!   `UpdateSideCarActivity` resets the counter and marks the connection
+//!   healthy only for the matching generation.
+//! - Refuses an oversized payload in `ValidateMessageSize` with
+//!   `VineError::MessageTooLarge` (`Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is state and operations; callers own their error
-//!   handling and `ValidateMessageSize` rejects oversized messages.
+//! - Does not bound map growth: entries are removed only by
+//!   `DisconnectFromSideCar` and eviction, and `ReportNotificationLag` only
+//!   logs.
+//! - Holds several public definitions as a documented multi-item exception;
+//!   they share the same two statics.
 
 use std::{
 	sync::atomic::{AtomicBool, Ordering},
@@ -113,7 +122,7 @@ lazy_static! {
 /// `crate::Client::Shared::Attempt::Const` consecutive failures.
 ///
 /// Increments the failure counter and marks the connection unhealthy.
-/// Once the counter passes `crate::Client::Shared::Attempt::Const` the pooled
+/// Once the counter reaches `crate::Client::Shared::Attempt::Const` the pooled
 /// client is evicted from `SIDECAR_CLIENTS` so the next caller gets
 /// `ClientNotConnected` and triggers a fresh reconnect instead of
 /// hammering a dead channel.
