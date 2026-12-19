@@ -88,20 +88,20 @@ mod Tests {
 	#[test]
 	fn RecordCoversEveryWireFieldExactlyOnce() {
 		let Wire:Vec<String> =
-			StatField().iter().map(|Field| Field.Name.clone()).collect();
+			StatField().iter().map(|Item| Item.Name.clone()).collect();
 
 		let Recorded:Vec<String> =
-			Field.iter().map(|Field| Field.Wire.to_string()).collect();
+			Field.iter().map(|Item| Item.Wire.to_string()).collect();
 
 		assert_eq!(Wire, Recorded);
 	}
 
 	#[test]
 	fn EveryFieldHasASemanticMeaningAndUnit() {
-		for Field in Field {
-			assert!(!Field.Semantic.is_empty(), "{}", Field.Wire);
+		for Item in Field {
+			assert!(!Item.Semantic.is_empty(), "{}", Item.Wire);
 
-			assert!(!Field.Unit.is_empty(), "{}", Field.Wire);
+			assert!(!Item.Unit.is_empty(), "{}", Item.Wire);
 		}
 	}
 
@@ -116,9 +116,9 @@ mod Tests {
 
 	#[test]
 	fn SizeIsBytesAndMtimeIsMilliseconds() {
-		let Size = Field.iter().find(|Field| Field.Wire == "Size").unwrap();
+		let Size = Field.iter().find(|Item| Item.Wire == "Size").unwrap();
 
-		let Mtime = Field.iter().find(|Field| Field.Wire == "Mtime").unwrap();
+		let Mtime = Field.iter().find(|Item| Item.Wire == "Mtime").unwrap();
 
 		assert!(Size.Unit.starts_with("bytes"));
 
