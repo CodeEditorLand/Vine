@@ -1,25 +1,27 @@
-//! # Notification::ProgressReport: `progress.report`
+//! # Vine::Server::Notification::ProgressReport: `progress.report`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Extension Host `progress.report`. Items are pushed into a bounded-collection
-//! channel; one long-lived flusher collects for one window and emits one merged
-//! `sky://notification/progress-update` per `(owner, handle)`.
+//! - `Fn(<Host>, <Parameter>)`: reads `handle` and `message` (default `""`)
+//!   and `increment` (number, default `0.0`) and enqueues one item with the
+//!   host's renderer emitter.
+//! - `MUST` merge queued items per `(owner, handle)` into one
+//!   `sky://notification/progress-update` with `{ "id", "increment",
+//!   "message" }` per `Window` (16 ms) or batch ceiling (`1 MiB` / `4096`
+//!   items).
+//! - `MUST` keep the latest non-empty `message`: an empty one never overwrites
+//!   a non-empty one, and `increment` values are summed.
+//! - `MUST NOT` merge two emitters' updates: the group key includes the
+//!   emitter identity (`Batch::OwnerKey`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The git extension alone fires 6000+ of these per session. The per-handle
-//! merge - latest non-empty `message`, summed `increment` - is what makes one
-//! renderer event per handle per window possible, at zero spawns per call.
+//! - A send to a closed queue is ignored: `Fn` discards the send error.
+//! - `increment` is read with `as_f64()`; a non-numeric value becomes `0.0`.
 //!
-//! ## What it refuses
-//!
-//! - One event per call: a burst collapses into a single merged update per
-//!   handle.
-//! - A stale message: an empty `message` never overwrites the last non-empty
-//!   one.
-//! - A held update: a lone report flushes at the window.
-//! - A cross-owner merge: handles are keyed together with the emitter identity.
+//! Because: the git extension alone fires thousands of these per session; one
+//! merged update per handle per window keeps that to one renderer event per
+//! handle and no spawn per call.
 //!
 //! Implementation detail: `GetOrInitChannel` is read by `Fn` alone, so it lives
 //! here rather than at its own address.
@@ -43,6 +45,8 @@ pub mod State;
 /// The window one report may wait for company.
 const Window:Duration = Duration::from_millis(16);
 
+/// Returns the process-wide progress queue, starting the flusher on first
+/// call.
 fn GetOrInitChannel() -> &'static Channel::Struct {
 	State::Const.get_or_init(|| {
 		let (Tx, mut Rx) =

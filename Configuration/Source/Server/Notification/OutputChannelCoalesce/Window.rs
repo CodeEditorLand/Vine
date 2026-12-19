@@ -1,19 +1,20 @@
-//! # OutputChannelCoalesce::Window: the flush delay
+//! # Vine::Server::Notification::OutputChannelCoalesce::Window: the flush delay
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The maximum delay between an append arriving and its flush to the renderer.
+//! - `Const`: `50 ms`; the maximum delay between the first append of a batch
+//!   arriving and its flush.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Tuned against the FSEvents / Git-extension 16 ms tick: one frame is enough
-//! for a `git status` burst to accumulate without a human-perceptible scroll
-//! lag.
+//! - A target latency, not a real-time guarantee: a batch also flushes early
+//!   at `Limit::Const` or the item/byte budget, and the scheduler can delay
+//!   the task past the window.
 //!
-//! ## What it refuses
-//!
-//! - A longer window: anything past a frame reads as lag.
+//! Because: a short delay lets a `git status` burst accumulate without a
+//! human-perceptible scroll lag.
 
 use std::time::Duration;
 
+/// Maximum delay between an append arriving and its flush.
 pub(crate) const Const:Duration = Duration::from_millis(50);

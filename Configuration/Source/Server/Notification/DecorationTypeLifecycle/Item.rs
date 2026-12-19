@@ -1,14 +1,14 @@
-//! # DecorationTypeLifecycle::Item: one queued decoration event
+//! # Vine::Server::Notification::DecorationTypeLifecycle::Item: one queued decoration event
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The emitter, the `sky://decoration/<suffix>` channel and the payload for one
-//! create or dispose call.
+//! - `Struct`: carries the renderer emitter, the `sky://decoration/<suffix>`
+//!   channel and the payload of one create or dispose call.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A borrow of the host: the emitter is captured as an `Arc` at enqueue time,
-//!   so the flusher never holds the host across await points.
+//! - Holds an `Arc` emitter, not the host: the flusher never borrows the host
+//!   across await points.
 
 use std::sync::Arc;
 
@@ -16,10 +16,14 @@ use serde_json::Value;
 
 use crate::Host::RendererEmitter;
 
+/// One queued decoration event.
 pub struct Struct {
+	/// The renderer emitter that receives the batch for this owner.
 	pub(crate) Emitter:Arc<dyn RendererEmitter>,
 
+	/// The `sky://decoration/<suffix>` channel this payload belongs to.
 	pub(crate) Channel:String,
 
+	/// The notification payload to batch.
 	pub(crate) Payload:Value,
 }

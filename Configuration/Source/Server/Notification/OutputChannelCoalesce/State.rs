@@ -1,16 +1,19 @@
-//! # OutputChannelCoalesce::State: the process-wide queue
+//! # Vine::Server::Notification::OutputChannelCoalesce::State: the process-wide queue
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one initialised channel for output coalescing, so the flusher exists
-//! once per process.
+//! - `Const`: the single `OnceLock` holding the coalescing queue handle.
+//! - `MUST` yield the same handle to every caller after first initialisation
+//!   (mechanism: `OnceLock`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second queue: `OnceLock` is initialised by the first call.
+//! - Does not initialise itself: the first `Drain::Fn` call does, inside a
+//!   Tokio runtime.
 
 use std::sync::OnceLock;
 
 use super::Channel;
 
+/// Process-wide coalescing queue handle; initialised on first use.
 pub(crate) static Const:OnceLock<Channel::Struct> = OnceLock::new();

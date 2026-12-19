@@ -1,27 +1,28 @@
 //! # Vine::Server::Notification::RegisterSCMResourceGroup: `register_scm_resource_group`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Handles `register_scm_resource_group` (pairs with `RegisterSCMProvider`):
-//! seeds the group through `UpdateSourceControlGroup` with an empty
-//! `resourceStates` list and emits `sky://scm/registerGroup` to materialise the
-//! group header row.
+//! - `Fn(<Host>, <Parameter>)`: reads `scmHandle` / `scm_handle` (number,
+//!   default `0`) and `groupId` / `group_id`; returns without registering when
+//!   `groupId` is empty, otherwise awaits `UpdateSourceControlGroup` with an
+//!   empty `resourceStates` list and emits `sky://scm/registerGroup`.
+//! - `MUST` log and drop an empty `groupId` before any side effect
+//!   (mechanism: early return).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing `groupId`: logs a skip and returns without registering.
+//! - Does not verify that the provider handle was previously registered; the
+//!   embedder decides what an unknown handle means.
+//! - The `scmHandle` number is cast to `u32`; out-of-range or negative values
+//!   are not refused here.
 
 use serde_json::{Value, json};
 
 use crate::{Host::VineHost, dev_log};
 
-/// Handles : → `register_scm_resource_group`  Pairs with `RegisterSCMProvider`.
-/// An SCM provider creates one or more resource groups (Git's "Changes",
-/// "Staged Changes", "Merge Changes"). Two side effects: 1.
-/// `VineHost::UpdateSourceControlGroup` seeds the group with an empty
-/// `resourceStates` list so subsequent `update_scm_group` calls find it. 2.
-/// `sky://scm/registerGroup` renderer event materialises the group header row
-/// in the SCM viewlet..
+/// Handles `register_scm_resource_group` by seeding the group with an empty
+/// `resourceStates` list and emitting `sky://scm/registerGroup` so the
+/// renderer can materialise the group header row.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let SCMHandle =
 		V!(Alias_Number(Parameter, "scmHandle", "scm_handle", 0)) as u32;

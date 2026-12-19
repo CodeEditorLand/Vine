@@ -1,16 +1,19 @@
 //! # Vine::Test::Assembly: Element assembly declaration test
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tests for `Vine::Assembly` (the Vine Element's `Composite::Assembly`
-//! declaration) via `Connective::Element_Assembly_Test!`: `Assembly::Graph`
-//! must fold and validate, and the declaration must pass `Check` with every
-//! material carrying an address.
+//! - `Connective::Element_Assembly_Test!(Vine, "Vine")`: generates the test
+//!   suite for `Vine::Assembly`; `Assembly::Graph` must fold and validate, and
+//!   the declaration must pass `Check` with every material carrying an address.
+//! - Refuses a graph that fails to fold or a declaration with an unaddressed
+//!   material: the generated test fails (mechanism: generated assertions).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A graph that fails to fold or a declaration with an unaddressed material:
-//!   the macro-generated test fails.
+//! - Does not test runtime gRPC behaviour; only the assembly declaration and
+//!   its graph.
+//! - Nothing else at this level: macro invocation; the generated tests are
+//!   owned by `Connective::Element_Assembly_Test!`.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

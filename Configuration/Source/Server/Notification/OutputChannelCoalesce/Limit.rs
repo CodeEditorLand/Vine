@@ -1,16 +1,17 @@
-//! # OutputChannelCoalesce::Limit: the forced-flush ceiling
+//! # Vine::Server::Notification::OutputChannelCoalesce::Limit: the forced-flush ceiling
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The maximum buffered bytes per channel before a flush is forced.
+//! - `Const`: `64 * 1024` bytes; the buffered-byte ceiling per `(owner,
+//!   channel)` before `Drain` flushes immediately.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Caps memory for any channel emitting unbounded text - a build extension
-//! piping `cargo build` stdout - before the timer would fire.
+//! - Measures UTF-8 bytes of the concatenated text only, not JSON framing or
+//!   event overhead.
 //!
-//! ## What it refuses
-//!
-//! - An unbounded buffer: reaching the ceiling flushes immediately.
+//! Because: caps memory for any channel emitting unbounded text - a build
+//! extension piping `cargo build` stdout - before the timer would fire.
 
+/// Maximum buffered bytes per channel before a flush is forced.
 pub(crate) const Const:usize = 64 * 1024;

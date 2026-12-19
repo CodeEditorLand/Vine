@@ -1,31 +1,34 @@
-//! # Notification::RegisterSCMProvider: `register_scm_provider`
+//! # Vine::Server::Notification::RegisterSCMProvider: `register_scm_provider`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Extension Host `register_scm_provider`, with three best-effort and
-//! independent side effects: the handle is recorded in the embedder's
-//! `ProviderRegistration` table, `CreateSourceControl` mutates the SCM marker
-//! state and emits `SkyEvent::SCMProviderAdded`, and a legacy
-//! `sky://scm/register` renderer event covers code listening for the simpler
-//! shape.
+//! - `Fn(<Host>, <Parameter>)`: reads `id` / `scmId` / `scm_id` (first
+//!   non-empty text); returns without any side effect when it is empty.
+//!   Otherwise resolves the handle from `handle` / `scmHandle` / `scm_handle`
+//!   or a `SCMID`-derived fallback hash, reconstructs `rootUri` from
+//!   `rootUri` / `root_uri`, and runs three side effects: registers the
+//!   provider via `RegisterSCMInRegistry`, awaits `CreateSourceControl`, and
+//!   emits `sky://scm/register`.
+//! - `MUST` preserve a handle sent on the wire verbatim, falling back to the
+//!   hash only when the field is absent or not a valid handle (mechanism:
+//!   `Option::unwrap_or_else`).
+//! - `MUST NOT` run any side effect when `<SCMID>` is empty (mechanism: early
+//!   return after the log).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Cocoon's `SCMNamespace.ts` allocates a process-local sequential handle and
-//! puts it on the wire; every later `register_scm_resource_group`,
-//! `update_scm_group` and `unregister_scm_provider` references that same
-//! handle. Preserving it verbatim is what keeps the marker maps keyed
-//! consistently.
+//! - All three side effects are best-effort and independent; the embedder may
+//!   discard the registry insert or SCM state update silently.
+//! - `rootUri` falls back to `file:///` when the value is not a string, an
+//!   object with a scheme, an `external` string, or an absolute `path`.
 //!
-//! ## What it refuses
+//! Because: Cocoon allocates a process-local sequential handle and puts it on
+//! the wire; every later `register_scm_resource_group`, `update_scm_group` and
+//! `unregister_scm_provider` references that handle, so marker maps stay keyed
+//! consistently only if it is preserved.
 //!
-//! - A provider with no id: an empty `scmId` is logged and dropped before any
-//!   side effect runs.
-//! - An invented handle when one was sent: the DJB hash of `SCMID` is only the
-//!   fallback for legacy callers that omit the field.
-//!
-//! Implementation detail: `BuildURLFromComponents` is read by `Fn` alone, so it
-//! lives here rather than at its own address.
+//! Implementation detail: `BuildURLFromComponents` is read by `Fn` alone, so
+//! it lives here rather than at its own address.
 
 use serde_json::{Value, json};
 
@@ -66,19 +69,13 @@ fn BuildURLFromComponents(O:&serde_json::Map<String, Value>) -> Option<String> {
 	Some(URL)
 }
 
-/// Handles : → `register_scm_provider`  Three side effects, all best-effort and
-/// independent: 1. `VineHost::RegisterSCMInRegistry` records the handle in the
-/// embedder's `ProviderRegistration` table so future handle-keyed dispatches
-/// resolve. 2. `VineHost::CreateSourceControl` mutates the embedder's SCM
-/// marker state and emits `SkyEvent::SCMProviderAdded`: the canonical path the
-/// SCM view uses. 3. `Host.EmitToRenderer("sky://scm/register", ...)` covers
-/// renderer code that listens for the legacy simpler event shape.  Handle
-/// disambiguation: Cocoon's `SCMNamespace.ts` allocates a process-local
-/// sequential handle and includes it on the wire. Subsequent
-/// `register_scm_resource_group`, `update_scm_group`, and
-/// `unregister_scm_provider` notifications reference the SAME sequential
-/// handle. Falling back to a DJB hash of `SCMID` is only allowed when omits the
-/// field (legacy callers)..
+/// Handles `register_scm_provider` with three best-effort, independent side
+/// effects: registers the provider via `RegisterSCMInRegistry`, awaits
+/// `CreateSourceControl`, and emits `sky://scm/register`.
+///
+/// Preserves the wire handle verbatim and falls back to a `SCMID`-derived
+/// hash only when the handle field is absent or invalid. Returns early, after
+/// a log line, when `<SCMID>` is empty.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	// Wire-shape: camelCase first (current Cocoon), snake_case fallback for
 	// transitional compatibility when Mountain is ahead of Cocoon.

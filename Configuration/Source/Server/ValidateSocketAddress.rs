@@ -1,21 +1,32 @@
-//! Validate a socket address string before binding.
+//! # Vine::Server::ValidateSocketAddress: validate a socket address before binding
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Checks the address string, parses it, and enforces the selected bind scope.
+//! - `Fn(<AddressString>, <ServerName>) -> Result<SocketAddr, VineError>`:
+//!   validates and parses `AddressString` for a loopback-only listener
+//!   (`BindScope::Loopback`).
+//! - `FnScoped(<AddressString>, <ServerName>, <Scope>) -> Result<SocketAddr,
+//!   VineError>`: validates and parses against `Scope`, logging a note for port
+//!   `0` and a warning for privileged ports below 1024.
+//! - `BindScope`: selects `Loopback` (only `127.0.0.0/8` and `::1`) or `Any`.
+//! - `MUST` allow port `0` as an ephemeral request and reject addresses over
+//!   256 bytes.
+//! - Refuses an empty or oversize address: returns
+//!   `VineError::InvalidMessageFormat` (mechanism: `Result`).
+//! - Refuses an unparseable address: returns the parse error converted into
+//!   `VineError` (mechanism: `Result` and `?`).
+//! - Refuses a non-loopback address under `BindScope::Loopback`: returns
+//!   `VineError::InvalidMessageFormat` (mechanism: `if` guard).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Parsing and a length cap are not an authorization decision. The defaults are
-//! loopback (`[::1]`), so [`Fn`] now refuses a non-loopback address by default;
-//! an embedder that really needs a wider bind calls [`FnScoped`] with
-//! [`BindScope::Any`] and owns that decision explicitly. Port `0` is a
-//! legitimate ephemeral request, not an error.
+//! - Does not bind or reserve the address; a later bind can still fail.
+//! - Does not resolve host names; only numeric `SocketAddr` syntax parses.
+//! - Does not treat privileged ports as errors; it only logs a warning.
+//! - `Fn` cannot opt into `Any`; callers use `FnScoped`.
 //!
-//! ## What it refuses
-//!
-//! - An empty, oversize or unparseable address.
-//! - A non-loopback address under [`BindScope::Loopback`].
+//! Because: parsing and a length cap are not an authorization decision, so
+//! `Fn` defaults to loopback and `FnScoped` makes a wider bind explicit.
 
 use std::net::SocketAddr;
 
@@ -32,6 +43,11 @@ pub enum BindScope {
 }
 
 /// Parse and validate `AddressString` for a loopback-only listener.
+///
+/// # Errors
+///
+/// Returns `VineError` when the address is empty, longer than 256 bytes,
+/// unparseable, or not a loopback address.
 pub fn Fn(
 	AddressString:&str,
 
@@ -41,6 +57,11 @@ pub fn Fn(
 }
 
 /// Parse and validate `AddressString` against `Scope`.
+///
+/// # Errors
+///
+/// Returns `VineError` when the address is empty, longer than 256 bytes,
+/// unparseable, or non-loopback under `BindScope::Loopback`.
 pub fn FnScoped(
 	AddressString:&str,
 
@@ -95,6 +116,7 @@ pub fn FnScoped(
 mod Tests {
 	use super::*;
 
+	/// Loopback IPv4 and IPv6 addresses are accepted with their port preserved.
 	#[test]
 	fn LoopbackV4AndV6AreAccepted() {
 		assert_eq!(
@@ -107,6 +129,8 @@ mod Tests {
 		assert!(Fn("[::1]:50051", "MountainService").is_ok());
 	}
 
+	/// Non-loopback IPv4 and IPv6 addresses are refused under the default
+	/// scope.
 	#[test]
 	fn ANonLoopbackAddressIsRefusedByDefault() {
 		assert!(Fn("0.0.0.0:50051", "MountainService").is_err());
@@ -114,6 +138,7 @@ mod Tests {
 		assert!(Fn("[::]:50051", "MountainService").is_err());
 	}
 
+	/// `BindScope::Any` permits a non-loopback address.
 	#[test]
 	fn AnExplicitAnyScopeAllowsIt() {
 		assert!(
@@ -121,6 +146,7 @@ mod Tests {
 		);
 	}
 
+	/// Port `0` is accepted as an ephemeral request and returned unchanged.
 	#[test]
 	fn AnEphemeralPortIsAllowed() {
 		assert_eq!(
@@ -129,6 +155,7 @@ mod Tests {
 		);
 	}
 
+	/// An empty address and an address over 256 bytes are refused.
 	#[test]
 	fn AnEmptyOrOversizeAddressIsRefused() {
 		assert!(Fn("", "AirService").is_err());
@@ -139,6 +166,7 @@ mod Tests {
 		);
 	}
 
+	/// A non-address string is refused.
 	#[test]
 	fn AMalformedAddressIsRefused() {
 		assert!(Fn("not-an-address", "AirService").is_err());

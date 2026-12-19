@@ -1,30 +1,45 @@
-//! # Vine::Server::Notification::WebviewLifecycle: `webview.*` notifications
+//! # Vine::Server::Notification::WebviewLifecycle: `webview.*` canonicalisation
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Handles `webview.setTitle` / `setIconPath` / `setHtml` / `postMessage` /
-//! `updateView` / `viewState` / `dispose`, projecting legacy positional
-//! `[Handle, Value]` payloads to named keys (`viewID`, `html`, `message`) and
-//! mapping `setHtml` to the kebab `set-html` channel.
+//! - `Fn(<Host>, <MethodName>, <Parameter>)`: strips the `webview.` prefix,
+//!   maps `setHtml` to `set-html` and leaves other suffixes (including
+//!   `postMessage`) as-is, canonicalises positional `[Handle, Value]` payloads
+//!   to named-key objects, logs, and emits `sky://webview/<suffix>`.
+//! - `MUST` reject a method without the `webview.` prefix: logs a warning and
+//!   returns without emitting (mechanism: `strip_prefix` + `Let_Some` guard).
+//! - Refuses an empty suffix after `webview.`: returns silently without
+//!   emitting (mechanism: `if RawSuffix.is_empty()`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A method without the `webview.` prefix: logs a warning and refuses it.
+//! - Does not enumerate accepted suffixes; any non-empty suffix after
+//!   `webview.` is forwarded.
+//! - Positional array projection covers only `setHtml` (`html`), `postMessage`
+//!   (`message`), `registerView`/`unregisterView` (`viewId`),
+//!   `registerCustomEditor`/`unregisterCustomEditor`/`create` (`viewType`, plus
+//!   the third positional `title` for `create`), and falls back to `value`.
+//! - Objects pass through unchanged; an array whose first element is an object
+//!   is replaced by that object alone.
+//! - A non-object parameter with no positional first element becomes `{ handle:
+//!   Parameter, method: MethodName }`.
+//! - Does not validate payload contents.
 
 use serde_json::{Map, Value, json};
 
 use crate::{Host::VineHost, dev_log};
 
-/// Handles : → `webview.setTitle` / `webview.setIconPath` / `webview.setHtml` /
-/// `webview.postMessage` / `webview.updateView` / `webview.viewState` /
-/// `webview.dispose` notifications.  Wire-shape canonicalisation: SkyBridge
-/// listeners read named keys (`Payload.viewID`, `Payload.html`,
-/// `Payload.message`). Cocoon's legacy positional `[Handle, Value]` arrays are
+/// Handle `webview.setTitle`, `webview.setIconPath`, `webview.setHtml`,
+/// `webview.postMessage`, `webview.updateView`, `webview.viewState`, and
+/// `webview.dispose`.
+///
+/// SkyBridge listeners read named keys (`Payload.viewId`, `Payload.html`,
+/// `Payload.message`); Cocoon's legacy positional `[Handle, Value]` arrays are
 /// projected to named aliases here so every producer shape lands on the same
-/// Sky channel. Mirrors the reshape
+/// Sky channel. Mirrors the reshape `Mountain`'s
 /// `Track/Effect/CreateEffectForRequest/Webview.rs` applies on the request
-/// path.  Suffix mapping: `setHtml` → `set-html` (kebab) to match the typed-RPC
-/// channel; other suffixes pass through camelCase..
+/// path. Suffix mapping: `setHtml` becomes `set-html` (kebab) to match the
+/// typed-RPC channel; other suffixes pass through as received.
 pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 	let RawSuffix =
 		V!(Let_Some(MethodName.strip_prefix("webview."), RawSuffix, {

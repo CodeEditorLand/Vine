@@ -1,18 +1,20 @@
 //! # Vine::Transfer: declared representation transfers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Declared transfers between the wire and the semantic values Vine carries
-//! (`Uint64` canonical decimal strings, `Envelope` payload/length/size,
-//! `Stat` field/unit/loss record, `Bytes` round-trip), plus `TransferError`
-//! naming what a transfer refused.
+//! - Declares the transfer modules `Bytes`, `Envelope`, `Stat`, and `Uint64`.
+//! - `TransferError`: names why a representation transfer refused its input:
+//!   non-canonical or overflowing `uint64`, an unsafe JSON number, an unset
+//!   envelope payload, an oversized whole message, an invalid method length, or
+//!   a codec failure.
+//! - Refuses invalid transfers: each condition maps to a named `TransferError`
+//!   variant (mechanism: `Result` and the `thiserror` enum).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Non-canonical or overflowing `uint64` strings, a `uint64` above 2^53-1
-//!   sent as a JSON number, an envelope without a payload arm, and a
-//!   whole-message size over the admitted ceiling: each is a named
-//!   `TransferError` variant.
+//! - Declares the transfer modules and owns the shared error enum; each child
+//!   owns its checks.
+//! - Does not implement a transfer itself.
 
 pub mod Bytes;
 
@@ -27,11 +29,12 @@ use thiserror::Error;
 /// A representation transfer refused its input.
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum TransferError {
-	/// A `uint64` was not written as canonical decimal.
+	/// A value is not canonical decimal for a `uint64`, or is an unsupported
+	/// JSON shape.
 	#[error("'{0}' is not canonical decimal for a uint64")]
 	NotCanonical(String),
 
-	/// A decimal string does not fit a `uint64`.
+	/// Text exceeds 20 bytes or a decimal string does not fit a `uint64`.
 	#[error("'{0}' does not fit in a uint64")]
 	Overflow(String),
 

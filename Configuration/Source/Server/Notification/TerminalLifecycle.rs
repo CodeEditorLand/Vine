@@ -1,36 +1,48 @@
 //! # Vine::Server::Notification::TerminalLifecycle: `terminal.*` notifications
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Handles `terminal.sendText` / `show` / `hide` / `dispose`: relays
-//! `sky://terminal/<suffix>` to the renderer and drives the underlying PTY via
-//! `SpawnSendTextToTerminal` / `SpawnDisposeTerminal`, stripping the
-//! `terminal:` handle prefix.
+//! - `Fn(<Host>, <MethodName>, <Parameter>)`: emits `Parameter` unchanged on
+//!   `sky://terminal/<suffix>` for every method, then for a `handle` of the
+//!   form `"terminal:<id>"` parses `<id>` as `u64` and dispatches
+//!   `terminal.sendText` to `Host.SpawnSendTextToTerminal` and
+//!   `terminal.dispose` to `Host.SpawnDisposeTerminal`.
+//! - Refuses a missing or unparsable handle: skips the PTY call after the
+//!   renderer emit (mechanism: `and_then` parse + `match` on `Option`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unparsable or missing handle: the PTY call is skipped; embedders
-//!   without terminal support see a no-op.
+//! - Does not validate the method suffix or require `MethodName` to start with
+//!   `terminal.`; the slice panics if shorter or not on a character boundary.
+//! - Only `sendText` and `dispose` reach the host; `show` and `hide` only emit.
+//! - Embedders without terminal support see a no-op because the host methods do
+//!   nothing.
 
 use serde_json::Value;
 
 use crate::{Host::VineHost, dev_log};
 
-/// Handles : → `terminal.sendText` / `terminal.show` / `terminal.hide` /
-/// `terminal.dispose` notifications.  Two concerns per invocation: 1. Relay
-/// `sky://terminal/<suffix>` to the renderer so the xterm panel can show/hide /
-/// print text / remove itself. 2. Drive the underlying PTY via
-/// `VineHost::SpawnSendTextToTerminal` or `VineHost::SpawnDisposeTerminal` so
-/// the OS process sees the text / receives SIGHUP on dispose. (No-op for
-/// embedders without terminal support.).
+/// Handle `terminal.sendText`, `terminal.show`, `terminal.hide`, and
+/// `terminal.dispose`.
+///
+/// Relays `sky://terminal/<suffix>` to the renderer so the xterm panel can
+/// show, hide, print text, or remove itself, then drives the underlying PTY
+/// through `VineHost::SpawnSendTextToTerminal` or
+/// `VineHost::SpawnDisposeTerminal` when `handle` carries a `"terminal:<id>"`
+/// value.
+///
+/// # Panics
+///
+/// Panics when `MethodName` is shorter than the `terminal.` prefix or the
+/// prefix boundary is not a UTF-8 character boundary.
 pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 	let EventName =
 		format!("sky://terminal/{}", &MethodName["terminal.".len()..]);
 
 	Host.EmitToRenderer(&EventName, Parameter.clone());
 
-	// Terminal handles from Extension Host arrive as `"terminal:N"`; strip the
-	// prefix to recover the numeric id the provider expects.
+	// Terminal handles from Extension Host may arrive as `"terminal:N"`; strip
+	// the prefix to recover the numeric id the provider expects.
 	let HandleNumeric = Parameter
 		.get("handle")
 		.and_then(|H| H.as_str())

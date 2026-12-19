@@ -1,27 +1,28 @@
-//! # Notification::DecorationTypeLifecycle: decoration type create and dispose
+//! # Vine::Server::Notification::DecorationTypeLifecycle: decoration type create and dispose
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Extension Host `window.createTextEditorDecorationType` /
-//! `window.disposeTextEditorDecorationType`. The payload is forwarded on
-//! `sky://decoration/<suffix>` as a batch; Sky demultiplexes back to
-//! per-decoration `cel:decoration:*` CustomEvents.
+//! - `Fn(<Host>, <MethodName>, <Parameter>)`: strips the `window.` prefix
+//!   from `<MethodName>`, builds `sky://decoration/<suffix>` and enqueues one
+//!   item carrying the host's renderer emitter, that channel and a clone of
+//!   `<Parameter>`.
+//! - `MUST` drop a `<MethodName>` without the `window.` prefix (logged) or
+//!   with an empty suffix (mechanism: `match`/early return).
+//! - `MUST` group queued items by `(owner, channel)` in first-seen order and
+//!   emit one `sky://decoration/<suffix>` event with `{ "batch": [...] }` per
+//!   group per `Window` (16 ms) or batch ceiling (`4 MiB` / `4096` items).
+//! - `MUST NOT` merge two emitters' payloads into one event: the group key
+//!   includes the emitter identity.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! ~337 create plus 317 dispose calls per session. One long-lived flusher
-//! collects for one window and emits one batched event per `(owner, channel)` -
-//! so a session costs one task, not 650 spawns.
+//! - A send to a closed queue is ignored: `Fn` discards the send error.
+//! - The 16 ms window bounds the wait of the first item; a batch also closes
+//!   when its byte or item budget is reached.
 //!
-//! ## What it refuses
-//!
-//! - One event per call: the batch is grouped, so a boot burst becomes a
-//!   handful of renderer events.
-//! - A reordered group: groups are emitted in first-seen order, so a create is
-//!   not overtaken by its dispose.
-//! - A cross-owner merge: the group key includes the emitter identity.
-//! - A short method name: the `window.` prefix is stripped explicitly and a
-//!   name without it is refused instead of slicing by byte offset.
+//! Because: a session issues hundreds of create and dispose calls; one
+//! long-lived flusher per process keeps that to one task and a handful of
+//! renderer events.
 //!
 //! Implementation detail: `GetOrInitChannel` is read by `Fn` alone, so it lives
 //! here rather than at its own address.
@@ -45,6 +46,8 @@ pub mod State;
 /// The window one call may wait for company.
 const Window:Duration = Duration::from_millis(16);
 
+/// Returns the process-wide decoration queue, starting the flusher on first
+/// call.
 fn GetOrInitChannel() -> &'static Channel::Struct {
 	State::Const.get_or_init(|| {
 		let (Tx, mut Rx) =

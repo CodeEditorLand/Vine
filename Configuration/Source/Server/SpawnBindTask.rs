@@ -1,22 +1,29 @@
-//! Spawn a tokio task that serves a tonic gRPC `Router` on a bound listener.
+//! # Vine::Server::SpawnBindTask: bind and spawn a tonic gRPC server
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! [`Fn`] binds the listener itself, reports the address that was actually
-//! bound, and returns a [`ServerHandle`] with the completion handle.
+//! - `Fn(<ServerName>, <Address>, <Router>) -> Result<ServerHandle,
+//!   VineError>`: binds `Address` before spawning, logs, spawns
+//!   `Router.serve_with_incoming`, and returns the bound `Endpoint` with the
+//!   task `Completion`.
+//! - `Bind(<Address>) -> Result<(SocketAddr, TcpListenerStream), VineError>`:
+//!   binds a non-blocking TCP listener, reads the OS-assigned address, and
+//!   registers it with tokio without spawning.
+//! - `MUST` report the OS-bound address in `ServerHandle::Endpoint`; with port
+//!   `0`, this is the assigned ephemeral port.
+//! - Refuses a bind, non-blocking, address-read, or listener-registration
+//!   failure: returns `VineError::RPCError` (mechanism: `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The old helper spawned a detached task that returned `()`. A bind conflict
-//! was logged inside that task, so the caller could not tell a running server
-//! from a failed one, and an ephemeral port (`:0`) was never reported back.
-//! Binding before spawning makes readiness a value: `Ok(handle)` means the
-//! socket is listening.
+//! - Does not wait for the server task; readiness means the listener is bound,
+//!   not that the first request has been served.
+//! - Does not implement graceful shutdown; `SpawnBindTaskWithShutdown` does.
+//! - Does not retry a failed bind.
 //!
-//! ## What it refuses
-//!
-//! - A silent bind failure: it is returned to the caller.
-//! - A guessed endpoint: [`ServerHandle::Endpoint`] is the OS-assigned address.
+//! Because: binding before spawning makes readiness a value, so a bind conflict
+//! is returned instead of logged inside a detached task and port `0` is
+//! reported.
 
 use std::{io, net::SocketAddr};
 
@@ -36,6 +43,13 @@ pub struct ServerHandle {
 }
 
 /// Bind `Address` without spawning anything.
+///
+/// Returns the OS-assigned address and a `TcpListenerStream` ready to serve.
+///
+/// # Errors
+///
+/// Returns `VineError::RPCError` when binding, setting non-blocking mode,
+/// reading the bound address, or registering the listener with tokio fails.
 pub(crate) fn Bind(
 	Address:SocketAddr,
 ) -> Result<(SocketAddr, TcpListenerStream), VineError> {
@@ -70,6 +84,11 @@ pub(crate) fn Bind(
 }
 
 /// Bind and serve `Router` on `Address`, returning the bound endpoint.
+///
+/// # Errors
+///
+/// Returns `VineError::RPCError` when `Bind` fails; the error is returned
+/// before any task is spawned.
 pub fn Fn(
 	ServerName:String,
 
@@ -118,6 +137,8 @@ pub fn Fn(
 mod Tests {
 	use super::*;
 
+	/// An ephemeral port bind reports a non-zero port on the requested loopback
+	/// IP.
 	#[tokio::test]
 	async fn BindingAnEphemeralPortReportsTheAssignedPort() {
 		let Address = "127.0.0.1:0".parse::<SocketAddr>().expect("address");
@@ -129,6 +150,7 @@ mod Tests {
 		assert_ne!(Bound.port(), 0);
 	}
 
+	/// A second bind of the same address fails while the first listener lives.
 	#[tokio::test]
 	async fn ASecondBindOfTheSamePortIsRefused() {
 		let Address = "127.0.0.1:0".parse::<SocketAddr>().expect("address");

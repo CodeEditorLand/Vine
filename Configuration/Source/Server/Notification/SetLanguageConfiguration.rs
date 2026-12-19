@@ -1,23 +1,21 @@
 //! # Vine::Server::Notification::SetLanguageConfiguration: `set_language_configuration`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Handles the `set_language_configuration` notification (brackets, indent
-//! rules, word pattern, comments) and forwards it on
-//! `sky://language/configure` for Monaco's `setLanguageConfiguration`.
+//! - `Fn(<Host>, <Parameter>)`: re-emits `<Parameter>` unchanged on
+//!   `sky://language/configure` and logs `languageId` (`?` when absent).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: a missing language id logs as `?`.
+//! - Does not validate the configuration payload; whatever arrives is
+//!   forwarded.
 
 use serde_json::Value;
 
 use crate::{Host::VineHost, dev_log};
 
-/// Handles : → `set_language_configuration` Carries brackets / indent rules /
-/// word-pattern / comments. Forwarded on `sky://language/configure`; Monaco's
-/// config side reads the payload and calls
-/// `monaco.languages.setLanguageConfiguration(...)`..
+/// Handles `set_language_configuration` by re-emitting the payload on
+/// `sky://language/configure` and logging the language id.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	Host.EmitToRenderer("sky://language/configure", Parameter.clone());
 

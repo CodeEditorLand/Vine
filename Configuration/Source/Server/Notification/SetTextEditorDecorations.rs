@@ -1,22 +1,23 @@
-//! # Notification::SetTextEditorDecorations: `window.setTextEditorDecorations`
+//! # Vine::Server::Notification::SetTextEditorDecorations: `window.setTextEditorDecorations`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Extension Host -> `window.setTextEditorDecorations`, batched by collecting
-//! for one window: ~5-200 calls per extension per second during scroll become
-//! one renderer event per owner per window.
+//! - `Fn(<Host>, <Parameter>)`: clones `<Parameter>` and enqueues it with the
+//!   host's renderer emitter.
+//! - `MUST` collect for one `Window` (16 ms) or batch ceiling (`4 MiB` /
+//!   `4096` items) and emit one `sky://decoration/set-ranges` with
+//!   `{ "batch": [...] }` per owner.
+//! - `MUST NOT` merge two emitters' batches: groups are keyed by emitter
+//!   identity (`Batch::OwnerKey`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The renderer emitter is captured per item as an `Arc<dyn RendererEmitter>`,
-//! so the drain task never holds a reference to the full host across await
-//! points, and two hosts cannot have their batches merged.
+//! - A send to a closed queue is ignored: `Fn` discards the send error.
+//! - A lone call flushes at the window, not on the next call.
 //!
-//! ## What it refuses
-//!
-//! - One event per call: the window coalesces a scroll burst into one
-//!   `sky://decoration/set-ranges` emission per owner.
-//! - A held batch: a lone call flushes at the window, not at the next call.
+//! Because: the renderer emitter is captured per item as an
+//! `Arc<dyn RendererEmitter>`, so the drain task never holds the host across
+//! await points.
 //!
 //! Implementation detail: `GetOrInitChannel` is read by `Fn` alone, so it lives
 //! here rather than at its own address.
@@ -39,6 +40,8 @@ pub mod State;
 /// The window one call may wait for company.
 const Window:Duration = Duration::from_millis(16);
 
+/// Returns the process-wide decoration-range queue, starting the flusher on
+/// first call.
 fn GetOrInitChannel() -> &'static Channel::Struct {
 	State::Const.get_or_init(|| {
 		let (Tx, mut Rx) =

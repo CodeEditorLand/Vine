@@ -1,23 +1,30 @@
 //! # Vine::Server::Notification::WindowCreateTerminal: `window.createTerminal`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Handles `window.createTerminal`: spawns a PTY via `Host.CreateTerminal` and
-//! emits `sky://terminal/create` with the provider-minted `{ handle, id, pid,
-//! name }`.
+//! - `Fn(<Host>, <Parameter>)`: reads `handle` (default `""`) and `options`
+//!   (defaults to `Parameter`), calls `Host.CreateTerminal(&Options)`, and on
+//!   `Some` emits `sky://terminal/create` with `{ handle, id, name, pid }`
+//!   (defaults: `id`/`pid` `0`, `name` from `options.name` or `"Terminal"`).
+//! - Refuses a `CreateTerminal` returning `None`: logs a warning and returns
+//!   without emitting (mechanism: `Let_Some` guard).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A `CreateTerminal` returning `None`: logs a warning and returns without
-//!   emitting.
+//! - Does not validate `options` or confirm the PTY is usable; it forwards the
+//!   host's result.
+//! - Does not reject missing numeric `id`/`pid`; they default to `0`.
 
 use serde_json::{Value, json};
 
 use crate::{Host::VineHost, dev_log};
 
-/// Handles : → `window.createTerminal` Spawns a PTY via
-/// `VineHost::CreateTerminal`, then emits `sky://terminal/create` with the
-/// provider-minted `{ id, pid, name }`..
+/// Handle `window.createTerminal`.
+///
+/// Spawns a PTY via `VineHost::CreateTerminal`, then emits
+/// `sky://terminal/create` with the provider-minted
+/// `{ handle, id, name, pid }`. A `None` result logs a warning and returns
+/// without emitting.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let Handle = V!(Parameter |> Key("handle") |> Texted |> Or("") |> Genic);
 

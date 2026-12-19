@@ -1,19 +1,22 @@
-//! Spawn a tokio task that serves a tonic gRPC `Router` on a bound listener
-//! with graceful shutdown signalling.
+//! # Vine::Server::SpawnBindTaskWithShutdown: bind and spawn a gRPC server with shutdown
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Like [`crate::Server::SpawnBindTask::Fn`], but the serve future also stops
-//! when `ShutdownSignal` resolves. The listener is bound before the task is
-//! spawned, so a bind failure is returned rather than logged inside a detached
-//! task.
+//! - `Fn<<S>>(<ServerName>, <Address>, <Router>, <ShutdownSignal>) ->
+//!   Result<ServerHandle, VineError>`: binds `Address` through
+//!   `SpawnBindTask::Bind`, spawns `Router.serve_with_incoming_shutdown`, and
+//!   returns the bound `Endpoint` with the task `Completion`.
+//! - `MUST` stop the serve future when `ShutdownSignal` resolves, yielding the
+//!   transport result as `String` in `Completion`.
+//! - Refuses a bind failure: returns `VineError::RPCError` before spawning
+//!   (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A silent bind failure: it is returned to the caller.
-//! - A guessed endpoint:
-//!   [`crate::Server::SpawnBindTask::ServerHandle::Endpoint`] is the
-//!   OS-assigned address.
+//! - Does not wait for shutdown or for the task; readiness means the listener
+//!   is bound, not that the first request has been served.
+//! - Does not create a shutdown trigger; the caller supplies the future.
+//! - Does not retry a failed bind.
 
 use std::{future::Future, net::SocketAddr};
 
@@ -22,6 +25,11 @@ use tonic::transport::server::Router;
 use crate::{Error::VineError, Server::SpawnBindTask::ServerHandle, dev_log};
 
 /// Bind and serve `Router` on `Address` until `ShutdownSignal` resolves.
+///
+/// # Errors
+///
+/// Returns `VineError::RPCError` when `SpawnBindTask::Bind` fails; the error
+/// is returned before any task is spawned.
 pub fn Fn<S>(
 	ServerName:String,
 

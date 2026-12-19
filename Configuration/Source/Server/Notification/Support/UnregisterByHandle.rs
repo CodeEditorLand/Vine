@@ -1,36 +1,31 @@
 //! # Vine::Server::Notification::Support::UnregisterByHandle: provider unregister
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Shared helper for every `unregister_*_provider` atom: reads the `handle`
-//! u32 from the parameter, calls `VineHost::UnregisterProvider` and emits a
-//! tagged dev-log line with the provider kind label.
+//! - `Fn(<Host>, <Parameter>, <TypeName>)`: reads `handle` as `u32` (default
+//!   `0`); when non-zero calls `Host.UnregisterProvider(Handle)` and logs the
+//!   unregistration with `TypeName`, otherwise logs a skip and returns.
+//! - Refuses a zero or missing handle: logs `[ProviderUnregister] <TypeName>
+//!   skip: missing handle` and skips `UnregisterProvider` (mechanism: `if
+//!   Handle == 0` guard).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A zero or missing handle: logs a skip and returns without unregistering.
+//! - Does not verify that the handle names a provider of `TypeName`, or that a
+//!   provider exists.
+//! - Does not reject handles above `u32::MAX`; the `as u32` cast truncates.
+//! - Does not surface a host unregister result; `UnregisterProvider` returns
+//!   `()`.
 
 use serde_json::Value;
 
 use crate::{Host::VineHost, dev_log};
 
-/// Centralised provider-unregistration handler shared by all
-/// `unregister_*_provider` atoms.
+/// Unregister a provider by its numeric `handle` and log the event with
+/// `TypeName`.
 ///
-/// Reads the `handle` field from `Parameter`, calls
-/// `Host.UnregisterProvider`, and logs the event.
-///
-/// # Parameters
-///
-/// * `Host` - the embedder host interface.
-/// * `Parameter` - JSON payload containing a `handle` field.
-/// * `TypeName` - provider kind label used in log output (e.g. `"task"`).
-///
-/// # Behaviour
-///
-/// When `handle` is zero or missing, the call is silently skipped with a
-/// dev-log warning. Otherwise `Host.UnregisterProvider` is invoked with
-/// the parsed handle.
+/// Reads `handle` from `Parameter`; a zero or missing handle logs a skip and
+/// returns without calling `Host.UnregisterProvider`.
 pub fn Fn(Host:&dyn VineHost, Parameter:&Value, TypeName:&str) {
 	let Handle = V!(Parameter |> Key("handle") |> Numbered |> Or(0)) as u32;
 

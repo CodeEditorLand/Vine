@@ -1,23 +1,24 @@
 //! # Vine::Server::Notification::SetStatusBarText: `setStatusBarText`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Handles the text-only fast path `setStatusBarText` (distinct from the typed
-//! `statusBar.update`) and forwards `{ id, text, tooltip }` onto
-//! `sky://statusbar/set-entry`.
+//! - `Fn(<Host>, <Parameter>)`: emits `sky://statusbar/set-entry` with
+//!   `{ "id": <ID>, "text": <Text>, "tooltip": <Tooltip> }`, each defaulting
+//!   to `""`, and logs the id and text length.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: missing fields default to empty.
+//! - Does not distinguish an absent `tooltip` from an empty one: both become
+//!   `""`.
+//! - Does not emit the typed `statusBar.update` shape; only this text-only
+//!   entry shape.
 
 use serde_json::{Value, json};
 
 use crate::{Host::VineHost, dev_log};
 
-/// Handles : → `setStatusBarText` Pure text-only fast path for
-/// `vscode.window.setStatusBarMessage(...)`. Distinct from the typed
-/// `statusBar.update` notification (which carries colour/tooltip/command
-/// fields). Forwards onto `sky://statusbar/set-entry`..
+/// Handles `setStatusBarText` by emitting `sky://statusbar/set-entry` with the
+/// id, text and tooltip.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let ID = V!(Parameter |> Key("id") |> Texted |> Or(""));
 

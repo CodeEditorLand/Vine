@@ -1,23 +1,35 @@
-//! # Transfer::Uint64: exact 64-bit values across a JavaScript boundary
+//! # Vine::Transfer::Uint64: exact 64-bit values across a JavaScript boundary
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Canonical decimal text for `uint64` values, plus the JSON policy: a value up
-//! to 2^53-1 may be a JSON number, anything above it must be a decimal string.
+//! - `Parse(<Text>) -> Result<u64, TransferError>`: parses canonical decimal
+//!   text (no leading zero except `"0"`, ASCII digits only, at most 20 bytes)
+//!   into `u64`.
+//! - `Format(<Value>) -> String`: formats a `u64` as canonical decimal text.
+//! - `ToJSON(<Value>) -> Value`: emits a JSON number when `Value <=
+//!   MaxSafeInteger`, otherwise a decimal string.
+//! - `FromJSON(<Encoded>) -> Result<u64, TransferError>`: accepts a JSON string
+//!   through `Parse`, and a JSON number only when it is an unsigned integer `<=
+//!   MaxSafeInteger`.
+//! - Refuses a non-canonical string: empty, leading zero, sign, whitespace, or
+//!   non-digit returns `TransferError::NotCanonical` (mechanism: `Result`
+//!   guards).
+//! - Refuses an overflowing string: more than 20 bytes or a parse overflow
+//!   returns `TransferError::Overflow` (mechanism: `Result`).
+//! - Refuses a JSON number above `MaxSafeInteger`: returns
+//!   `TransferError::RequiresString`; a non-integer or other JSON value returns
+//!   `NotCanonical` (mechanism: `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `ChannelId`, request identifiers, `Size` and `Mtime` are `uint64`. A
-//! JavaScript `Number` holds 53 bits exactly, so `JSON.parse` silently rounds
-//! `9007199254740993` to `9007199254740992`. Cocoon's loader already requests
-//! `longs: String`; this module makes the same rule explicit on the Rust side.
+//! - Does not accept scientific notation, signs, whitespace, or hex.
+//! - Does not guarantee that a sender which already rounded a JSON number is
+//!   detectable; it only refuses numbers above the safe integer.
+//! - `FromJSON` does not accept JSON booleans, null, arrays, or objects.
 //!
-//! ## What it refuses
-//!
-//! - A leading zero, a sign, whitespace, a non-digit, an empty string, or a
-//!   value above `u64::MAX`.
-//! - A JSON *number* above 2^53-1: exactness requires a string, and accepting
-//!   the number would launder a value that was already rounded by the sender.
+//! Because: `ChannelId`, request identifiers, `Size` and `Mtime` are `uint64`,
+//! while a JavaScript `Number` holds only 53 bits exactly and silently rounds
+//! above `2^53-1`.
 
 use serde_json::{Number, Value};
 
@@ -27,6 +39,12 @@ use super::TransferError;
 pub const MaxSafeInteger:u64 = 9_007_199_254_740_991;
 
 /// Parse canonical decimal text into a `uint64`.
+///
+/// # Errors
+///
+/// Returns `TransferError::NotCanonical` for empty text, non-digits, or a
+/// leading zero, and `TransferError::Overflow` for text longer than 20 bytes or
+/// a value above `u64::MAX`.
 pub fn Parse(Text:&str) -> Result<u64, TransferError> {
 	if Text.is_empty() || Text.len() > 20 {
 		return if Text.is_empty() {
@@ -61,6 +79,12 @@ pub fn ToJSON(Value:u64) -> Value {
 }
 
 /// Decode a JSON `uint64`, accepting a number only within the safe range.
+///
+/// # Errors
+///
+/// Returns `TransferError::RequiresString` for an integer above
+/// `MaxSafeInteger`, and `TransferError::NotCanonical` for a string that fails
+/// `Parse` or any other JSON value.
 pub fn FromJSON(Encoded:&Value) -> Result<u64, TransferError> {
 	match Encoded {
 		Value::Number(Number) => {
@@ -83,6 +107,7 @@ pub fn FromJSON(Encoded:&Value) -> Result<u64, TransferError> {
 mod Tests {
 	use super::*;
 
+	/// `u64::MAX` formats and parses back unchanged.
 	#[test]
 	fn MaxRoundTrips() {
 		let Max = u64::MAX;
@@ -90,6 +115,7 @@ mod Tests {
 		assert_eq!(Parse(&Format(Max)), Ok(Max));
 	}
 
+	/// A value above 2^53-1 round-trips exactly through decimal text.
 	#[test]
 	fn TwoPow53PlusOneIsExact() {
 		let Value = MaxSafeInteger + 2;
@@ -99,11 +125,13 @@ mod Tests {
 		assert_eq!(Format(Value), "9007199254740993");
 	}
 
+	/// `"0"` is accepted as canonical zero.
 	#[test]
 	fn ZeroIsCanonical() {
 		assert_eq!(Parse("0"), Ok(0));
 	}
 
+	/// A leading zero is refused as non-canonical.
 	#[test]
 	fn LeadingZeroIsRefused() {
 		assert_eq!(
@@ -112,6 +140,7 @@ mod Tests {
 		);
 	}
 
+	/// A leading sign is refused as non-canonical.
 	#[test]
 	fn SignIsRefused() {
 		assert!(Parse("-1").is_err());
@@ -119,6 +148,7 @@ mod Tests {
 		assert!(Parse("+1").is_err());
 	}
 
+	/// Leading or trailing whitespace is refused as non-canonical.
 	#[test]
 	fn WhitespaceIsRefused() {
 		assert!(Parse(" 1").is_err());
@@ -126,16 +156,19 @@ mod Tests {
 		assert!(Parse("1 ").is_err());
 	}
 
+	/// An empty string is refused as non-canonical.
 	#[test]
 	fn EmptyIsRefused() {
 		assert!(Parse("").is_err());
 	}
 
+	/// Scientific notation is refused as non-canonical.
 	#[test]
 	fn NonDigitIsRefused() {
 		assert!(Parse("1e3").is_err());
 	}
 
+	/// A decimal value above `u64::MAX` is refused as overflow.
 	#[test]
 	fn AboveU64IsRefused() {
 		assert_eq!(
@@ -144,6 +177,7 @@ mod Tests {
 		);
 	}
 
+	/// Values at or below `MaxSafeInteger` encode as JSON numbers.
 	#[test]
 	fn SafeValuesAreNumbers() {
 		assert_eq!(ToJSON(42), serde_json::json!(42));
@@ -151,6 +185,7 @@ mod Tests {
 		assert_eq!(ToJSON(MaxSafeInteger), serde_json::json!(MaxSafeInteger));
 	}
 
+	/// Values above `MaxSafeInteger` encode as decimal strings.
 	#[test]
 	fn UnsafeValuesAreStrings() {
 		assert_eq!(
@@ -159,6 +194,7 @@ mod Tests {
 		);
 	}
 
+	/// A JSON number above `MaxSafeInteger` is refused with `RequiresString`.
 	#[test]
 	fn NumberAboveSafeIsRefused() {
 		let Encoded = serde_json::json!(9007199254740993u64);
@@ -169,6 +205,7 @@ mod Tests {
 		);
 	}
 
+	/// A decimal string above `MaxSafeInteger` is accepted.
 	#[test]
 	fn StringAboveSafeIsAccepted() {
 		let Encoded = Value::String("18446744073709551615".to_string());
@@ -176,6 +213,7 @@ mod Tests {
 		assert_eq!(FromJSON(&Encoded), Ok(u64::MAX));
 	}
 
+	/// JSON null and non-integer numbers are refused.
 	#[test]
 	fn OtherJSONIsRefused() {
 		assert!(FromJSON(&Value::Null).is_err());

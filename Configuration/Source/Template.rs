@@ -1,24 +1,25 @@
-//! # Template: Vine's crate-specific lexemes
+//! # Vine::Template: Vine's crate-specific `V!` lexemes
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The local `V!` lexicon for Vine's notification parameters. A Vine
-//! notification arrives with camelCase and legacy snake_case aliases for the
-//! same field; these shapes name that alias motion once.
+//! - Declares the `V!` local lexicon shapes: `Alias_Handle`, `Alias_Value`, the
+//!   three-way `Alias3_Text`/`Alias3_Owned`/`Alias3_Handle`,
+//!   `Delivery_NotAdmitted`/`Delivery_Serialization`/`Delivery_Required`, and
+//!   `RPC_Error`/`RPC_Formatted`.
+//! - `MUST` keep the generic alias shapes (`Alias_Text`, `Alias_Owned`,
+//!   `Alias_Number`, `Alias_Valued`) in the shared `Factory` lexicon; this file
+//!   adds only shapes specific to Vine's wire.
+//! - Refuses an unknown shape, wrong arity, or malformed pipe: the lexicon
+//!   emits `compile_error!` at the macro call site (mechanism: `L!`/`V!`
+//!   expansion).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The extension host sends `groupHandle` while older senders sent
-//! `group_handle`, and the same pair exists for handles, provider IDs and
-//! group IDs. The generic alias shapes (`Alias_Text`, `Alias_Owned`,
-//! `Alias_Number`, `Alias_Valued`) live in the shared `Factory` lexicon; Vine
-//! keeps only the alias shapes specific to its wire (handle casts, the
-//! resource-state array fallback, and the three-way `Alias3_*` forms).
-//!
-//! ## What it refuses
-//!
-//! - A shape whose fold fails: refused at the shape's name span.
-//! - Anything outside the declared shapes: `V!` has only these arms.
+//! - Does not define the generic alias shapes or field access primitives; those
+//!   come from the shared `Factory` lexicon.
+//! - Does not validate JSON field types beyond what each shape casts; missing
+//!   or mistyped fields fall back to the shape's `unwrap_or` or `None`.
+//! - `Alias_Value` defaults a missing field to an empty JSON array, not null.
 
 use Lexeme::L;
 
@@ -26,8 +27,9 @@ L! {
 	local V
 
 	// Alias_Text, Alias_Owned, Alias_Number and Alias_Valued are shared from
-	// the Factory lexicon; Vine keeps only the alias shapes specific to its
-	// wire (handle casts and the resource-state array fallback).
+	// the Factory lexicon; Vine keeps only the shapes specific to its wire
+	// (handle casts, the resource-state array fallback, three-way aliases,
+	// delivery errors, and RPC error formatting).
 
 	shape Alias_Handle(Value, Primary, Secondary) = quote {
 		(#Value).get(#Primary)

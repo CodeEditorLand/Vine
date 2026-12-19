@@ -1,28 +1,36 @@
-//! # Notification::RegisterCommand: `registerCommand`
+//! # Vine::Server::Notification::RegisterCommand: `registerCommand`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Extension Host -> `registerCommand`, with two side effects per call: a
-//! `Proxied` handler inserted into the embedder's dispatch registry through
-//! `VineHost::RegisterCommandInRegistry`, and the descriptor pushed into a
-//! bounded coalescer that emits one `sky://command/register` batch per window.
+//! - `Fn(<Host>, <Parameter>)`: reads `commandId` and `kind` (default
+//!   `"command"`); when `commandId` is non-empty, inserts a proxied command
+//!   into the embedder registry via `VineHost::RegisterCommandInRegistry` with
+//!   sidecar `"cocoon-main"`, then enqueues a descriptor for batched emit.
+//! - `MUST` drop an empty `commandId` (logged) before any registration or
+//!   enqueue (mechanism: early return).
+//! - `MUST` emit queued descriptors as one `sky://command/register` with
+//!   `{ "commands": [...] }` per owner per `Window` (16 ms) or batch ceiling
+//!   (`1 MiB` / `4096` items), preserving enqueue order.
+//! - `MUST` emit everything queued before a `Barrier` item before processing
+//!   later items.
+//! - `MUST NOT` merge two emitters' descriptors: groups are keyed by emitter
+//!   identity.
+//! - `FlushBarrier()`: enqueues a `Barrier` item so an unregister event cannot
+//!   overtake a queued registration.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The synchronous insert is what lets `commands.executeCommand` route back to
-//! the Extension Host immediately; the coalescer is what keeps 1000+ individual
-//! renderer events from firing during extension boot.
+//! - `FlushBarrier` returns immediately; the barrier is asynchronous, so
+//!   ordering holds only within this queue, not against the caller's
+//!   synchronous `UnregisterCommandInRegistry` call.
+//! - A send to a closed queue is ignored.
 //!
-//! ## What it refuses
+//! Because: the synchronous insert lets `commands.executeCommand` route back
+//! to the Extension Host immediately; the coalescer keeps extension boot from
+//! firing one renderer event per registration.
 //!
-//! - A nameless command: an empty `commandId` is logged and dropped before
-//!   anything is registered.
-//! - A held batch: the coalescer flushes at the window even when no second
-//!   registration arrives.
-//! - A cross-owner merge: groups are keyed by emitter identity.
-//!
-//! Implementation detail: `GetOrInitChannel` is read by `Fn` alone, so it lives
-//! here rather than at its own address.
+//! Implementation detail: `GetOrInitChannel` is read by `Fn` and
+//! `FlushBarrier`, so it lives here rather than at its own address.
 
 use std::{sync::Arc, time::Duration};
 
@@ -42,6 +50,8 @@ pub mod State;
 /// The window one registration may wait for company.
 const Window:Duration = Duration::from_millis(16);
 
+/// Returns the process-wide registration queue, starting the coalescer on
+/// first call.
 fn GetOrInitChannel() -> &'static Channel::Struct {
 	State::Const.get_or_init(|| {
 		let (Tx, mut Rx) = unbounded_channel::<Channel::Item>();
@@ -113,6 +123,8 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 	})
 }
 
+/// Emits and drains every owner's queued descriptors as one
+/// `sky://command/register` batch per owner.
 fn FlushGroups(Groups:&mut Vec<(usize, Arc<dyn RendererEmitter>, Vec<Value>)>) {
 	for (_, Emitter, Descriptors) in Groups.drain(..) {
 		let Count = Descriptors.len();

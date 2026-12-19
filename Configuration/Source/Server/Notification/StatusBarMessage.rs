@@ -1,22 +1,28 @@
 //! # Vine::Server::Notification::StatusBarMessage: `statusBar.message`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Handles the `statusBar.message` notification (one-shot text with optional
-//! `hideAfter`) and emits on `sky://statusbar/set-message`.
+//! - `Fn(<Host>, <Parameter>)`: reads `text` (default `""`) and `hideAfter`
+//!   (numeric or JSON null), emits `sky://statusbar/set-message` with `{ text,
+//!   hideAfter }`, and logs the text length.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: missing text defaults to empty and missing `hideAfter` to
-//!   null.
+//! - Does not refuse missing fields: a missing or non-string `text` defaults to
+//!   `""` and a missing or non-numeric `hideAfter` becomes null (mechanism:
+//!   `V!` `Or`/`Numbered`).
+//! - Does not validate `text` or `hideAfter`; the payload is normalised and
+//!   forwarded.
 
 use serde_json::{Value, json};
 
 use crate::{Host::VineHost, dev_log};
 
-/// Handles : → `statusBar.message` Emitted when an extension calls
+/// Handle `statusBar.message`, emitted when an extension calls
 /// `vscode.window.setStatusBarMessage` (one-shot text, optional auto-hide).
-/// Canonical channel is `sky://statusbar/set-message`..
+///
+/// Emits `sky://statusbar/set-message` with `text` (default empty) and
+/// `hideAfter` (null when absent).
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let Text = V!(Parameter |> Key("text") |> Texted |> Or(""));
 

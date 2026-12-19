@@ -1,23 +1,22 @@
 //! # Template: the Element index card for Vine
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The card `Land/Element/README.md` shows for this Element: the emoji it
-//! leads with and the link to its repository, composed with Topcoat's `view!`
-//! from the model `Template::Model::Struct`.
+//! - `Emoji`: the emoji the index card leads with.
+//! - `Template(<Model>) -> impl View`: renders the card as `(Emoji) "`
+//!   `[**Name**](URL)"` from `Template::Model::Struct`.
+//! - `MUST` take the name and URL from `Model.Name` and `Model.URL`; the
+//!   Element does not hand-type them.
+//! - Refuses a hand-typed name or link: both come from the supplied `Model`
+//!   (mechanism: type).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The Element owns the shape of its own entry. `Maintain Template` collects
-//! this file through `Grammar::Template!`, feeds it the model and writes
-//! the index; the Element never edits the index by hand.
-//!
-//! ## What it refuses
-//!
-//! - A hand-typed name or link: both come from the model the registry feeds.
-//! - A second card: the one exported `Template` function is the entry.
-//! - Markdown that Topcoat escapes: the literal pieces are HTML-inert, and the
-//!   interpolated values are escaped by Topcoat, which is what a name needs.
+//! - Does not escape Markdown syntax in `Model.Name` or `Model.URL` itself;
+//!   Topcoat escapes interpolated values as HTML.
+//! - Does not write the index; `Maintain Template` collects this file through
+//!   `Grammar::Template!` and feeds the model.
+//! - Does not validate that the URL resolves.
 
 use topcoat::{
 	context::Cx,
@@ -29,7 +28,7 @@ use crate::Template::Model::Struct as Model;
 /// The emoji this Element's index card leads with.
 pub const Emoji:&str = "🌿";
 
-/// Render this Element's index card.
+/// Render this Element's index card from `Model`.
 pub fn Template(Model:&Model) -> impl View + use<'_> {
 	let cx = Cx::new();
 

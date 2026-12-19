@@ -1,18 +1,20 @@
-//! # ProgressReport::Channel: the queue handle
+//! # Vine::Server::Notification::ProgressReport::Channel: the queue handle
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The sending half of the progress queue.
+//! - `Struct`: holds the unbounded sender into the progress flusher task.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A spawn per call: the flusher is started once by `State`, so a call only
-//!   enqueues.
+//! - Does not start a flusher: `State` owns the single initialisation, so a
+//!   call only enqueues.
 
 use tokio::sync::mpsc::UnboundedSender;
 
 use super::Item;
 
+/// Sending half of the progress queue.
 pub struct Struct {
+	/// Unbounded queue into the progress flusher task.
 	pub(crate) Sender:UnboundedSender<Item::Struct>,
 }

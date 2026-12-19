@@ -1,14 +1,18 @@
-//! # OutputChannelCoalesce::Disabled: the opt-out switch
+//! # Vine::Server::Notification::OutputChannelCoalesce::Disabled: the opt-out switch
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Whether coalescing is switched off by `OutputCoalesce=0` / `=false`.
+//! - `Fn() -> bool`: `true` when the `OutputCoalesce` environment variable is
+//!   `"0"` or `"false"`, `false` otherwise.
+//! - `MUST` make `OutputChannelCoalesce::Submit` return `Outcome::Disabled` and
+//!   `OutputChannelCoalesce::Fn` return `false`, so the caller flushes inline.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A silent bypass: a disabled coalescer makes the caller flush inline, which
-//!   `TryEnqueue` reports by returning `false`.
+//! - Reads the environment on every call; does not cache, and recognises no
+//!   other spelling (for example `off`, `no` or `FALSE`).
 
+/// Returns `true` when `OutputCoalesce` is set to `"0"` or `"false"`.
 pub(crate) fn Fn() -> bool {
 	matches!(std::env::var("OutputCoalesce").as_deref(), Ok("0") | Ok("false"))
 }

@@ -1,14 +1,17 @@
-//! # OutputChannelCoalesce::Flush: one coalesced emit
+//! # Vine::Server::Notification::OutputChannelCoalesce::Flush: one coalesced emit
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Emits one `sky://output/append` carrying the accumulated text for a channel,
-//! and logs the size - at `grpc` level for the git family, `output-verbose`
-//! otherwise.
+//! - `Fn(<Emitter>, <Channel>, <Payload>)`: emits one `sky://output/append`
+//!   with `{ "channel": <Channel>, "value": <Payload> }` and logs the channel,
+//!   byte count and newline count.
+//! - `MUST` log at `grpc` for the git family (`git`, `source control`, `scm`,
+//!   ASCII-case-insensitive) and at `output-verbose` otherwise.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A silent flush: every flush logs its channel, byte count and line count.
+//! - The logged line count is `Payload.matches('\n').count()` (newlines, not
+//!   lines; a trailing partial line is not counted).
 
 use std::sync::Arc;
 
@@ -16,6 +19,7 @@ use serde_json::json;
 
 use crate::{Host::RendererEmitter, dev_log};
 
+/// Emits one coalesced `sky://output/append` and logs its size.
 pub(crate) fn Fn(
 	Emitter:&Arc<dyn RendererEmitter>,
 

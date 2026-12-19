@@ -1,26 +1,33 @@
 //! # Vine::Server::Notification::UnregisterSCMProvider: `unregister_scm_provider`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Handles `unregister_scm_provider` from `createSourceControl(...).dispose()`:
-//! uses the explicit `handle` when sent, otherwise recomputes the DJB-31 hash
-//! of `scmId` that `RegisterSCMProvider` used, then unregisters and emits
-//! `sky://scm/unregister`.
+//! - `Fn(<Host>, <Parameter>)`: resolves the provider handle from the explicit
+//!   `handle` when present, otherwise recomputes the DJB-31 hash of
+//!   `scmId`/`scm_id`; calls `Host.UnregisterProvider`, emits
+//!   `sky://scm/unregister` with `{ scmId }`, and logs.
+//! - Refuses a missing handle and an empty `scmId`: logs a skip and returns
+//!   without unregistering or emitting (mechanism: `if SCMID.is_empty() &&
+//!   DirectHandle.is_none()`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Neither handle nor `scmId`: logs a skip and returns without unregistering.
+//! - Does not verify that the handle names an SCM provider; an explicit handle
+//!   is accepted even when `scmId` is empty, and the event carries an empty
+//!   `scmId`.
+//! - The DJB-31 fold uses `u32` wrapping arithmetic; it does not detect hash
+//!   collisions.
+//! - Does not reject handles above `u32::MAX`; the `as u32` cast truncates.
 
 use serde_json::{Value, json};
 
 use crate::{Host::VineHost, dev_log};
 
-/// Handles : → `unregister_scm_provider` Emitted when
-/// `vscode.scm.createSourceControl(...).dispose()` fires. Resolves the provider
-/// handle: uses the explicit `handle` field when sends it, otherwise recomputes
-/// the DJB-31 hash of `scmID` that `RegisterSCMProvider` used when it
-/// originally registered the provider (necessary because Cocoon's dispose path
-/// only carries the string id)..
+/// Handle `unregister_scm_provider`, emitted when
+/// `vscode.scm.createSourceControl(...).dispose()` fires.
+///
+/// Uses the explicit `handle` when sent; otherwise recomputes the DJB-31 hash
+/// of `scmId` that `RegisterSCMProvider` used when it registered the provider.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let SCMID = V!(Alias_Owned(Parameter, "scmId", "scm_id", ""));
 

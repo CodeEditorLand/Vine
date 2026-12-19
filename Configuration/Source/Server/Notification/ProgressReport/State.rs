@@ -1,17 +1,19 @@
-//! # ProgressReport::State: the process-wide queue
+//! # Vine::Server::Notification::ProgressReport::State: the process-wide queue
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one initialised channel for this notification, so the flusher exists
-//! once per process.
+//! - `Const`: the single `OnceLock` holding the progress queue handle.
+//! - `MUST` yield the same handle to every caller after first initialisation
+//!   (mechanism: `OnceLock`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second queue: `OnceLock` is initialised by the first call and every
-//!   later caller shares it.
+//! - Does not initialise itself: the first `GetOrInitChannel` call does, and
+//!   that call must happen inside a Tokio runtime (`tokio::spawn`).
 
 use std::sync::OnceLock;
 
 use super::Channel;
 
+/// Process-wide progress queue handle; initialised on first use.
 pub(crate) static Const:OnceLock<Channel::Struct> = OnceLock::new();

@@ -1,24 +1,34 @@
 //! # Vine::Server::Notification::UnregisterCommand: `unregisterCommand`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Handles `unregisterCommand`: flushes any queued registration barrier,
-//! removes the proxied handler from the embedder registry and notifies Sky on
-//! `sky://command/unregister` so workbench and Mountain stay in sync.
+//! - `Fn(<Host>, <Parameter>)`: reads `commandId` (default `""`); when
+//!   non-empty flushes the registration barrier, removes the command from the
+//!   embedder registry, logs, and emits `sky://command/unregister` with `{
+//!   commandId, id }`.
+//! - `MUST` flush queued registrations through `RegisterCommand::FlushBarrier`
+//!   before the unregister event so barrier ordering is preserved.
+//! - Refuses an empty or missing command id: returns without flushing,
+//!   unregistering, or emitting (mechanism: `if CommandID.is_empty()`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An empty command id: returns without unregistering or emitting.
+//! - Does not confirm the command existed; unregistering an unknown id is still
+//!   forwarded to the host.
+//! - Does not remove extension-side handlers; the embedder registry and Sky
+//!   state are the only targets.
 
 use serde_json::{Value, json};
 
 use crate::{Host::VineHost, dev_log};
 
-/// Handles : → `unregisterCommand` Removes the proxied `CommandHandler` from
-/// the embedder's dispatch registry so subsequent `commands.executeCommand` no
-/// longer routes back to the extension. Also notifies Sky so the workbench
-/// command-service view and Mountain's registry stay in sync when an extension
-/// disposes a command..
+/// Handle `unregisterCommand`, removing a proxied `CommandHandler` from the
+/// embedder's dispatch registry and notifying Sky on
+/// `sky://command/unregister`.
+///
+/// Flushes queued registration first so the unregister cannot overtake it.
+/// Subsequent `commands.executeCommand` calls no longer route to the
+/// extension.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let CommandID = V!(Parameter |> Key("commandId") |> Texted |> Or(""));
 

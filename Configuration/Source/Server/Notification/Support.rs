@@ -1,15 +1,14 @@
 //! # Vine::Server::Notification::Support: shared notification helpers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reusable helpers shared by multiple notification atoms: `RelayToSky::Fn`
-//! (emit to renderer + dev log), `UnregisterByHandle` (provider
-//! unregistration) and `Batch`; it holds no definition of its own.
+//! - Declares the reusable notification helpers: `RelayToSky`,
+//!   `UnregisterByHandle`, and `Batch`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; each helper owns its
-//!   behaviour.
+//! - Nothing at this level: declaration file; each helper owns its behaviour.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

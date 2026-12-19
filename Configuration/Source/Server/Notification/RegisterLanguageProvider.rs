@@ -1,32 +1,38 @@
 //! # Vine::Server::Notification::RegisterLanguageProvider: `register_*` dispatcher
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Dispatches all 46+ language-feature provider registration wire methods:
-//! strips `register_` and optional `_provider` to derive a normalised
-//! `TypeName`, logs, and delegates to `VineHost::RegisterLanguageProvider`,
-//! returning `true` when the type was recognised.
+//! - `Fn(<Host>, <MethodName>, <Parameter>) -> bool`: strips `register_` and
+//!   an optional `_provider` suffix to derive `<TypeName>`, reads `handle` as
+//!   a `u32` (JSON number or numeric string) and `languageSelector` /
+//!   `language_selector` (default `"*"`), then delegates to
+//!   `VineHost::RegisterLanguageProvider` and returns its result.
+//! - `MUST` return `false` without delegating when `<MethodName>` has no
+//!   `register_` prefix or yields an empty `<TypeName>` (mechanism: early
+//!   return).
+//! - `MUST` return `false` when `handle` is missing, non-numeric, negative or
+//!   above `u32::MAX` (mechanism: `match` on the JSON value).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unrecognised provider type: returns `false` rather than registering a
-//!   guessed type.
+//! - Whether `<TypeName>` is a recognised provider type is the embedder's
+//!   decision, not this dispatcher's; the returned `bool` is the embedder's
+//!   answer.
+//! - Wire method names are matched literally: the `register_<verb>` and
+//!   `register_<type>_provider` shapes only.
 
 use serde_json::Value;
 
 use crate::{Host::VineHost, dev_log};
 
-/// Handles : → `register_*` / `register_*_provider` notification dispatcher.
-/// Handles all 46+ language-feature provider registration wire methods that
-/// Cocoon's vscode-API shim emits. Strips the `register_` prefix and optional
-/// `_provider` suffix from the method name to derive a normalised `TypeName`,
-/// logs the registration, then delegates to
-/// `VineHost::RegisterLanguageProvider` which maps `TypeName` to the embedder's
-/// internal provider-type enum and inserts a `ProviderRegistrationDTO`. Returns
-/// `true` if the type was recognised.  Wire-method naming uses snake_case with
-/// two trailing shapes:: plain verbs:           `register_rename`,
-/// `register_debug_adapter`: `_provider` suffix:    `register_hover_provider`,
-/// `register_code_lens_provider`.
+/// Handles a `register_*` / `register_*_provider` language-provider
+/// notification.
+///
+/// Strips the `register_` prefix and an optional `_provider` suffix to derive
+/// the provider type name, reads the session-scoped `handle` and the language
+/// selector, logs the registration, and delegates to
+/// `VineHost::RegisterLanguageProvider`. Returns `true` only when the embedder
+/// recognised and inserted the provider type.
 pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) -> bool {
 	let TypeName = MethodName
 		.strip_prefix("register_")

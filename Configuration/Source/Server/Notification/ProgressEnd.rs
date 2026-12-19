@@ -1,23 +1,20 @@
 //! # Vine::Server::Notification::ProgressEnd: `progress.end`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Handles the extension host `progress.end` notification, fired once per
-//! `vscode.window.withProgress(...)` call when the task settles, and forwards
-//! it to the renderer on `sky://notification/progress-end` with the handle id.
+//! - `Fn(<Host>, <Parameter>)`: emits `sky://notification/progress-end` with
+//!   `{ "id": <Handle> }`, where `<Handle>` is the `handle` field or `""`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A missing handle: defaults to the empty string; nothing is refused
-//!   locally.
+//! - Does not check that the handle exists: a missing one is emitted as `""`.
 
 use serde_json::{Value, json};
 
 use crate::Host::VineHost;
 
-/// Handles : `progress.end` Fires once per `vscode.window.withProgress(...)`
-/// call when the task settles. Forwarded onto
-/// `sky://notification/progress-end`..
+/// Handles `progress.end` by emitting `sky://notification/progress-end` with
+/// the handle id.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let Handle = V!(Parameter |> Key("handle") |> Texted |> Or(""));
 

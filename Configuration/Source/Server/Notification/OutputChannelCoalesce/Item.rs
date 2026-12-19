@@ -1,16 +1,20 @@
-//! # OutputChannelCoalesce::Item: one queued append
+//! # Vine::Server::Notification::OutputChannelCoalesce::Item: one queued append
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The channel name and the text one `output.append` carried.
+//! - `Struct`: carries the channel name and the text one `output.append`
+//!   call delivered.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A host borrow: the emitter travels beside this item in the queue tuple, so
-//!   the flusher never holds the host.
+//! - Does not carry the emitter: it travels beside this item in the queue
+//!   tuple, so the flusher never holds the host.
 
+/// One queued output append.
 pub(crate) struct Struct {
+	/// The renderer channel name the text belongs to.
 	pub(crate) Channel:String,
 
+	/// The appended text.
 	pub(crate) Value:String,
 }

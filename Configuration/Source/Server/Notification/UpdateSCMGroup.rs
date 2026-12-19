@@ -1,31 +1,45 @@
 //! # Vine::Server::Notification::UpdateSCMGroup: `update_scm_group`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Fire-and-forget resource-state update for an SCM group: persists the
-//! snapshot via `UpdateSCMGroupMarkers` for boot-time replay and emits
-//! `sky://scm/updateGroup`; `group_handle` (`"<scm_handle>/<group_id>"`) is
-//! split on `/` to expose a flat `groupID`, with legacy flat keys as fallback.
+//! - `Fn(<Host>, <Parameter>)`: resolves `scmHandle`/`scm_handle` or the
+//!   `<scm_handle>/<group_id>` prefix of `groupHandle`/`group_handle`, and
+//!   `groupId` from that suffix or legacy `groupId`/`group_id`; persists the
+//!   snapshot via `Host.UpdateSCMGroupMarkers` when a handle is known, emits
+//!   `sky://scm/updateGroup` with `{ groupHandle, groupId, providerId,
+//!   resourceStates, scmHandle }`, and logs.
+//! - Refuses a missing `scmHandle` and empty `providerId`: logs a skip and
+//!   returns before persisting or emitting (mechanism: `if
+//!   ResolvedSCMHandle.is_none() && LegacyProviderID.is_empty()`).
+//! - Refuses an empty resolved `group_id`: logs a skip and returns before
+//!   persisting or emitting (mechanism: `if ResolvedGroupID.is_empty()`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: missing fields fall back to the legacy keys and empty
-//!   defaults.
+//! - Does not persist when only legacy `provider_id` is present and no numeric
+//!   `scmHandle` resolves; the renderer event is still emitted.
+//! - Does not validate `resourceStates`; a missing value defaults to an empty
+//!   JSON array.
+//! - A `groupHandle` without `/` yields no handle or group id from the split,
+//!   so `groupId` falls back to legacy `group_id` or is refused.
+//! - Does not report a non-numeric handle prefix as an error; parsing yields
+//!   `None`.
 
 use serde_json::{Value, json};
 
 use crate::{Host::VineHost, dev_log};
 
-/// Handles : → `update_scm_group` Fire-and-forget resource-state update for an
-/// SCM group. Two side effects: 1. Persist the snapshot via
-/// `VineHost::UpdateSCMGroupMarkers` so the boot-time replay
-/// (`sky:replay-events`) can re-emit it for late subscribers (without this,
-/// only live arrivals are visible). 2. `sky://scm/updateGroup` renderer event
-/// so the SCM viewlet updates without waiting for a request/response
-/// round-trip.  `group_handle` is `"<scm_handle>/<group_id>"` per
-/// `SCMNamespace.ts:77`. Splits on `/` to expose a flat `groupID` for the
-/// renderer payload; legacy `provider_id`/`group_id` flat keys are probed as
-/// fallback..
+/// Handle `update_scm_group`, a fire-and-forget resource-state update for an
+/// SCM group.
+///
+/// Persists the snapshot through `VineHost::UpdateSCMGroupMarkers` so the
+/// boot-time replay (`sky:replay-events`) can re-emit it for late subscribers,
+/// and emits `sky://scm/updateGroup` so the SCM viewlet updates without a
+/// request/response round trip.
+///
+/// `group_handle` is `"<scm_handle>/<group_id>"`; the code splits on `/` to
+/// expose a flat `groupId` and probes legacy `provider_id`/`group_id` flat keys
+/// as fallback.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let SCMHandle = V!(Alias_Handle(Parameter, "scmHandle", "scm_handle"));
 

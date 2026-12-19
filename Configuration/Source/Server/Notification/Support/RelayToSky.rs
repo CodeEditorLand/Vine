@@ -1,30 +1,29 @@
-//! # Vine::Server::Notification::Support::RelayToSky: emit + dev log
+//! # Vine::Server::Notification::Support::RelayToSky: emit to the renderer and dev log
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Collapses the `Host.EmitToRenderer(SkyEvent, Parameter)` + `dev_log!(tag,
-//! line)` pair used by pure-relay notification atoms into one call, taking
-//! `&dyn VineHost` so handlers stay decoupled from the embedder runtime.
+//! - `Fn(<Host>, <SkyEvent>, <Parameter>, <LogTag>, <LogLine>)`: emits
+//!   `Parameter` unchanged on `SkyEvent`, then logs `LogLine` under `LogTag`
+//!   only when `LogLine` is non-empty.
+//! - `MUST` emit the event even when `LogLine` is empty; only the log call is
+//!   conditional (mechanism: `if !LogLine.is_empty()`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: an empty `LogLine` skips the log call; the event is
-//!   always emitted.
+//! - Does not wait for or confirm renderer handling; `EmitToRenderer` is
+//!   fire-and-forget.
+//! - Does not format the log line; the caller passes a preformatted string.
 
 use serde_json::Value;
 
 use crate::{Host::VineHost, dev_log};
 
-/// Collapses `EmitToRenderer` + `dev_log` into a single call for pure-relay
-/// notification atoms.
+/// Emit `Parameter` on `SkyEvent` and log `LogLine` under `LogTag` when it is
+/// non-empty.
 ///
-/// # Parameters
-///
-/// * `Host` - the embedder host interface.
-/// * `SkyEvent` - the `sky://...` renderer event name.
-/// * `Parameter` - JSON payload to emit.
-/// * `LogTag` - dev-log tag (`"grpc"`, `"output-verbose"`, ...).
-/// * `LogLine` - pre-formatted message; skipped when empty.
+/// Collapses the `EmitToRenderer` + `dev_log` pair used by pure-relay
+/// notification atoms into one call; takes `&dyn VineHost` so handlers stay
+/// decoupled from the embedder runtime.
 pub fn Fn(
 	Host:&dyn VineHost,
 

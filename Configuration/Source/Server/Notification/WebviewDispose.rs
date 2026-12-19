@@ -1,23 +1,27 @@
 //! # Vine::Server::Notification::WebviewDispose: `webview.dispose`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Handles the `webview.dispose` notification (extension disposed a panel or
-//! the user closed the tab) and emits on `sky://webview/dispose` so the Sky
-//! shim tears down the DOM container and unregisters the handle.
+//! - `Fn(<Host>, <Parameter>)`: emits `Parameter` unchanged on
+//!   `sky://webview/dispose` and logs `handle` (default `"?"`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: a missing handle logs as `?`.
+//! - Does not refuse a missing or non-string `handle`: it logs `"?"` and still
+//!   forwards the payload (mechanism: `V!` `Or("?")`).
+//! - Does not tear down the DOM or unregister the handle itself; the Sky
+//!   webview shim owns that.
+//! - Does not validate the payload shape.
 
 use serde_json::Value;
 
 use crate::{Host::VineHost, dev_log};
 
-/// Handles : `webview.dispose` notification: extension disposed a webview panel
-/// or the user closed the tab. Sky's webview shim listens on
-/// `sky://webview/dispose` and tears down the DOM container and unregisters the
-/// handle..
+/// Handle `webview.dispose`, emitted when an extension disposes a webview panel
+/// or the user closes the tab.
+///
+/// Sky's webview shim listens on `sky://webview/dispose` and tears down the DOM
+/// container and unregisters the handle.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	Host.EmitToRenderer("sky://webview/dispose", Parameter.clone());
 

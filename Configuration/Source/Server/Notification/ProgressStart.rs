@@ -1,22 +1,23 @@
 //! # Vine::Server::Notification::ProgressStart: `progress.start`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Handles the `progress.start` notification (top of every
-//! `vscode.window.withProgress(...)` call) and normalises it onto
-//! `sky://notification/progress-begin` with handle, title and cancellable flag.
+//! - `Fn(<Host>, <Parameter>)`: emits `sky://notification/progress-begin` with
+//!   `{ "id": <Handle>, "title": <Title>, "cancellable": <Cancellable> }`,
+//!   reading `handle` and `title` as text (default `""`) and `cancellable` as
+//!   a flag (default `false`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: missing fields default to empty/false.
+//! - Does not track handles: a missing field defaults to empty/false and is
+//!   still emitted.
 
 use serde_json::{Value, json};
 
 use crate::Host::VineHost;
 
-/// Handles : `progress.start` Fires at the top of every
-/// `vscode.window.withProgress(...)` call. Normalised onto
-/// `sky://notification/progress-begin`..
+/// Handles `progress.start` by emitting `sky://notification/progress-begin`
+/// with the handle, title and cancellable flag.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let Handle = V!(Parameter |> Key("handle") |> Texted |> Or(""));
 

@@ -1,26 +1,37 @@
-//! # Notification::Support::Batch: bounded collection, bounded latency
+//! # Vine::Server::Notification::Support::Batch: bounded collection, bounded latency
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! [`Collect`] waits for the first item, then drains only what is already
-//! queued and stops at the first of: the delay window, the item budget, the
-//! byte budget, or a closed channel. It returns the collected items and why it
-//! stopped; the caller applies its domain reducer and emits.
+//! - `Collect(<Receiver>, <Policy>, <SizeOf>) -> Option<(Vec<Item>, Reason)>`:
+//!   waits for the first item, drains only items already queued with
+//!   `try_recv`, then waits until `MaxDelay`, `MaxItems`, `MaxBytes`, or a
+//!   closed channel; returns the batch and why it stopped.
+//! - `OwnerKey(<Emitter>) -> usize`: stable pointer identity for one `Arc<dyn
+//!   RendererEmitter>` so coalescer buffers keyed by it do not merge or
+//!   cross-route two hosts.
+//! - `Estimate(<Value>) -> usize`: bounded size estimate for a JSON value (text
+//!   plus structural overhead) without serialising it again.
+//! - `MUST` treat `MaxItems` and `MaxBytes` as hard stopping ceilings; both are
+//!   checked as items are pushed.
+//! - Refuses an unbounded batch: `MaxItems` and `MaxBytes` stop collection
+//!   (mechanism: loop bounds and early returns).
+//! - Refuses a silent drop: a closed channel returns buffered items with
+//!   `Reason::Closed` (mechanism: `TryRecvError::Disconnected` / `recv`
+//!   `None`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every coalescer used `recv().await` followed by `recv_many(..).await`.
-//! Tokio's `recv_many` waits when the queue is empty, so the "drain what is
-//! already queued" step blocked until another item arrived, and the post-sleep
-//! `recv_many` did the same. A solitary event was therefore held until a second
-//! event appeared, instead of flushing at the window.
+//! - `MaxBytes` is a stopping ceiling, not a batch-size bound: the first item
+//!   and the item that crosses the ceiling are included even when they exceed
+//!   it.
+//! - Does not serialise values or compute exact encoded sizes; `Estimate` is an
+//!   approximation and `SizeOf` is supplied by the caller.
+//! - Does not apply a domain reducer or emit; the caller does.
+//! - `Collect` returns `None` only when the channel is closed and no item was
+//!   waiting.
 //!
-//! ## What it refuses
-//!
-//! - An unbounded batch: [`Policy::MaxItems`] and [`Policy::MaxBytes`] are hard
-//!   ceilings, not hints.
-//! - A silent drop: a closed channel returns the buffered items with
-//!   [`Reason::Closed`] so the caller can flush them.
+//! Because: `recv_many` waits when the queue is empty, so the drain step
+//! blocked until a second item arrived; `try_recv` drains only what is queued.
 
 use std::time::Duration;
 
@@ -37,7 +48,7 @@ pub struct Policy {
 	/// The largest total item size in one batch.
 	pub MaxBytes:usize,
 
-	/// The longest time the first item may wait for company.
+	/// The longest time the first item may wait for the batch to stop.
 	pub MaxDelay:Duration,
 }
 
@@ -174,6 +185,7 @@ mod Tests {
 
 	use super::*;
 
+	/// A test policy with wide limits and a short delay.
 	fn Policy() -> Policy {
 		Policy {
 			MaxBytes:1 << 20,
@@ -184,6 +196,8 @@ mod Tests {
 		}
 	}
 
+	/// A lone item flushes at the delay deadline, not before and not by
+	/// waiting for a second item.
 	#[tokio::test]
 	async fn ALoneItemFlushesAtTheDeadline() {
 		let (Tx, mut Rx) = unbounded_channel::<u64>();
@@ -208,6 +222,7 @@ mod Tests {
 		assert!(Elapsed < Duration::from_millis(500), "{:?}", Elapsed);
 	}
 
+	/// Items already queued drain immediately; the window only bounds the wait.
 	#[tokio::test]
 	async fn QueuedItemsDrainWithoutWaitingForTheWindow() {
 		let (Tx, mut Rx) = unbounded_channel::<u64>();
@@ -238,6 +253,7 @@ mod Tests {
 		assert!(Started.elapsed() < Duration::from_millis(500));
 	}
 
+	/// The item budget stops the batch at `MaxItems` with `Reason::Items`.
 	#[tokio::test]
 	async fn TheItemBudgetStopsTheBatch() {
 		let (Tx, mut Rx) = unbounded_channel::<u64>();
@@ -262,6 +278,7 @@ mod Tests {
 		assert_eq!(Reason, Reason::Items);
 	}
 
+	/// The byte budget stops the batch at `MaxBytes` with `Reason::Bytes`.
 	#[tokio::test]
 	async fn TheByteBudgetStopsTheBatch() {
 		let (Tx, mut Rx) = unbounded_channel::<Vec<u8>>();
@@ -287,6 +304,7 @@ mod Tests {
 		assert_eq!(Reason, Reason::Bytes);
 	}
 
+	/// A closed channel returns the buffered items with `Reason::Closed`.
 	#[tokio::test]
 	async fn AClosedChannelReturnsWhatWasBuffered() {
 		let (Tx, mut Rx) = unbounded_channel::<u64>();
@@ -305,6 +323,7 @@ mod Tests {
 		assert_eq!(Reason, Reason::Closed);
 	}
 
+	/// A closed empty channel returns `None`.
 	#[tokio::test]
 	async fn AnEmptyClosedChannelReturnsNothing() {
 		let (Tx, mut Rx) = unbounded_channel::<u64>();
@@ -314,6 +333,8 @@ mod Tests {
 		assert!(Collect(&mut Rx, &Policy(), |_| 0).await.is_none());
 	}
 
+	/// Distinct emitters have distinct owner keys; cloning an `Arc` keeps the
+	/// key.
 	#[test]
 	fn DifferentEmittersHaveDifferentOwnerKeys() {
 		struct Emitter(&'static str);

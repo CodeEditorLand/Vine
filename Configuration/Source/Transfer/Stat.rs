@@ -1,25 +1,27 @@
-//! # Transfer::Stat: what `StatResponse` can and cannot carry
+//! # Vine::Transfer::Stat: what `StatResponse` can and cannot carry
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The field/unit/loss record for the typed `FileSystem.Stat` reply. Every wire
-//! field is mapped to its semantic meaning and unit; every semantic attribute
-//! the wire cannot carry is listed as absent.
+//! - `Field`: one wire field with its `Wire` name, `Semantic` meaning, and
+//!   `Unit`.
+//! - `Field: &[Field]`: maps the four `StatResponse` wire fields (`IsFile`,
+//!   `IsDirectory`, `Size`, `Mtime`) to their semantic meaning and unit.
+//! - `Absent: &[&str]`: lists semantic attributes the wire cannot carry
+//!   (`creationTime`, link type, `permissions`).
+//! - `Obligations: &[&str]`: states consumer obligations for absent values,
+//!   link reporting, large `Size`, and combined native file type.
+//! - `MUST` report an absent attribute as absent, never as zero or `now()`.
+//! - `MUST NOT` change units: `Size` is bytes and `Mtime` is milliseconds.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Common's `Stat` DTO has `fileType`, `creationTime`, `modificationTime`,
-//! `size` and `permissions`; Mountain's native layer produces a link bit and a
-//! creation time; the wire has four fields and no permission, creation-time or
-//! link representation. Treating similar types as lossless is the defect this
-//! record prevents. It is a declaration, not a second DTO: the mapping is
-//! asserted against the compiled descriptor in the tests below.
+//! - Declaration and test-only assertion; it does not build a `Stat` DTO or
+//!   enforce obligations at runtime.
+//! - The mapping is asserted against the compiled `Proto/Vine.proto` descriptor
+//!   in tests; it does not read the wire at runtime.
 //!
-//! ## What it refuses
-//!
-//! - A fabricated value: an absent attribute must be reported absent, never
-//!   filled with zero or with the current wall clock.
-//! - A silent unit change: `Size` is bytes, `Mtime` is milliseconds.
+//! Because: Common's `Stat` DTO has fields the wire lacks, and treating similar
+//! types as lossless is the defect this record prevents.
 
 use crate::Protocol;
 
@@ -85,6 +87,7 @@ mod Tests {
 			.Field
 	}
 
+	/// The record lists each `StatResponse` wire field exactly once in order.
 	#[test]
 	fn RecordCoversEveryWireFieldExactlyOnce() {
 		let Wire:Vec<String> =
@@ -96,6 +99,7 @@ mod Tests {
 		assert_eq!(Wire, Recorded);
 	}
 
+	/// Every recorded field carries a non-empty semantic meaning and unit.
 	#[test]
 	fn EveryFieldHasASemanticMeaningAndUnit() {
 		for Item in Field {
@@ -105,6 +109,7 @@ mod Tests {
 		}
 	}
 
+	/// `creationTime`, symbolic links, and permissions are declared absent.
 	#[test]
 	fn AbsentAttributesAreDeclared() {
 		assert!(Absent.iter().any(|Name| Name.contains("creationTime")));
@@ -114,6 +119,7 @@ mod Tests {
 		assert!(Absent.iter().any(|Name| Name.contains("permissions")));
 	}
 
+	/// `Size` is measured in bytes and `Mtime` in milliseconds.
 	#[test]
 	fn SizeIsBytesAndMtimeIsMilliseconds() {
 		let Size = Field.iter().find(|Item| Item.Wire == "Size").unwrap();
@@ -125,6 +131,7 @@ mod Tests {
 		assert!(Mtime.Unit.starts_with("milliseconds"));
 	}
 
+	/// The obligations forbid fabricating absent values and misreporting links.
 	#[test]
 	fn NoFabricationIsDeclared() {
 		assert!(Obligations.iter().any(|Rule| Rule.contains("never zero")));

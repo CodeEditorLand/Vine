@@ -1,22 +1,23 @@
 //! # Vine::Server::Notification::OutputReplace: `output.replace`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Handles the `output.replace` notification (swap the channel's contents),
-//! mapped to `sky://output/clear` followed by `sky://output/append` since Sky
-//! has no dedicated replace listener.
+//! - `Fn(<Host>, <Parameter>)`: emits `sky://output/clear` with the channel,
+//!   then `sky://output/append` with `{ "channel": <Channel>, "text": <Text> }`,
+//!   where both fields default to `""`; logs the channel and byte count.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: missing channel/text default to empty.
+//! - Emits two renderer events, not one: Sky has no dedicated
+//!   `sky://output/replace` listener, so a listener can observe the clear
+//!   before the append.
 
 use serde_json::{Value, json};
 
 use crate::{Host::VineHost, dev_log};
 
-/// Handles : `output.replace` notification: swap the channel's entire contents.
-/// Mapped to `clear` + `append` since Sky has no dedicated
-/// `sky://output/replace` listener yet..
+/// Handles `output.replace` by emitting `sky://output/clear` followed by
+/// `sky://output/append` for the channel named by `channel`.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let Channel = V!(Parameter |> Key("channel") |> Texted |> Or(""));
 

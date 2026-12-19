@@ -1,24 +1,22 @@
 //! # Vine::Server::Notification::SecurityIncident: `security.incident`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Handles the `security.incident` notification (Cocoon-side policy flagged a
-//! breach), logs type/severity/extension and re-emits on
-//! `sky://security/incident` for future listeners.
+//! - `Fn(<Host>, <Parameter>)`: re-emits `<Parameter>` unchanged on
+//!   `sky://security/incident` and logs `type`, `severity` and `extensionId`
+//!   (each `?` when absent or not text).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: missing fields log as `?`.
+//! - Does not record, rate-limit or act on the incident; it only logs and
+//!   forwards it.
 
 use serde_json::Value;
 
 use crate::{Host::VineHost, dev_log};
 
-/// Handles : `security.incident` notification: Cocoon-side security policy
-/// flagged a breach (extension violated permission set, blocked filesystem
-/// access, etc.). Land has no central security dashboard yet; the atom surfaces
-/// the incident via `dev_log!` and re-emits on `sky://security/incident` for
-/// future listeners..
+/// Handles `security.incident` by re-emitting the payload on
+/// `sky://security/incident` and logging its type, severity and extension id.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	Host.EmitToRenderer("sky://security/incident", Parameter.clone());
 

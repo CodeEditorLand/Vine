@@ -1,25 +1,23 @@
-//! # OutputChannelCoalesce::Drain: the flusher task
+//! # Vine::Server::Notification::OutputChannelCoalesce::Drain: the flusher task
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Collects appends for one window (or until a channel reaches its byte
-//! ceiling), then flushes every non-empty buffer as one `sky://output/append`
-//! per owner and channel.
+//! - `Fn() -> &'static Channel::Struct`: initialises (once per process) and
+//!   returns the queue handle; the spawned task collects batches with
+//!   `MaxBytes = 1 MiB`, `MaxDelay = Window::Const`, `MaxItems = 4096`.
+//! - `MUST` buffer per `(owner, channel)` and flush every non-empty buffer as
+//!   one `sky://output/append` per group in first-seen order.
+//! - `MUST` flush a channel immediately when its buffered text reaches
+//!   `Limit::Const`, without waiting for the window.
+//! - `MUST NOT` merge two owners' text: the buffer key includes the emitter
+//!   identity (`Batch::OwnerKey`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The old loop called `recv_many` twice around the sleep. Tokio's `recv_many`
-//! waits when the queue is empty, so a lone append was held until a second
-//! append arrived instead of flushing at the window. Buffers were also keyed by
-//! channel name alone, so two hosts using the same channel name shared one
-//! buffer and the second host's text was emitted through the first host's
-//! emitter.
-//!
-//! ## What it refuses
-//!
-//! - A cross-owner merge: the buffer key is `(owner, channel)`.
-//! - An unbounded buffer: a channel that reaches `Limit::Const` is flushed at
-//!   once, and the batch itself has item and byte ceilings.
+//! - Ordering holds within one `(owner, channel)` group only; groups are
+//!   emitted in first-seen order.
+//! - A closed channel ends the flusher task; later sends fail and the caller
+//!   handles the closed queue.
 
 use std::{collections::HashMap, sync::Arc};
 
@@ -36,6 +34,8 @@ use super::{
 	Window,
 };
 
+/// Returns the process-wide coalescing queue, starting the flusher on first
+/// call.
 pub(crate) fn Fn() -> &'static Channel::Struct {
 	State::Const.get_or_init(|| {
 		let (Tx, mut Rx) =

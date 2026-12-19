@@ -1,18 +1,20 @@
-//! # DecorationTypeLifecycle::Channel: the queue handle
+//! # Vine::Server::Notification::DecorationTypeLifecycle::Channel: the queue handle
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The sending half of the decoration queue.
+//! - `Struct`: holds the unbounded sender into the decoration flusher task.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A spawn per call: the flusher task is started once by `State`, so a call
-//!   only enqueues.
+//! - Does not start a flusher: `State` owns the single initialisation, so a
+//!   call only enqueues.
 
 use tokio::sync::mpsc::UnboundedSender;
 
 use super::Item;
 
+/// Sending half of the decoration queue.
 pub struct Struct {
+	/// Unbounded queue into the decoration flusher task.
 	pub(crate) Sender:UnboundedSender<Item::Struct>,
 }

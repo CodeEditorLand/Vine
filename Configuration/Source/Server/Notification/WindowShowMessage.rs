@@ -1,23 +1,26 @@
 //! # Vine::Server::Notification::WindowShowMessage: `window.showMessage`
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Handles the fire-and-forget `window.showMessage` notification (distinct
-//! from the capitalised round-trip request) and emits it on
-//! `sky://notification/show`.
+//! - `Fn(<Host>, <Parameter>)`: logs `message` (default `""`) and emits
+//!   `Parameter` unchanged on `sky://notification/show`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: no button selection is awaited; a missing message logs as
-//!   empty.
+//! - Does not refuse a missing or non-string `message`: it logs as empty and
+//!   still emits the payload (mechanism: `V!` `Or("")`).
+//! - Fire-and-forget: does not await a button selection; that is the
+//!   capitalised `Window.ShowMessage` round-trip request.
+//! - Does not validate the payload shape.
 
 use serde_json::Value;
 
 use crate::{Host::VineHost, dev_log};
 
-/// Handles : `window.showMessage` notification: fire-and-forget toast. Distinct
-/// from `Window.ShowMessage` (capitalised, round-trip request); this is the
-/// notification form that does not wait for a button selection..
+/// Handle `window.showMessage`, the fire-and-forget toast notification.
+///
+/// Distinct from `Window.ShowMessage` (capitalised, round-trip request); this
+/// form does not wait for a button selection.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	dev_log!(
 		"grpc",

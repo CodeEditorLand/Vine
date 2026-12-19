@@ -1,17 +1,20 @@
-//! # Notification::SetTextEditorDecorations::State: the process-wide queue
+//! # Vine::Server::Notification::SetTextEditorDecorations::State: the process-wide queue
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one initialised channel for this notification, so the drain task exists
-//! once per process rather than once per call.
+//! - `Const`: the one `OnceLock<Channel::Struct>` for this notification, so the
+//!   drain task exists once per process rather than once per call.
+//! - Refuses a second queue: `OnceLock` keeps the first initialized value and
+//!   every later caller shares it (mechanism: `OnceLock`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second queue: `OnceLock` is initialised by the first call and every
-//!   later caller shares it.
+//! - Does not initialize the channel itself; `GetOrInitChannel` calls
+//!   `get_or_init`.
 
 use std::sync::OnceLock;
 
 use super::Channel;
 
+/// The process-wide decoration queue handle.
 pub(crate) static Const:OnceLock<Channel::Struct> = OnceLock::new();

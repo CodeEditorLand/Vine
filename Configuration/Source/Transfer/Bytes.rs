@@ -1,20 +1,24 @@
-//! # Transfer::Bytes: arbitrary binary content survives the codec
+//! # Vine::Transfer::Bytes: arbitrary binary content survives the codec
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A round trip of `ReadFileResponse.Content` through the generated protobuf
-//! codec. `Content` is `bytes`; it is never decoded as text.
+//! - `RoundTrip(<Content>) -> Result<Vec<u8>, TransferError>`: encodes a
+//!   `ReadFileResponse` carrying `Content` with an empty `encoding`, decodes
+//!   it, and returns the decoded `content` bytes.
+//! - `MUST` preserve every byte value, including invalid UTF-8, without text
+//!   conversion.
+//! - Refuses a codec decode failure: returns `TransferError::Codec` (mechanism:
+//!   `Result`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Encoding` is a separate declaration. A consumer that decodes `Content` as
-//! UTF-8 and re-encodes it corrupts every non-text file, and a JSON number
-//! array on the binary path copies the payload several times. The wire field is
-//! bytes; this module proves the codec preserves them exactly.
+//! - Does not apply or validate `Encoding`; it is encoded empty and ignored on
+//!   return.
+//! - Does not verify that encoding and decoding are symmetric beyond returning
+//!   the decoded bytes.
 //!
-//! ## What it refuses
-//!
-//! - A text interpretation: the round trip compares bytes, not strings.
+//! Because: a text path corrupts non-UTF-8 bytes and a JSON number array copies
+//! the payload several times; the wire field is bytes.
 
 use prost::Message;
 
@@ -23,6 +27,11 @@ use crate::Generated::ReadFileResponse;
 
 /// Encode and decode `Content` through the generated codec, returning the bytes
 /// the peer would read.
+///
+/// # Errors
+///
+/// Returns `TransferError::Codec` when decoding the encoded `ReadFileResponse`
+/// fails.
 pub fn RoundTrip(Content:&[u8]) -> Result<Vec<u8>, TransferError> {
 	let Frame =
 		ReadFileResponse { content:Content.to_vec(), encoding:String::new() };
@@ -39,11 +48,13 @@ pub fn RoundTrip(Content:&[u8]) -> Result<Vec<u8>, TransferError> {
 mod Tests {
 	use super::*;
 
+	/// Empty content round-trips to empty content.
 	#[test]
 	fn EmptyContentSurvives() {
 		assert_eq!(RoundTrip(&[]), Ok(Vec::new()));
 	}
 
+	/// Every byte value from 0 to 255 survives the round trip.
 	#[test]
 	fn EveryByteValueSurvives() {
 		let All:Vec<u8> = (0..=255u8).collect();
@@ -51,6 +62,7 @@ mod Tests {
 		assert_eq!(RoundTrip(&All), Ok(All));
 	}
 
+	/// Binary that is not valid UTF-8 survives unchanged.
 	#[test]
 	fn BinaryThatIsNotUtf8Survives() {
 		// 0xFF is never valid UTF-8; a text path would replace it.
@@ -59,6 +71,7 @@ mod Tests {
 		assert_eq!(RoundTrip(&Content), Ok(Content));
 	}
 
+	/// One mebibyte of patterned binary content survives the round trip.
 	#[test]
 	fn LargeContentSurvives() {
 		let Content:Vec<u8> =
@@ -67,6 +80,7 @@ mod Tests {
 		assert_eq!(RoundTrip(&Content), Ok(Content));
 	}
 
+	/// The `encoding` field does not rewrite the `content` bytes.
 	#[test]
 	fn EncodingIsNotAppliedToContent() {
 		let Frame = ReadFileResponse {
