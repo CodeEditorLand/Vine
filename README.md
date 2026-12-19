@@ -1,9 +1,9 @@
-# `Vine`
+# **Vine**
 
 <table>
 	<tr>
 		<td>
-			<a href="https://github.com/CodeEditorLand/Vine/tree/Current" target="_blank">
+			<a href="https://GitHub.Com/CodeEditorLand/Vine" target="_blank">
 				<picture>
 					<source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/last-commit/CodeEditorLand/Vine?label=Update&color=black&labelColor=black&logoColor=white&logoWidth=0" />
 					<source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/github/last-commit/CodeEditorLand/Vine?label=Update&color=white&labelColor=white&logoColor=black&logoWidth=0" />
@@ -11,7 +11,7 @@
 				</picture>
 			</a>
 			<br />
-			<a href="https://github.com/CodeEditorLand/Vine/tree/Current" target="_blank">
+			<a href="https://GitHub.Com/CodeEditorLand/Vine" target="_blank">
 				<picture>
 					<source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/issues/CodeEditorLand/Vine?label=Issue&color=black&labelColor=black&logoColor=white&logoWidth=0" />
 					<source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/github/issues/CodeEditorLand/Vine?label=Issue&color=white&labelColor=white&logoColor=black&logoWidth=0" />
@@ -20,7 +20,7 @@
 			</a>
 		</td>
 		<td>
-			<a href="https://github.com/CodeEditorLand/Vine/tree/Current" target="_blank">
+			<a href="https://github.com/CodeEditorLand/Vine" target="_blank">
 				<picture>
 					<source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/stars/CodeEditorLand/Vine?style=flat&label=Star&logo=github&color=black&labelColor=black&logoColor=white&logoWidth=0" />
 					<source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/github/stars/CodeEditorLand/Vine?style=flat&label=Star&logo=github&color=white&labelColor=white&logoColor=black&logoWidth=0" />
@@ -28,7 +28,7 @@
 				</picture>
 			</a>
 			<br />
-			<a href="https://github.com/CodeEditorLand/Vine/tree/Current" target="_blank">
+			<a href="https://GitHub.Com/CodeEditorLand/Vine" target="_blank">
 				<picture>
 					<source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/downloads/CodeEditorLand/Vine/total?label=Download&color=black&labelColor=black&logoColor=white&logoWidth=0" />
 					<source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/github/downloads/CodeEditorLand/Vine/total?label=Download&color=white&labelColor=white&logoColor=black&logoWidth=0" />
@@ -39,7 +39,7 @@
 	</tr>
 </table>
 
-The `gRPC` Protocol Layer for the `Land` Code Editor
+The `gRPC` Protocol Layer for `Land` 🌿
 
 > **Every component in `Land` talks to every other component through a
 > well-defined, strongly-typed schema. That schema is `Vine`.**
@@ -50,9 +50,10 @@ _"One `.proto` file. Every service. Type safety from compile time to wire."_
 [<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/)
 [![Crates.io](https://img.shields.io/crates/v/Vine.svg)](https://crates.io/crates/Vine)
 [<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/)
-[![Rust Version](https://img.shields.io/badge/Rust-1.95.0+-orange.svg)](https://www.rust-lang.org/)
+[![Rust Version](https://img.shields.io/badge/Rust-1.85.0+-orange.svg)](https://www.rust-lang.org/)
+[![Edition](https://img.shields.io/badge/Edition-2024-blue.svg)](https://doc.rust-lang.org/edition-guide/rust-2024/index.html)
 
-**[`Rust` API Documentation](https://rust.documentation.vine.editor.land/)**
+**[Rust API Documentation](https://rust.documentation.vine.editor.land/)** 📖
 
 ---
 
@@ -62,11 +63,16 @@ _"One `.proto` file. Every service. Type safety from compile time to wire."_
 every component talks to every other component - what messages they can send,
 what responses they expect, and how data streams between them.
 
-All IPC in `Land` is defined in a single file: `Proto/Vine.proto`. This file
-declares every RPC method, every message type, and every streaming channel the
-system needs. From this one source, the build system produces type-safe `Rust`
-clients and servers (using `tonic` / `prost`), while the `Node.js` extension
-host mirrors the same definitions in `TypeScript`.
+All IPC in `Land` is defined in a single file: `Proto/Vine.proto`. It declares
+**124 RPC methods** (4 on `MountainService`, 120 on `CocoonService`), **182
+messages** and **3 enums**. `Configuration/Build.rs` compiles it with
+`tonic-prost-build` into `OUT_DIR`: `vine.rs` (messages, clients and server
+traits), which `Configuration/Source/Generated.rs` includes, and
+`VineDescriptor.bin` (the `FileDescriptorSet`), which
+`Configuration/Source/Protocol.rs` decodes. The `DescriptorMain` binary
+publishes that descriptor as a plain JSON document, so another Element can
+consume the protocol without parsing `.proto` text. The `Node.js` extension host
+mirrors the same definitions in `TypeScript`.
 
 The components that speak `Vine`: `Mountain` (the `Rust` backend), `Cocoon` (the
 `Node.js` extension host), `Air` (the background daemon), and `Grove` (the
@@ -75,15 +81,19 @@ The components that speak `Vine`: `Mountain` (the `Rust` backend), `Cocoon` (the
 ```mermaid
 graph TB
     PROTO["Proto/Vine.proto<br/>single contract source"]
-    BUILD["build.rs via tonic-prost-build"]
-    RS["Source/Generated/vine.rs<br/>types and stubs"]
-    CLI["Source/Client/<br/>pool and dispatch"]
-    SRV["Source/Server/<br/>bind and handlers"]
-    MX["Source/Multiplexer.rs<br/>streaming envelope"]
+    BUILD["Configuration/Build.rs<br/>tonic-prost-build"]
+    RS["OUT_DIR/vine.rs<br/>types and stubs"]
+    GEN["Configuration/Source/Generated.rs<br/>include!(OUT_DIR/vine.rs)"]
+    DESC["Configuration/Source/Protocol.rs<br/>FileDescriptorSet reader"]
+    CLI["Configuration/Source/Client.rs<br/>pool and dispatch"]
+    SRV["Configuration/Source/Server.rs<br/>bind and handlers"]
+    MX["Configuration/Source/Multiplexer.rs<br/>streaming envelope"]
     PROTO --> BUILD
     BUILD --> RS
-    RS --> CLI
-    RS --> SRV
+    BUILD --> DESC
+    RS --> GEN
+    GEN --> CLI
+    GEN --> SRV
     CLI --> MX
     SRV --> MX
 ```
@@ -94,48 +104,95 @@ graph TB
    for every `gRPC` service, message, and streaming envelope in the `Land`
    ecosystem.
 2. **Build Type-Safe Bindings** - `prost`-backed `Rust` code is produced at
-   build time from `Proto/Vine.proto`, giving every consumer compile-time
-   guarantees against wire-format drift.
-3. **Provide Runtime Scaffolding** - Client connection pools, server bind
+   build time from `Proto/Vine.proto` into `OUT_DIR`, giving every consumer
+   compile-time guarantees against wire-format drift.
+3. **Publish the Descriptor** - `Protocol` reads the compiled descriptor
+   independently of the generator and `DescriptorMain` writes it as JSON, so
+   `Mountain` and `Maintain` can consume one authority as one artifact.
+4. **Provide Runtime Scaffolding** - Client connection pools, server bind
    helpers, notification handler dispatch trees, and a bidirectional envelope
    multiplexer ship as `cargo` features.
-4. **Support Multiple Embedders** - The `VineHost` trait abstracts the embedder
-   runtime (`Mountain`, `Air`, `Cocoon`-`Rust`) so a single handler tree works
-   against any host.
+5. **Support Multiple Embedders** - The `VineHost` trait abstracts the embedder
+   runtime (`Mountain`, `Air`, extension-host clients) so a single handler tree
+   works against any host.
 
 ---
 
 ## Key Features 🔐
 
 **Single-Source Protocol** - Every `gRPC` contract lives in `Proto/Vine.proto`,
-the canonical specification for `MountainService` (hosted by `Mountain`) and
-`CocoonService` (hosted by the `Cocoon` sidecar). `build.rs` feeds this file to
-`tonic-prost-build`, producing `Source/Generated/vine.rs` with all message
-types, clients, and server traits.
+the canonical specification for `MountainService` (4 RPCs, hosted by `Mountain`)
+and `CocoonService` (120 RPCs, hosted by the `Cocoon` sidecar): 124 RPC methods,
+182 messages and 3 enums. `Configuration/Build.rs` feeds this file to
+`tonic-prost-build`.
 
-**Feature-Gated Runtime** - The crate is split into three optional features so
-consumers only compile what they need: `client` (connection pool, request
+**Build-Time Bindings** - The build script writes `vine.rs` and
+`VineDescriptor.bin` into `OUT_DIR` and refuses to write into the source tree.
+`Configuration/Source/Generated.rs` includes `OUT_DIR/vine.rs` under the stable
+`Vine::Generated` path, so there is no tracked generated directory and consumers
+never name a build directory.
+
+**Descriptor Witness** - `Configuration/Source/Protocol.rs` decodes the
+`FileDescriptorSet` directly instead of depending on the same generator that
+produced it, so the inventory it reports (services, methods, streaming
+directions, resolved type references) is an independent witness: if `prost`
+changed how it names or lays out a method, the tests would fail.
+`Configuration/Source/Bin/DescriptorMain.rs` writes that descriptor as a
+dependency-free JSON document
+(`cargo run -p Vine --bin DescriptorMain -- <OutPath>`).
+
+**Feature-Gated Runtime** - The crate is split into optional features so
+consumers compile only what they need: `client` (connection pool, request
 dispatch, health checks), `server` (bind helpers, notification handler tree),
 and `multiplexer` (bidirectional streaming over a single HTTP/2 connection).
+`default` enables `server` and `client`; `multiplexer = ["client"]` because the
+multiplexer calls the client paths unconditionally.
 
-**Embedder-Agnostic Handler Tree** - The `VineHost` trait is the seam between
-`Vine` and its consumer runtime. Notification handlers operate on
-`&dyn VineHost`, so the same handler tree works in `Mountain` (`Tauri` renderer
-dispatch), `Air` (daemon-only, no renderer), or any future embedder. Every
-handler file lives under `Source/Server/Notification/`.
+**Embedder-Agnostic Handler Tree** - `Configuration/Source/Host.rs` holds the
+`VineHost` trait plus `ApplicationStateAccess`, `RendererEmitter` and
+`IPCProvider` as one contract. Notification handlers operate on `&dyn VineHost`,
+so the same handler tree works in `Mountain` (`Tauri` renderer dispatch), `Air`
+(daemon-only, no renderer), or any future embedder. Every handler file lives
+under `Configuration/Source/Server/Notification/`.
 
-**Client Connection Pool** - A `DashMap`-backed pool of `tonic` `gRPC` channels
-with exponential-backoff connection logic, subscriber fan-out for notification
-broadcast, and atomic shutdown signalling. Entries under `Source/Client/` cover
-every client-side operation.
+**Client Connection Pool** - `SIDECAR_CLIENTS` and `CONNECTION_METADATA` are
+`bbtree::BBTreeMap` statics in `Configuration/Source/Client/Shared.rs`, so
+parallel LSP `SendRequest` lookups do not serialize on a single global lock.
+`ConnectToSideCar` retries three times with exponential backoff,
+`TryConnectSingle` tunes h2, `Endpoint` parses scheme and authority once, a
+generation counter keeps stale completions from updating a live connection, and
+`MarkShutdown` refuses post-shutdown sends.
 
 **Structured Error Types** - `VineError` enumerates every failure mode with
-recoverability predicates and `tonic::Status` mapping. Callers use
-`IsRecoverable()` to decide between retry, fallback, and surfacing.
+recoverability predicates and `tonic::Status` mapping; `Delivery` names whether
+a frame was admitted or provably not sent; `Error::Classification` decides from
+the gRPC code whether a status is evidence about the transport or about the
+call.
 
-**Bidirectional Multiplexer** - `Source/Multiplexer.rs` implements the streaming
-envelope protocol (`OpenChannelFromCocoon` / `OpenChannelFromMountain`, per
-LAND-PATCH B7-S6 P14.1) for concurrent dispatch over a single HTTP/2 stream.
+**One Declaration of Transport Values** - `Configuration/Source/Policy.rs` is
+the single home for the request timeout (`5_000` ms), the message ceiling (4
+MB), the connect budget (30 s), the multiplexer sink capacity (1024),
+pending-request and reverse-task ceilings (4096 / 64), the connection ceiling
+(100) and the loopback ports (50051 / 50052 / 50053). `Library.rs` constants and
+`Server::Constants` are views of it.
+
+**Bidirectional Multiplexer** - `Configuration/Source/Multiplexer.rs` runs one
+bidirectional h2 stream per sidecar: inbound notifications fan out to the
+process-wide broadcast, responses route to pending `oneshot` senders,
+reverse-RPC requests dispatch to the installed handler, and `Cancel` settles the
+matching pending request. It activates only when `LAND_VINE_STREAMING=1` and the
+`multiplexer` feature are both on; `SendRequest` and `SendNotification` fall
+through to unary when the stream attempt was provably not sent.
+
+**Representation Transfers** - `Configuration/Source/Transfer.rs` declares the
+wire-to-value transfers Vine carries: `Uint64` canonical decimal strings,
+`Envelope` payload/length/size, `Stat` field/unit/loss records and `Bytes`
+round-trips, with `TransferError` naming what a transfer refused.
+
+**Alias Lexicon** - `Configuration/Source/Template.rs` is Vine's `V!` lexicon:
+the notification alias shapes (handle casts, the resource-state array fallback
+and the three-way `Alias3_*` forms) that let camelCase and legacy snake_case
+spellings name the same field once.
 
 ```mermaid
 graph LR
@@ -148,18 +205,22 @@ graph LR
     CRATE --- SERVER
     CRATE --- MUX
     SERVER --- HOST
+    MUX -. enables .-> CLIENT
 ```
 
 ---
 
 ## Core Architecture Principles 🏗️
 
-| Principle                 | Description                                                                                                                            | Key Components                                                                     |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| **Single Authority**      | One `.proto` file defines every contract. No duplication, no drift.                                                                    | `Proto/Vine.proto`, `Source/Generated/`, `build.rs`                                |
-| **Type Safety**           | `prost`-built code ensures every message, RPC, and streaming frame matches the proto schema at compile time.                           | `Source/Generated/vine.rs`, `tonic-prost-build`                                    |
-| **Transport Agnosticism** | The `VineHost` trait and `tonic`'s transport layer abstract the actual network substrate. Local `[::1]` or remote - same handler tree. | `VineHost` trait, `tonic` `Server`/`Channel`                                       |
-| **Composability**         | Each feature module (`client`, `server`, `multiplexer`) compiles independently so consumers pay only for what they use.                | `Cargo.toml` features, `Source/Client/`, `Source/Server/`, `Source/Multiplexer.rs` |
+| Principle                     | Description                                                                                                                                                  | Key Components                                                                             |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| **Single Authority**          | One `.proto` file defines every contract: 124 RPC methods, 182 messages, 3 enums. No duplication, no drift.                                                  | `Proto/Vine.proto`, `Configuration/Source/Generated.rs`, `Configuration/Build.rs`          |
+| **Type Safety**               | `prost`-built code ensures every message, RPC, and streaming frame matches the proto schema at compile time.                                                 | `Configuration/Source/Generated.rs`, `tonic-prost-build`                                   |
+| **Independent Witness**       | `Protocol` decodes the compiled `FileDescriptorSet` itself and `DescriptorMain` publishes it as JSON, so a generator change becomes a disagreement.          | `Configuration/Source/Protocol.rs`, `Configuration/Source/Bin/DescriptorMain.rs`           |
+| **Transport Agnosticism**     | The `VineHost` trait and `tonic`'s transport layer abstract the network substrate. Local `[::1]` or remote - same handler tree.                              | `VineHost` trait, `tonic` `Server`/`Channel`                                               |
+| **Composability**             | Each feature module (`client`, `server`, `multiplexer`) compiles independently so consumers pay only for what they use.                                      | `Cargo.toml` features, `Configuration/Source/Client.rs`, `Server.rs`, `Multiplexer.rs`     |
+| **One Declaration of Values** | Timeouts, ceilings, ports and addresses are declared once in `Policy`; every other constant is a view of it.                                                 | `Configuration/Source/Policy.rs`, `Configuration/Source/Library.rs`, `Server/Constants.rs` |
+| **Explicit Refusal**          | An oversized message, a bad endpoint, a send after shutdown, a non-canonical `uint64` and a build that writes into the source tree are each refused by name. | `Client::SendRequest`, `Client::Endpoint`, `Transfer`, `Configuration/Build.rs`            |
 
 ---
 
@@ -173,34 +234,41 @@ graph LR
     classDef grove    fill:#d4f5d4,stroke:#27ae60,stroke-width:1px,color:#0a3a0a;
     classDef proto    fill:#fff3c0,stroke:#f39c12,stroke-width:1px,stroke-dasharray:5 5,color:#5a3e00;
 
-    subgraph PROTO["Vine.proto - Contract Definition"]
+    subgraph PROTO["Proto/Vine.proto - Contract Definition"]
         direction TB
         MountainSvc["MountainService<br/>ProcessCocoonRequest<br/>SendCocoonNotification<br/>CancelOperation<br/>OpenChannelFromCocoon (streaming)"]:::proto
-        CocoonSvc["CocoonService<br/>ProcessMountainRequest<br/>SendMountainNotification<br/>CancelOperation<br/>OpenChannelFromMountain (streaming)"]:::proto
+        CocoonSvc["CocoonService<br/>120 RPCs - ProcessMountainRequest<br/>SendMountainNotification<br/>CancelOperation<br/>OpenChannelFromMountain (streaming)"]:::proto
     end
 
     subgraph VINE["Vine - Crate"]
         direction TB
-        Gen["Generated/ - prost message types and tonic stubs"]:::vine
-        Client["Client/ - connection pool, dispatch, health checks"]:::vine
-        Server["Server/ - bind helpers, notification handler tree"]:::vine
-        Multiplexer["Multiplexer/ - bidirectional streaming envelope"]:::vine
-        HostTrait["Host/ - VineHost trait embedder seam"]:::vine
+        Build["Configuration/Build.rs - tonic-prost-build into OUT_DIR"]:::vine
+        Gen["Configuration/Source/Generated.rs - include!(OUT_DIR/vine.rs)"]:::vine
+        Protocol["Configuration/Source/Protocol.rs - descriptor witness"]:::vine
+        Policy["Configuration/Source/Policy.rs - ports, timeouts, ceilings"]:::vine
+        Client["Configuration/Source/Client.rs - pool, dispatch, health checks"]:::vine
+        Server["Configuration/Source/Server.rs - bind helpers, notification handler tree"]:::vine
+        Multiplexer["Configuration/Source/Multiplexer.rs - bidirectional streaming envelope"]:::vine
+        HostTrait["Configuration/Source/Host.rs - VineHost embedder seam"]:::vine
 
+        Build --> Gen
+        Build --> Protocol
         Gen --- Client
         Gen --- Server
         Client --- Multiplexer
         Server --- Multiplexer
         Server --- HostTrait
+        Policy --- Client
+        Policy --- Server
     end
 
     subgraph MOUNTAIN["Mountain"]
-        VineServer["Vine gRPC Server (tonic)<br/>hosts MountainService"]:::mountain
+        VineServer["Vine gRPC Server (tonic)<br/>hosts MountainService on 50051"]:::mountain
     end
 
     subgraph COCOON["Cocoon"]
         GRPCClient["Services/Mountain/gRPC/Client.ts"]:::cocoon
-        GRPCServer["Services/gRPC/Server/ - CocoonService impl"]:::cocoon
+        GRPCServer["Services/gRPC/Server/ - CocoonService impl on 50052"]:::cocoon
     end
 
     subgraph GROVE_S["Grove"]
@@ -211,38 +279,52 @@ graph LR
     CocoonSvc -.defines.-> GRPCServer
     VineServer <-- bidirectional gRPC :50052 --> GRPCClient
     VineServer --> GRPCServer
-    VineServer <-- gRPC :50052 --> GroveClient
+    VineServer <-- gRPC :50051 --> GroveClient
     VineServer -- cargo dep --> VINE
 ```
 
 **Connection paths:**
 
-| Path                   | Protocol                       | Use Case                                          |
-| ---------------------- | ------------------------------ | ------------------------------------------------- |
-| `Mountain` -> `Cocoon` | `gRPC` on port 50052           | Backend-to-extension-host dispatch                |
-| `Cocoon` -> `Mountain` | `gRPC` on port 50051           | Extension invocation of editor operations         |
-| `Air` -> `Mountain`    | `gRPC` on port 50051           | Daemon queries for indexing/update/download tasks |
-| `Mountain` -> `Air`    | `gRPC` on port 50053           | Editor-to-daemon service calls                    |
-| `Grove` -> `Mountain`  | `gRPC` on port 50052           | Native `WASM` extension host communication        |
-| Multiplexer stream     | HTTP/2 bidirectional streaming | Concurrent dispatch over single connection        |
+| Path                  | Protocol                       | Use Case                                                          |
+| --------------------- | ------------------------------ | ----------------------------------------------------------------- |
+| `Mountain` → `Cocoon` | `gRPC` on port 50052           | Backend-to-extension-host dispatch (`CocoonService`)              |
+| `Cocoon` → `Mountain` | `gRPC` on port 50051           | Extension invocation of editor operations (`MountainService`)     |
+| `Air` → `Mountain`    | `gRPC` on port 50051           | Daemon queries for indexing/update/download tasks                 |
+| `Mountain` → `Air`    | `gRPC` on port 50053           | Editor-to-daemon service calls (`AirService`)                     |
+| `Grove` → `Mountain`  | `gRPC` on port 50051           | Native `WASM` extension host communication                        |
+| Multiplexer stream    | HTTP/2 bidirectional streaming | Concurrent dispatch over one connection (`LAND_VINE_STREAMING=1`) |
 
 ---
 
 ## Key Components 🧩
 
-| Component              | Path                                | Description                                                                                                          |
-| ---------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Proto Definition       | `Proto/Vine.proto`                  | Canonical `gRPC` service and message definitions for the entire `Land` ecosystem                                     |
-| Derived Bindings       | `Source/Generated/vine.rs`          | `tonic-prost-build` output: message types, client stubs, server traits                                               |
-| Client Connection Pool | `Source/Client/`                    | `DashMap`-backed pool of `tonic` channels with exponential-backoff connect, notification fan-out, and health checks  |
-| SendRequest            | `Source/Client/SendRequest.rs`      | Unary request dispatch with configurable timeout and streaming-multiplexer fast path                                 |
-| SendNotification       | `Source/Client/SendNotification.rs` | Fire-and-forget notification dispatch with broadcast fan-out                                                         |
-| Server Bind Helpers    | `Source/Server/`                    | `SpawnBindTask`, `SpawnBindTaskWithShutdown`, `ValidateSocketAddress` - boilerplate every embedder needs             |
-| Notification Handlers  | `Source/Server/Notification/`       | Per-file handler tree for Cocoon to Mountain notifications with payload reshaping, coalescing, and multi-step logic  |
-| VineHost Trait         | `Source/Host.rs`                    | Embedder seam: application state access, renderer emission, IPC provider, command/SCM/terminal/language registration |
-| Error Types            | `Source/Error.rs`                   | `VineError` enum with recoverability predicates and `tonic::Status` mapping                                          |
-| Multiplexer            | `Source/Multiplexer.rs`             | Bidirectional streaming envelope protocol (LAND-PATCH B7-S6 P14.1)                                                   |
-| Library Root           | `Source/Library.rs`                 | Crate root: module declarations, protocol constants (`ProtocolVersion`, `DefaultMaxMessageSize`, default addresses)  |
+| Component             | Path                                              | Description                                                                                                                           |
+| --------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Proto Definition      | `Proto/Vine.proto`                                | Canonical `gRPC` contract: `MountainService` (4 RPCs) + `CocoonService` (120 RPCs), 182 messages, 3 enums                             |
+| Build Script          | `Configuration/Build.rs`                          | `tonic-prost-build` into `OUT_DIR`: `vine.rs` and `VineDescriptor.bin`; never writes into the source tree                             |
+| Derived Bindings      | `Configuration/Source/Generated.rs`               | `include!(concat!(env!("OUT_DIR"), "/vine.rs"))` under the stable `Vine::Generated` path                                              |
+| Library Root          | `Configuration/Source/Library.rs`                 | Crate root: module index plus `ProtocolVersion`, `DefaultMaxMessageSize`, `DefaultRequestTimeoutMs`, default addresses                |
+| Assembly              | `Configuration/Source/Assembly.rs`                | `Composite::Assembly`: materials `Protocol`, `Client`, `Server`, `Policy`; requires `socket`, provides `protocol`                     |
+| Template              | `Configuration/Source/Template.rs`                | The `V!` lexicon: Vine's notification alias shapes (`Alias_Handle`, `Alias_Value`, `Alias3_*`)                                        |
+| Descriptor Witness    | `Configuration/Source/Protocol.rs`                | Independent `FileDescriptorSet` reader: `Artifact`, `Files`, `Methods`, `Messages`, `Services`                                        |
+| Descriptor Binary     | `Configuration/Source/Bin/DescriptorMain.rs`      | `DescriptorMain <OutPath>`: writes the descriptor as dependency-free JSON                                                             |
+| Policy                | `Configuration/Source/Policy.rs`                  | `RequestTimeoutMs`, `MaxMessageBytes`, `ConnectBudget`, `SinkCapacity`, `MaxPendingRequests`, `MaxReverseTasks`, ports                |
+| Host Seam             | `Configuration/Source/Host.rs`                    | `VineHost`, `ApplicationStateAccess`, `RendererEmitter`, `IPCProvider` - the one contract embedders implement                         |
+| Error Types           | `Configuration/Source/Error.rs`                   | `VineError` with recoverability predicates and `tonic::Status` mapping, `Delivery`, `Classification`                                  |
+| Transfers             | `Configuration/Source/Transfer.rs`                | `TransferError` plus `Bytes`, `Envelope`, `Stat`, `Uint64` representation transfers                                                   |
+| Client Module         | `Configuration/Source/Client.rs`                  | Module index for the `client` feature                                                                                                 |
+| Client Pool           | `Configuration/Source/Client/Shared.rs`           | `SIDECAR_CLIENTS` and `CONNECTION_METADATA` as `bbtree::BBTreeMap`; generations, health, message-size validation                      |
+| Connect / Disconnect  | `Configuration/Source/Client/ConnectToSideCar.rs` | `ConnectToSideCar::Fn` (three attempts, backoff), `DisconnectFromSideCar`, `TryConnectSingle`, `Endpoint`                             |
+| SendRequest           | `Configuration/Source/Client/SendRequest.rs`      | `Fn(SideCarIdentifier, Method, Parameters, TimeoutMilliseconds)` (4 args) and `Cancellable::Fn` with a watch signal                   |
+| SendNotification      | `Configuration/Source/Client/SendNotification.rs` | Fire-and-forget notification dispatch with broadcast fan-out and streaming fast path                                                  |
+| Server Module         | `Configuration/Source/Server.rs`                  | Module index for the `server` feature                                                                                                 |
+| Server Bind Helpers   | `Configuration/Source/Server/SpawnBindTask.rs`    | `SpawnBindTask::Fn`, `SpawnBindTaskWithShutdown`, `ValidateSocketAddress::Fn` / `FnScoped`                                            |
+| Server Constants      | `Configuration/Source/Server/Constants.rs`        | Views of `Policy` for bind sites: ports, `MaxConnections`, `ConnectionTimeout`, `MaxMessageSize`                                      |
+| Notification Handlers | `Configuration/Source/Server/Notification.rs`     | Handler module map plus `Notification/` per-file handlers and `Notification/Support.rs` (`Batch`, `RelayToSky`, `UnregisterByHandle`) |
+| Multiplexer           | `Configuration/Source/Multiplexer.rs`             | One bidirectional h2 stream per sidecar: pending requests, reverse RPCs, notification fan-out, `Cancel`                               |
+| DevLog                | `Configuration/Source/DevLog.rs`                  | Development logging (`Enabled`, `Now`)                                                                                                |
+| Element Card          | `Source/Template.rs`                              | The `Land/Element/README.md` index card: emoji `🌿` plus repository link                                                              |
+| Assembly Test         | `Test/Assembly.rs`                                | `Connective::Element_Assembly_Test!(Vine, "Vine")` - the assembly graph must fold and validate                                        |
 
 ---
 
@@ -250,104 +332,82 @@ graph LR
 
 ```text
 Element/Vine/
-|-- Proto/
-|   +-- Vine.proto                   # Canonical gRPC contract (MountainService + CocoonService)
-|-- Source/
-|   |-- Library.rs                   # Library root (rlib)
-|   |-- DevLog.rs                    # Development logging infrastructure
-|   |-- Error.rs                     # VineError enum + From impls + tonic::Status mapping
-|   |-- Host.rs                      # VineHost trait + IPCProvider + ApplicationStateAccess + RendererEmitter
-|   |-- Generated/
-|   |   |-- mod.rs                   # Module docs + re-exports
-|   |   +-- vine.rs                  # prost-built message types + tonic clients/servers
-|   |-- Client/                      # Client-side gRPC wrappers (feature = "client")
-|   |   |-- mod.rs                   # Module docs + public module list
-|   |   |-- Shared.rs                # Module-private state (statics, helpers, constants)
-|   |   |-- MarkShutdown.rs          # Process-wide shutdown flag
-|   |   |-- IsShuttingDown.rs        # Shutdown flag reader
-|   |   |-- NotificationFrame.rs     # Broadcast payload struct
-|   |   |-- SubscribeNotifications.rs # Notification fan-out registration
-|   |   |-- SubscriberCount.rs       # Active subscriber counter
-|   |   |-- ConnectToSideCar.rs      # Pool-lifecycle connect (3-attempt backoff)
-|   |   |-- DisconnectFromSideCar.rs # Pool-lifecycle disconnect
-|   |   |-- TryConnectSingle.rs      # Single connection attempt with h2 tuning
-|   |   |-- IsClientConnected.rs     # Pool readiness check
-|   |   |-- WaitForClientConnection.rs # Boot-race-friendly async readiness
-|   |   |-- CheckSideCarHealth.rs    # Pool + metadata health summary
-|   |   |-- SendRequest.rs           # Unary request dispatch with timeout + streaming fast path
-|   |   |-- SendNotification.rs      # Fire-and-forget notification dispatch
-|   |   |-- PublishNotification.rs   # Private broadcast publisher
-|   |   +-- PublishNotificationFromMux.rs # Pub(crate) multiplexer broadcast publisher
-|   |-- Server/                      # Server-side gRPC scaffolding (feature = "server")
-|   |   |-- mod.rs                   # Module docs + embedder call pattern
-|   |   |-- Constants.rs             # Default ports / timeouts / message-size cap
-|   |   |-- ValidateSocketAddress.rs # Port-and-format pre-flight check
-|   |   |-- SpawnBindTask.rs         # Detached tokio::spawn server runner
-|   |   |-- SpawnBindTaskWithShutdown.rs # Drain-capable server runner
-|   |   +-- Notification/            # Cocoon to Mountain handler tree
-|   |       |-- mod.rs               # Handler module listing with logic annotations
-|   |       |-- Support/
-|   |       |   |-- mod.rs           # Shared handler utilities
-|   |       |   |-- RelayToSky.rs    # Single sky-event forward
-|   |       |   +-- UnregisterByHandle.rs # Provider unregistration by handle
-|   |       |-- OutputAppendLine.rs  # Output channel append with payload reshape
-|   |       |-- OutputChannelAppend.rs
-|   |       |-- OutputChannelCoalesce.rs # Channel-drain coalescer
-|   |       |-- OutputChannelHide.rs
-|   |       |-- OutputChannelReplace.rs
-|   |       |-- OutputReplace.rs
-|   |       |-- ProgressStart.rs     # Progress lifecycle handlers with coalescing
-|   |       |-- ProgressReport.rs
-|   |       |-- ProgressEnd.rs
-|   |       |-- WebviewDispose.rs    # Webview lifecycle management
-|   |       |-- WebviewPostMessage.rs
-|   |       |-- WebviewLifecycle.rs
-|   |       |-- WebviewReady.rs
-|   |       |-- WindowShowMessage.rs # Window message display
-|   |       |-- DecorationTypeLifecycle.rs # Text-editor decoration batching
-|   |       |-- SetTextEditorDecorations.rs
-|   |       |-- ApplyTextEdits.rs    # Editor text mutations
-|   |       |-- SetLanguageConfiguration.rs # Language-feature configuration
-|   |       |-- RegisterCommand.rs   # Command registry operations
-|   |       |-- UnregisterCommand.rs
-|   |       |-- RegisterLanguageProvider.rs # Language-feature provider registration
-|   |       |-- StatusBarLifecycle.rs # StatusBar item lifecycle
-|   |       |-- StatusBarMessage.rs
-|   |       |-- SetStatusBarText.rs
-|   |       |-- DisposeStatusBarItem.rs
-|   |       |-- DebugLifecycle.rs    # Debug adapter lifecycle
-|   |       |-- TerminalLifecycle.rs # Terminal lifecycle management
-|   |       |-- WindowCreateTerminal.rs
-|   |       |-- RegisterSCMProvider.rs # SCM provider registration
-|   |       |-- RegisterSCMResourceGroup.rs
-|   |       |-- UnregisterSCMProvider.rs
-|   |       |-- UpdateSCMGroup.rs    # SCM group update dispatch
-|   |       |-- OpenExternal.rs      # External URI/URL opening
-|   |       |-- SecurityIncident.rs  # Security incident notification
-|   |       +-- ...                  # Pure-relay atoms inlined in Mountain dispatcher
-|   +-- Multiplexer.rs               # Bidirectional streaming envelope (feature = "multiplexer")
-|-- build.rs                         # tonic-build + tonic-prost-build codegen
-|-- Cargo.toml                       # Crate manifest with feature flags
-+-- Documentation/
-    +-- GitHub/
-        |-- Architecture.md          # Full protocol specification and module structure
-        +-- DeepDive.md             # In-depth technical details
+├── Proto/
+│   └── Vine.proto                    # Canonical gRPC contract: MountainService (4 RPCs) + CocoonService (120 RPCs)
+├── Configuration/
+│   ├── Build.rs                      # tonic-prost-build into OUT_DIR: vine.rs + VineDescriptor.bin
+│   └── Source/                       # Vine crate root (rlib), path = Configuration/Source/Library.rs
+│       ├── Library.rs                # Module index + protocol constants (views of Policy)
+│       ├── Assembly.rs               # Composite::Assembly: Protocol, Client, Server, Policy
+│       ├── Template.rs               # V! lexicon: notification alias shapes
+│       ├── DevLog.rs                 # Development logging (Enabled, Now)
+│       ├── Error.rs                  # VineError, Delivery, Classification
+│       ├── Generated.rs              # include!(OUT_DIR/vine.rs)
+│       ├── Host.rs                   # VineHost, ApplicationStateAccess, IPCProvider, RendererEmitter
+│       ├── Policy.rs                 # RequestTimeoutMs, MaxMessageBytes, ports and addresses
+│       ├── Protocol.rs               # FileDescriptorSet reader: Artifact, Files, Methods, Messages
+│       ├── Transfer.rs               # TransferError + Bytes, Envelope, Stat, Uint64
+│       ├── Transfer/
+│       │   ├── Bytes.rs
+│       │   ├── Envelope.rs
+│       │   ├── Stat.rs
+│       │   └── Uint64.rs
+│       ├── Bin/
+│       │   └── DescriptorMain.rs     # Writes the descriptor as a dependency-free JSON document
+│       ├── Client.rs                 # client feature: module index
+│       ├── Client/
+│       │   ├── Shared.rs             # SIDECAR_CLIENTS + CONNECTION_METADATA (bbtree::BBTreeMap)
+│       │   ├── Shared/               # Attempt, Broadcast, Default, Interval, Message, Notify, Retry, Shutdown
+│       │   ├── Endpoint.rs           # Scheme + authority parsing
+│       │   ├── ConnectToSideCar.rs   # Pool connect: three attempts with backoff
+│       │   ├── DisconnectFromSideCar.rs
+│       │   ├── TryConnectSingle.rs   # One attempt with h2 tuning
+│       │   ├── IsClientConnected.rs
+│       │   ├── WaitForClientConnection.rs
+│       │   ├── CheckSideCarHealth.rs
+│       │   ├── SendRequest.rs        # Fn (4 args) + Cancellable::Fn
+│       │   ├── SendNotification.rs
+│       │   ├── SubscribeNotifications.rs
+│       │   ├── NotificationFrame.rs
+│       │   ├── PublishNotification.rs
+│       │   ├── SubscriberCount.rs
+│       │   ├── MarkShutdown.rs
+│       │   └── IsShuttingDown.rs
+│       ├── Server.rs                 # server feature: module index
+│       ├── Server/
+│       │   ├── Constants.rs          # Views of Policy for bind sites
+│       │   ├── ValidateSocketAddress.rs
+│       │   ├── SpawnBindTask.rs
+│       │   ├── SpawnBindTaskWithShutdown.rs
+│       │   ├── Notification.rs       # Handler module map
+│       │   └── Notification/         # Per-file handlers, Support.rs and Support/{Batch,RelayToSky,UnregisterByHandle}.rs
+│       └── Multiplexer.rs            # multiplexer feature: bidirectional envelope
+├── Source/
+│   └── Template.rs                   # Element index card (emoji + repository link)
+├── Test/
+│   └── Assembly.rs                   # Element assembly declaration test
+├── Documentation/
+│   └── GitHub/
+│       ├── Architecture.md           # Protocol specification and module structure
+│       └── DeepDive.md               # In-depth technical details
+├── Cargo.toml
+└── README.md
 ```
 
 ---
 
-## In the `Land` Project 📋
+## In the Land Project 🔌
 
 `Vine` is the `gRPC` contract layer that wires every `Land` component together.
 It is not the implementation - it is the specification and the shared runtime
 that all implementations conform to:
 
-| Component  | Role                                            | Port  | Consumes `Vine`                      |
-| ---------- | ----------------------------------------------- | ----- | ------------------------------------ |
-| `Mountain` | Desktop shell, hosts `MountainService`          | 50051 | `server` feature                     |
-| `Cocoon`   | `Node.js` extension host, hosts `CocoonService` | 50052 | `TypeScript` mirror of proto         |
-| `Air`      | Background daemon, hosts `AirService`           | 50053 | `client` feature                     |
-| `Grove`    | `Rust`/`WASM` extension host                    | -     | `client` feature via `gRPCTransport` |
+| Component  | Role                                                       | Port  | Consumes `Vine`                      |
+| ---------- | ---------------------------------------------------------- | ----- | ------------------------------------ |
+| `Mountain` | Desktop shell, hosts `MountainService` (4 RPCs)            | 50051 | `server` feature                     |
+| `Cocoon`   | `Node.js` extension host, hosts `CocoonService` (120 RPCs) | 50052 | `TypeScript` mirror of the proto     |
+| `Air`      | Background daemon, hosts `AirService`                      | 50053 | `client` feature                     |
+| `Grove`    | `Rust`/`WASM` extension host                               | -     | `client` feature via `gRPCTransport` |
 
 `Vine` is part of the `Land` networking/IPC connectivity stack alongside `Air`
 (background daemon, uses `Vine`/`gRPC` on port 50053 for `AirService`) and
@@ -359,62 +419,88 @@ handler tree works across all consumers. `Mountain` wires `EmitToRenderer` to
 gives every consumer a connection pool, health checks, and exponential-backoff
 reconnect - all driven by the same `Proto/Vine.proto` contract.
 
+### Integration 🔗
+
+| Consumer        | How Vine is Used                                                                                                                                              |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Mountain** ⛰️ | Hosts `MountainService` on 50051 and consumes the `server` feature; implements `VineHost` with `Tauri` renderer dispatch; compiles `Generated` from `OUT_DIR` |
+| **Cocoon** 🦋   | `Node.js` extension host; hosts `CocoonService` on 50052; `TypeScript` `@grpc/grpc-js` clients mirror the proto definitions                                   |
+| **Air** 🪁      | Consumes the `client` feature for daemon-side `gRPC` calls to `Mountain`; `AirService` on 50053; `VineHost` renderer emit is a no-op                          |
+| **Grove** 🌳    | Consumes the `client` feature via `gRPCTransport` for native `WASM` extension host communication                                                              |
+| **Common** 🧩   | Shared workspace types; `IPCProvider` in `Host.rs` mirrors `Common::IPC::IPCProvider` so consumers can swap with one `use` change                             |
+| **Mist** 🌫️     | DNS isolation for the private network, used by `Air`'s HTTP client                                                                                            |
+| **Maintain** 📚 | Consumes the `DescriptorMain` JSON descriptor to derive bindings; collects `Source/Template.rs` for the Element index card                                    |
+
 ---
 
 ## Getting Started 🚀
 
-### Prerequisites 📋
+### Prerequisites 📦
 
-- `Rust` 1.95.0 or later (workspace MSRV; edition 2024)
+- **Rust** 1.85.0 or later (the workspace `rust-version`; edition 2024)
 - `protobuf` compiler (`protoc`, optional - only needed for `.proto` file
   modifications)
 
 ### Build 📦
 
-```sh
+```bash
 cd Element/Vine
-cargo build --release
+cargo build -p Vine
 ```
 
 ```mermaid
 graph LR
-    PREREQ["Rust 1.95.0+<br/>edition 2024"] --> BUILD["cargo build --release"]
+    PREREQ["Rust 1.85.0+<br/>edition 2024"] --> BUILD["cargo build -p Vine"]
     BUILD --> FEAT["--all-features<br/>or feature set"]
     FEAT --> LIB["use Vine as a library"]
 ```
 
 ### Build with Features 📦
 
-```sh
+```bash
 # All features enabled
-cargo build --release --all-features
+cargo build -p Vine --all-features
 
 # Server only (for embedders hosting a Vine service)
-cargo build --release --features server
+cargo build -p Vine --no-default-features --features server
 
 # Client only (for embedders calling Vine services)
-cargo build --release --features client
+cargo build -p Vine --no-default-features --features client
 
-# With bidirectional multiplexer
-cargo build --release --features server,client,multiplexer
+# With bidirectional multiplexer (enables client)
+cargo build -p Vine --features server,multiplexer
 ```
 
 ### Available Features ⚙️
 
-| Feature       | Default | Description                                                                |
-| ------------- | ------- | -------------------------------------------------------------------------- |
-| `default`     | -       | Enables `server` and `client`                                              |
-| `server`      | Yes     | Server-side `gRPC` handler scaffolding (`Mountain` consumes this)          |
-| `client`      | Yes     | Client-side `gRPC` stubs and connection pool (`Air`, `Grove` consume this) |
-| `multiplexer` |         | Bidirectional envelope multiplexer (LAND-PATCH B7-S6 P14.1)                |
+| Feature       | Default           | Description                                                                                                                                                          |
+| ------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `default`     | -                 | Enables `server` and `client`                                                                                                                                        |
+| `server`      | Yes (via default) | Server-side `gRPC` handler scaffolding (`Mountain` consumes this)                                                                                                    |
+| `client`      | Yes (via default) | Client-side `gRPC` stubs, connection pool and dispatch (`Air`, `Grove` consume this)                                                                                 |
+| `multiplexer` | No                | Bidirectional envelope multiplexer; enables `client` because the module calls client paths unconditionally. Runtime activation also requires `LAND_VINE_STREAMING=1` |
 
-### As a Library 📖
+### Test 🧪
+
+```bash
+# Run the Element assembly declaration test
+cargo test -p Vine --test Assembly
+
+# Run the crate suite
+cargo test -p Vine
+
+# Run with logging
+RUST_LOG=debug cargo test
+```
+
+### As a Library 📦
 
 ```rust
 use Vine::{
-    Client::{ConnectToSideCar, SendRequest, SendNotification},
-    Server::{Constants, SpawnBindTask, ValidateSocketAddress},
+    Client::{ConnectToSideCar, SendNotification, SendRequest},
     Error::VineError,
+    Generated::mountain_service_server::MountainServiceServer,
+    Server::{Constants, SpawnBindTask, ValidateSocketAddress},
 };
 
 #[tokio::main]
@@ -423,43 +509,56 @@ async fn main() -> anyhow::Result<()> {
     let Address = ValidateSocketAddress::Fn("[::1]:50051", "MountainService")?;
     let Service = MyMountainServiceImpl::new(state);
     let Wrapped = MountainServiceServer::new(Service)
-        .max_decoding_message_size(Constants::MAX_MESSAGE_SIZE);
+        .max_decoding_message_size(Constants::MaxMessageSize);
     let Router = tonic::transport::Server::builder().add_service(Wrapped);
     SpawnBindTask::Fn("MountainService".to_string(), Address, Router);
 
-    // Client-side: connect and dispatch
-    ConnectToSideCar::Fn("cocoon-main", "[::1]:50052").await?;
-    SendRequest::Fn("cocoon-main", "some-method", payload, None).await?;
+    // Client-side: connect and dispatch (timeout 0 uses Policy::RequestTimeoutMs)
+    ConnectToSideCar::Fn("cocoon-main".to_string(), "[::1]:50052".to_string()).await?;
+    SendRequest::Fn("cocoon-main", "some-method".to_string(), payload, 0).await?;
     Ok(())
 }
 ```
 
+Publish the compiled descriptor as JSON for another Element:
+
+```sh
+cargo run -p Vine --bin DescriptorMain -- <OutPath>
+```
+
+### Key Dependencies 🧩
+
+| Crate                              | Purpose                                                                            |
+| ---------------------------------- | ---------------------------------------------------------------------------------- |
+| `tonic`, `tonic-prost`             | `gRPC` server/client runtime and protobuf codec                                    |
+| `prost`                            | Message types generated from `Proto/Vine.proto`                                    |
+| `tonic-build`, `tonic-prost-build` | Build-time codegen and `FileDescriptorSet` emission into `OUT_DIR`                 |
+| `tokio`, `tokio-stream`            | Async runtime, `watch` cancellation, `mpsc`/`oneshot` channels for the multiplexer |
+| `bbtree`                           | Concurrent `BBTreeMap` for `SIDECAR_CLIENTS` and `CONNECTION_METADATA`             |
+| `parking_lot`                      | Low-overhead mutexes around the client and multiplexer registries                  |
+| `serde`, `serde_json`              | JSON payloads carried inside `GenericRequest` / `GenericResponse`                  |
+| `thiserror`                        | `VineError`, `Delivery`, `TransferError`                                           |
+| `http`                             | URI parsing and the HTTP/2 transport types                                         |
+| `futures`, `futures-util`          | Stream adapters for the bidirectional envelope                                     |
+| `Lexeme`                           | The `L!` macro behind `Template.rs`'s `V!` lexicon                                 |
+| `Connective`, `Composite`          | Build script boilerplate, `Element_Assembly!` and the assembly model               |
+| `lazy_static`, `once_cell`         | Process-wide statics and one-time cancellation signals                             |
+
 ---
 
-## Security 🛡️
+## Security 🔒
 
 `Vine` itself does not enforce security - it is a protocol layer. Security
 boundaries live in the embedders:
 
-| Layer                  | Mechanism                                                                                                              |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| **Transport**          | `tonic` enforces HTTP/2 TLS when configured with certificates; Vine transports bind to `[::1]` (localhost) by default  |
-| **Message validation** | `ValidateSocketAddress` pre-flight checks; `DefaultMaxMessageSize` (4 MB) enforced at the envelope boundary            |
-| **Type safety**        | `prost`-built code ensures every message conforms to the proto schema at compile time                                  |
-| **Feature isolation**  | Each `cargo` feature (`client`, `server`, `multiplexer`) compiles independently - embedders only compile what they use |
-
-```mermaid
-graph TB
-    EMB["Embedder boundary"]
-    TRANS["Transport: tonic HTTP/2 TLS<br/>bind [::1] by default"]
-    VALID["Validation: ValidateSocketAddress<br/>DefaultMaxMessageSize 4 MB"]
-    TYPE["Type safety: prost-built schema"]
-    FEAT["Feature isolation: client/server/multiplexer"]
-    EMB --> TRANS
-    EMB --> VALID
-    EMB --> TYPE
-    EMB --> FEAT
-```
+| Layer                  | Mechanism                                                                                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Transport**          | `tonic` enforces HTTP/2 TLS when configured with certificates; Vine transports bind to `[::1]` (localhost) by default                                  |
+| **Message validation** | `ValidateSocketAddress` pre-flight checks; `Client::Endpoint` parses scheme and authority once; `Policy::MaxMessageBytes` (4 MB) bounds every envelope |
+| **Type safety**        | `prost`-built code ensures every message conforms to the proto schema at compile time                                                                  |
+| **Feature isolation**  | Each `cargo` feature (`client`, `server`, `multiplexer`) compiles independently - embedders only compile what they use                                 |
+| **Bounded state**      | `Policy` ceilings: 4096 pending multiplexed requests, 64 concurrent reverse-RPC tasks, 100 connections, 1024-frame sink capacity                       |
+| **Descriptor witness** | `Protocol` decodes the compiled descriptor independently; a generator change that renames or reshapes a method shows up as a test failure              |
 
 For extension sandboxing, see `Grove` (hardware-enforced `WASMtime` isolation).
 For renderer isolation, see `Mountain` (process-per-window via `Tauri`).
@@ -474,35 +573,56 @@ For renderer isolation, see `Mountain` (process-per-window via `Tauri`).
 | ---------- | --------------------------------------------------------------------------------------------------- |
 | `Mountain` | Hosts `MountainService`; implements `VineHost` with `Tauri` renderer dispatch                       |
 | `Cocoon`   | `TypeScript` `@grpc/grpc-js` clients mirror `MountainService` and `CocoonService` proto definitions |
-| `Air`      | Consumes `client` feature for daemon-side `gRPC` calls to `Mountain`                                |
-| `Grove`    | Consumes `client` feature via `gRPCTransport` for native `WASM` extension host communication        |
+| `Air`      | Consumes the `client` feature for daemon-side `gRPC` calls to `Mountain`                            |
+| `Grove`    | Consumes the `client` feature via `gRPCTransport` for native `WASM` extension host communication    |
+| `Common`   | `IPCProvider` mirrors `Common::IPC::IPCProvider` so a consumer can swap with a single `use` change  |
 | `tonic`    | Built on `tonic` 0.x / `prost` - any `tonic`-compatible `gRPC` client can speak `Vine`              |
 
----
+### Shim Compatibility 🔌
 
-## Shim Compatibility 🔌
-
-| Low-Level Shim                                 | Coverage Shim                      |
-| ---------------------------------------------- | ---------------------------------- |
-| Tier: `TierShim=Own\|Preempt`                  | Tier: `TierShim=Proxy\|Replace`    |
-| Engine prototype hooks                         | Service routing + audit            |
-| Error, Emitter, Cancel, Dispose, Async, Timing | IPC SwallowMap, DI proxy, AuditLog |
-
-> This Element supports the `Land` deep-shim interception system. The shim
-> intercepts VS Code engine events at both the JavaScript prototype level
-> (orange) and the application service level (blue). Gated behind `TierShim` env
-> var (default: `None` - zero overhead). See the
-> [Shim documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Shim.md).
+Vine is a `Rust` crate and ships no shim code. The `Land` deep-shim interception
+system runs in the JavaScript embedders that speak Vine - the extension host and
+the workbench - so a shim decision crosses Vine only as a message on
+`CocoonService`. The shim is gated behind the `TierShim` env var (default:
+`None` - zero overhead). See the
+[Shim documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Shim.md).
 
 ---
 
 ## API Reference 📖
 
-- **[`Rust` API Documentation](https://rust.documentation.vine.editor.land/)**
+- **[Rust API Documentation](https://rust.documentation.vine.editor.land/)** 📖
+- [Architecture](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/Architecture.md) -
+  full protocol specification and module structure
 
 ---
 
-## License 📖
+## Related Documentation 📖
+
+- [Deep Dive](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/DeepDive.md) -
+  in-depth technical details
+- [Land Documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/README.md) -
+  complete documentation index
+- [CHANGELOG](https://github.com/CodeEditorLand/Vine/tree/Current/CHANGELOG.md) -
+  version history
+- [Security Policy](https://github.com/CodeEditorLand/Vine/security/policy) -
+  security policy
+- **Mountain** ⛰️ - `gRPC` server host -
+  [GitHub](https://github.com/CodeEditorLand/Mountain)
+- **Cocoon** 🦋 - `gRPC` client host -
+  [GitHub](https://github.com/CodeEditorLand/Cocoon)
+- **Air** 🪁 - background daemon using `Vine`/`gRPC` on port 50053 -
+  [GitHub](https://github.com/CodeEditorLand/Air)
+- **Grove** 🌳 - native `Rust`/`WASM` extension host -
+  [GitHub](https://github.com/CodeEditorLand/Grove)
+- **Mist** 🌫️ - DNS isolation for the private network -
+  [GitHub](https://github.com/CodeEditorLand/Mist)
+- **Common** 🧩 - shared abstract foundation -
+  [GitHub](https://github.com/CodeEditorLand/Common)
+
+---
+
+## License ⚖️
 
 This project is released into the public domain under the **Creative Commons CC0
 Universal** license. You are free to use, modify, distribute, and build upon
@@ -512,7 +632,7 @@ file.
 
 ---
 
-## Changelog 📖
+## Changelog 📜
 
 Stay updated with our progress! See
 [`CHANGELOG.md`](https://github.com/CodeEditorLand/Vine/tree/Current/CHANGELOG.md)
@@ -520,9 +640,9 @@ for a history of changes.
 
 ---
 
-## Funding & Acknowledgements 📖
+## Funding & Acknowledgements 🙏🏻
 
-`Land` is proud to be an open-source endeavor. Our journey is significantly
+**Land** 🏞️ is proud to be an open-source endeavor. Our journey is significantly
 supported by the organizations and projects that believe in the future of
 open-source software.
 
@@ -585,30 +705,8 @@ This project is funded through
 
 ---
 
-## Related Documentation 📖
-
-- [Architecture Overview](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/Architecture.md) -
-  Internal module structure and protocol specification
-- [Deep Dive](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/DeepDive.md) -
-  In-depth technical details
-- [Land Documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/README.md) -
-  Complete documentation index
-- [Security Policy](https://github.com/CodeEditorLand/Vine/security/policy) -
-  Security policy
-- `Air` - Background daemon using `Vine`/`gRPC` on port 50053 -
-  [GitHub](https://github.com/CodeEditorLand/Air)
-- `Mist` - DNS isolation for the private network -
-  [GitHub](https://github.com/CodeEditorLand/Mist)
-- `Mountain` - `gRPC` server host -
-  [GitHub](https://github.com/CodeEditorLand/Mountain)
-- `Cocoon` - `gRPC` client host -
-  [GitHub](https://github.com/CodeEditorLand/Cocoon)
-- `Grove` - Native `Rust`/`WASM` extension host -
-  [GitHub](https://github.com/CodeEditorLand/Grove)
-
----
-
-**Project Maintainers:** Source Open
-([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
+**Project Maintainers**: Source Open
+([Source/Open@editor.land](mailto:Source/Open@editor.land)) |
 [GitHub Repository](https://github.com/CodeEditorLand/Vine) |
-[Report an Issue](https://github.com/CodeEditorLand/Vine/issues)
+[Report an Issue](https://github.com/CodeEditorLand/Vine/issues) |
+[Security Policy](https://github.com/CodeEditorLand/Vine/security/policy)
