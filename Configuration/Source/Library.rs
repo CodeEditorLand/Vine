@@ -91,7 +91,7 @@ pub const DefaultCocoonAddress:&str = crate::Policy::CocoonAddress;
 pub const DefaultAirAddress:&str = crate::Policy::AirAddress;
 
 // External consumers reach the canonical names via
-// `::Vine::Error::{Result, VineError}` and
-// `::Vine::Host::{VineHost, IPCProvider, ApplicationStateAccess}` - the
+// `Vine::Error::{Result, VineError}` and
+// `Vine::Host::{VineHost, IPCProvider, ApplicationStateAccess}` - the
 // canonical paths live exactly where the items are declared, with no
 // crate-root re-exports.
