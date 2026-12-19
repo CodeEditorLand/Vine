@@ -52,28 +52,6 @@ panic = "abort"
 opt-level = 0
 incremental = false
 
-[profile.release]
-opt-level = 3
-codegen-units = 1
-debug = false
-# `lto = true` is fat LTO; it ICEd on rustc 1.102.0-nightly (e25a27c33) in
-# rustc_codegen_llvm::back::lto::thin_lto - set false if it returns.
-lto = true
-panic = "abort"
-strip = true
-
-# Grove: WASMtime linker stack size for WASM builds.
-[target.wasm32-wasi]
-rustflags = ["-C", "link-arg=-zstack-size=1048576"]
-
-# Apple: share monomorphised generics across crates (from every Element
-# configuration) plus Grove's dynamic_lookup link arguments.
-[target.x86_64-apple-darwin]
-rustflags = ["-Zshare-generics=y", "-C", "link-arg=-undefined", "-C", "link-arg=dynamic_lookup"]
-
-[target.aarch64-apple-darwin]
-rustflags = ["-Zshare-generics=y", "-C", "link-arg=-undefined", "-C", "link-arg=dynamic_lookup"]
-
 # ---------------------------------------------------------------------------
 # Vine hot dev crates: built at -O3 in dev; every other dependency stays at
 # the template's `[profile.dev.package."*"] opt-level = 0`.
@@ -96,13 +74,7 @@ opt-level = 3
 [profile.dev.package.http]
 opt-level = 3
 
-[profile.dev.package.serde]
-opt-level = 3
-
 [profile.dev.package.serde_json]
-opt-level = 3
-
-[profile.dev.package.tracing]
 opt-level = 3
 
 [profile.dev.package.futures]
@@ -111,16 +83,7 @@ opt-level = 3
 [profile.dev.package.futures-util]
 opt-level = 3
 
-[profile.dev.package.dashmap]
-opt-level = 3
-
 [profile.dev.package.parking_lot]
-opt-level = 3
-
-[profile.dev.package.once_cell]
-opt-level = 3
-
-[profile.dev.package.bytes]
 opt-level = 3
 
 [profile.dev.package.lazy_static]
@@ -129,5 +92,39 @@ opt-level = 3
 [profile.dev.package.open]
 opt-level = 3
 
-[profile.dev.package.async-trait]
+[profile.dev.package.bytes]
 opt-level = 3
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+debug = false
+# `lto = true` is fat LTO; it ICEd on rustc 1.102.0-nightly (e25a27c33) in
+# rustc_codegen_llvm::back::lto::thin_lto - set false if it returns.
+lto = true
+panic = "abort"
+strip = true
+
+# Grove: WASMtime linker stack size for WASM builds.
+[target.wasm32-wasi]
+rustflags = ["-C", "link-arg=-zstack-size=1048576"]
+
+# Apple: share monomorphised generics across crates (from every Element
+# configuration) plus Grove's dynamic_lookup link arguments.
+[target.x86_64-apple-darwin]
+rustflags = [
+	"-Zshare-generics=y",
+	"-C",
+	"link-arg=-undefined",
+	"-C",
+	"link-arg=dynamic_lookup"
+]
+
+[target.aarch64-apple-darwin]
+rustflags = [
+	"-Zshare-generics=y",
+	"-C",
+	"link-arg=-undefined",
+	"-C",
+	"link-arg=dynamic_lookup"
+]
