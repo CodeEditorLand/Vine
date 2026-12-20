@@ -207,7 +207,7 @@ pub const ROUTES:&[(&str, Policy)] = &[
 	("R5", Loopback_Policy),
 	// R6: WASM extension host.
 	("R6", Disabled_Policy),
-	// R7: legacy Electron.
+	// R7: Electron shell (preserved route; not a build target).
 	("R7", Loopback_Policy),
 	// R8: browser with Sky shell.
 	("R8", Loopback_Policy),
@@ -243,7 +243,7 @@ pub const ROUTES:&[(&str, Policy)] = &[
 	("R24", Bridge_Policy),
 	("R24-NodeBridge", Bridge_Policy),
 	("R24-RustParent", Loopback_Policy),
-	// R25: legacy TauriEvents bridge.
+	// R25: TauriEvents bridge (preserved route).
 	("R25", Loopback_Policy),
 	// R26: TauriChannel transport.
 	("R26", Loopback_Policy),

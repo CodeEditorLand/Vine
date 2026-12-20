@@ -47,6 +47,10 @@
 //!   other transports are loopback-only with optional TLS, and
 //!   `Allows_Bind`/`Allows_Peer` accept loopback always and non-loopback only
 //!   for `Remote`.
+//! - `Cocoon_RoutePolicies_Match_Vine`: reads Cocoon's
+//!   `../Cocoon/Source/Configuration/Route.ts` `RoutePolicies` table (75 rows)
+//!   and asserts every route name maps to the same Vine policy constant
+//!   (`Disabled`/`Loopback`/`Bridge`/`Remote`), with no extra or missing rows.
 //!
 //! ## Limits
 //!
@@ -884,5 +888,88 @@ fn Policies_Are_Self_Consistent() {
 			Is_Remote,
 			"{Name}: non-loopback peer"
 		);
+	}
+}
+
+#[test]
+fn Cocoon_RoutePolicies_Match_Vine() {
+	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+
+	let Path = Root
+		.join("..")
+		.join("Cocoon")
+		.join("Source")
+		.join("Configuration")
+		.join("Route.ts");
+
+	let Text = std::fs::read_to_string(&Path).expect("read Cocoon Route.ts");
+
+	let Section = Text
+		.split("export const RoutePolicies")
+		.nth(1)
+		.expect("RoutePolicies table");
+
+	let Body = Section.split("\n];").next().unwrap_or(Section);
+
+	let mut Cocoon:Vec<(String, &str)> = Vec::new();
+
+	for Line in Body.lines() {
+		let Trim = Line.trim();
+
+		if !Trim.starts_with("[\"") {
+			continue;
+		}
+
+		let Some((_, After)) = Trim.split_once('"') else {
+			continue;
+		};
+
+		let Some((Name, Rest)) = After.split_once('"') else {
+			continue;
+		};
+
+		let Constant = Rest
+			.trim_start_matches(|C:char| C == ',' || C.is_whitespace())
+			.trim_end_matches(|C:char| C == ',' || C == ']' || C.is_whitespace());
+
+		let Policy = match Constant {
+			"DisabledPolicy" => Disabled_Policy,
+
+			"LoopbackPolicy" => Loopback_Policy,
+
+			"BridgePolicy" => Bridge_Policy,
+
+			"RemotePolicy" => Remote_Policy,
+
+			Other => panic!("unknown Cocoon policy constant {Other}"),
+		};
+
+		Cocoon.push((Name.to_string(), Policy_Label(&Policy)));
+	}
+
+	Cocoon.sort();
+
+	let mut Vine:Vec<(String, &str)> = ROUTES
+		.iter()
+		.map(|(Name, Policy)| (Name.to_string(), Policy_Label(Policy)))
+		.collect();
+
+	Vine.sort();
+
+	assert_eq!(Cocoon.len(), 75, "Cocoon RoutePolicies rows");
+
+	assert_eq!(Vine, Cocoon, "Cocoon/Vine route policy table");
+}
+
+/// Stable label for one policy transport, matching Cocoon's constant names.
+fn Policy_Label(Policy:&Policy) -> &'static str {
+	match Policy.Transport {
+		Transport::Disabled => "DisabledPolicy",
+
+		Transport::Loopback => "LoopbackPolicy",
+
+		Transport::Bridge => "BridgePolicy",
+
+		Transport::Remote => "RemotePolicy",
 	}
 }
