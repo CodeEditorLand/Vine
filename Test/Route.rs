@@ -25,12 +25,18 @@
 //!   accepts `0.0.0.0` when `MOUNTAIN_ENABLE_TLS` is enabled.
 //! - `Policy_From_Env_Reads_Route_Record`: `LandRoute`/`LandShell`/
 //!   `LandWorkbench`/`LandExtensionHost`/`LandTransport`/`LandCompile` fill the
-//!   record and select the policy.
+//!   record and select the policy; `LandProfile` maps a profile onto its preset
+//!   (`debug-remote` -> Remote, `debug-server` -> Disabled,
+//!   `debug-mountain` -> Loopback).
+//! - `Presets_Profiles_And_Overlays_Are_Preserved`: all 15 canonical presets,
+//!   35 profiles and 13 overlays are mapped; tier-only overlays return `None`.
 //!
 //! ## Limits
 //!
 //! - Env-mutating tests serialize on one mutex and restore the variables.
-//! - Does not resolve profiles/overlays (Maintain owns that) and does not
+//! - Mirrors the canonical `Mountain::Route` tables until the record moves to a
+//!   shared Substrate owner (Vine cannot depend on another Element crate).
+//! - Does not resolve profiles/overlays itself for overlays and does not
 //!   start a server (see `Test/Security.rs` for the live interceptor test).
 
 #![allow(
@@ -47,17 +53,19 @@ use std::sync::Mutex;
 
 use Vine::Route::{
 	Allows_Bind, Allows_Peer, Assert_Bind, Bridge_Policy, Disabled_Policy,
-	EnvCompile, EnvExtensionHost, EnvRoute, EnvShell, EnvTransport, EnvWorkbench,
-	From_Env, Loopback_Policy, Policy, Policy_By_Name, Policy_From_Env,
-	Policy_Of, ROUTES, Record, Remote_Policy, Require_TLS, Tls, Transport,
+	EnvCompile, EnvExtensionHost, EnvProfile, EnvRoute, EnvShell, EnvTransport,
+	EnvWorkbench, From_Env, Loopback_Policy, OVERLAYS, PROFILES, Policy,
+	Policy_By_Name, Policy_From_Env, Policy_Of, Profile_Policy, ROUTES,
+	Record, Remote_Policy, Require_TLS, Tls, Transport,
 };
 
 use Vine::Security::EnableTLSEnv;
 
 static ENV_LOCK:Mutex<()> = Mutex::new(());
 
-const ENV_NAMES:[&str; 7] = [
+const ENV_NAMES:[&str; 8] = [
 	EnvRoute,
+	EnvProfile,
 	EnvShell,
 	EnvWorkbench,
 	EnvExtensionHost,
@@ -367,6 +375,107 @@ fn Policy_From_Env_Reads_Route_Record() {
 	assert_eq!(Record.Compile, vec!["Static"]);
 
 	assert_eq!(Policy_From_Env(), Remote_Policy);
+
+	Clear_Env();
+}
+
+#[test]
+fn Presets_Profiles_And_Overlays_Are_Preserved() {
+	// The 15 canonical Mountain presets.
+	for (Name, Policy) in [
+		("Bundled", Loopback_Policy),
+		("Electron", Loopback_Policy),
+		("Embedded", Loopback_Policy),
+		("Headless", Loopback_Policy),
+		("Ipc", Loopback_Policy),
+		("Minimal", Disabled_Policy),
+		("Remote", Remote_Policy),
+		("Server", Disabled_Policy),
+		("ServerBrowser", Disabled_Policy),
+		("ServerNode", Disabled_Policy),
+		("Sidecar", Loopback_Policy),
+		("Sky", Loopback_Policy),
+		("Static", Disabled_Policy),
+		("Worker", Disabled_Policy),
+		("WorkerBrowser", Disabled_Policy),
+	] {
+		assert_eq!(Policy_By_Name(Name), Some(Policy), "preset {Name}");
+	}
+
+	assert_eq!(PROFILES.len(), 35);
+
+	for (Profile, Preset) in PROFILES {
+		assert!(
+			Policy_By_Name(Preset).is_some(),
+			"profile {Profile} preset {Preset}"
+		);
+
+		assert_eq!(
+			Profile_Policy(Profile),
+			Policy_By_Name(Preset),
+			"profile {Profile}"
+		);
+	}
+
+	assert_eq!(Profile_Policy("debug-remote"), Some(Remote_Policy));
+
+	assert_eq!(Profile_Policy("debug-server"), Some(Disabled_Policy));
+
+	assert_eq!(Profile_Policy("debug-mountain"), Some(Loopback_Policy));
+
+	assert_eq!(Profile_Policy("web-browser"), Some(Disabled_Policy));
+
+	assert_eq!(OVERLAYS.len(), 13);
+
+	let Bundled = OVERLAYS.iter().find(|(Name, _)| *Name == "Bundled");
+
+	assert_eq!(Bundled, Some(&("Bundled", Some("Bundled"))));
+
+	assert_eq!(Vine::Route::Overlay_Policy("Bundled"), Some(Loopback_Policy));
+
+	assert_eq!(Vine::Route::Overlay_Policy("RustOnly"), None);
+
+	assert_eq!(Vine::Route::Overlay_Policy("Full"), None);
+}
+
+#[test]
+fn LandProfile_Selects_Policy_When_LandRoute_Is_Absent() {
+	let _Guard = ENV_LOCK.lock().unwrap_or_else(|Error| Error.into_inner());
+
+	Clear_Env();
+
+	// SAFETY: serialized by ENV_LOCK.
+	unsafe {
+		std::env::set_var(EnvProfile, "debug-remote");
+	}
+
+	let Record = From_Env();
+
+	assert_eq!(Record.Route, "Remote");
+
+	assert_eq!(Policy_From_Env(), Remote_Policy);
+
+	// SAFETY: serialized by ENV_LOCK.
+	unsafe {
+		std::env::set_var(EnvProfile, "debug-server");
+	}
+
+	assert_eq!(Policy_From_Env(), Disabled_Policy);
+
+	// SAFETY: serialized by ENV_LOCK.
+	unsafe {
+		std::env::set_var(EnvProfile, "debug-mountain");
+	}
+
+	assert_eq!(Policy_From_Env(), Loopback_Policy);
+
+	// LandRoute wins over LandProfile.
+	// SAFETY: serialized by ENV_LOCK.
+	unsafe {
+		std::env::set_var(EnvRoute, "Sidecar");
+	}
+
+	assert_eq!(From_Env().Route, "Sidecar");
 
 	Clear_Env();
 }

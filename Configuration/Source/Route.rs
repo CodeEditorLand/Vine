@@ -2,14 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `EnvRoute`/`EnvShell`/`EnvWorkbench`/`EnvExtensionHost`/`EnvTransport`/
-//!   `EnvCompile`: the flat environment names of the single Route record
-//!   (`LandRoute`, `LandShell`, `LandWorkbench`, `LandExtensionHost`,
-//!   `LandTransport`, `LandCompile`).
+//! - `EnvRoute`/`EnvProfile`/`EnvShell`/`EnvWorkbench`/`EnvExtensionHost`/
+//!   `EnvTransport`/`EnvCompile`: the flat environment names of the single
+//!   Route record (`LandRoute`, `LandProfile`, `LandShell`, ...).
 //! - `Record`: one resolved route (`Route`, `Shell`, `Workbench`,
 //!   `ExtensionHost`, `Transport`, `Compile`).
-//! - `From_Env() -> Record`: reads the environment with the Sidecar defaults
-//!   (`Route=Sidecar`, `Shell=Tauri`, `Workbench=Static`,
+//! - `From_Env() -> Record`: reads `LandRoute` (preset) or `LandProfile`
+//!   (profile mapped through `PROFILES` onto its preset) with the Sidecar
+//!   defaults (`Route=Sidecar`, `Shell=Tauri`, `Workbench=Static`,
 //!   `ExtensionHost=CocoonNode`, `Transport=TauriIPC`,
 //!   `Compile=[Static, ExtensionHost]`).
 //! - `Transport`: `Disabled` (Vine gRPC is not in the route path),
@@ -20,11 +20,17 @@
 //! - `Tls`: `Optional` or `Required`.
 //! - `Policy`: `Transport`, `RequireToken`, `Tls`, `LoopbackOnly`.
 //! - `ROUTES`: mapping table for every named route in the route matrix
-//!   (R1-R43) and the route profile names (`Server`, `Static`, `Sidecar`,
-//!   `IPC`, `Remote`, `NodeBridge`, `RustParent`, `Headless`, `MultiWindow`,
-//!   `MultiWorkspace`, `MultiHost`, `Embedded`, `Minimal`, `Portable`,
-//!   `Offline`, `HotReload`, `Smoke`, `Worker`, `WebWorker`, `GroveWasm`,
-//!   `InProcess`); every configuration is preserved as a row, none deleted.
+//!   (R1-R43), the canonical Mountain presets (`Bundled`, `Electron`,
+//!   `Embedded`, `Headless`, `Ipc`, `Minimal`, `Remote`, `Server`,
+//!   `ServerBrowser`, `ServerNode`, `Sidecar`, `Sky`, `Static`, `Worker`,
+//!   `WorkerBrowser`) and the route profile names (`Static`, `IPC`, `NodeBridge`,
+//!   `RustParent`, `MultiWindow`, `MultiWorkspace`, `MultiHost`, `Portable`,
+//!   `Offline`, `HotReload`, `Smoke`, `WebWorker`, `GroveWasm`, `InProcess`);
+//!   every configuration is preserved as a row, none deleted.
+//! - `PROFILES` and `OVERLAYS`: the build profile and `.env.Land.*` overlay
+//!   tables mirroring the canonical Route record (35 profiles, 13 overlays);
+//!   `Profile_Policy`/`Overlay_Policy` map them onto Vine policies, tier-only
+//!   overlays return `None` (route unchanged).
 //! - `Policy_Of(Record) -> Policy`: the named `Route` row first, else
 //!   dimension inference (`Workbench=Server` or `ExtensionHost=None|WebWorker|
 //!   GroveWasm` => `Disabled`; `Workbench=RemoteWeb` => `Remote`;
@@ -52,8 +58,11 @@ use std::net::IpAddr;
 
 use crate::Error::VineError;
 
-/// Environment variable naming the route (`Server`, `Sidecar`, `IPC`, ...).
+/// Environment variable naming the route (`Server`, `Sidecar`, `Ipc`, ...).
 pub const EnvRoute:&str = "LandRoute";
+
+/// Environment variable naming a build profile mapped onto a route preset.
+pub const EnvProfile:&str = "LandProfile";
 
 /// Environment variable naming the shell dimension.
 pub const EnvShell:&str = "LandShell";
@@ -251,10 +260,20 @@ pub const ROUTES:&[(&str, Policy)] = &[
 	("R41", Loopback_Policy),
 	("R42", Loopback_Policy),
 	("R43", Disabled_Policy),
-	// Route profile names.
+	// Route profile names and canonical Mountain presets.
 	("Server", Disabled_Policy),
+	("ServerBrowser", Disabled_Policy),
+	("ServerNode", Disabled_Policy),
 	("Static", Disabled_Policy),
 	("Sidecar", Loopback_Policy),
+	("Sky", Loopback_Policy),
+	("Bundled", Loopback_Policy),
+	("Embedded", Loopback_Policy),
+	("Electron", Loopback_Policy),
+	("Ipc", Loopback_Policy),
+	("Minimal", Disabled_Policy),
+	("Worker", Disabled_Policy),
+	("WorkerBrowser", Disabled_Policy),
 	("IPC", Loopback_Policy),
 	("Remote", Remote_Policy),
 	("NodeBridge", Bridge_Policy),
@@ -263,17 +282,98 @@ pub const ROUTES:&[(&str, Policy)] = &[
 	("MultiWindow", Loopback_Policy),
 	("MultiWorkspace", Loopback_Policy),
 	("MultiHost", Loopback_Policy),
-	("Embedded", Loopback_Policy),
-	("Minimal", Disabled_Policy),
 	("Portable", Loopback_Policy),
 	("Offline", Loopback_Policy),
 	("HotReload", Loopback_Policy),
 	("Smoke", Loopback_Policy),
-	("Worker", Disabled_Policy),
 	("WebWorker", Disabled_Policy),
 	("GroveWasm", Disabled_Policy),
 	("InProcess", Loopback_Policy),
 ];
+
+/// Build profile -> route preset mapping (mirrors the canonical Route record;
+/// every existing and proposed profile is preserved).
+pub const PROFILES:&[(&str, &str)] = &[
+	("bundler-preparation", "Bundled"),
+	("debug", "Sidecar"),
+	("debug-bundled-all", "Bundled"),
+	("debug-browser-bundled", "WorkerBrowser"),
+	("debug-electron", "Electron"),
+	("debug-electron-bundled", "Electron"),
+	("debug-mountain", "Sidecar"),
+	("debug-sessions-bundled", "Bundled"),
+	("debug-workbench-bundled", "Bundled"),
+	("production", "Sidecar"),
+	("release", "Sidecar"),
+	("web-browser", "ServerBrowser"),
+	("debug-bundled", "Bundled"),
+	("debug-embedded", "Embedded"),
+	("debug-headless", "Headless"),
+	("debug-ipc", "Ipc"),
+	("debug-minimal", "Minimal"),
+	("debug-remote", "Remote"),
+	("debug-server", "Server"),
+	("debug-sidecar", "Sidecar"),
+	("debug-sky", "Sky"),
+	("debug-static", "Static"),
+	("debug-worker", "Worker"),
+	("production-bundled", "Bundled"),
+	("production-embedded", "Embedded"),
+	("production-headless", "Headless"),
+	("production-ipc", "Ipc"),
+	("production-minimal", "Minimal"),
+	("production-remote", "Remote"),
+	("production-server", "Server"),
+	("production-sidecar", "Sidecar"),
+	("production-sky", "Sky"),
+	("production-worker", "Worker"),
+	("release-embedded", "Embedded"),
+	("release-ipc", "Ipc"),
+];
+
+/// `.env.Land.*` overlays -> implied route preset (`None` for tier-only
+/// overlays that leave the route unchanged).
+pub const OVERLAYS:&[(&str, Option<&str>)] = &[
+	("Bundled", Some("Bundled")),
+	("Diagnostics", None),
+	("Extensions", None),
+	("Full", None),
+	("Node", None),
+	("NodeFirst", None),
+	("PostHog", None),
+	("Production", None),
+	("Production.Node", None),
+	("Production.Shim", None),
+	("RustOnly", None),
+	("Shim", None),
+	("Telemetry", None),
+];
+
+/// Maps a build profile name onto its Vine policy.
+pub fn Profile_Policy(Profile:&str) -> Option<Policy> {
+	PROFILES
+		.iter()
+		.find(|(Name, _)| *Name == Profile)
+		.and_then(|(_, Preset)| Policy_By_Name(Preset))
+}
+
+/// Maps an overlay name onto the policy of the route it implies (`None` for
+/// tier-only overlays).
+pub fn Overlay_Policy(Overlay:&str) -> Option<Policy> {
+	OVERLAYS
+		.iter()
+		.find(|(Name, _)| *Name == Overlay)
+		.and_then(|(_, Preset)| *Preset)
+		.and_then(Policy_By_Name)
+}
+
+/// Maps a profile name onto its preset name.
+fn Preset_Of_Profile(Profile:&str) -> Option<&'static str> {
+	PROFILES
+		.iter()
+		.find(|(Name, _)| *Name == Profile)
+		.map(|(_, Preset)| *Preset)
+}
 
 /// Reads one environment value, trimmed, or `Fallback` when absent or empty.
 fn Env_Value(Name:&str, Fallback:&str) -> String {
@@ -288,8 +388,24 @@ fn Env_Value(Name:&str, Fallback:&str) -> String {
 pub fn From_Env() -> Record {
 	let Compile = Env_Value(EnvCompile, "Static,ExtensionHost");
 
+	let Route = match std::env::var(EnvRoute) {
+		Ok(Value) if !Value.trim().is_empty() => Value.trim().to_string(),
+
+		_ => match std::env::var(EnvProfile) {
+			Ok(Profile) if !Profile.trim().is_empty() => {
+				let Profile = Profile.trim();
+
+				Preset_Of_Profile(Profile)
+					.unwrap_or(Profile)
+					.to_string()
+			},
+
+			_ => DefaultRoute.to_string(),
+		},
+	};
+
 	Record {
-		Route:Env_Value(EnvRoute, DefaultRoute),
+		Route,
 
 		Shell:Env_Value(EnvShell, "Tauri"),
 
