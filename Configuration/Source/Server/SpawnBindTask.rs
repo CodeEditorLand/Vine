@@ -53,6 +53,10 @@ pub struct ServerHandle {
 pub(crate) fn Bind(
 	Address:SocketAddr,
 ) -> Result<(SocketAddr, TcpListenerStream), VineError> {
+	// Loopback-only bind assertion: a non-loopback address is refused before
+	// any socket is created.
+	crate::Security::AssertLoopback(Address, "Vine gRPC server")?;
+
 	let Listener = V!(RPC_Formatted(
 		std::net::TcpListener::bind(Address),
 		"failed to bind {}: {}",
@@ -80,7 +84,40 @@ pub(crate) fn Bind(
 		},
 	)?;
 
+	// The OS-bound address must itself be loopback.
+	crate::Security::AssertLoopback(Bound, "Vine gRPC server")?;
+
 	Ok((Bound, TcpListenerStream::new(Listener)))
+}
+
+#[cfg(test)]
+mod Tests {
+	use super::*;
+
+	/// Binding a wildcard or LAN address is refused before a listener exists.
+	#[test]
+	fn BindRefusesNonLoopbackAddress() {
+		for Address in ["0.0.0.0:0", "[::]:0", "192.168.1.10:0"] {
+			let Result_ = Bind(Address.parse().unwrap());
+
+			assert!(
+				Result_.is_err(),
+				"{} must be refused by the loopback bind assertion",
+				Address
+			);
+		}
+	}
+
+	/// Binding an ephemeral loopback port succeeds and reports loopback.
+	#[test]
+	fn BindAcceptsLoopbackAddress() {
+		let (Bound, _Incoming) = Bind("127.0.0.1:0".parse().unwrap())
+			.expect("loopback bind succeeds");
+
+		assert!(Bound.ip().is_loopback());
+
+		assert_ne!(Bound.port(), 0);
+	}
 }
 
 /// Bind and serve `Router` on `Address`, returning the bound endpoint.

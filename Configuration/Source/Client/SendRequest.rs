@@ -250,13 +250,15 @@ pub mod Cancellable {
 
 		let MethodForLog = Method.clone();
 
-		let Request = GenericRequest {
+		let mut Request = tonic::Request::new(GenericRequest {
 			method:Method,
 
 			parameter:ParameterBytes,
 
 			request_identifier:RequestIdentifier,
-		};
+		});
+
+		crate::Security::AttachToken(&mut Request)?;
 
 		let mut CancelClient = Client.clone();
 
@@ -265,8 +267,16 @@ pub mod Cancellable {
 
 			_ = WaitForCancel(CancelSignal) => {
 				tokio::spawn(async move {
+					let mut CancelRequest = tonic::Request::new(
+						CancelOperationRequest { request_identifier_to_cancel:RequestIdentifier },
+					);
+
+					if crate::Security::AttachToken(&mut CancelRequest).is_err() {
+						return;
+					}
+
 					match CancelClient
-						.cancel_operation(CancelOperationRequest { request_identifier_to_cancel:RequestIdentifier })
+						.cancel_operation(CancelRequest)
 						.await
 					{
 						Ok(_) => {
@@ -379,12 +389,17 @@ pub mod Cancellable {
 				RecordSideCarFailure(SideCarIdentifier, Generation);
 
 				tokio::spawn(async move {
-					match CancelClient
-						.cancel_operation(CancelOperationRequest {
+					let mut CancelRequest =
+						tonic::Request::new(CancelOperationRequest {
 							request_identifier_to_cancel:RequestIdentifier,
-						})
-						.await
+						});
+
+					if crate::Security::AttachToken(&mut CancelRequest).is_err()
 					{
+						return;
+					}
+
+					match CancelClient.cancel_operation(CancelRequest).await {
 						Err(Status) => {
 							dev_log!(
 								"grpc",

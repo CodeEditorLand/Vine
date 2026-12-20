@@ -19,6 +19,8 @@ pub mod Constants;
 
 pub mod Notification;
 
+pub mod Security;
+
 pub mod SpawnBindTask;
 
 pub mod SpawnBindTaskWithShutdown;

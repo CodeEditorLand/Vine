@@ -54,7 +54,13 @@ pub async fn FnWithEndpoint(
 
 	Endpoint:&Endpoint::Endpoint,
 ) -> Result<(), VineError> {
-	let EndpointURL = Endpoint.URL();
+	let UseTls = crate::Security::TlsEnabled();
+
+	let EndpointURL = if UseTls {
+		format!("https://{}", Endpoint.Authority())
+	} else {
+		Endpoint.URL()
+	};
 
 	let UseTuned = std::env::var("LAND_TONIC_TUNED").as_deref() != Ok("0");
 
@@ -62,6 +68,13 @@ pub async fn FnWithEndpoint(
 		tonic::transport::Channel::from_shared(EndpointURL),
 		"Failed to create channel"
 	))?;
+
+	if let Some(Tls) = crate::Security::ClientTlsFromEnv()? {
+		Channel = V!(RPC_Error(
+			Channel.tls_config(Tls),
+			"Failed to configure TLS for channel"
+		))?;
+	}
 
 	if UseTuned {
 		Channel = Channel

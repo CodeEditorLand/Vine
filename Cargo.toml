@@ -36,12 +36,15 @@ Lexeme = { workspace = true }
 Connective = { workspace = true }
 Compositional = { workspace = true }
 Composite = { workspace = true }
+Hosted = { workspace = true }
 
 bbtree = { workspace = true }
 clap = { workspace = true }
 tokio = { workspace = true }
 tokio-stream = { workspace = true, features = ["net"] }
-tonic = { workspace = true }
+# `tls-native-roots` exposes `ClientTlsConfig::with_native_roots`, which
+# `Security::ClientTlsFromEnv` calls when no explicit CA path is configured.
+tonic = { workspace = true, features = ["tls-native-roots"] }
 tonic-prost = { workspace = true }
 prost = { workspace = true }
 http = { workspace = true }
@@ -59,6 +62,7 @@ parking_lot = { workspace = true }
 once_cell = { workspace = true }
 dashmap = { workspace = true }
 open = { workspace = true }
+ring = { workspace = true }
 
 [build-dependencies]
 Connective = { workspace = true }

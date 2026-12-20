@@ -143,8 +143,12 @@ pub async fn Fn(
 		Some(ref mut Client) => {
 			let MethodForPublish = Method.clone();
 
-			let Request =
-				GenericNotification { method:Method, parameter:ParameterBytes };
+			let mut Request = tonic::Request::new(GenericNotification {
+				method:Method,
+				parameter:ParameterBytes,
+			});
+
+			crate::Security::AttachToken(&mut Request)?;
 
 			match Client.send_mountain_notification(Request).await {
 				Ok(_) => {

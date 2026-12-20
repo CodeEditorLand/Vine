@@ -442,8 +442,12 @@ impl Multiplexer {
 
 		let OutboundStream = ReceiverStream::new(OutboundReceiver);
 
+		let mut Request = tonic::Request::new(OutboundStream);
+
+		crate::Security::AttachToken(&mut Request)?;
+
 		let Response = V!(RPC_Error(
-			Client.open_channel_from_mountain(OutboundStream).await,
+			Client.open_channel_from_mountain(Request).await,
 			"OpenChannelFromMountain failed"
 		))?;
 
