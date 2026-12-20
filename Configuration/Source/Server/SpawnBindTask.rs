@@ -109,8 +109,8 @@ mod Tests {
 	}
 
 	/// Binding an ephemeral loopback port succeeds and reports loopback.
-	#[test]
-	fn BindAcceptsLoopbackAddress() {
+	#[tokio::test]
+	async fn BindAcceptsLoopbackAddress() {
 		let (Bound, _Incoming) = Bind("127.0.0.1:0".parse().unwrap())
 			.expect("loopback bind succeeds");
 
@@ -171,7 +171,7 @@ pub fn Fn(
 }
 
 #[cfg(test)]
-mod Tests {
+mod BindTests {
 	use super::*;
 
 	/// An ephemeral port bind reports a non-zero port on the requested loopback
