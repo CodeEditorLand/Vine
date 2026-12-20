@@ -30,6 +30,13 @@
 //!   `debug-mountain` -> Loopback).
 //! - `Presets_Profiles_And_Overlays_Are_Preserved`: all 15 canonical presets,
 //!   35 profiles and 13 overlays are mapped; tier-only overlays return `None`.
+//! - `Generated_Route_Table_Matches_Vine_Mirror`: reads Water Emit's
+//!   `../Mountain/Configuration/Generated/Route.rs` (136 rows: 4 Route, 84
+//!   Combination, 35 Profile, 13 Overlay) and asserts every generated preset,
+//!   profile mapping, overlay mapping and valid combination resolves to the
+//!   same Vine policy (`Disabled` for `Workbench=Server` or
+//!   `ExtensionHost=None|WebWorker|ExtensionHostWorker|GroveWasm`, `Remote` for
+//!   `Workbench=RemoteWeb`, else `Loopback`).
 //!
 //! ## Limits
 //!
@@ -478,4 +485,149 @@ fn LandProfile_Selects_Policy_When_LandRoute_Is_Absent() {
 	assert_eq!(From_Env().Route, "Sidecar");
 
 	Clear_Env();
+}
+
+/// Extracts `Name: "Value"` from one generated `Row { ... }` block.
+fn Field(Block:&str, Name:&str) -> String {
+	let Needle = format!("{Name}: \"");
+
+	let Some(Rest) = Block.split_once(&Needle).map(|(_, Rest)| Rest) else {
+		return String::new();
+	};
+
+	Rest.split_once('"')
+		.map(|(Value, _)| Value.to_string())
+		.unwrap_or_default()
+}
+
+/// The policy the generated route dimensions resolve to in Vine.
+fn Expected_From_Dims(Workbench:&str, ExtensionHost:&str) -> Policy {
+	if Workbench == "Server"
+		|| matches!(
+			ExtensionHost,
+			"None" | "WebWorker" | "ExtensionHostWorker" | "GroveWasm"
+		) {
+		return Disabled_Policy;
+	}
+
+	if Workbench == "RemoteWeb" {
+		return Remote_Policy;
+	}
+
+	Loopback_Policy
+}
+
+#[test]
+fn Generated_Route_Table_Matches_Vine_Mirror() {
+	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+
+	let Path = Root
+		.join("..")
+		.join("Mountain")
+		.join("Configuration")
+		.join("Generated")
+		.join("Route.rs");
+
+	let Text = std::fs::read_to_string(&Path).expect("read Mountain Generated/Route.rs");
+
+	let Blocks:Vec<&str> = Text
+		.split("\n    Row {")
+		.skip(1)
+		.map(|Block| Block.split("},").next().unwrap_or(Block))
+		.collect();
+
+	let mut Routes = 0usize;
+
+	let mut Combinations = 0usize;
+
+	let mut Profiles = 0usize;
+
+	let mut Overlays = 0usize;
+
+	for Block in Blocks {
+		let Kind = Field(Block, "Kind");
+
+		let ID = Field(Block, "ID");
+
+		let Preset = Field(Block, "Route");
+
+		let Workbench = Field(Block, "Workbench");
+
+		let ExtensionHost = Field(Block, "ExtensionHost");
+
+		let Transport = Field(Block, "Transport");
+
+		match Kind.as_str() {
+			"Route" => {
+				Routes += 1;
+
+				assert_eq!(
+					Policy_By_Name(&ID),
+					Some(Expected_From_Dims(&Workbench, &ExtensionHost)),
+					"generated route {ID}"
+				);
+			},
+
+			"Combination" => {
+				Combinations += 1;
+
+				let Record = Record {
+					Route:"Combination".to_string(),
+					Shell:Field(Block, "Shell"),
+					Workbench:Workbench.clone(),
+					ExtensionHost:ExtensionHost.clone(),
+					Transport:Transport.clone(),
+					Compile:Vec::new(),
+				};
+
+				assert_eq!(
+					Policy_Of(&Record),
+					Expected_From_Dims(&Workbench, &ExtensionHost),
+					"combination {ID}"
+				);
+			},
+
+			"Profile" => {
+				Profiles += 1;
+
+				let Name = ID.strip_prefix("Profile/").unwrap_or(&ID);
+
+				assert_eq!(
+					PROFILES
+						.iter()
+						.find(|(Each, _)| *Each == Name)
+						.map(|(_, Mapped)| *Mapped),
+					Some(Preset.as_str()),
+					"profile {Name}"
+				);
+			},
+
+			"Overlay" => {
+				Overlays += 1;
+
+				let Name = ID.strip_prefix("Overlay/").unwrap_or(&ID);
+
+				let Mapped = OVERLAYS
+					.iter()
+					.find(|(Each, _)| *Each == Name)
+					.map(|(_, Preset)| *Preset);
+
+				if Preset == "Unchanged" {
+					assert_eq!(Mapped, Some(None), "tier-only overlay {Name}");
+				} else {
+					assert_eq!(Mapped, Some(Some(Preset.as_str())), "overlay {Name}");
+				}
+			},
+
+			Other => panic!("unexpected generated row kind {Other}"),
+		}
+	}
+
+	assert_eq!(Routes, 4, "generated Route rows");
+
+	assert_eq!(Combinations, 84, "generated valid combinations");
+
+	assert_eq!(Profiles, 35, "generated Profile rows");
+
+	assert_eq!(Overlays, 13, "generated Overlay rows");
 }

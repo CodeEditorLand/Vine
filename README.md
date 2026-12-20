@@ -338,7 +338,7 @@ graph LR
 | Water Service Test    | `Test/WaterService.rs`                            | 4 tests (`Water_Generated`): `Outcome` model, unknown surface `not_found`, row provider outcome, trait dispatch through `Route`                                                                           |
 | RPC Sync Test         | `Test/RpcSync.rs`                                 | Shared `DIGEST` + `COUNT` of `Configuration/Generated/RPC.rs` equal Mountain's `Generated/RPC.rs` (172 rows)                           |
 | Security Test         | `Test/Security.rs`                                | 3 tests: real tonic `MountainService` loopback server with `SessionInterceptor` - `AttachToken` accepted, missing/wrong token `Unauthenticated`, explicit-token interceptor, missing peer `PermissionDenied` |
-| Route Test            | `Test/Route.rs`                                   | 11 tests: `LandRoute*`/`LandProfile` record → policy, R1-R43 + 15 presets + 35 profiles + 13 overlays preserved, Disabled/Loopback/Bridge/Remote selection, bind/peer/TLS rules |
+| Route Test            | `Test/Route.rs`                                   | 12 tests: `LandRoute*`/`LandProfile` record → policy, R1-R43 + 15 presets + 35 profiles + 13 overlays preserved, Disabled/Loopback/Bridge/Remote selection, bind/peer/TLS rules, generated `Mountain/Generated/Route.rs` mirror sync (4 Route / 84 combinations / 35 profiles / 13 overlays) |
 
 ---
 

@@ -33,8 +33,8 @@
 //!   overlays return `None` (route unchanged).
 //! - `Policy_Of(Record) -> Policy`: the named `Route` row first, else
 //!   dimension inference (`Workbench=Server` or `ExtensionHost=None|WebWorker|
-//!   GroveWasm` => `Disabled`; `Workbench=RemoteWeb` => `Remote`;
-//!   `Transport=Bridge` => `Bridge`; else `Loopback`).
+//!   ExtensionHostWorker|GroveWasm` => `Disabled`; `Workbench=RemoteWeb` =>
+//!   `Remote`; `Transport=Bridge` => `Bridge`; else `Loopback`).
 //! - `Policy_From_Env() -> Policy`.
 //! - `Allows_Bind(Policy, IpAddr) -> bool` and `Allows_Peer(Policy, IpAddr) ->
 //!   bool`: loopback addresses always; non-loopback only for a `Remote`
@@ -435,7 +435,7 @@ pub fn Policy_Of(Record:&Record) -> Policy {
 	if Record.Workbench == "Server"
 		|| matches!(
 			Record.ExtensionHost.as_str(),
-			"None" | "WebWorker" | "GroveWasm"
+			"None" | "WebWorker" | "ExtensionHostWorker" | "GroveWasm"
 		)
 	{
 		return Disabled_Policy;
