@@ -15,7 +15,8 @@
 //!
 //! ## Limits
 //!
-//! - A send to a closed queue is ignored: `Fn` discards the send error.
+//! - A full or closed queue emits the single update inline instead of
+//!   queueing it; no update is dropped.
 //! - `increment` is read with `as_f64()`; a non-numeric value becomes `0.0`.
 //!
 //! Because: the git extension alone fires thousands of these per session; one
@@ -48,8 +49,9 @@ const Window:Duration = Duration::from_millis(16);
 /// call.
 fn GetOrInitChannel() -> &'static Channel::Struct {
 	State::Const.get_or_init(|| {
-		let (Tx, mut Rx) =
-			tokio::sync::mpsc::unbounded_channel::<Item::Struct>();
+		let (Tx, mut Rx) = tokio::sync::mpsc::channel::<Item::Struct>(
+			crate::Server::Notification::Support::Queue::Capacity,
+		);
 
 		tokio::spawn(async move {
 			let Policy = Batch::Policy {
@@ -145,13 +147,34 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	let Ch = GetOrInitChannel();
 
-	let _ = Ch.Sender.send(Item::Struct {
-		Emitter:Host.RendererEmitter(),
+	let Emitter = Host.RendererEmitter();
+
+	let Item = Item::Struct {
+		Emitter:Emitter.clone(),
 
 		Increment,
 
-		Message,
+		Message:Message.clone(),
 
-		ProgressHandle,
-	});
+		ProgressHandle:ProgressHandle.clone(),
+	};
+
+	if Ch.Sender.try_send(Item).is_err() {
+		// Bounded queue full or flusher gone: emit this update inline so the
+		// progress bar still moves.
+		Emitter.Emit(
+			"sky://notification/progress-update",
+			json!({
+				"id": ProgressHandle,
+				"increment": Increment,
+				"message": Message,
+			}),
+		);
+
+		dev_log!(
+			"sky-emit",
+			"warn: [ProgressReport] queue full/closed; emitted inline handle={}",
+			ProgressHandle
+		);
+	}
 }

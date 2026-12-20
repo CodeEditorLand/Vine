@@ -16,7 +16,8 @@
 //!
 //! ## Limits
 //!
-//! - A send to a closed queue is ignored: `Fn` discards the send error.
+//! - A full or closed queue emits the single payload inline as a one-item
+//!   batch on its channel instead of queueing it; no payload is dropped.
 //! - The 16 ms window bounds the wait of the first item; a batch also closes
 //!   when its byte or item budget is reached.
 //!
@@ -50,8 +51,9 @@ const Window:Duration = Duration::from_millis(16);
 /// call.
 fn GetOrInitChannel() -> &'static Channel::Struct {
 	State::Const.get_or_init(|| {
-		let (Tx, mut Rx) =
-			tokio::sync::mpsc::unbounded_channel::<Item::Struct>();
+		let (Tx, mut Rx) = tokio::sync::mpsc::channel::<Item::Struct>(
+			crate::Server::Notification::Support::Queue::Capacity,
+		);
 
 		tokio::spawn(async move {
 			let Policy = Batch::Policy {
@@ -136,11 +138,25 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 
 	let Ch = GetOrInitChannel();
 
-	let _ = Ch.Sender.send(Item::Struct {
-		Channel:EventName,
+	let Emitter = Host.RendererEmitter();
 
-		Emitter:Host.RendererEmitter(),
+	if Ch
+		.Sender
+		.try_send(Item::Struct {
+			Channel:EventName.clone(),
 
-		Payload:Parameter.clone(),
-	});
+			Emitter:Emitter.clone(),
+
+			Payload:Parameter.clone(),
+		})
+		.is_err()
+	{
+		Emitter.Emit(&EventName, json!({ "batch": [Parameter] }));
+
+		dev_log!(
+			"sky-emit",
+			"warn: [DecorationTypeLifecycle] queue full/closed; emitted inline channel={}",
+			EventName
+		);
+	}
 }

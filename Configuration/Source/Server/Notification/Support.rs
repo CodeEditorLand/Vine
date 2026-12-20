@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Declares the reusable notification helpers: `RelayToSky`,
-//!   `UnregisterByHandle`, and `Batch`.
+//!   `UnregisterByHandle`, `Batch` and `Queue`.
 //!
 //! ## Limits
 //!
@@ -13,6 +13,8 @@
 //! own.
 
 pub mod Batch;
+
+pub mod Queue;
 
 pub mod RelayToSky;
 

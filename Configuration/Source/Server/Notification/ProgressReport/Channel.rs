@@ -2,19 +2,19 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: holds the unbounded sender into the progress flusher task.
+//! - `Struct`: holds the bounded sender into the progress flusher task.
 //!
 //! ## Limits
 //!
 //! - Does not start a flusher: `State` owns the single initialisation, so a
 //!   call only enqueues.
 
-use tokio::sync::mpsc::UnboundedSender;
+use tokio::sync::mpsc::Sender;
 
 use super::Item;
 
 /// Sending half of the progress queue.
 pub struct Struct {
-	/// Unbounded queue into the progress flusher task.
-	pub(crate) Sender:UnboundedSender<Item::Struct>,
+	/// Bounded queue into the progress flusher task (`Support::Queue::Capacity`).
+	pub(crate) Sender:Sender<Item::Struct>,
 }

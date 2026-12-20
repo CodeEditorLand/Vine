@@ -12,7 +12,8 @@
 //!
 //! ## Limits
 //!
-//! - A send to a closed queue is ignored: `Fn` discards the send error.
+//! - A full or closed queue emits the single payload inline as a one-item
+//!   batch instead of queueing it; no payload is dropped.
 //! - A lone call flushes at the window, not on the next call.
 //!
 //! Because: the renderer emitter is captured per item as an
@@ -25,7 +26,7 @@
 use std::{sync::Arc, time::Duration};
 
 use serde_json::{Value, json};
-use tokio::sync::mpsc::unbounded_channel;
+use tokio::sync::mpsc::channel;
 
 use crate::{
 	Host::{RendererEmitter, VineHost},
@@ -44,8 +45,9 @@ const Window:Duration = Duration::from_millis(16);
 /// first call.
 fn GetOrInitChannel() -> &'static Channel::Struct {
 	State::Const.get_or_init(|| {
-		let (Tx, mut Rx) =
-			unbounded_channel::<(Arc<dyn RendererEmitter>, Value)>();
+		let (Tx, mut Rx) = channel::<(Arc<dyn RendererEmitter>, Value)>(
+			crate::Server::Notification::Support::Queue::Capacity,
+		);
 
 		tokio::spawn(async move {
 			let Policy = Batch::Policy {
@@ -104,9 +106,25 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 }
 
 /// Handles `window.setTextEditorDecorations`: hand the payload to the drain
-/// task.
+/// task, or emit it inline when the bounded queue is full or closed.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let Ch = GetOrInitChannel();
 
-	let _ = Ch.Sender.send((Host.RendererEmitter(), Parameter.clone()));
+	let Emitter = Host.RendererEmitter();
+
+	if Ch
+		.Sender
+		.try_send((Emitter.clone(), Parameter.clone()))
+		.is_err()
+	{
+		Emitter.Emit(
+			"sky://decoration/set-ranges",
+			json!({ "batch": [Parameter] }),
+		);
+
+		dev_log!(
+			"sky-emit",
+			"warn: [DecoSet] queue full/closed; emitted inline"
+		);
+	}
 }

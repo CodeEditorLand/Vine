@@ -23,7 +23,9 @@
 //! - `FlushBarrier` returns immediately; the barrier is asynchronous, so
 //!   ordering holds only within this queue, not against the caller's
 //!   synchronous `UnregisterCommandInRegistry` call.
-//! - A send to a closed queue is ignored.
+//! - A full or closed queue emits the registration inline as a one-command
+//!   `sky://command/register` instead of queueing it, and drops a `Barrier`
+//!   with a logged warning (the queue is already saturating the flusher).
 //!
 //! Because: the synchronous insert lets `commands.executeCommand` route back
 //! to the Extension Host immediately; the coalescer keeps extension boot from
@@ -35,7 +37,7 @@
 use std::{sync::Arc, time::Duration};
 
 use serde_json::{Value, json};
-use tokio::sync::mpsc::unbounded_channel;
+use tokio::sync::mpsc::channel;
 
 use crate::{
 	Host::{RendererEmitter, VineHost},
@@ -54,7 +56,9 @@ const Window:Duration = Duration::from_millis(16);
 /// first call.
 fn GetOrInitChannel() -> &'static Channel::Struct {
 	State::Const.get_or_init(|| {
-		let (Tx, mut Rx) = unbounded_channel::<Channel::Item>();
+		let (Tx, mut Rx) = channel::<Channel::Item>(
+			crate::Server::Notification::Support::Queue::Capacity,
+		);
 
 		tokio::spawn(async move {
 			let Policy = Batch::Policy {
@@ -143,7 +147,12 @@ fn FlushGroups(Groups:&mut Vec<(usize, Arc<dyn RendererEmitter>, Vec<Value>)>) {
 pub(crate) fn FlushBarrier() {
 	let Ch = GetOrInitChannel();
 
-	let _ = Ch.Sender.send(Channel::Item::Barrier);
+	if Ch.Sender.try_send(Channel::Item::Barrier).is_err() {
+		dev_log!(
+			"commands",
+			"warn: [RegisterCommand] barrier dropped: queue full or closed"
+		);
+	}
 }
 
 /// Handles `registerCommand`: register synchronously, then queue for the
@@ -165,9 +174,28 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	// Queue for batched Sky emit.
 	let Ch = GetOrInitChannel();
 
-	let _ = Ch.Sender.send(Channel::Item::Registration {
-		Descriptor:json!({ "commandId": CommandID, "id": CommandID, "kind": Kind }),
+	let Emitter = Host.RendererEmitter();
 
-		Emitter:Host.RendererEmitter(),
-	});
+	let Descriptor = json!({ "commandId": CommandID, "id": CommandID, "kind": Kind });
+
+	if Ch
+		.Sender
+		.try_send(Channel::Item::Registration {
+			Descriptor:Descriptor.clone(),
+
+			Emitter:Emitter.clone(),
+		})
+		.is_err()
+	{
+		Emitter.Emit(
+			"sky://command/register",
+			json!({ "commands": [Descriptor] }),
+		);
+
+		dev_log!(
+			"commands",
+			"warn: [RegisterCommand] queue full/closed; emitted inline id={}",
+			CommandID
+		);
+	}
 }

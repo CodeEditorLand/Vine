@@ -4,7 +4,7 @@
 //!
 //! - `Item`: one queue entry - a `Registration { Emitter, Descriptor }` from
 //!   one owner, or a `Barrier` marking a flush point.
-//! - `Struct`: holds the unbounded sender into the registration coalescer.
+//! - `Struct`: holds the bounded sender into the registration coalescer.
 //!
 //! ## Limits
 //!
@@ -14,7 +14,7 @@
 use std::sync::Arc;
 
 use serde_json::Value;
-use tokio::sync::mpsc::UnboundedSender;
+use tokio::sync::mpsc::Sender;
 
 use crate::Host::RendererEmitter;
 
@@ -35,6 +35,6 @@ pub enum Item {
 
 /// The queue handle.
 pub struct Struct {
-	/// Unbounded queue into the registration coalescer.
-	pub(crate) Sender:UnboundedSender<Item>,
+	/// Bounded queue into the registration coalescer (`Support::Queue::Capacity`).
+	pub(crate) Sender:Sender<Item>,
 }

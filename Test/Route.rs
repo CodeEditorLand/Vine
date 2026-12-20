@@ -51,6 +51,13 @@
 //!   `../Cocoon/Source/Configuration/Route.ts` `RoutePolicies` table (75 rows)
 //!   and asserts every route name maps to the same Vine policy constant
 //!   (`Disabled`/`Loopback`/`Bridge`/`Remote`), with no extra or missing rows.
+//! - `Wind_RouteCatalog_Matches_Vine`: reads Wind's
+//!   `../Wind/Source/Configuration/RouteCatalog.ts` and asserts its `R1`-`R43`
+//!   keys are exactly the 43 routes Vine's `ROUTES` carries.
+//! - `Remote_Routes_Require_Tls_Env_And_Others_Do_Not`: with
+//!   `MOUNTAIN_ENABLE_TLS` unset only `Remote` rows fail `Require_TLS` (naming
+//!   the env var) and `Assert_Bind("0.0.0.0:50051")` succeeds only for
+//!   `Remote`; with the env set every row passes both.
 //!
 //! ## Limits
 //!
@@ -969,5 +976,112 @@ fn Policy_Label(Policy:&Policy) -> &'static str {
 		Transport::Bridge => "BridgePolicy",
 
 		Transport::Remote => "RemotePolicy",
+	}
+}
+
+#[test]
+fn Wind_RouteCatalog_Matches_Vine() {
+	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+
+	let Path = Root
+		.join("..")
+		.join("Wind")
+		.join("Source")
+		.join("Configuration")
+		.join("RouteCatalog.ts");
+
+	let Text = std::fs::read_to_string(&Path).expect("read Wind RouteCatalog.ts");
+
+	let Section = Text
+		.split("export const RouteCatalog")
+		.nth(1)
+		.expect("RouteCatalog table");
+
+	let Body = Section.split("\n};").next().unwrap_or(Section);
+
+	let mut Ids:Vec<String> = Vec::new();
+
+	for Line in Body.lines() {
+		let Trim = Line.trim();
+
+		let Some((Key, _)) = Trim.split_once(": {") else {
+			continue;
+		};
+
+		if Key.starts_with('R') && Key[1..].chars().all(|C| C.is_ascii_digit())
+		{
+			Ids.push(Key.to_string());
+		}
+	}
+
+	Ids.sort();
+
+	Ids.dedup();
+
+	let Expected:Vec<String> = (1..=43).map(|Index| format!("R{Index}")).collect();
+
+	assert_eq!(Ids, Expected, "Wind RouteCatalog R1-R43");
+
+	for Id in &Ids {
+		assert!(
+			Policy_By_Name(Id).is_some(),
+			"Wind route {Id} missing from Vine ROUTES"
+		);
+	}
+}
+
+#[test]
+fn Remote_Routes_Require_Tls_Env_And_Others_Do_Not() {
+	let _Guard = ENV_LOCK.lock().unwrap_or_else(|Error| Error.into_inner());
+
+	Clear_Env();
+
+	let Bind:std::net::SocketAddr = "0.0.0.0:50051".parse().unwrap();
+
+	for (Name, Policy) in ROUTES {
+		let Is_Remote = Policy.Transport == Transport::Remote;
+
+		if Is_Remote {
+			let Error = Require_TLS(Policy).expect_err("remote requires tls");
+
+			assert!(
+				format!("{Error}").contains(EnableTLSEnv),
+				"{Name}: error names the env: {Error}"
+			);
+
+			assert!(
+				Assert_Bind(Bind, Name, Policy).is_err(),
+				"{Name}: non-loopback bind refused without tls"
+			);
+		} else {
+			assert!(Require_TLS(Policy).is_ok(), "{Name}: tls optional");
+
+			assert!(
+				Assert_Bind(Bind, Name, Policy).is_err(),
+				"{Name}: non-loopback bind refused"
+			);
+		}
+	}
+
+	// SAFETY: serialized by ENV_LOCK.
+	unsafe {
+		std::env::set_var(EnableTLSEnv, "1");
+	}
+
+	for (Name, Policy) in ROUTES {
+		assert!(Require_TLS(Policy).is_ok(), "{Name}: tls enabled");
+
+		let Is_Remote = Policy.Transport == Transport::Remote;
+
+		assert_eq!(
+			Assert_Bind(Bind, Name, Policy).is_ok(),
+			Is_Remote,
+			"{Name}: non-loopback bind with tls"
+		);
+	}
+
+	// SAFETY: serialized by ENV_LOCK.
+	unsafe {
+		std::env::remove_var(EnableTLSEnv);
 	}
 }
