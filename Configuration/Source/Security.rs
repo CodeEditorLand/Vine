@@ -317,4 +317,97 @@ mod Tests {
 
 		assert!(TokensMatch(Value, SessionToken()));
 	}
+
+	/// Serializes the TLS environment tests: the variables are process-wide.
+	static TLS_ENV_LOCK:std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+	/// TLS is off by default and both config builders return `Ok(None)`.
+	#[test]
+	fn TLSDisabledByDefault() {
+		let _Guard = TLS_ENV_LOCK.lock().unwrap_or_else(|Error| Error.into_inner());
+
+		// SAFETY: serialized by TLS_ENV_LOCK; no other test reads these vars.
+		unsafe {
+			std::env::remove_var(EnableTLSEnv);
+			std::env::remove_var(TLSCertEnv);
+			std::env::remove_var(TLSKeyEnv);
+			std::env::remove_var(TLSCaEnv);
+		}
+
+		assert!(!TLSEnabled());
+
+		assert!(ServerTLSFromEnv().expect("server tls disabled").is_none());
+
+		assert!(ClientTLSFromEnv().expect("client tls disabled").is_none());
+	}
+
+	/// Enabling TLS without `MOUNTAIN_TLS_CERT` / `MOUNTAIN_TLS_KEY` refuses the
+	/// server config; the client config is built (native roots or CA).
+	#[test]
+	fn TLSEnabledRequiresCertAndKey() {
+		let _Guard = TLS_ENV_LOCK.lock().unwrap_or_else(|Error| Error.into_inner());
+
+		// SAFETY: serialized by TLS_ENV_LOCK; no other test reads these vars.
+		unsafe {
+			std::env::set_var(EnableTLSEnv, "true");
+			std::env::remove_var(TLSCertEnv);
+			std::env::remove_var(TLSKeyEnv);
+			std::env::remove_var(TLSCaEnv);
+		}
+
+		assert!(TLSEnabled());
+
+		let Error = ServerTLSFromEnv().expect_err("missing cert/key refused");
+
+		assert!(
+			matches!(Error, VineError::RPCError(_)),
+			"unexpected error: {Error}"
+		);
+
+		assert!(
+			!format!("{Error}").contains(SessionToken()),
+			"error must not leak the session token"
+		);
+
+		assert!(ClientTLSFromEnv().expect("client tls").is_some());
+
+		// SAFETY: serialized by TLS_ENV_LOCK.
+		unsafe {
+			std::env::remove_var(EnableTLSEnv);
+		}
+	}
+
+	/// Enabling TLS with unreadable PEM paths refuses the server config with a
+	/// path-naming error.
+	#[test]
+	fn TLSEnabledRefusesUnreadablePEM() {
+		let _Guard = TLS_ENV_LOCK.lock().unwrap_or_else(|Error| Error.into_inner());
+
+		// SAFETY: serialized by TLS_ENV_LOCK; no other test reads these vars.
+		unsafe {
+			std::env::set_var(EnableTLSEnv, "1");
+			std::env::set_var(TLSCertEnv, "/nonexistent/vine-cert.pem");
+			std::env::set_var(TLSKeyEnv, "/nonexistent/vine-key.pem");
+			std::env::remove_var(TLSCaEnv);
+		}
+
+		let Error = ServerTLSFromEnv().expect_err("unreadable cert refused");
+
+		assert!(
+			matches!(Error, VineError::RPCError(_)),
+			"unexpected error: {Error}"
+		);
+
+		assert!(
+			format!("{Error}").contains("/nonexistent/vine-cert.pem"),
+			"{Error}"
+		);
+
+		// SAFETY: serialized by TLS_ENV_LOCK.
+		unsafe {
+			std::env::remove_var(EnableTLSEnv);
+			std::env::remove_var(TLSCertEnv);
+			std::env::remove_var(TLSKeyEnv);
+		}
+	}
 }
