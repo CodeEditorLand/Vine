@@ -307,7 +307,7 @@ graph LR
 | Assembly              | `Configuration/Source/Assembly.rs`                | `Composite::Assembly`: materials `Protocol`, `Client`, `Server`, `Policy`; requires `socket`, provides `protocol`                     |
 | Template              | `Configuration/Source/Template.rs`                | The `V!` lexicon: Vine's notification alias shapes (`Alias_Handle`, `Alias_Value`, `Alias3_*`)                                        |
 | Descriptor Witness    | `Configuration/Source/Protocol.rs`                | Independent `FileDescriptorSet` reader: `Artifact`, `Files`, `Methods`, `Messages`, `Services`                                        |
-| Descriptor Binary     | `Configuration/Source/Bin/DescriptorMain.rs`      | `DescriptorMain Export --Out <OutPath>`: writes the descriptor as dependency-free JSON                                                  |
+| Descriptor Binary     | `Configuration/Source/Bin/DescriptorMain.rs`      | `DescriptorMain Export --Out <OutPath>`: writes the descriptor as dependency-free JSON                                                |
 | Policy                | `Configuration/Source/Policy.rs`                  | `RequestTimeoutMs`, `MaxMessageBytes`, `ConnectBudget`, `SinkCapacity`, `MaxPendingRequests`, `MaxReverseTasks`, ports                |
 | Host Seam             | `Configuration/Source/Host.rs`                    | `VineHost`, `ApplicationStateAccess`, `RendererEmitter`, `IPCProvider` - the one contract embedders implement                         |
 | Error Types           | `Configuration/Source/Error.rs`                   | `VineError` with recoverability predicates and `tonic::Status` mapping, `Delivery`, `Classification`                                  |
