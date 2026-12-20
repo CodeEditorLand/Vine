@@ -43,6 +43,9 @@ pub mod Template;
 
 pub mod Assembly;
 
+/// The parser tree and the dispatch.
+pub mod CLI;
+
 #[macro_use]
 pub mod DevLog;
 

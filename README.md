@@ -139,7 +139,7 @@ directions, resolved type references) is an independent witness: if `prost`
 changed how it names or lays out a method, the tests would fail.
 `Configuration/Source/Bin/DescriptorMain.rs` writes that descriptor as a
 dependency-free JSON document
-(`cargo run -p Vine --bin DescriptorMain -- <OutPath>`).
+(`cargo run -p Vine --bin DescriptorMain -- Export --Out <OutPath>`).
 
 **Feature-Gated Runtime** - The crate is split into optional features so
 consumers compile only what they need: `client` (connection pool, request
@@ -307,7 +307,7 @@ graph LR
 | Assembly              | `Configuration/Source/Assembly.rs`                | `Composite::Assembly`: materials `Protocol`, `Client`, `Server`, `Policy`; requires `socket`, provides `protocol`                     |
 | Template              | `Configuration/Source/Template.rs`                | The `V!` lexicon: Vine's notification alias shapes (`Alias_Handle`, `Alias_Value`, `Alias3_*`)                                        |
 | Descriptor Witness    | `Configuration/Source/Protocol.rs`                | Independent `FileDescriptorSet` reader: `Artifact`, `Files`, `Methods`, `Messages`, `Services`                                        |
-| Descriptor Binary     | `Configuration/Source/Bin/DescriptorMain.rs`      | `DescriptorMain <OutPath>`: writes the descriptor as dependency-free JSON                                                             |
+| Descriptor Binary     | `Configuration/Source/Bin/DescriptorMain.rs`      | `DescriptorMain Export --Out <OutPath>`: writes the descriptor as dependency-free JSON                                                  |
 | Policy                | `Configuration/Source/Policy.rs`                  | `RequestTimeoutMs`, `MaxMessageBytes`, `ConnectBudget`, `SinkCapacity`, `MaxPendingRequests`, `MaxReverseTasks`, ports                |
 | Host Seam             | `Configuration/Source/Host.rs`                    | `VineHost`, `ApplicationStateAccess`, `RendererEmitter`, `IPCProvider` - the one contract embedders implement                         |
 | Error Types           | `Configuration/Source/Error.rs`                   | `VineError` with recoverability predicates and `tonic::Status` mapping, `Delivery`, `Classification`                                  |
@@ -523,7 +523,7 @@ async fn main() -> anyhow::Result<()> {
 Publish the compiled descriptor as JSON for another Element:
 
 ```sh
-cargo run -p Vine --bin DescriptorMain -- <OutPath>
+cargo run -p Vine --bin DescriptorMain -- Export --Out <OutPath>
 ```
 
 ### Key Dependencies 🧩
