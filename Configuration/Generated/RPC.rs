@@ -14,9 +14,8 @@
 //!
 //! ## Limits
 //!
-//! - Scaffold for Vine proto/handler generation: it carries the deterministic
-//!   surface rows and lookup only; it does not define protobuf messages or a
-//!   tonic service yet.
+//! - Handler rows only: proto service/method entries live in `Water.proto`
+//!   written from the same rows; tonic services are not wired yet.
 //! - Covers only `ExtHostRPC/*` surfaces present in the resolved surface rows.
 //!
 //! Schema index: this file declares the generated Vine RPC handler rows.

@@ -1,0 +1,378 @@
+syntax = "proto3";
+
+// # Vine::Generated::Water: generated gRPC proto service/method entries
+//
+// ## Contract
+//
+// - `service ExtHostRPC`: one generated RPC method per resolved
+//   `ExtHostRPC/<Shape>` surface, named with the exact VS Code shape name
+//   (`Shape` segment after `ExtHostRPC/`).
+// - `MUST NOT` be edited by hand: Water writes this file; the next `Water Emit`
+//   overwrites it (mechanism: generated output).
+//
+// ## Limits
+//
+// - Covers only `ExtHostRPC/*` surfaces present in the resolved surface rows;
+//   per-shape `$method` entries from `extHost.protocol.ts` are not parsed yet.
+// - Generic `RPCRequest`/`RPCResponse` envelopes carry the surface payload;
+//   message fields are not shape-specific yet.
+//
+// Schema index: this file declares the generated Vine gRPC proto entries.
+
+package Vine.Water;
+
+message RPCRequest {
+	string surface = 1;
+	string shape = 2;
+	string payload = 3;
+}
+
+message RPCResponse {
+	string payload = 1;
+	string error = 2;
+}
+
+service ExtHostRPC {
+	// ExtHostRPC/ExtHostAiEmbeddingVectorShape (ExtHost)
+	rpc ExtHostAiEmbeddingVectorShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostAiRelatedInformationShape (ExtHost)
+	rpc ExtHostAiRelatedInformationShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostAiSettingsSearchShape (ExtHost)
+	rpc ExtHostAiSettingsSearchShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostAuthenticationShape (ExtHost)
+	rpc ExtHostAuthenticationShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostBrowserTunnelProxyShape (ExtHost)
+	rpc ExtHostBrowserTunnelProxyShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostBrowsersShape (ExtHost)
+	rpc ExtHostBrowsersShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostChatArtifactIntegrationsShape (ExtHost)
+	rpc ExtHostChatArtifactIntegrationsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostChatContextShape (ExtHost)
+	rpc ExtHostChatContextShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostChatDebugShape (ExtHost)
+	rpc ExtHostChatDebugShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostChatOutputRendererShape (ExtHost)
+	rpc ExtHostChatOutputRendererShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostChatQuotaShape (ExtHost)
+	rpc ExtHostChatQuotaShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostChatSessionsShape (ExtHost)
+	rpc ExtHostChatSessionsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostCodeMapperShape (ExtHost)
+	rpc ExtHostCodeMapperShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostCommandsShape (ExtHost)
+	rpc ExtHostCommandsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostCommentThreadsViewShape (ExtHost)
+	rpc ExtHostCommentThreadsViewShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostCommentsShape (ExtHost)
+	rpc ExtHostCommentsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostConfigurationShape (ExtHost)
+	rpc ExtHostConfigurationShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostCustomEditorsShape (ExtHost)
+	rpc ExtHostCustomEditorsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostDataChannelsShape (ExtHost)
+	rpc ExtHostDataChannelsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostDebugServiceShape (ExtHost)
+	rpc ExtHostDebugServiceShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostDecorationsShape (ExtHost)
+	rpc ExtHostDecorationsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostDiagnosticsShape (ExtHost)
+	rpc ExtHostDiagnosticsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostDocumentContentProvidersShape (ExtHost)
+	rpc ExtHostDocumentContentProvidersShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostDocumentSaveParticipantShape (ExtHost)
+	rpc ExtHostDocumentSaveParticipantShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostDocumentsAndEditorsShape (ExtHost)
+	rpc ExtHostDocumentsAndEditorsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostDocumentsShape (ExtHost)
+	rpc ExtHostDocumentsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostEditorInsetsShape (ExtHost)
+	rpc ExtHostEditorInsetsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostEditorsShape (ExtHost)
+	rpc ExtHostEditorsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostEmbeddingsShape (ExtHost)
+	rpc ExtHostEmbeddingsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostExtensionServiceShape (ExtHost)
+	rpc ExtHostExtensionServiceShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostFileSystemEventServiceShape (ExtHost)
+	rpc ExtHostFileSystemEventServiceShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostFileSystemInfoShape (ExtHost)
+	rpc ExtHostFileSystemInfoShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostFileSystemShape (ExtHost)
+	rpc ExtHostFileSystemShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostHeapServiceShape (ExtHost)
+	rpc ExtHostHeapServiceShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostInteractiveShape (ExtHost)
+	rpc ExtHostInteractiveShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostLabelServiceShape (ExtHost)
+	rpc ExtHostLabelServiceShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostLanguageFeaturesShape (ExtHost)
+	rpc ExtHostLanguageFeaturesShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostLanguageModelToolsShape (ExtHost)
+	rpc ExtHostLanguageModelToolsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostLanguageModelsShape (ExtHost)
+	rpc ExtHostLanguageModelsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostLanguagesShape (ExtHost)
+	rpc ExtHostLanguagesShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostLocalizationShape (ExtHost)
+	rpc ExtHostLocalizationShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostLogLevelServiceShape (ExtHost)
+	rpc ExtHostLogLevelServiceShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostManagedSocketsShape (ExtHost)
+	rpc ExtHostManagedSocketsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostMcpShape (ExtHost)
+	rpc ExtHostMcpShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostMeteredConnectionShape (ExtHost)
+	rpc ExtHostMeteredConnectionShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostNotebookDocumentSaveParticipantShape (ExtHost)
+	rpc ExtHostNotebookDocumentSaveParticipantShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostNotebookDocumentsAndEditorsShape (ExtHost)
+	rpc ExtHostNotebookDocumentsAndEditorsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostNotebookDocumentsShape (ExtHost)
+	rpc ExtHostNotebookDocumentsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostNotebookEditorsShape (ExtHost)
+	rpc ExtHostNotebookEditorsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostNotebookKernelsShape (ExtHost)
+	rpc ExtHostNotebookKernelsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostNotebookRenderersShape (ExtHost)
+	rpc ExtHostNotebookRenderersShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostNotebookShape (ExtHost)
+	rpc ExtHostNotebookShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostOutputServiceShape (ExtHost)
+	rpc ExtHostOutputServiceShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostPowerShape (ExtHost)
+	rpc ExtHostPowerShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostProfileContentHandlersShape (ExtHost)
+	rpc ExtHostProfileContentHandlersShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostProgressShape (ExtHost)
+	rpc ExtHostProgressShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostQuickDiffShape (ExtHost)
+	rpc ExtHostQuickDiffShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostQuickOpenShape (ExtHost)
+	rpc ExtHostQuickOpenShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostSCMShape (ExtHost)
+	rpc ExtHostSCMShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostSearchShape (ExtHost)
+	rpc ExtHostSearchShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostSecretStateShape (ExtHost)
+	rpc ExtHostSecretStateShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostShareShape (ExtHost)
+	rpc ExtHostShareShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostSpeechShape (ExtHost)
+	rpc ExtHostSpeechShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostStatusBarShape (ExtHost)
+	rpc ExtHostStatusBarShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostStorageShape (ExtHost)
+	rpc ExtHostStorageShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostTaskShape (ExtHost)
+	rpc ExtHostTaskShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostTelemetryShape (ExtHost)
+	rpc ExtHostTelemetryShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostTerminalServiceShape (ExtHost)
+	rpc ExtHostTerminalServiceShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostTerminalShellIntegrationShape (ExtHost)
+	rpc ExtHostTerminalShellIntegrationShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostTestingShape (ExtHost)
+	rpc ExtHostTestingShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostThemingShape (ExtHost)
+	rpc ExtHostThemingShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostTimelineShape (ExtHost)
+	rpc ExtHostTimelineShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostTreeViewsShape (ExtHost)
+	rpc ExtHostTreeViewsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostTunnelServiceShape (ExtHost)
+	rpc ExtHostTunnelServiceShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostUriOpenersShape (ExtHost)
+	rpc ExtHostUriOpenersShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostUrlsShape (ExtHost)
+	rpc ExtHostUrlsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostWebviewPanelsShape (ExtHost)
+	rpc ExtHostWebviewPanelsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostWebviewViewsShape (ExtHost)
+	rpc ExtHostWebviewViewsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostWebviewsShape (ExtHost)
+	rpc ExtHostWebviewsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostWindowShape (ExtHost)
+	rpc ExtHostWindowShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/ExtHostWorkspaceShape (ExtHost)
+	rpc ExtHostWorkspaceShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/IChatAgentProgressShape (Other)
+	rpc IChatAgentProgressShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/IExtHostEditorTabsShape (ExtHost)
+	rpc IExtHostEditorTabsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadAiEmbeddingVectorShape (MainThread)
+	rpc MainThreadAiEmbeddingVectorShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadAiRelatedInformationShape (MainThread)
+	rpc MainThreadAiRelatedInformationShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadAiSettingsSearchShape (MainThread)
+	rpc MainThreadAiSettingsSearchShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadAuthenticationShape (MainThread)
+	rpc MainThreadAuthenticationShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadBrowserTunnelProxyShape (MainThread)
+	rpc MainThreadBrowserTunnelProxyShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadBrowsersShape (MainThread)
+	rpc MainThreadBrowsersShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadBulkEditsShape (MainThread)
+	rpc MainThreadBulkEditsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadChatArtifactIntegrationsShape (MainThread)
+	rpc MainThreadChatArtifactIntegrationsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadChatContextShape (MainThread)
+	rpc MainThreadChatContextShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadChatDebugShape (MainThread)
+	rpc MainThreadChatDebugShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadChatInputNotificationShape (MainThread)
+	rpc MainThreadChatInputNotificationShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadChatOutputRendererShape (MainThread)
+	rpc MainThreadChatOutputRendererShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadChatQuotaShape (MainThread)
+	rpc MainThreadChatQuotaShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadChatSessionsShape (MainThread)
+	rpc MainThreadChatSessionsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadChatStatusShape (MainThread)
+	rpc MainThreadChatStatusShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadClipboardShape (MainThread)
+	rpc MainThreadClipboardShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadCodeMapperShape (MainThread)
+	rpc MainThreadCodeMapperShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadCommandsShape (MainThread)
+	rpc MainThreadCommandsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadCommentThreadsViewShape (MainThread)
+	rpc MainThreadCommentThreadsViewShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadCommentsShape (MainThread)
+	rpc MainThreadCommentsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadConfigurationShape (MainThread)
+	rpc MainThreadConfigurationShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadConsoleShape (MainThread)
+	rpc MainThreadConsoleShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadCustomEditorsShape (MainThread)
+	rpc MainThreadCustomEditorsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadDataChannelsShape (MainThread)
+	rpc MainThreadDataChannelsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadDebugServiceShape (MainThread)
+	rpc MainThreadDebugServiceShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadDecorationsShape (MainThread)
+	rpc MainThreadDecorationsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadDiaglogsShape (MainThread)
+	rpc MainThreadDiaglogsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadDiagnosticsShape (MainThread)
+	rpc MainThreadDiagnosticsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadDocumentContentProvidersShape (MainThread)
+	rpc MainThreadDocumentContentProvidersShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadDocumentDiffShape (MainThread)
+	rpc MainThreadDocumentDiffShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadDocumentsShape (MainThread)
+	rpc MainThreadDocumentsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadDownloadServiceShape (MainThread)
+	rpc MainThreadDownloadServiceShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadEditorInsetsShape (MainThread)
+	rpc MainThreadEditorInsetsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadEditorTabsShape (MainThread)
+	rpc MainThreadEditorTabsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadEmbeddingsShape (MainThread)
+	rpc MainThreadEmbeddingsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadErrorsShape (MainThread)
+	rpc MainThreadErrorsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadExtensionServiceShape (MainThread)
+	rpc MainThreadExtensionServiceShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadFileSystemEventServiceShape (MainThread)
+	rpc MainThreadFileSystemEventServiceShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadFileSystemShape (MainThread)
+	rpc MainThreadFileSystemShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadGitHubShape (MainThread)
+	rpc MainThreadGitHubShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadInteractiveShape (MainThread)
+	rpc MainThreadInteractiveShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadLabelServiceShape (MainThread)
+	rpc MainThreadLabelServiceShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadLanguageFeaturesShape (MainThread)
+	rpc MainThreadLanguageFeaturesShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadLanguageModelToolsShape (MainThread)
+	rpc MainThreadLanguageModelToolsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadLanguageModelsShape (MainThread)
+	rpc MainThreadLanguageModelsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadLanguagesShape (MainThread)
+	rpc MainThreadLanguagesShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadLocalizationShape (MainThread)
+	rpc MainThreadLocalizationShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadLoggerShape (MainThread)
+	rpc MainThreadLoggerShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadManagedSocketsShape (MainThread)
+	rpc MainThreadManagedSocketsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadMcpShape (MainThread)
+	rpc MainThreadMcpShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadMessageServiceShape (MainThread)
+	rpc MainThreadMessageServiceShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadMeteredConnectionShape (MainThread)
+	rpc MainThreadMeteredConnectionShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadNotebookDocumentsShape (MainThread)
+	rpc MainThreadNotebookDocumentsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadNotebookEditorsShape (MainThread)
+	rpc MainThreadNotebookEditorsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadNotebookKernelsShape (MainThread)
+	rpc MainThreadNotebookKernelsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadNotebookRenderersShape (MainThread)
+	rpc MainThreadNotebookRenderersShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadNotebookShape (MainThread)
+	rpc MainThreadNotebookShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadOutputServiceShape (MainThread)
+	rpc MainThreadOutputServiceShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadPowerShape (MainThread)
+	rpc MainThreadPowerShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadProfileContentHandlersShape (MainThread)
+	rpc MainThreadProfileContentHandlersShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadProgressShape (MainThread)
+	rpc MainThreadProgressShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadQuickDiffShape (MainThread)
+	rpc MainThreadQuickDiffShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadQuickOpenShape (MainThread)
+	rpc MainThreadQuickOpenShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadRemoteAgentHostsShape (MainThread)
+	rpc MainThreadRemoteAgentHostsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadSCMShape (MainThread)
+	rpc MainThreadSCMShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadSearchShape (MainThread)
+	rpc MainThreadSearchShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadSecretStateShape (MainThread)
+	rpc MainThreadSecretStateShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadShareShape (MainThread)
+	rpc MainThreadShareShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadSpeechShape (MainThread)
+	rpc MainThreadSpeechShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadStatusBarShape (MainThread)
+	rpc MainThreadStatusBarShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadStorageShape (MainThread)
+	rpc MainThreadStorageShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadTaskShape (MainThread)
+	rpc MainThreadTaskShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadTelemetryShape (MainThread)
+	rpc MainThreadTelemetryShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadTerminalServiceShape (MainThread)
+	rpc MainThreadTerminalServiceShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadTerminalShellIntegrationShape (MainThread)
+	rpc MainThreadTerminalShellIntegrationShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadTestingShape (MainThread)
+	rpc MainThreadTestingShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadTextEditorsShape (MainThread)
+	rpc MainThreadTextEditorsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadThemingShape (MainThread)
+	rpc MainThreadThemingShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadTimelineShape (MainThread)
+	rpc MainThreadTimelineShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadTreeViewsShape (MainThread)
+	rpc MainThreadTreeViewsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadTunnelServiceShape (MainThread)
+	rpc MainThreadTunnelServiceShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadUriOpenersShape (MainThread)
+	rpc MainThreadUriOpenersShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadUrlsShape (MainThread)
+	rpc MainThreadUrlsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadWebviewPanelsShape (MainThread)
+	rpc MainThreadWebviewPanelsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadWebviewViewsShape (MainThread)
+	rpc MainThreadWebviewViewsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadWebviewsShape (MainThread)
+	rpc MainThreadWebviewsShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadWindowShape (MainThread)
+	rpc MainThreadWindowShape(RPCRequest) returns (RPCResponse);
+	// ExtHostRPC/MainThreadWorkspaceShape (MainThread)
+	rpc MainThreadWorkspaceShape(RPCRequest) returns (RPCResponse);
+}
