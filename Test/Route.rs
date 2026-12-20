@@ -31,8 +31,8 @@
 //! - `Presets_Profiles_And_Overlays_Are_Preserved`: all 17 canonical presets,
 //!   37 profiles and 13 overlays are mapped; tier-only overlays return `None`.
 //! - `Generated_Route_Table_Matches_Vine_Mirror`: reads Water Emit's
-//!   `../Mountain/Configuration/Generated/Route.rs` (136 rows: 4 Route, 84
-//!   Combination, 35 Profile, 13 Overlay) and asserts every generated preset,
+//!   `../Mountain/Configuration/Generated/Route.rs` (138 rows: 4 Route, 84
+//!   Combination, 37 Profile, 13 Overlay) and asserts every generated preset,
 //!   profile mapping, overlay mapping and valid combination resolves to the
 //!   same Vine policy (`Disabled` for `Workbench=Server` or
 //!   `ExtensionHost=None|WebWorker|ExtensionHostWorker|GroveWasm`, `Remote` for
@@ -42,6 +42,11 @@
 //!   (37) and `OVERLAYS` (13) and asserts Vine's `ROUTES` (75), `PROFILES` and
 //!   `OVERLAYS` carry the same names and mappings, with each preset resolving
 //!   to the same policy.
+//! - `Policies_Are_Self_Consistent`: for every row in `ROUTES` the policy
+//!   requires a token, `Remote` iff `Tls=Required` and not loopback-only, the
+//!   other transports are loopback-only with optional TLS, and
+//!   `Allows_Bind`/`Allows_Peer` accept loopback always and non-loopback only
+//!   for `Remote`.
 //!
 //! ## Limits
 //!
@@ -697,10 +702,7 @@ fn Generated_Route_Table_Matches_Vine_Mirror() {
 
 	assert_eq!(Combinations, 84, "generated valid combinations");
 
-	assert_eq!(
-		Profiles, 35,
-		"generated Profile rows (emitted before the 37-profile source)"
-	);
+	assert_eq!(Profiles, 37, "generated Profile rows");
 
 	assert_eq!(Overlays, 13, "generated Overlay rows");
 }
@@ -844,4 +846,43 @@ fn Mountain_Route_Source_Tables_Match_Vine() {
 	assert_eq!(Presets, 17, "Mountain presets");
 
 	assert_eq!(ROUTES.len(), 75, "Vine ROUTES rows");
+}
+
+#[test]
+fn Policies_Are_Self_Consistent() {
+	let Loopback:std::net::IpAddr = "127.0.0.1".parse().unwrap();
+
+	let Non_Loopback:std::net::IpAddr = "10.0.0.5".parse().unwrap();
+
+	for (Name, Policy) in ROUTES {
+		assert!(Policy.RequireToken, "{Name}: token required");
+
+		let Is_Remote = Policy.Transport == Transport::Remote;
+
+		assert_eq!(Is_Remote, Policy.Tls == Tls::Required, "{Name}: TLS rule");
+
+		assert_eq!(
+			Is_Remote,
+			!Policy.LoopbackOnly,
+			"{Name}: loopback rule"
+		);
+
+		if !Is_Remote {
+			assert_eq!(Policy.Tls, Tls::Optional, "{Name}: optional TLS");
+		}
+
+		assert!(Allows_Bind(Policy, Loopback), "{Name}: loopback bind");
+
+		assert_eq!(
+			Allows_Bind(Policy, Non_Loopback),
+			Is_Remote,
+			"{Name}: non-loopback bind"
+		);
+
+		assert_eq!(
+			Allows_Peer(Policy, Non_Loopback),
+			Is_Remote,
+			"{Name}: non-loopback peer"
+		);
+	}
 }

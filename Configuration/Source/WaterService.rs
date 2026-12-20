@@ -13,9 +13,11 @@
 //! - `Route(Surface, Request) -> Result<Response<RpcResponse>, Status>`:
 //!   resolves the exact `ExtHostRPC/<Shape>` surface through the generated
 //!   `WaterGenerated::RPC::Find` handler rows, returns `Status::not_found` for
-//!   an unknown surface, and otherwise answers with `Outcome(Row.Provider,
-//!   Surface)` in `RpcResponse.error` (`payload` empty); the request's own
-//!   `surface` field is ignored - the method name owns the surface.
+//!   an unknown surface and `Status::invalid_argument` naming
+//!   `Surface_Mismatch:<Method>:<Claimed>` when the request's own non-empty
+//!   `surface` field disagrees with the method's surface, and otherwise
+//!   answers with `Outcome(Row.Provider, Surface)` in `RpcResponse.error`
+//!   (`payload` empty); the method name owns the surface.
 //! - Includes `$OUT_DIR/vine.water.service.rs`, derived by the build script
 //!   from the generated trait: one `ExtHostRpc` method per generated rpc, keyed
 //!   by the exact `ExtHostRPC/<Shape>` doc line, each calling `Route`.
@@ -84,12 +86,23 @@ impl WaterService {
 	///
 	/// # Errors
 	///
-	/// Returns `Status::not_found` when the surface has no generated row.
+	/// Returns `Status::not_found` when the surface has no generated row, and
+	/// `Status::invalid_argument` when the request claims a different non-empty
+	/// `surface`.
 	pub async fn Route(
 		Surface:&str,
 
-		_Request:tonic::Request<Generated::RpcRequest>,
+		Request:tonic::Request<Generated::RpcRequest>,
 	) -> Result<tonic::Response<Generated::RpcResponse>, tonic::Status> {
+		let Claimed = Request.get_ref().surface.as_str();
+
+		if !Claimed.is_empty() && Claimed != Surface {
+			return Err(tonic::Status::invalid_argument(format!(
+				"Surface_Mismatch:{}:{}",
+				Surface, Claimed
+			)));
+		}
+
 		let Some(Row) = crate::WaterGenerated::RPC::Find(Surface) else {
 			return Err(tonic::Status::not_found(format!(
 				"Unknown_Surface:{}",

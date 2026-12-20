@@ -10,6 +10,12 @@
 //!   `Status::not_found` naming the surface when no generated row exists.
 //! - `Route_Generated_Row_Returns_Provider_Outcome`: proves a generated row
 //!   routes to its provider outcome with an empty payload.
+//! - `Route_Refuses_Surface_Mismatch`: proves `Route` answers
+//!   `Status::invalid_argument` naming `Surface_Mismatch:<Method>:<Claimed>`
+//!   when the request claims another non-empty surface.
+//! - `Generated_Trait_Method_Dispatches_MainThreadChatAgentsShape2`: proves a
+//!   second generated trait method (the last added shape) dispatches through
+//!   `Route` to its row outcome.
 //! - `Generated_Trait_Methods_Dispatch_To_Rows`: proves the distinct
 //!   `Water.proto` rpc surfaces (a per-method `<Shape>__<method>` keys to
 //!   `ExtHostRPC/<Shape>`) equal the generated `RPC.rs` rows and each routes to
@@ -86,6 +92,50 @@ fn Route_Generated_Row_Returns_Provider_Outcome() {
 	assert_eq!(Response.get_ref().error, Outcome(Row.Provider, Row.Surface));
 
 	assert!(Response.get_ref().payload.is_empty());
+}
+
+#[test]
+fn Route_Refuses_Surface_Mismatch() {
+	let Mut = Generated::RpcRequest {
+		surface:"ExtHostRPC/OtherShape".to_string(),
+
+		..Default::default()
+	};
+
+	let Result = futures::executor::block_on(WaterService::Route(
+		"ExtHostRPC/ExtHostAiEmbeddingVectorShape",
+		tonic::Request::new(Mut),
+	));
+
+	let Status = Result.expect_err("mismatch refused");
+
+	assert_eq!(Status.code(), tonic::Code::InvalidArgument);
+
+	assert!(
+		Status.message().contains(
+			"Surface_Mismatch:ExtHostRPC/ExtHostAiEmbeddingVectorShape:ExtHostRPC/OtherShape"
+		),
+		"{}",
+		Status.message()
+	);
+}
+
+#[test]
+fn Generated_Trait_Method_Dispatches_MainThreadChatAgentsShape2() {
+	let Response = futures::executor::block_on(
+		<WaterService as Generated::ext_host_rpc_server::ExtHostRpc>::main_thread_chat_agents_shape2(
+			&WaterService,
+			tonic::Request::new(Generated::RpcRequest::default()),
+		),
+	)
+	.expect("trait dispatch");
+
+	let Row = RPC::Find("ExtHostRPC/MainThreadChatAgentsShape2").expect("row");
+
+	assert_eq!(
+		Response.get_ref().error,
+		Outcome(Row.Provider, Row.Surface)
+	);
 }
 
 #[test]
