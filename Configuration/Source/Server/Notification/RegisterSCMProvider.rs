@@ -154,7 +154,8 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	// Side effect 2 - SCM provider state + SkyEvent::SCMProviderAdded.
 	Host.CreateSourceControl(CreateData).await;
 
-	// Side effect 3 - legacy renderer channel.
+	// Side effect 3 - renderer channel `sky://scm/register` (read by the Sky
+	// SCM shim).
 	Host.EmitToRenderer(
 		"sky://scm/register",
 		json!({

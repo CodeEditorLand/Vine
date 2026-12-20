@@ -34,7 +34,7 @@ use crate::{Host::VineHost, dev_log};
 /// `webview.dispose`.
 ///
 /// SkyBridge listeners read named keys (`Payload.viewId`, `Payload.html`,
-/// `Payload.message`); Cocoon's legacy positional `[Handle, Value]` arrays are
+/// `Payload.message`); Cocoon's positional `[Handle, Value]` arrays are
 /// projected to named aliases here so every producer shape lands on the same
 /// Sky channel. Mirrors the reshape `Mountain`'s
 /// `Track/Effect/CreateEffectForRequest/Webview.rs` applies on the request

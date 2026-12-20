@@ -161,4 +161,87 @@ mod Tests {
 			Outcome::Closed
 		);
 	}
+
+	/// A burst of appends across channels coalesces into a few emits while
+	/// preserving every queued byte, and the bounded queue reports `Full`
+	/// instead of growing without limit.
+	#[tokio::test]
+	async fn Coalesces_Burst_Into_Few_Emits() {
+		use std::sync::atomic::{AtomicUsize, Ordering};
+
+		struct CountingEmitter {
+			Count:AtomicUsize,
+
+			Bytes:AtomicUsize,
+		}
+
+		impl RendererEmitter for CountingEmitter {
+			fn Emit(&self, _Channel:&str, Payload:Value) {
+				self.Count.fetch_add(1, Ordering::Relaxed);
+
+				if let Some(Text) =
+					Payload.get("value").and_then(Value::as_str)
+				{
+					self.Bytes.fetch_add(Text.len(), Ordering::Relaxed);
+				}
+			}
+		}
+
+		let Counter = Arc::new(CountingEmitter {
+			Count:AtomicUsize::new(0),
+
+			Bytes:AtomicUsize::new(0),
+		});
+
+		let Emitter:Arc<dyn RendererEmitter> = Counter.clone();
+
+		let mut Queued = 0usize;
+
+		let mut Queued_Bytes = 0usize;
+
+		let mut Full = 0usize;
+
+		for Index in 0..1000 {
+			let Channel = format!("c{}", Index % 4);
+
+			let Text = format!("line {Index}\n");
+
+			match Submit(Emitter.clone(), Channel, Text.clone()) {
+				Outcome::Queued => {
+					Queued += 1;
+
+					Queued_Bytes += Text.len();
+				},
+
+				Outcome::Full => {
+					Full += 1;
+				},
+
+				Outcome::Disabled | Outcome::Closed => {},
+			}
+		}
+
+		assert!(Queued > 0, "coalescer must accept appends");
+
+		assert_eq!(
+			Queued + Full,
+			1000,
+			"every append is either queued or reported full"
+		);
+
+		tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+
+		let Emits = Counter.Count.load(Ordering::Relaxed);
+
+		let Bytes = Counter.Bytes.load(Ordering::Relaxed);
+
+		assert!(Emits > 0, "queued text must be flushed");
+
+		assert_eq!(Bytes, Queued_Bytes, "no queued byte may be dropped");
+
+		assert!(
+			Emits < Queued,
+			"burst must coalesce ({Emits} emits for {Queued} appends)"
+		);
+	}
 }

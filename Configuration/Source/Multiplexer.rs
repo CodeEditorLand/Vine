@@ -492,14 +492,6 @@ impl Multiplexer {
 		MULTIPLEXERS.get_cloned(SideCarIdentifier)
 	}
 
-	/// Drop the registry entry unconditionally.
-	///
-	/// Legacy: prefer [`Multiplexer::DeregisterIf`], which cannot remove a
-	/// newer generation's entry.
-	pub fn Deregister(SideCarIdentifier:&str) {
-		MULTIPLEXERS.remove(SideCarIdentifier);
-	}
-
 	/// Drop the registry entry only if it is still `Instance`.
 	pub fn DeregisterIf(SideCarIdentifier:&str, Instance:&Arc<Self>) {
 		let IsSameInstance = MULTIPLEXERS
