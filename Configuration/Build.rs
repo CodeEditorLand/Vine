@@ -14,9 +14,9 @@
 //!   `crate::WaterService::Generated`) into `OUT_DIR`.
 //! - `MUST` write all artifacts under `OUT_DIR`; no path outside the build
 //!   directory is written.
-//! - Refuses a build without `OUT_DIR`, a missing generated `Water.proto`
-//!   when `Water_Generated` is on, or a protobuf compile error (`Result` from
-//!   the environment lookup and `compile_protos`).
+//! - Refuses a build without `OUT_DIR`, a missing generated `Water.proto` when
+//!   `Water_Generated` is on, or a protobuf compile error (`Result` from the
+//!   environment lookup and `compile_protos`).
 //!
 //! ## Limits
 //!
@@ -55,7 +55,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	let WaterProto = "Configuration/Generated/Water.proto";
 
-	let WaterGenerated = std::env::var_os("CARGO_FEATURE_WATER_GENERATED").is_some();
+	let WaterGenerated =
+		std::env::var_os("CARGO_FEATURE_WATER_GENERATED").is_some();
 
 	if WaterGenerated {
 		if !std::path::Path::new(WaterProto).is_file() {

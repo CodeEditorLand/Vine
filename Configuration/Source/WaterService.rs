@@ -7,10 +7,10 @@
 //!   `ExtHostRpc` server trait) - under `WaterService::Generated`.
 //! - Declares `WaterService` and implements the generated `ExtHostRpc` server
 //!   trait with the generated default stubs (every method returns
-//!   `Status::unimplemented`), so a server can bind without hand-written
-//!   method bodies.
-//! - `MUST NOT` be hand-edited into a real handler: overrides and manual
-//!   impls replace the empty scaffold, not this module's include.
+//!   `Status::unimplemented`), so a server can bind without hand-written method
+//!   bodies.
+//! - `MUST NOT` be hand-edited into a real handler: overrides and manual impls
+//!   replace the empty scaffold, not this module's include.
 //!
 //! ## Limits
 //!
