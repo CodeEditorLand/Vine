@@ -4,9 +4,9 @@
 //!
 //! - Declares the module tree: `Template`, `Assembly`, `DevLog`, `Error`,
 //!   `Generated`, `Host`, `Policy`, `Protocol`, `Transfer`, plus the
-//!   feature-gated `Client` (`client`), `Server` (`server`),
-//!   `Multiplexer` (`multiplexer`) and `WaterGenerated` (`Water_Generated`,
-//!   including `Configuration/Generated/Module.rs` written by `Water Emit`).
+//!   feature-gated `Client` (`client`), `Server` (`server`), `Multiplexer`
+//!   (`multiplexer`) and `WaterGenerated` (`Water_Generated`, including
+//!   `Configuration/Generated/Module.rs` written by `Water Emit`).
 //! - Declares the crate-root default constants: `ProtocolVersion`,
 //!   `DefaultMaxMessageSize`, `DefaultRequestTimeoutMs`,
 //!   `DefaultMountainAddress`, `DefaultCocoonAddress`, `DefaultAirAddress`. The
