@@ -306,8 +306,11 @@ graph LR
 | Component             | Path                                              | Description                                                                                                                           |
 | --------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | Proto Definition      | `Proto/Vine.proto`                                | Canonical `gRPC` contract: `MountainService` (4 RPCs) + `CocoonService` (120 RPCs), 182 messages, 3 enums                             |
-| Build Script          | `Configuration/Build.rs`                          | `tonic-prost-build` into `OUT_DIR`: `vine.rs` and `VineDescriptor.bin`; never writes into the source tree                             |
+| Build Script          | `Configuration/Build.rs`                          | `tonic-prost-build` into `OUT_DIR`: `vine.rs`, `VineDescriptor.bin`; under `Water_Generated` also `vine.water.rs` + `vine.water.service.rs` (generated trait dispatch); never writes into the source tree |
 | Derived Bindings      | `Configuration/Source/Generated.rs`               | `include!(concat!(env!("OUT_DIR"), "/vine.rs"))` under the stable `Vine::Generated` path                                              |
+| Generated Contract    | `Configuration/Generated/`                        | Water Emit output: `Water.proto` (172 shape-level `ExtHostRPC` `rpc` entries), `RPC.rs` (172 `ExtHostRPC/*` handler rows), `Module.rs`, `.Water_Emit.json` |
+| Water Service         | `Configuration/Source/WaterService.rs`            | `WaterService::Route` resolves `WaterGenerated::RPC::Find(Surface)` and answers `Outcome(Provider, Surface)`; generated trait impl dispatches every rpc |
+| Boundary Gate         | `Configuration/Source/Boundary.rs`                | `Vine::Boundary::{Report, Check}`: product-plane scan, generated manifest/tree, `RouteState.json` ProductTile consumption, proto↔rows parity |
 | Library Root          | `Configuration/Source/Library.rs`                 | Crate root: module index plus `ProtocolVersion`, `DefaultMaxMessageSize`, `DefaultRequestTimeoutMs`, default addresses                |
 | Assembly              | `Configuration/Source/Assembly.rs`                | `Composite::Assembly`: materials `Protocol`, `Client`, `Server`, `Policy`; requires `socket`, provides `protocol`                     |
 | Template              | `Configuration/Source/Template.rs`                | The `V!` lexicon: Vine's notification alias shapes (`Alias_Handle`, `Alias_Value`, `Alias3_*`)                                        |
@@ -330,6 +333,8 @@ graph LR
 | DevLog                | `Configuration/Source/DevLog.rs`                  | Development logging (`Enabled`, `Now`)                                                                                                |
 | Element Card          | `Source/Template.rs`                              | The `Land/Element/README.md` index card: emoji `🌿` plus repository link                                                              |
 | Assembly Test         | `Test/Assembly.rs`                                | `Connective::Element_Assembly_Test!(Vine, "Vine")` - the assembly graph must fold and validate                                        |
+| Boundary Test         | `Test/Boundary.rs`                                | 4 tests: product-plane scan, generated tree == `.Water_Emit.json`, `RouteState` ProductTile rows, `Water.proto` ↔ `RPC.rs` parity      |
+| Water Service Test    | `Test/WaterService.rs`                            | 4 tests (`Water_Generated`): `Outcome` model, unknown surface `not_found`, row provider outcome, trait dispatch through `Route`       |
 
 ---
 
@@ -340,10 +345,13 @@ Element/Vine/
 ├── Proto/
 │   └── Vine.proto                    # Canonical gRPC contract: MountainService (4 RPCs) + CocoonService (120 RPCs)
 ├── Configuration/
-│   ├── Build.rs                      # tonic-prost-build into OUT_DIR: vine.rs + VineDescriptor.bin
+│   ├── Build.rs                      # tonic-prost-build into OUT_DIR: vine.rs + VineDescriptor.bin (+ Water_Generated dispatch)
+│   ├── Generated/                    # Water Emit output: Water.proto, RPC.rs, Module.rs, .Water_Emit.json
 │   └── Source/                       # Vine crate root (rlib), path = Configuration/Source/Library.rs
 │       ├── Library.rs                # Module index + protocol constants (views of Policy)
 │       ├── Assembly.rs               # Composite::Assembly: Protocol, Client, Server, Policy
+│       ├── Boundary.rs               # Product-plane boundary gate: Report, Check, Scan_Text, Deps_Of, Facades_Of
+│       ├── WaterService.rs           # Generated ExtHostRpc dispatch: Route, Outcome, Generated bindings
 │       ├── Template.rs               # V! lexicon: notification alias shapes
 │       ├── DevLog.rs                 # Development logging (Enabled, Now)
 │       ├── Error.rs                  # VineError, Delivery, Classification
@@ -390,7 +398,9 @@ Element/Vine/
 ├── Source/
 │   └── Template.rs                   # Element index card (emoji + repository link)
 ├── Test/
-│   └── Assembly.rs                   # Element assembly declaration test
+│   ├── Assembly.rs                   # Element assembly declaration test
+│   ├── Boundary.rs                   # Product-plane boundary gate test
+│   └── WaterService.rs               # Generated ExtHostRpc dispatch test (Water_Generated)
 ├── Documentation/
 │   └── GitHub/
 │       ├── Architecture.md           # Protocol specification and module structure
