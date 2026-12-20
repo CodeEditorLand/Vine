@@ -56,9 +56,8 @@ pub mod Generated;
 /// Water-generated RPC handler rows (`Configuration/Generated/`): `Module.rs`
 /// and `Rpc.rs` written by `Water Emit` from the shared `ExtHostRPC/*` rows.
 #[cfg(feature = "Water_Generated")]
-pub mod WaterGenerated {
-	include!("../Generated/Module.rs");
-}
+#[path = "../Generated/Module.rs"]
+pub mod WaterGenerated;
 
 pub mod Host;
 
