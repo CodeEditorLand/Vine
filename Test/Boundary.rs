@@ -26,8 +26,8 @@
 //!   entries from `Protocol.json` `shapeMethods`; `ExtHostChatAgentsShape2`'s
 //!   22 methods are excluded because the shape is unobservable). Update
 //!   `Proto_Rpcs` here when Water Emit's row/method set changes.
-//! - Does not read the Water route partition or schema ledgers; only the
-//!   switch ledger and the generated tree.
+//! - Does not read the Water route partition or schema ledgers; only the switch
+//!   ledger and the generated tree.
 
 #![allow(
 	non_snake_case,

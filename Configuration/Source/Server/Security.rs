@@ -5,8 +5,8 @@
 //! - `SessionInterceptor`: a tonic `Interceptor` that rejects every request
 //!   whose peer address is missing (`PermissionDenied`) or non-loopback under a
 //!   loopback-only policy (`PermissionDenied`) and every request whose
-//!   `x-vine-auth-token` metadata is missing or does not match the session token
-//!   (`Unauthenticated`).
+//!   `x-vine-auth-token` metadata is missing or does not match the session
+//!   token (`Unauthenticated`).
 //! - `SessionInterceptor::FromSession()`: builds the interceptor from
 //!   `Security::SessionToken()` with the loopback-only policy; `New(<Token>)`
 //!   accepts an explicit token; `FromPolicy(<Policy>)` uses the session token
@@ -16,8 +16,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not authorize per-method capabilities; every authenticated caller
-//!   may call every service on the server.
+//! - Does not authorize per-method capabilities; every authenticated caller may
+//!   call every service on the server.
 //! - Relies on tonic populating `TcpConnectInfo`; a transport without peer
 //!   address information is rejected fail-closed.
 //! - TLS is configured by the caller (`Security::ServerTLSFromEnv`), not here;
@@ -37,17 +37,12 @@ pub struct SessionInterceptor {
 
 impl SessionInterceptor {
 	/// Build an interceptor for an explicit session token (loopback only).
-	pub fn New(Token:String) -> Self {
-		Self { Token, Allow_Remote:false }
-	}
+	pub fn New(Token:String) -> Self { Self { Token, Allow_Remote:false } }
 
-	/// Build an interceptor from the process-wide session token (loopback only).
+	/// Build an interceptor from the process-wide session token (loopback
+	/// only).
 	pub fn FromSession() -> Self {
-		Self {
-			Token:Security::SessionToken().to_string(),
-
-			Allow_Remote:false,
-		}
+		Self { Token:Security::SessionToken().to_string(), Allow_Remote:false }
 	}
 
 	/// Build an interceptor for a route policy: non-loopback peers are allowed

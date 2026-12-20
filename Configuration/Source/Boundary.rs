@@ -50,10 +50,9 @@
 //! - A missing `RouteState.json` yields zero product tiles and refuses every
 //!   generated row.
 
-use std::{
-	collections::BTreeSet,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
 
 /// Research/driver artifacts the product plane must never reference.
 pub const FORBIDDEN_TOKENS:[&str; 8] = [
@@ -503,10 +502,10 @@ pub fn Report(VineRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 
 	Summary.Generated_Manifest = Manifest_Files(&ManifestPath)?;
 
-	let Listed:BTreeSet<&str> =
-		Summary.Generated_Manifest.iter().map(String::as_str).collect();
+	let Listed:BBTreeSet<String> =
+		Summary.Generated_Manifest.iter().cloned().collect();
 
-	let mut On_Disk:BTreeSet<String> = BTreeSet::new();
+	let mut On_Disk:BBTreeSet<String> = BBTreeSet::new();
 
 	if let Ok(Entries) = std::fs::read_dir(&Generated) {
 		for Entry in Entries.flatten() {
@@ -543,7 +542,7 @@ pub fn Report(VineRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 	}
 
 	for Name in &On_Disk {
-		if !Listed.contains(Name.as_str()) {
+		if !Listed.contains(Name) {
 			Summary.Generated_Untracked.push(Name.clone());
 		}
 	}
@@ -563,9 +562,9 @@ pub fn Report(VineRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 
 	Summary.Generated_Rows = Rows.len();
 
-	let mut Product_Tiles:BTreeSet<String> = BTreeSet::new();
+	let mut Product_Tiles:BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Classified:BTreeSet<String> = BTreeSet::new();
+	let mut Classified:BBTreeSet<String> = BBTreeSet::new();
 
 	let RouteState_Path = WaterDir.join("RouteState.json");
 
@@ -619,7 +618,7 @@ pub fn Report(VineRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 		.cloned()
 		.collect();
 
-	let Emitted:BTreeSet<&str> = Rows.iter().map(String::as_str).collect();
+	let Emitted:BBTreeSet<&str> = Rows.iter().map(String::as_str).collect();
 
 	Summary.Unemitted_ProductTiles = Product_Tiles
 		.iter()
@@ -638,14 +637,14 @@ pub fn Report(VineRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 
 	Summary.Proto_Rpcs = Rpcs.len();
 
-	let Shapes:BTreeSet<&str> = Rows
+	let Shapes:BBTreeSet<&str> = Rows
 		.iter()
 		.map(|Surface| {
 			Surface.strip_prefix("ExtHostRPC/").unwrap_or(Surface.as_str())
 		})
 		.collect();
 
-	let mut Seen:BTreeSet<&str> = BTreeSet::new();
+	let mut Seen:BBTreeSet<&str> = BBTreeSet::new();
 
 	for Name in Rpcs.iter() {
 		let Name = Name.as_str();

@@ -10,35 +10,35 @@
 //! - `From_Env() -> Record`: reads `LandRoute` (preset) or `LandProfile`
 //!   (profile mapped through `PROFILES` onto its preset) with the Sidecar
 //!   defaults (`Route=Sidecar`, `Shell=Tauri`, `Workbench=Static`,
-//!   `ExtensionHost=CocoonNode`, `Transport=TauriIPC`,
-//!   `Compile=[Static, ExtensionHost]`).
-//! - `Transport`: `Disabled` (Vine gRPC is not in the route path),
-//!   `Loopback` (gRPC over loopback: Sidecar/IPC/static/embedded/headless/
-//!   multi-window/workspace/host/portable/offline/hot-reload/smoke),
-//!   `Bridge` (generic `ProcessCocoonRequest` envelope hop, R24 NodeBridge),
-//!   `Remote` (non-loopback gRPC, R12/R20/R28/R38).
+//!   `ExtensionHost=CocoonNode`, `Transport=TauriIPC`, `Compile=[Static,
+//!   ExtensionHost]`).
+//! - `Transport`: `Disabled` (Vine gRPC is not in the route path), `Loopback`
+//!   (gRPC over loopback: Sidecar/IPC/static/embedded/headless/
+//!   multi-window/workspace/host/portable/offline/hot-reload/smoke), `Bridge`
+//!   (generic `ProcessCocoonRequest` envelope hop, R24 NodeBridge), `Remote`
+//!   (non-loopback gRPC, R12/R20/R28/R38).
 //! - `Tls`: `Optional` or `Required`.
 //! - `Policy`: `Transport`, `RequireToken`, `Tls`, `LoopbackOnly`.
 //! - `ROUTES`: mapping table for every named route in the route matrix
 //!   (R1-R43), the canonical Mountain presets (`Bundled`, `Electron`,
 //!   `Embedded`, `Headless`, `Ipc`, `Minimal`, `Remote`, `Server`,
 //!   `ServerBrowser`, `ServerNode`, `Sidecar`, `Sky`, `Static`, `Worker`,
-//!   `WorkerBrowser`) and the route profile names (`Static`, `IPC`, `NodeBridge`,
-//!   `RustParent`, `MultiWindow`, `MultiWorkspace`, `MultiHost`, `Portable`,
-//!   `Offline`, `HotReload`, `Smoke`, `WebWorker`, `GroveWasm`, `InProcess`);
-//!   every configuration is preserved as a row, none deleted.
+//!   `WorkerBrowser`) and the route profile names (`Static`, `IPC`,
+//!   `NodeBridge`, `RustParent`, `MultiWindow`, `MultiWorkspace`, `MultiHost`,
+//!   `Portable`, `Offline`, `HotReload`, `Smoke`, `WebWorker`, `GroveWasm`,
+//!   `InProcess`); every configuration is preserved as a row, none deleted.
 //! - `PROFILES` and `OVERLAYS`: the build profile and `.env.Land.*` overlay
 //!   tables mirroring the canonical Route record (35 profiles, 13 overlays);
 //!   `Profile_Policy`/`Overlay_Policy` map them onto Vine policies, tier-only
 //!   overlays return `None` (route unchanged).
-//! - `Policy_Of(Record) -> Policy`: the named `Route` row first, else
-//!   dimension inference (`Workbench=Server` or `ExtensionHost=None|WebWorker|
+//! - `Policy_Of(Record) -> Policy`: the named `Route` row first, else dimension
+//!   inference (`Workbench=Server` or `ExtensionHost=None|WebWorker|
 //!   ExtensionHostWorker|GroveWasm` => `Disabled`; `Workbench=RemoteWeb` =>
 //!   `Remote`; `Transport=Bridge` => `Bridge`; else `Loopback`).
 //! - `Policy_From_Env() -> Policy`.
 //! - `Allows_Bind(Policy, IpAddr) -> bool` and `Allows_Peer(Policy, IpAddr) ->
-//!   bool`: loopback addresses always; non-loopback only for a `Remote`
-//!   policy with `Tls=Required`.
+//!   bool`: loopback addresses always; non-loopback only for a `Remote` policy
+//!   with `Tls=Required`.
 //! - `Assert_Bind(Address, ServerName, Policy) -> Result<(), VineError>`:
 //!   refuses a non-loopback bind unless the policy allows remote, and refuses a
 //!   `Remote` policy while TLS is disabled in the environment.
@@ -91,7 +91,8 @@ pub struct Record {
 	/// Shell dimension (`Tauri`, `Browser`, `Node`, `Electron`).
 	pub Shell:String,
 
-	/// Workbench dimension (`Server`, `Static`, `Bundled`, `Sky`, `RemoteWeb`).
+	/// Workbench dimension (`Server`, `Static`, `Bundled`, `Sky`,
+	/// `RemoteWeb`).
 	pub Workbench:String,
 
 	/// Extension-host dimension (`ServerNode`, `CocoonNode`, `GroveWasm`,
@@ -151,32 +152,44 @@ pub struct Policy {
 /// Loopback policy: token required, TLS optional, loopback only.
 pub const Loopback_Policy:Policy = Policy {
 	Transport:Transport::Loopback,
+
 	RequireToken:true,
+
 	Tls:Tls::Optional,
+
 	LoopbackOnly:true,
 };
 
 /// Bridge policy: generic envelope hop on loopback.
 pub const Bridge_Policy:Policy = Policy {
 	Transport:Transport::Bridge,
+
 	RequireToken:true,
+
 	Tls:Tls::Optional,
+
 	LoopbackOnly:true,
 };
 
 /// Remote policy: non-loopback gRPC with token and TLS required.
 pub const Remote_Policy:Policy = Policy {
 	Transport:Transport::Remote,
+
 	RequireToken:true,
+
 	Tls:Tls::Required,
+
 	LoopbackOnly:false,
 };
 
 /// Disabled policy: Vine gRPC is not in the route path.
 pub const Disabled_Policy:Policy = Policy {
 	Transport:Transport::Disabled,
+
 	RequireToken:true,
+
 	Tls:Tls::Optional,
+
 	LoopbackOnly:true,
 };
 
@@ -391,16 +404,16 @@ pub fn From_Env() -> Record {
 	let Route = match std::env::var(EnvRoute) {
 		Ok(Value) if !Value.trim().is_empty() => Value.trim().to_string(),
 
-		_ => match std::env::var(EnvProfile) {
-			Ok(Profile) if !Profile.trim().is_empty() => {
-				let Profile = Profile.trim();
+		_ => {
+			match std::env::var(EnvProfile) {
+				Ok(Profile) if !Profile.trim().is_empty() => {
+					let Profile = Profile.trim();
 
-				Preset_Of_Profile(Profile)
-					.unwrap_or(Profile)
-					.to_string()
-			},
+					Preset_Of_Profile(Profile).unwrap_or(Profile).to_string()
+				},
 
-			_ => DefaultRoute.to_string(),
+				_ => DefaultRoute.to_string(),
+			}
 		},
 	};
 
@@ -436,8 +449,7 @@ pub fn Policy_Of(Record:&Record) -> Policy {
 		|| matches!(
 			Record.ExtensionHost.as_str(),
 			"None" | "WebWorker" | "ExtensionHostWorker" | "GroveWasm"
-		)
-	{
+		) {
 		return Disabled_Policy;
 	}
 
@@ -453,9 +465,7 @@ pub fn Policy_Of(Record:&Record) -> Policy {
 }
 
 /// Resolves the Vine policy from the environment.
-pub fn Policy_From_Env() -> Policy {
-	Policy_Of(&From_Env())
-}
+pub fn Policy_From_Env() -> Policy { Policy_Of(&From_Env()) }
 
 /// Whether `Address` may be bound under `Policy`.
 pub fn Allows_Bind(Policy:&Policy, Address:IpAddr) -> bool {
@@ -516,8 +526,5 @@ pub fn Require_TLS(Policy:&Policy) -> Result<(), VineError> {
 
 /// The policy row for a named route, if the table declares one.
 pub fn Policy_By_Name(Name:&str) -> Option<Policy> {
-	ROUTES
-		.iter()
-		.find(|(Each, _)| *Each == Name)
-		.map(|(_, Policy)| *Policy)
+	ROUTES.iter().find(|(Each, _)| *Each == Name).map(|(_, Policy)| *Policy)
 }

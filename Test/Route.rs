@@ -26,8 +26,8 @@
 //! - `Policy_From_Env_Reads_Route_Record`: `LandRoute`/`LandShell`/
 //!   `LandWorkbench`/`LandExtensionHost`/`LandTransport`/`LandCompile` fill the
 //!   record and select the policy; `LandProfile` maps a profile onto its preset
-//!   (`debug-remote` -> Remote, `debug-server` -> Disabled,
-//!   `debug-mountain` -> Loopback).
+//!   (`debug-remote` -> Remote, `debug-server` -> Disabled, `debug-mountain` ->
+//!   Loopback).
 //! - `Presets_Profiles_And_Overlays_Are_Preserved`: all 15 canonical presets,
 //!   35 profiles and 13 overlays are mapped; tier-only overlays return `None`.
 //! - `Generated_Route_Table_Matches_Vine_Mirror`: reads Water Emit's
@@ -37,14 +37,19 @@
 //!   same Vine policy (`Disabled` for `Workbench=Server` or
 //!   `ExtensionHost=None|WebWorker|ExtensionHostWorker|GroveWasm`, `Remote` for
 //!   `Workbench=RemoteWeb`, else `Loopback`).
+//! - `Mountain_Route_Source_Tables_Match_Vine`: reads
+//!   `../Mountain/Configuration/Source/Route.rs` `PRESETS` (15), `PROFILES`
+//!   (35) and `OVERLAYS` (13) and asserts Vine's `ROUTES` (73), `PROFILES` and
+//!   `OVERLAYS` carry the same names and mappings, with each preset resolving
+//!   to the same policy.
 //!
 //! ## Limits
 //!
 //! - Env-mutating tests serialize on one mutex and restore the variables.
 //! - Mirrors the canonical `Mountain::Route` tables until the record moves to a
 //!   shared Substrate owner (Vine cannot depend on another Element crate).
-//! - Does not resolve profiles/overlays itself for overlays and does not
-//!   start a server (see `Test/Security.rs` for the live interceptor test).
+//! - Does not resolve profiles/overlays itself for overlays and does not start
+//!   a server (see `Test/Security.rs` for the live interceptor test).
 
 #![allow(
 	non_snake_case,
@@ -58,15 +63,38 @@
 
 use std::sync::Mutex;
 
-use Vine::Route::{
-	Allows_Bind, Allows_Peer, Assert_Bind, Bridge_Policy, Disabled_Policy,
-	EnvCompile, EnvExtensionHost, EnvProfile, EnvRoute, EnvShell, EnvTransport,
-	EnvWorkbench, From_Env, Loopback_Policy, OVERLAYS, PROFILES, Policy,
-	Policy_By_Name, Policy_From_Env, Policy_Of, Profile_Policy, ROUTES,
-	Record, Remote_Policy, Require_TLS, Tls, Transport,
+use Vine::{
+	Route::{
+		Allows_Bind,
+		Allows_Peer,
+		Assert_Bind,
+		Bridge_Policy,
+		Disabled_Policy,
+		EnvCompile,
+		EnvExtensionHost,
+		EnvProfile,
+		EnvRoute,
+		EnvShell,
+		EnvTransport,
+		EnvWorkbench,
+		From_Env,
+		Loopback_Policy,
+		OVERLAYS,
+		PROFILES,
+		Policy,
+		Policy_By_Name,
+		Policy_From_Env,
+		Policy_Of,
+		Profile_Policy,
+		ROUTES,
+		Record,
+		Remote_Policy,
+		Require_TLS,
+		Tls,
+		Transport,
+	},
+	Security::EnableTLSEnv,
 };
-
-use Vine::Security::EnableTLSEnv;
 
 static ENV_LOCK:Mutex<()> = Mutex::new(());
 
@@ -173,22 +201,37 @@ fn Route_Table_Preserves_Every_Route() {
 #[test]
 fn Server_Routes_Disable_Vine() {
 	for Name in [
-		"Server", "Static", "Worker", "WebWorker", "GroveWasm", "R1", "R2", "R4",
-		"R10", "R11", "R15", "R17", "R18", "R19", "R34", "R43",
+		"Server",
+		"Static",
+		"Worker",
+		"WebWorker",
+		"GroveWasm",
+		"R1",
+		"R2",
+		"R4",
+		"R10",
+		"R11",
+		"R15",
+		"R17",
+		"R18",
+		"R19",
+		"R34",
+		"R43",
 	] {
-		assert_eq!(
-			Policy_By_Name(Name),
-			Some(Disabled_Policy),
-			"route {Name}"
-		);
+		assert_eq!(Policy_By_Name(Name), Some(Disabled_Policy), "route {Name}");
 	}
 
 	let Server_Workbench = Record {
 		Route:"Custom".to_string(),
+
 		Shell:"Tauri".to_string(),
+
 		Workbench:"Server".to_string(),
+
 		ExtensionHost:"ServerNode".to_string(),
+
 		Transport:"ServerWS".to_string(),
+
 		Compile:vec!["Server".to_string()],
 	};
 
@@ -197,10 +240,15 @@ fn Server_Routes_Disable_Vine() {
 	for Host in ["None", "WebWorker", "GroveWasm"] {
 		let No_Host = Record {
 			Route:"Custom".to_string(),
+
 			Shell:"Tauri".to_string(),
+
 			Workbench:"Static".to_string(),
+
 			ExtensionHost:Host.to_string(),
+
 			Transport:"TauriIPC".to_string(),
+
 			Compile:vec!["Static".to_string()],
 		};
 
@@ -211,11 +259,7 @@ fn Server_Routes_Disable_Vine() {
 #[test]
 fn Remote_Routes_Require_Tls_NonLoopback() {
 	for Name in ["Remote", "R12", "R20", "R28", "R38"] {
-		assert_eq!(
-			Policy_By_Name(Name),
-			Some(Remote_Policy),
-			"route {Name}"
-		);
+		assert_eq!(Policy_By_Name(Name), Some(Remote_Policy), "route {Name}");
 	}
 
 	assert_eq!(Remote_Policy.Transport, Transport::Remote);
@@ -228,10 +272,15 @@ fn Remote_Routes_Require_Tls_NonLoopback() {
 
 	let Remote_Web = Record {
 		Route:"Custom".to_string(),
+
 		Shell:"Tauri".to_string(),
+
 		Workbench:"RemoteWeb".to_string(),
+
 		ExtensionHost:"ServerNode".to_string(),
+
 		Transport:"ServerWS".to_string(),
+
 		Compile:vec!["Static".to_string()],
 	};
 
@@ -241,27 +290,24 @@ fn Remote_Routes_Require_Tls_NonLoopback() {
 #[test]
 fn Bridge_Routes_Use_Generic_Envelope() {
 	for Name in ["R24", "R24-NodeBridge", "NodeBridge"] {
-		assert_eq!(
-			Policy_By_Name(Name),
-			Some(Bridge_Policy),
-			"route {Name}"
-		);
+		assert_eq!(Policy_By_Name(Name), Some(Bridge_Policy), "route {Name}");
 	}
 
 	for Name in ["R24-RustParent", "RustParent"] {
-		assert_eq!(
-			Policy_By_Name(Name),
-			Some(Loopback_Policy),
-			"route {Name}"
-		);
+		assert_eq!(Policy_By_Name(Name), Some(Loopback_Policy), "route {Name}");
 	}
 
 	let Bridge_Transport = Record {
 		Route:"Custom".to_string(),
+
 		Shell:"Tauri".to_string(),
+
 		Workbench:"Static".to_string(),
+
 		ExtensionHost:"CocoonNode".to_string(),
+
 		Transport:"Bridge".to_string(),
+
 		Compile:vec!["Static".to_string()],
 	};
 
@@ -321,18 +367,27 @@ fn Assert_Bind_Refuses_NonLoopback_And_Requires_Tls_For_Remote() {
 
 	Clear_Env();
 
-	assert!(Assert_Bind("127.0.0.1:50051".parse().unwrap(), "Test", &Loopback_Policy).is_ok());
+	assert!(
+		Assert_Bind(
+			"127.0.0.1:50051".parse().unwrap(),
+			"Test",
+			&Loopback_Policy
+		)
+		.is_ok()
+	);
 
-	let Error = Assert_Bind("0.0.0.0:50051".parse().unwrap(), "Test", &Loopback_Policy)
-		.expect_err("non-loopback refused on loopback policy");
+	let Error =
+		Assert_Bind("0.0.0.0:50051".parse().unwrap(), "Test", &Loopback_Policy)
+			.expect_err("non-loopback refused on loopback policy");
 
 	assert!(format!("{Error}").contains("loopback"), "{Error}");
 
 	// Remote policy without TLS refuses even a loopback bind.
 	assert!(Require_TLS(&Remote_Policy).is_err());
 
-	let Error = Assert_Bind("10.0.0.5:50051".parse().unwrap(), "Test", &Remote_Policy)
-		.expect_err("remote requires TLS");
+	let Error =
+		Assert_Bind("10.0.0.5:50051".parse().unwrap(), "Test", &Remote_Policy)
+			.expect_err("remote requires TLS");
 
 	assert!(
 		format!("{Error}").contains(EnableTLSEnv),
@@ -366,10 +421,15 @@ fn Policy_From_Env_Reads_Route_Record() {
 	// SAFETY: serialized by ENV_LOCK.
 	unsafe {
 		std::env::set_var(EnvRoute, "Remote");
+
 		std::env::set_var(EnvShell, "Tauri");
+
 		std::env::set_var(EnvWorkbench, "RemoteWeb");
+
 		std::env::set_var(EnvExtensionHost, "ServerNode");
+
 		std::env::set_var(EnvTransport, "ServerWS");
+
 		std::env::set_var(EnvCompile, "Static");
 	}
 
@@ -495,9 +555,7 @@ fn Field(Block:&str, Name:&str) -> String {
 		return String::new();
 	};
 
-	Rest.split_once('"')
-		.map(|(Value, _)| Value.to_string())
-		.unwrap_or_default()
+	Rest.split_once('"').map(|(Value, _)| Value.to_string()).unwrap_or_default()
 }
 
 /// The policy the generated route dimensions resolve to in Vine.
@@ -528,7 +586,8 @@ fn Generated_Route_Table_Matches_Vine_Mirror() {
 		.join("Generated")
 		.join("Route.rs");
 
-	let Text = std::fs::read_to_string(&Path).expect("read Mountain Generated/Route.rs");
+	let Text = std::fs::read_to_string(&Path)
+		.expect("read Mountain Generated/Route.rs");
 
 	let Blocks:Vec<&str> = Text
 		.split("\n    Row {")
@@ -573,10 +632,15 @@ fn Generated_Route_Table_Matches_Vine_Mirror() {
 
 				let Record = Record {
 					Route:"Combination".to_string(),
+
 					Shell:Field(Block, "Shell"),
+
 					Workbench:Workbench.clone(),
+
 					ExtensionHost:ExtensionHost.clone(),
+
 					Transport:Transport.clone(),
+
 					Compile:Vec::new(),
 				};
 
@@ -615,7 +679,11 @@ fn Generated_Route_Table_Matches_Vine_Mirror() {
 				if Preset == "Unchanged" {
 					assert_eq!(Mapped, Some(None), "tier-only overlay {Name}");
 				} else {
-					assert_eq!(Mapped, Some(Some(Preset.as_str())), "overlay {Name}");
+					assert_eq!(
+						Mapped,
+						Some(Some(Preset.as_str())),
+						"overlay {Name}"
+					);
 				}
 			},
 
@@ -630,4 +698,145 @@ fn Generated_Route_Table_Matches_Vine_Mirror() {
 	assert_eq!(Profiles, 35, "generated Profile rows");
 
 	assert_eq!(Overlays, 13, "generated Overlay rows");
+}
+
+/// The text of one `pub const <Name>... = [...];` table in a Rust source.
+fn Section(Text:&str, Name:&str) -> String {
+	let Needle = format!("pub const {Name}");
+
+	let Some((_, Rest)) = Text.split_once(&Needle) else {
+		return String::new();
+	};
+
+	Rest.split_once("\n];")
+		.map(|(Body, _)| Body.to_string())
+		.unwrap_or_default()
+}
+
+/// All double-quoted strings in one chunk, in order.
+fn Quotes(Chunk:&str) -> Vec<String> {
+	let mut Out = Vec::new();
+
+	let mut Rest = Chunk;
+
+	while let Some((_, After)) = Rest.split_once('"') {
+		let Some((Value, Tail)) = After.split_once('"') else {
+			break;
+		};
+
+		Out.push(Value.to_string());
+
+		Rest = Tail;
+	}
+
+	Out
+}
+
+#[test]
+fn Mountain_Route_Source_Tables_Match_Vine() {
+	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+
+	let Path = Root
+		.join("..")
+		.join("Mountain")
+		.join("Configuration")
+		.join("Source")
+		.join("Route.rs");
+
+	let Text =
+		std::fs::read_to_string(&Path).expect("read Mountain Source/Route.rs");
+
+	// PROFILES: ("profile", "Preset")
+	let mut Mountain_Profiles:Vec<(String, String)> =
+		Section(&Text, "PROFILES")
+			.lines()
+			.filter(|Line| Line.contains("(\""))
+			.filter_map(|Line| {
+				let Values = Quotes(Line);
+
+				(Values.len() == 2)
+					.then(|| (Values[0].clone(), Values[1].clone()))
+			})
+			.collect();
+
+	Mountain_Profiles.sort();
+
+	let mut Vine_Profiles:Vec<(String, String)> = PROFILES
+		.iter()
+		.map(|(Profile, Preset)| (Profile.to_string(), Preset.to_string()))
+		.collect();
+
+	Vine_Profiles.sort();
+
+	assert_eq!(Mountain_Profiles.len(), 35);
+
+	assert_eq!(Vine_Profiles, Mountain_Profiles, "profile mappings");
+
+	// OVERLAYS: ("Overlay", Some("Preset") | None)
+	let mut Mountain_Overlays:Vec<(String, Option<String>)> =
+		Section(&Text, "OVERLAYS")
+			.lines()
+			.filter(|Line| Line.contains("(\""))
+			.filter_map(|Line| {
+				let Values = Quotes(Line);
+
+				if Values.is_empty() {
+					return None;
+				}
+
+				let Preset = if Line.contains("Some(") && Values.len() >= 2 {
+					Some(Values[1].clone())
+				} else {
+					None
+				};
+
+				Some((Values[0].clone(), Preset))
+			})
+			.collect();
+
+	Mountain_Overlays.sort();
+
+	let mut Vine_Overlays:Vec<(String, Option<String>)> = OVERLAYS
+		.iter()
+		.map(|(Overlay, Preset)| {
+			(Overlay.to_string(), Preset.map(str::to_string))
+		})
+		.collect();
+
+	Vine_Overlays.sort();
+
+	assert_eq!(Mountain_Overlays.len(), 13);
+
+	assert_eq!(Vine_Overlays, Mountain_Overlays, "overlay mappings");
+
+	// PRESETS: (Name, Shell, Workbench, ExtensionHost, Transport, Compile)
+	let Preset_Section = Section(&Text, "PRESETS");
+
+	let mut Presets = 0usize;
+
+	for Chunk in Preset_Section.split("),") {
+		let Values = Quotes(Chunk);
+
+		if Values.len() != 6 {
+			continue;
+		}
+
+		let Name = &Values[0];
+
+		let Workbench = &Values[2];
+
+		let ExtensionHost = &Values[3];
+
+		assert_eq!(
+			Policy_By_Name(Name),
+			Some(Expected_From_Dims(Workbench, ExtensionHost)),
+			"preset {Name}"
+		);
+
+		Presets += 1;
+	}
+
+	assert_eq!(Presets, 15, "Mountain presets");
+
+	assert_eq!(ROUTES.len(), 73, "Vine ROUTES rows");
 }

@@ -3,11 +3,11 @@
 //! ## Contract
 //!
 //! - `Interceptor_Accepts_Token_And_Rejects_Missing`: binds a real tonic
-//!   `MountainService` server on loopback with `SessionInterceptor::FromSession`
-//!   and calls it through `MountainServiceClient`: a request with
-//!   `Security::AttachToken` succeeds, a request without metadata is rejected
-//!   `Unauthenticated`, and a request with a wrong token is rejected
-//!   `Unauthenticated`.
+//!   `MountainService` server on loopback with
+//!   `SessionInterceptor::FromSession` and calls it through
+//!   `MountainServiceClient`: a request with `Security::AttachToken` succeeds,
+//!   a request without metadata is rejected `Unauthenticated`, and a request
+//!   with a wrong token is rejected `Unauthenticated`.
 //! - `Interceptor_Rejects_NonLoopback` and `Interceptor_Rejects_Missing_Peer`
 //!   prove the interceptor refuses requests without loopback peer information
 //!   before checking the token.
@@ -16,8 +16,8 @@
 //!
 //! ## Limits
 //!
-//! - Uses a stub `MountainService` implementation returning empty responses;
-//!   it proves the transport authentication path, not service behaviour.
+//! - Uses a stub `MountainService` implementation returning empty responses; it
+//!   proves the transport authentication path, not service behaviour.
 //! - TLS is covered by the `Security` unit tests (`ServerTLSFromEnv` /
 //!   `ClientTLSFromEnv`); this file runs plaintext loopback.
 
@@ -35,15 +35,21 @@ use std::pin::Pin;
 
 use futures::Stream;
 use tonic::{
-	Request, Response, Status, Streaming,
+	Request,
+	Response,
+	Status,
+	Streaming,
 	service::{Interceptor, interceptor::InterceptedService},
 	transport::Server,
 };
-
 use Vine::{
 	Generated::{
-		CancelOperationRequest, Empty, Envelope, GenericNotification,
-		GenericRequest, GenericResponse,
+		CancelOperationRequest,
+		Empty,
+		Envelope,
+		GenericNotification,
+		GenericRequest,
+		GenericResponse,
 		mountain_service_client::MountainServiceClient,
 		mountain_service_server::{MountainService, MountainServiceServer},
 	},
@@ -126,8 +132,7 @@ async fn Serve(
 
 #[tokio::test]
 async fn Interceptor_Accepts_Token_And_Rejects_Missing() {
-	let (Addr, Shutdown, Task) =
-		Serve(SessionInterceptor::FromSession()).await;
+	let (Addr, Shutdown, Task) = Serve(SessionInterceptor::FromSession()).await;
 
 	let mut Client = MountainServiceClient::connect(format!("http://{}", Addr))
 		.await
@@ -219,9 +224,7 @@ fn Interceptor_Rejects_NonLoopback_And_Missing_Peer() {
 		.metadata_mut()
 		.insert(AuthTokenMetadataKey, "token".parse().expect("ascii"));
 
-	let Error = Interceptor
-		.call(Request_)
-		.expect_err("missing peer rejected");
+	let Error = Interceptor.call(Request_).expect_err("missing peer rejected");
 
 	assert_eq!(Error.code(), tonic::Code::PermissionDenied);
 }

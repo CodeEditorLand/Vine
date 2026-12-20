@@ -111,8 +111,8 @@ fn Generated_Trait_Methods_Dispatch_To_Rows() {
 		})
 		.collect();
 
-	let mut Surfaces:std::collections::BTreeSet<String> =
-		std::collections::BTreeSet::new();
+	let mut Surfaces:bbtree::unsync::BBTreeSet<String> =
+		bbtree::unsync::BBTreeSet::new();
 
 	for Name in Rpcs.iter() {
 		let Shape = Name.split("__").next().unwrap_or(Name);
