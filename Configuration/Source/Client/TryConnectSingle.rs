@@ -54,9 +54,9 @@ pub async fn FnWithEndpoint(
 
 	Endpoint:&Endpoint::Endpoint,
 ) -> Result<(), VineError> {
-	let UseTls = crate::Security::TlsEnabled();
+	let UseTLS = crate::Security::TLSEnabled();
 
-	let EndpointURL = if UseTls {
+	let EndpointURL = if UseTLS {
 		format!("https://{}", Endpoint.Authority())
 	} else {
 		Endpoint.URL()
@@ -69,9 +69,9 @@ pub async fn FnWithEndpoint(
 		"Failed to create channel"
 	))?;
 
-	if let Some(Tls) = crate::Security::ClientTlsFromEnv()? {
+	if let Some(TLS) = crate::Security::ClientTLSFromEnv()? {
 		Channel = V!(RPC_Error(
-			Channel.tls_config(Tls),
+			Channel.tls_config(TLS),
 			"Failed to configure TLS for channel"
 		))?;
 	}

@@ -12,9 +12,9 @@
 //! - `TokensMatch(<Provided>, <Expected>) -> bool`: constant-time comparison.
 //! - `AssertLoopback(<Address>, <ServerName>) -> Result<(), VineError>`:
 //!   refuses any non-loopback bind address before a listener is created.
-//! - `TlsEnabled() -> bool`: reads `MOUNTAIN_ENABLE_TLS` (`1`/`true`/`yes`).
-//! - `ServerTlsFromEnv() -> Result<Option<ServerTlsConfig>, VineError>` and
-//!   `ClientTlsFromEnv() -> Result<Option<ClientTlsConfig>, VineError>`: when
+//! - `TLSEnabled() -> bool`: reads `MOUNTAIN_ENABLE_TLS` (`1`/`true`/`yes`).
+//! - `ServerTLSFromEnv() -> Result<Option<ServerTlsConfig>, VineError>` and
+//!   `ClientTLSFromEnv() -> Result<Option<ClientTlsConfig>, VineError>`: when
 //!   TLS is enabled, build the tonic server/client configuration from
 //!   `MOUNTAIN_TLS_CERT`, `MOUNTAIN_TLS_KEY` and optional `MOUNTAIN_TLS_CA`.
 //! - `MUST NOT` log, format or include the session token in an error message.
@@ -43,17 +43,17 @@ pub const AuthTokenEnv:&str = "VINE_AUTH_TOKEN";
 pub const AuthTokenMetadataKey:&str = "x-vine-auth-token";
 
 /// Environment variable enabling TLS on Vine servers and clients.
-pub const EnableTlsEnv:&str = "MOUNTAIN_ENABLE_TLS";
+pub const EnableTLSEnv:&str = "MOUNTAIN_ENABLE_TLS";
 
 /// Environment variable naming the PEM server certificate path.
-pub const TlsCertEnv:&str = "MOUNTAIN_TLS_CERT";
+pub const TLSCertEnv:&str = "MOUNTAIN_TLS_CERT";
 
 /// Environment variable naming the PEM server private key path.
-pub const TlsKeyEnv:&str = "MOUNTAIN_TLS_KEY";
+pub const TLSKeyEnv:&str = "MOUNTAIN_TLS_KEY";
 
 /// Environment variable naming the optional PEM CA certificate path used by
 /// clients to verify the server certificate.
-pub const TlsCaEnv:&str = "MOUNTAIN_TLS_CA";
+pub const TLSCaEnv:&str = "MOUNTAIN_TLS_CA";
 
 /// Number of random bytes in a generated session token.
 pub const TokenBytes:usize = 32;
@@ -129,8 +129,8 @@ pub fn AssertLoopback(
 }
 
 /// Whether optional TLS is enabled through `MOUNTAIN_ENABLE_TLS`.
-pub fn TlsEnabled() -> bool {
-	match std::env::var(EnableTlsEnv) {
+pub fn TLSEnabled() -> bool {
+	match std::env::var(EnableTLSEnv) {
 		Ok(Value) => {
 			matches!(
 				Value.trim().to_ascii_lowercase().as_str(),
@@ -146,23 +146,23 @@ pub fn TlsEnabled() -> bool {
 ///
 /// Returns `Ok(None)` when TLS is disabled. When enabled, both
 /// `MOUNTAIN_TLS_CERT` and `MOUNTAIN_TLS_KEY` must name readable PEM files.
-pub fn ServerTlsFromEnv()
+pub fn ServerTLSFromEnv()
 -> Result<Option<tonic::transport::ServerTlsConfig>, VineError> {
-	if !TlsEnabled() {
+	if !TLSEnabled() {
 		return Ok(None);
 	}
 
-	let CertPath = std::env::var(TlsCertEnv).map_err(|_| {
+	let CertPath = std::env::var(TLSCertEnv).map_err(|_| {
 		VineError::RPCError(format!(
 			"{} is enabled but {} is not set",
-			EnableTlsEnv, TlsCertEnv
+			EnableTLSEnv, TLSCertEnv
 		))
 	})?;
 
-	let KeyPath = std::env::var(TlsKeyEnv).map_err(|_| {
+	let KeyPath = std::env::var(TLSKeyEnv).map_err(|_| {
 		VineError::RPCError(format!(
 			"{} is enabled but {} is not set",
-			EnableTlsEnv, TlsKeyEnv
+			EnableTLSEnv, TLSKeyEnv
 		))
 	})?;
 
@@ -190,15 +190,15 @@ pub fn ServerTlsFromEnv()
 ///
 /// Returns `Ok(None)` when TLS is disabled. When enabled, uses the PEM CA at
 /// `MOUNTAIN_TLS_CA` when set; otherwise relies on native trust roots.
-pub fn ClientTlsFromEnv()
+pub fn ClientTLSFromEnv()
 -> Result<Option<tonic::transport::ClientTlsConfig>, VineError> {
-	if !TlsEnabled() {
+	if !TLSEnabled() {
 		return Ok(None);
 	}
 
 	let mut Config = tonic::transport::ClientTlsConfig::new();
 
-	if let Ok(CaPath) = std::env::var(TlsCaEnv) {
+	if let Ok(CaPath) = std::env::var(TLSCaEnv) {
 		if !CaPath.trim().is_empty() {
 			let Ca = std::fs::read(CaPath.trim()).map_err(|Error| {
 				VineError::RPCError(format!(
