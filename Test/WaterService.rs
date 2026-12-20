@@ -9,10 +9,11 @@
 //!   `Status::not_found` naming the surface when no generated row exists.
 //! - `Route_Generated_Row_Returns_Provider_Outcome`: proves a generated row
 //!   routes to its provider outcome with an empty payload.
-//! - `Generated_Trait_Methods_Dispatch_To_Rows`: proves every `Water.proto`
-//!   rpc name has a generated `RPC.rs` row keyed `ExtHostRPC/<Shape>` and
-//!   routes to that row's provider outcome, and that a trait method compiled
-//!   from the generated dispatch impl answers through `Route`.
+//! - `Generated_Trait_Methods_Dispatch_To_Rows`: proves the distinct
+//!   `Water.proto` rpc surfaces (a per-method `<Shape>__<method>` keys to
+//!   `ExtHostRPC/<Shape>`) equal the generated `RPC.rs` rows and each routes
+//!   to that row's provider outcome, and that a trait method compiled from the
+//!   generated dispatch impl answers through `Route`.
 //!
 //! ## Limits
 //!
@@ -98,7 +99,7 @@ fn Generated_Trait_Methods_Dispatch_To_Rows() {
 	)
 	.expect("read Water.proto");
 
-	let mut Rpcs:Vec<String> = Proto
+	let Rpcs:Vec<String> = Proto
 		.lines()
 		.filter_map(|Line| {
 			let Trimmed = Line.trim();
@@ -111,25 +112,33 @@ fn Generated_Trait_Methods_Dispatch_To_Rows() {
 		})
 		.collect();
 
-	Rpcs.sort();
+	let mut Surfaces:std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
 
-	assert_eq!(Rpcs.len(), RPC::COUNT, "rpc entries vs generated rows");
+	for Name in Rpcs.iter() {
+		let Shape = Name.split("__").next().unwrap_or(Name);
 
-	for Shape in Rpcs.iter() {
-		let Surface = format!("ExtHostRPC/{}", Shape);
+		Surfaces.insert(format!("ExtHostRPC/{}", Shape));
+	}
 
-		let Row = RPC::Find(&Surface)
+	assert_eq!(
+		Surfaces.len(),
+		RPC::COUNT,
+		"distinct rpc surfaces vs generated rows"
+	);
+
+	for Surface in Surfaces.iter() {
+		let Row = RPC::Find(Surface)
 			.unwrap_or_else(|| panic!("missing row for {Surface}"));
 
 		let Response = futures::executor::block_on(WaterService::Route(
-			&Surface,
+			Surface,
 			tonic::Request::new(Generated::RpcRequest::default()),
 		))
 		.expect("route");
 
 		assert_eq!(
 			Response.get_ref().error,
-			Outcome(Row.Provider, &Surface),
+			Outcome(Row.Provider, Surface),
 			"{Surface}"
 		);
 	}

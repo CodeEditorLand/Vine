@@ -31,7 +31,9 @@
 //!   `Water_Generated` build; the build script never generates it.
 //! - The dispatch file is derived from the trait text (`/// ExtHostRPC/<Shape>`
 //!   doc line + `async fn <method>(`); a tonic output without those doc lines
-//!   fails the build instead of emitting an incomplete impl.
+//!   fails the build instead of emitting an incomplete impl. A per-method doc
+//!   line `/// ExtHostRPC/<Shape>/$method` keys to the shape-level surface
+//!   `ExtHostRPC/<Shape>` (the `RPC.rs` row is per shape).
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -122,7 +124,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 			if let Some(Rest) = Trimmed.strip_prefix("/// ExtHostRPC/") {
 				if let Some(At) = Rest.find(' ') {
-					Surface = format!("ExtHostRPC/{}", &Rest[..At]);
+					let Ident = &Rest[..At];
+
+					let Shape = Ident
+						.split_once('/')
+						.map(|(Shape, _Method)| Shape)
+						.unwrap_or(Ident);
+
+					Surface = format!("ExtHostRPC/{}", Shape);
 
 					continue;
 				}
