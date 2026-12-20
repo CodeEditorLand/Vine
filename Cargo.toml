@@ -101,3 +101,7 @@ path = "Test/WaterService.rs"
 [[test]]
 name = "RpcSync"
 path = "Test/RpcSync.rs"
+
+[[test]]
+name = "Security"
+path = "Test/Security.rs"
