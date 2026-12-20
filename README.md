@@ -339,6 +339,7 @@ graph LR
 | RPC Sync Test         | `Test/RpcSync.rs`                                 | Shared `DIGEST` + `COUNT` of `Configuration/Generated/RPC.rs` equal Mountain's `Generated/RPC.rs` (172 rows)                                                                                                                                                        |
 | Security Test         | `Test/Security.rs`                                | 3 tests: real tonic `MountainService` loopback server with `SessionInterceptor` - `AttachToken` accepted, missing/wrong token `Unauthenticated`, explicit-token interceptor, missing peer `PermissionDenied`                                                        |
 | Route Test            | `Test/Route.rs`                                   | 13 tests: `LandRoute*`/`LandProfile` record → policy, R1-R43 + 15 presets + 37 profiles + 13 overlays preserved, Disabled/Loopback/Bridge/Remote selection, bind/peer/TLS rules, generated `Mountain/Generated/Route.rs` mirror sync and Mountain source-table sync |
+| Gate Chain            | `Test/Gate.sh`                                    | Runs all Vine gate targets (`Assembly`, `Boundary`, `Route`, `RpcSync`, `Security`, `WaterService` under `--features Water_Generated`), library tests and `cargo check -p Vine` from the Land workspace root; one receipt line per gate, non-zero on first failure |
 
 ---
 
@@ -408,7 +409,8 @@ Element/Vine/
 │   ├── WaterService.rs               # Generated ExtHostRpc dispatch test (Water_Generated)
 │   ├── RpcSync.rs                    # Shared RPC handler row digest sync with Mountain
 │   ├── Security.rs                   # End-to-end gRPC auth test (server interceptor + client token)
-│   └── Route.rs                      # Route-aware transport/security policy tests
+│   ├── Route.rs                      # Route-aware transport/security policy tests
+│   └── Gate.sh                       # Vine gate chain (all gate targets, lib tests, build)
 ├── Documentation/
 │   └── GitHub/
 │       ├── Architecture.md           # Protocol specification and module structure
