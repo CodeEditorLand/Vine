@@ -70,6 +70,10 @@ Compositional = { workspace = true }
 tonic-build = { workspace = true }
 tonic-prost-build = { workspace = true }
 
+[dev-dependencies]
+rcgen = { workspace = true }
+rustls = { workspace = true }
+
 [features]
 default = ["server", "client"]
 # Water-generated RPC handler rows (`Configuration/Generated/{Rpc,Module}.rs`,
@@ -109,3 +113,7 @@ path = "Test/Security.rs"
 [[test]]
 name = "Route"
 path = "Test/Route.rs"
+
+[[test]]
+name = "Integration"
+path = "Test/Integration.rs"
