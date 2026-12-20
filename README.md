@@ -308,9 +308,10 @@ graph LR
 | Proto Definition      | `Proto/Vine.proto`                                | Canonical `gRPC` contract: `MountainService` (4 RPCs) + `CocoonService` (120 RPCs), 182 messages, 3 enums                                                                                                 |
 | Build Script          | `Configuration/Build.rs`                          | `tonic-prost-build` into `OUT_DIR`: `vine.rs`, `VineDescriptor.bin`; under `Water_Generated` also `vine.water.rs` + `vine.water.service.rs` (generated trait dispatch); never writes into the source tree |
 | Derived Bindings      | `Configuration/Source/Generated.rs`               | `include!(concat!(env!("OUT_DIR"), "/vine.rs"))` under the stable `Vine::Generated` path                                                                                                                  |
-| Generated Contract    | `Configuration/Generated/`                        | Water Emit output: `Water.proto` (172 shape-level `ExtHostRPC` `rpc` entries), `RPC.rs` (172 `ExtHostRPC/*` handler rows), `Module.rs`, `.Water_Emit.json`                                                |
+| Generated Contract    | `Configuration/Generated/`                        | Water Emit output: `Water.proto` (1209 `ExtHostRPC` `rpc` entries = 172 shapes + 1037 per-method), `RPC.rs` (172 `ExtHostRPC/*` handler rows), `Module.rs`, `.Water_Emit.json` |
 | Water Service         | `Configuration/Source/WaterService.rs`            | `WaterService::Route` resolves `WaterGenerated::RPC::Find(Surface)` and answers `Outcome(Provider, Surface)`; generated trait impl dispatches every rpc                                                   |
-| Boundary Gate         | `Configuration/Source/Boundary.rs`                | `Vine::Boundary::{Report, Check}`: product-plane scan, generated manifest/tree, `RouteState.json` ProductTile consumption, proto↔rows parity                                                              |
+| Boundary Gate         | `Configuration/Source/Boundary.rs`                | `Vine::Boundary::{Report, Check}`: product-plane scan, generated manifest/tree, `RouteState.json` ProductTile consumption, proto↔rows parity |
+| Route Policy          | `Configuration/Source/Route.rs`                   | Single `LandRoute*` record → `Policy` (`Transport` Disabled/Loopback/Bridge/Remote, `Tls` Optional/Required, token, loopback rule); `ROUTES` maps R1-R43 and every profile name |
 | Library Root          | `Configuration/Source/Library.rs`                 | Crate root: module index plus `ProtocolVersion`, `DefaultMaxMessageSize`, `DefaultRequestTimeoutMs`, default addresses                                                                                    |
 | Assembly              | `Configuration/Source/Assembly.rs`                | `Composite::Assembly`: materials `Protocol`, `Client`, `Server`, `Policy`; requires `socket`, provides `protocol`                                                                                         |
 | Template              | `Configuration/Source/Template.rs`                | The `V!` lexicon: Vine's notification alias shapes (`Alias_Handle`, `Alias_Value`, `Alias3_*`)                                                                                                            |
@@ -337,6 +338,7 @@ graph LR
 | Water Service Test    | `Test/WaterService.rs`                            | 4 tests (`Water_Generated`): `Outcome` model, unknown surface `not_found`, row provider outcome, trait dispatch through `Route`                                                                           |
 | RPC Sync Test         | `Test/RpcSync.rs`                                 | Shared `DIGEST` + `COUNT` of `Configuration/Generated/RPC.rs` equal Mountain's `Generated/RPC.rs` (172 rows)                           |
 | Security Test         | `Test/Security.rs`                                | 3 tests: real tonic `MountainService` loopback server with `SessionInterceptor` - `AttachToken` accepted, missing/wrong token `Unauthenticated`, explicit-token interceptor, missing peer `PermissionDenied` |
+| Route Test            | `Test/Route.rs`                                   | 9 tests: `LandRoute*` record → policy, R1-R43/profile table preserved, Disabled/Loopback/Bridge/Remote selection, bind/peer/TLS rules |
 
 ---
 
@@ -353,6 +355,7 @@ Element/Vine/
 │       ├── Library.rs                # Module index + protocol constants (views of Policy)
 │       ├── Assembly.rs               # Composite::Assembly: Protocol, Client, Server, Policy
 │       ├── Boundary.rs               # Product-plane boundary gate: Report, Check, Scan_Text, Deps_Of, Facades_Of
+│       ├── Route.rs                  # Route-aware gRPC transport/security policy (LandRoute* record → Policy)
 │       ├── WaterService.rs           # Generated ExtHostRpc dispatch: Route, Outcome, Generated bindings
 │       ├── Template.rs               # V! lexicon: notification alias shapes
 │       ├── DevLog.rs                 # Development logging (Enabled, Now)
@@ -404,7 +407,8 @@ Element/Vine/
 │   ├── Boundary.rs                   # Product-plane boundary gate test
 │   ├── WaterService.rs               # Generated ExtHostRpc dispatch test (Water_Generated)
 │   ├── RpcSync.rs                    # Shared RPC handler row digest sync with Mountain
-│   └── Security.rs                   # End-to-end gRPC auth test (server interceptor + client token)
+│   ├── Security.rs                   # End-to-end gRPC auth test (server interceptor + client token)
+│   └── Route.rs                      # Route-aware transport/security policy tests
 ├── Documentation/
 │   └── GitHub/
 │       ├── Architecture.md           # Protocol specification and module structure

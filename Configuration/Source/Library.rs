@@ -73,6 +73,9 @@ pub mod Host;
 
 pub mod Policy;
 
+/// Route-aware gRPC transport and security policy (`LandRoute*` record).
+pub mod Route;
+
 pub mod Protocol;
 
 pub mod Security;

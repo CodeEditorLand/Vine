@@ -56,6 +56,8 @@ pub async fn FnWithEndpoint(
 ) -> Result<(), VineError> {
 	let UseTLS = crate::Security::TLSEnabled();
 
+	crate::Route::Require_TLS(&crate::Route::Policy_From_Env())?;
+
 	let EndpointURL = if UseTLS {
 		format!("https://{}", Endpoint.Authority())
 	} else {

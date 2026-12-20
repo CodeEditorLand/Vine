@@ -105,3 +105,7 @@ path = "Test/RpcSync.rs"
 [[test]]
 name = "Security"
 path = "Test/Security.rs"
+
+[[test]]
+name = "Route"
+path = "Test/Route.rs"

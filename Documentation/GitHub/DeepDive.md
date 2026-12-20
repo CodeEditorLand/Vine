@@ -48,7 +48,8 @@ graph TB
 | `Configuration/Source/Host.rs`         | `VineHost` + `IPCProvider` embedder seam                                                                                             |
 | `Configuration/Source/Generated.rs`    | prost-built types + tonic clients/servers from `Proto/Vine.proto`                                                                    |
 | `Configuration/Source/WaterService.rs` | `WaterService::Route`/`Outcome` + generated `ExtHostRpc` trait dispatch into `RPC.rs` rows                                           |
-| `Configuration/Source/Boundary.rs`     | Product-plane boundary gate (`Report`, `Check`): generated tree == manifest, `RouteState` ProductTile consumption, proto↔rows parity |
+| `Configuration/Source/Boundary.rs` | Product-plane boundary gate (`Report`, `Check`): generated tree == manifest, `RouteState` ProductTile consumption, proto↔rows parity |
+| `Configuration/Source/Route.rs`   | Route-aware transport/security policy: `LandRoute*` record → `Policy` (`Transport` Disabled/Loopback/Bridge/Remote, `Tls` Optional/Required, token, loopback); `ROUTES` maps R1-R43 and every profile name |
 | `Configuration/Source/Client/`         | Connection helpers, request/notification dispatch, sidecar health checks                                                             |
 | `Configuration/Source/Server/`         | Bind helpers + notification handler tree                                                                                             |
 | `Configuration/Source/Multiplexer.rs`  | Bidirectional streaming envelope multiplexer (`LAND_VINE_STREAMING=1`)                                                               |
@@ -117,7 +118,7 @@ sequenceDiagram
 | Parameter | Value              | Description                                                               |
 | :-------- | :----------------- | :------------------------------------------------------------------------ |
 | Transport | TCP loopback       | `[::1]` only; no external exposure                                        |
-| Security  | Session token auth | Optional TLS (`Security` env configuration); token required for transport |
+| Security  | Session token auth     | Optional TLS (`Security` env configuration); token required for transport; route policy (`Route.rs`) selects Disabled/Loopback/Bridge/Remote, requiring TLS and allowing non-loopback only on Remote routes |
 
 Addresses are listed in [Integration Points](#integration-points).
 
