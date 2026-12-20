@@ -6,13 +6,10 @@ syntax = "proto3";
 //
 // - `service ExtHostRPC`: one generated shape-level RPC method per resolved
 //   `ExtHostRPC/<Shape>` surface, named with the exact VS Code shape name
-//   (`Shape` segment after `ExtHostRPC/`), plus one generated per-method RPC
-//   per exact `$method` named `<Shape>__<method-without-$>`.
-// - Shape methods come from explicit `ExtHostRPC/<Shape>/$method` rows and
-//   from each shape's `$` methods in `extHost.protocol.ts` (parsed via
-//   `Schema::Schema::Inventory::Parse::Protocol` when the source is found
-//   under an ancestor of Vine); methods are sorted per shape, shapes sorted.
-// - A shape with no `$` methods keeps only its shape-level RPC method.
+//   (`Shape` segment after `ExtHostRPC/`); per-method `<Shape>__<method>` RPCs
+//   are pruned now that the generated `MainContext` table covers every method.
+// - Shapes are sorted; explicit `ExtHostRPC/<Shape>/$method` rows contribute
+//   only to the shape-level RPC.
 // - `MUST NOT` be edited by hand: Water writes this file; the next `Water Emit`
 //   overwrites it (mechanism: generated output).
 //
@@ -41,2420 +38,346 @@ message RPCResponse {
 service ExtHostRPC {
 	// ExtHostRPC/ExtHostAiEmbeddingVectorShape (ExtHost)
 	rpc ExtHostAiEmbeddingVectorShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostAiEmbeddingVectorShape/$provideAiEmbeddingVector (ExtHost)
-	rpc ExtHostAiEmbeddingVectorShape__provideAiEmbeddingVector(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostAiRelatedInformationShape (ExtHost)
 	rpc ExtHostAiRelatedInformationShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostAiRelatedInformationShape/$provideAiRelatedInformation (ExtHost)
-	rpc ExtHostAiRelatedInformationShape__provideAiRelatedInformation(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostAiSettingsSearchShape (ExtHost)
 	rpc ExtHostAiSettingsSearchShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostAiSettingsSearchShape/$startSearch (ExtHost)
-	rpc ExtHostAiSettingsSearchShape__startSearch(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostAuthenticationShape (ExtHost)
 	rpc ExtHostAuthenticationShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostAuthenticationShape/$createSession (ExtHost)
-	rpc ExtHostAuthenticationShape__createSession(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostAuthenticationShape/$createSessionFromChallenges (ExtHost)
-	rpc ExtHostAuthenticationShape__createSessionFromChallenges(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostAuthenticationShape/$getSessions (ExtHost)
-	rpc ExtHostAuthenticationShape__getSessions(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostAuthenticationShape/$getSessionsFromChallenges (ExtHost)
-	rpc ExtHostAuthenticationShape__getSessionsFromChallenges(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostAuthenticationShape/$onDidChangeAuthenticationSessions (ExtHost)
-	rpc ExtHostAuthenticationShape__onDidChangeAuthenticationSessions(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostAuthenticationShape/$onDidChangeDynamicAuthProviderTokens (ExtHost)
-	rpc ExtHostAuthenticationShape__onDidChangeDynamicAuthProviderTokens(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostAuthenticationShape/$onDidUnregisterAuthenticationProvider (ExtHost)
-	rpc ExtHostAuthenticationShape__onDidUnregisterAuthenticationProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostAuthenticationShape/$registerDynamicAuthProvider (ExtHost)
-	rpc ExtHostAuthenticationShape__registerDynamicAuthProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostAuthenticationShape/$registerXaaAuthProvider (ExtHost)
-	rpc ExtHostAuthenticationShape__registerXaaAuthProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostAuthenticationShape/$removeSession (ExtHost)
-	rpc ExtHostAuthenticationShape__removeSession(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostBrowserTunnelProxyShape (ExtHost)
 	rpc ExtHostBrowserTunnelProxyShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostBrowserTunnelProxyShape/$acquireNetworkProxy (ExtHost)
-	rpc ExtHostBrowserTunnelProxyShape__acquireNetworkProxy(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostBrowserTunnelProxyShape/$releaseNetworkProxy (ExtHost)
-	rpc ExtHostBrowserTunnelProxyShape__releaseNetworkProxy(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostBrowsersShape (ExtHost)
 	rpc ExtHostBrowsersShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostBrowsersShape/$onCDPSessionClosed (ExtHost)
-	rpc ExtHostBrowsersShape__onCDPSessionClosed(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostBrowsersShape/$onCDPSessionMessage (ExtHost)
-	rpc ExtHostBrowsersShape__onCDPSessionMessage(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostBrowsersShape/$onDidChangeActiveBrowserTab (ExtHost)
-	rpc ExtHostBrowsersShape__onDidChangeActiveBrowserTab(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostBrowsersShape/$onDidChangeBrowserTabState (ExtHost)
-	rpc ExtHostBrowsersShape__onDidChangeBrowserTabState(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostBrowsersShape/$onDidCloseBrowserTab (ExtHost)
-	rpc ExtHostBrowsersShape__onDidCloseBrowserTab(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostBrowsersShape/$onDidOpenBrowserTab (ExtHost)
-	rpc ExtHostBrowsersShape__onDidOpenBrowserTab(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostChatArtifactIntegrationsShape (ExtHost)
 	rpc ExtHostChatArtifactIntegrationsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatArtifactIntegrationsShape/$acquireDetails (ExtHost)
-	rpc ExtHostChatArtifactIntegrationsShape__acquireDetails(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatArtifactIntegrationsShape/$activateAutomation (ExtHost)
-	rpc ExtHostChatArtifactIntegrationsShape__activateAutomation(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatArtifactIntegrationsShape/$createIntegration (ExtHost)
-	rpc ExtHostChatArtifactIntegrationsShape__createIntegration(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatArtifactIntegrationsShape/$disposeAutomation (ExtHost)
-	rpc ExtHostChatArtifactIntegrationsShape__disposeAutomation(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatArtifactIntegrationsShape/$disposeDetails (ExtHost)
-	rpc ExtHostChatArtifactIntegrationsShape__disposeDetails(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatArtifactIntegrationsShape/$disposeIntegration (ExtHost)
-	rpc ExtHostChatArtifactIntegrationsShape__disposeIntegration(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatArtifactIntegrationsShape/$loadMoreDetails (ExtHost)
-	rpc ExtHostChatArtifactIntegrationsShape__loadMoreDetails(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatArtifactIntegrationsShape/$match (ExtHost)
-	rpc ExtHostChatArtifactIntegrationsShape__match(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatArtifactIntegrationsShape/$onDidChangeAutomation (ExtHost)
-	rpc ExtHostChatArtifactIntegrationsShape__onDidChangeAutomation(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatArtifactIntegrationsShape/$prepareAction (ExtHost)
-	rpc ExtHostChatArtifactIntegrationsShape__prepareAction(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatArtifactIntegrationsShape/$providePrompt (ExtHost)
-	rpc ExtHostChatArtifactIntegrationsShape__providePrompt(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatArtifactIntegrationsShape/$reconcileAction (ExtHost)
-	rpc ExtHostChatArtifactIntegrationsShape__reconcileAction(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatArtifactIntegrationsShape/$runAction (ExtHost)
-	rpc ExtHostChatArtifactIntegrationsShape__runAction(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatArtifactIntegrationsShape/$runItemAction (ExtHost)
-	rpc ExtHostChatArtifactIntegrationsShape__runItemAction(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatArtifactIntegrationsShape/$signIn (ExtHost)
-	rpc ExtHostChatArtifactIntegrationsShape__signIn(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostChatContextShape (ExtHost)
 	rpc ExtHostChatContextShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatContextShape/$executeChatContextItemCommand (ExtHost)
-	rpc ExtHostChatContextShape__executeChatContextItemCommand(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatContextShape/$provideExplicitChatContext (ExtHost)
-	rpc ExtHostChatContextShape__provideExplicitChatContext(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatContextShape/$provideResourceChatContext (ExtHost)
-	rpc ExtHostChatContextShape__provideResourceChatContext(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatContextShape/$provideWorkspaceChatContext (ExtHost)
-	rpc ExtHostChatContextShape__provideWorkspaceChatContext(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatContextShape/$resolveExplicitChatContext (ExtHost)
-	rpc ExtHostChatContextShape__resolveExplicitChatContext(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatContextShape/$resolveResourceChatContext (ExtHost)
-	rpc ExtHostChatContextShape__resolveResourceChatContext(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostChatDebugShape (ExtHost)
 	rpc ExtHostChatDebugShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatDebugShape/$exportChatDebugLog (ExtHost)
-	rpc ExtHostChatDebugShape__exportChatDebugLog(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatDebugShape/$getAvailableDebugSessionResources (ExtHost)
-	rpc ExtHostChatDebugShape__getAvailableDebugSessionResources(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatDebugShape/$importChatDebugLog (ExtHost)
-	rpc ExtHostChatDebugShape__importChatDebugLog(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatDebugShape/$onCoreDebugEvent (ExtHost)
-	rpc ExtHostChatDebugShape__onCoreDebugEvent(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatDebugShape/$provideChatDebugLog (ExtHost)
-	rpc ExtHostChatDebugShape__provideChatDebugLog(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatDebugShape/$resolveChatDebugLogEvent (ExtHost)
-	rpc ExtHostChatDebugShape__resolveChatDebugLogEvent(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostChatOutputRendererShape (ExtHost)
 	rpc ExtHostChatOutputRendererShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatOutputRendererShape/$renderChatOutput (ExtHost)
-	rpc ExtHostChatOutputRendererShape__renderChatOutput(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostChatQuotaShape (ExtHost)
 	rpc ExtHostChatQuotaShape(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostChatSessionsShape (ExtHost)
 	rpc ExtHostChatSessionsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatSessionsShape/$disposeChatSessionContent (ExtHost)
-	rpc ExtHostChatSessionsShape__disposeChatSessionContent(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatSessionsShape/$forkChatSession (ExtHost)
-	rpc ExtHostChatSessionsShape__forkChatSession(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatSessionsShape/$interruptChatSessionActiveResponse (ExtHost)
-	rpc ExtHostChatSessionsShape__interruptChatSessionActiveResponse(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatSessionsShape/$invokeChatSessionRequestHandler (ExtHost)
-	rpc ExtHostChatSessionsShape__invokeChatSessionRequestHandler(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatSessionsShape/$newChatSessionItem (ExtHost)
-	rpc ExtHostChatSessionsShape__newChatSessionItem(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatSessionsShape/$onDidChangeChatSessionItemState (ExtHost)
-	rpc ExtHostChatSessionsShape__onDidChangeChatSessionItemState(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatSessionsShape/$provideChatSessionContent (ExtHost)
-	rpc ExtHostChatSessionsShape__provideChatSessionContent(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatSessionsShape/$provideChatSessionInputState (ExtHost)
-	rpc ExtHostChatSessionsShape__provideChatSessionInputState(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatSessionsShape/$provideChatSessionProviderOptions (ExtHost)
-	rpc ExtHostChatSessionsShape__provideChatSessionProviderOptions(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatSessionsShape/$provideHandleOptionsChange (ExtHost)
-	rpc ExtHostChatSessionsShape__provideHandleOptionsChange(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatSessionsShape/$refreshChatSessionItems (ExtHost)
-	rpc ExtHostChatSessionsShape__refreshChatSessionItems(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostChatSessionsShape/$resolveChatSessionItem (ExtHost)
-	rpc ExtHostChatSessionsShape__resolveChatSessionItem(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostCodeMapperShape (ExtHost)
 	rpc ExtHostCodeMapperShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCodeMapperShape/$mapCode (ExtHost)
-	rpc ExtHostCodeMapperShape__mapCode(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostCommandsShape (ExtHost)
 	rpc ExtHostCommandsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCommandsShape/$executeContributedCommand (ExtHost)
-	rpc ExtHostCommandsShape__executeContributedCommand(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCommandsShape/$getContributedCommandMetadata (ExtHost)
-	rpc ExtHostCommandsShape__getContributedCommandMetadata(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostCommentThreadsViewShape (ExtHost)
 	rpc ExtHostCommentThreadsViewShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCommentThreadsViewShape/$acceptCommentThreads (ExtHost)
-	rpc ExtHostCommentThreadsViewShape__acceptCommentThreads(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCommentThreadsViewShape/$revealCommentThread (ExtHost)
-	rpc ExtHostCommentThreadsViewShape__revealCommentThread(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostCommentsShape (ExtHost)
 	rpc ExtHostCommentsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCommentsShape/$createCommentThreadTemplate (ExtHost)
-	rpc ExtHostCommentsShape__createCommentThreadTemplate(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCommentsShape/$deleteCommentThread (ExtHost)
-	rpc ExtHostCommentsShape__deleteCommentThread(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCommentsShape/$provideCommentingRanges (ExtHost)
-	rpc ExtHostCommentsShape__provideCommentingRanges(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCommentsShape/$setActiveComment (ExtHost)
-	rpc ExtHostCommentsShape__setActiveComment(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCommentsShape/$toggleReaction (ExtHost)
-	rpc ExtHostCommentsShape__toggleReaction(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCommentsShape/$updateCommentThread (ExtHost)
-	rpc ExtHostCommentsShape__updateCommentThread(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCommentsShape/$updateCommentThreadTemplate (ExtHost)
-	rpc ExtHostCommentsShape__updateCommentThreadTemplate(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostConfigurationShape (ExtHost)
 	rpc ExtHostConfigurationShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostConfigurationShape/$acceptConfigurationChanged (ExtHost)
-	rpc ExtHostConfigurationShape__acceptConfigurationChanged(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostConfigurationShape/$initializeConfiguration (ExtHost)
-	rpc ExtHostConfigurationShape__initializeConfiguration(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostCustomEditorsShape (ExtHost)
 	rpc ExtHostCustomEditorsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCustomEditorsShape/$backup (ExtHost)
-	rpc ExtHostCustomEditorsShape__backup(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCustomEditorsShape/$captureCustomTextEditorViewState (ExtHost)
-	rpc ExtHostCustomEditorsShape__captureCustomTextEditorViewState(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCustomEditorsShape/$createCustomDocument (ExtHost)
-	rpc ExtHostCustomEditorsShape__createCustomDocument(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCustomEditorsShape/$disposeCustomDocument (ExtHost)
-	rpc ExtHostCustomEditorsShape__disposeCustomDocument(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCustomEditorsShape/$disposeCustomTextEditorNavigation (ExtHost)
-	rpc ExtHostCustomEditorsShape__disposeCustomTextEditorNavigation(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCustomEditorsShape/$disposeEdits (ExtHost)
-	rpc ExtHostCustomEditorsShape__disposeEdits(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCustomEditorsShape/$onMoveCustomEditor (ExtHost)
-	rpc ExtHostCustomEditorsShape__onMoveCustomEditor(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCustomEditorsShape/$onSave (ExtHost)
-	rpc ExtHostCustomEditorsShape__onSave(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCustomEditorsShape/$onSaveAs (ExtHost)
-	rpc ExtHostCustomEditorsShape__onSaveAs(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCustomEditorsShape/$redo (ExtHost)
-	rpc ExtHostCustomEditorsShape__redo(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCustomEditorsShape/$releaseCustomTextEditorViewState (ExtHost)
-	rpc ExtHostCustomEditorsShape__releaseCustomTextEditorViewState(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCustomEditorsShape/$resolveCustomEditor (ExtHost)
-	rpc ExtHostCustomEditorsShape__resolveCustomEditor(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCustomEditorsShape/$resolveCustomEditorInlineDiff (ExtHost)
-	rpc ExtHostCustomEditorsShape__resolveCustomEditorInlineDiff(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCustomEditorsShape/$resolveCustomEditorOutline (ExtHost)
-	rpc ExtHostCustomEditorsShape__resolveCustomEditorOutline(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCustomEditorsShape/$resolveCustomEditorSideBySideDiff (ExtHost)
-	rpc ExtHostCustomEditorsShape__resolveCustomEditorSideBySideDiff(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCustomEditorsShape/$resolveCustomTextEditorNavigation (ExtHost)
-	rpc ExtHostCustomEditorsShape__resolveCustomTextEditorNavigation(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCustomEditorsShape/$restoreCustomTextEditorViewState (ExtHost)
-	rpc ExtHostCustomEditorsShape__restoreCustomTextEditorViewState(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCustomEditorsShape/$revealCustomEditorOutlineSymbol (ExtHost)
-	rpc ExtHostCustomEditorsShape__revealCustomEditorOutlineSymbol(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCustomEditorsShape/$revealCustomTextEditorRange (ExtHost)
-	rpc ExtHostCustomEditorsShape__revealCustomTextEditorRange(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCustomEditorsShape/$revert (ExtHost)
-	rpc ExtHostCustomEditorsShape__revert(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostCustomEditorsShape/$undo (ExtHost)
-	rpc ExtHostCustomEditorsShape__undo(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostDataChannelsShape (ExtHost)
 	rpc ExtHostDataChannelsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDataChannelsShape/$acceptLinkPresentation (ExtHost)
-	rpc ExtHostDataChannelsShape__acceptLinkPresentation(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDataChannelsShape/$acceptLinkPresentationRules (ExtHost)
-	rpc ExtHostDataChannelsShape__acceptLinkPresentationRules(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDataChannelsShape/$createLinkPresentationWatcher (ExtHost)
-	rpc ExtHostDataChannelsShape__createLinkPresentationWatcher(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDataChannelsShape/$disposeLinkPresentationWatcher (ExtHost)
-	rpc ExtHostDataChannelsShape__disposeLinkPresentationWatcher(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDataChannelsShape/$onDidReceiveData (ExtHost)
-	rpc ExtHostDataChannelsShape__onDidReceiveData(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostDebugServiceShape (ExtHost)
 	rpc ExtHostDebugServiceShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDebugServiceShape/$acceptBreakpointsDelta (ExtHost)
-	rpc ExtHostDebugServiceShape__acceptBreakpointsDelta(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDebugServiceShape/$acceptDebugSessionActiveChanged (ExtHost)
-	rpc ExtHostDebugServiceShape__acceptDebugSessionActiveChanged(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDebugServiceShape/$acceptDebugSessionCustomEvent (ExtHost)
-	rpc ExtHostDebugServiceShape__acceptDebugSessionCustomEvent(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDebugServiceShape/$acceptDebugSessionNameChanged (ExtHost)
-	rpc ExtHostDebugServiceShape__acceptDebugSessionNameChanged(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDebugServiceShape/$acceptDebugSessionStarted (ExtHost)
-	rpc ExtHostDebugServiceShape__acceptDebugSessionStarted(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDebugServiceShape/$acceptDebugSessionTerminated (ExtHost)
-	rpc ExtHostDebugServiceShape__acceptDebugSessionTerminated(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDebugServiceShape/$acceptStackFrameFocus (ExtHost)
-	rpc ExtHostDebugServiceShape__acceptStackFrameFocus(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDebugServiceShape/$disposeDebugVisualizers (ExtHost)
-	rpc ExtHostDebugServiceShape__disposeDebugVisualizers(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDebugServiceShape/$disposeVisualizedTree (ExtHost)
-	rpc ExtHostDebugServiceShape__disposeVisualizedTree(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDebugServiceShape/$editVisualizerTreeItem (ExtHost)
-	rpc ExtHostDebugServiceShape__editVisualizerTreeItem(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDebugServiceShape/$executeDebugVisualizerCommand (ExtHost)
-	rpc ExtHostDebugServiceShape__executeDebugVisualizerCommand(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDebugServiceShape/$getVisualizerTreeItem (ExtHost)
-	rpc ExtHostDebugServiceShape__getVisualizerTreeItem(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDebugServiceShape/$getVisualizerTreeItemChildren (ExtHost)
-	rpc ExtHostDebugServiceShape__getVisualizerTreeItemChildren(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDebugServiceShape/$provideDebugAdapter (ExtHost)
-	rpc ExtHostDebugServiceShape__provideDebugAdapter(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDebugServiceShape/$provideDebugConfigurations (ExtHost)
-	rpc ExtHostDebugServiceShape__provideDebugConfigurations(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDebugServiceShape/$provideDebugVisualizers (ExtHost)
-	rpc ExtHostDebugServiceShape__provideDebugVisualizers(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDebugServiceShape/$resolveDebugConfiguration (ExtHost)
-	rpc ExtHostDebugServiceShape__resolveDebugConfiguration(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDebugServiceShape/$resolveDebugConfigurationWithSubstitutedVariables (ExtHost)
-	rpc ExtHostDebugServiceShape__resolveDebugConfigurationWithSubstitutedVariables(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDebugServiceShape/$resolveDebugVisualizer (ExtHost)
-	rpc ExtHostDebugServiceShape__resolveDebugVisualizer(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDebugServiceShape/$runInTerminal (ExtHost)
-	rpc ExtHostDebugServiceShape__runInTerminal(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDebugServiceShape/$sendDAMessage (ExtHost)
-	rpc ExtHostDebugServiceShape__sendDAMessage(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDebugServiceShape/$startDASession (ExtHost)
-	rpc ExtHostDebugServiceShape__startDASession(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDebugServiceShape/$stopDASession (ExtHost)
-	rpc ExtHostDebugServiceShape__stopDASession(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDebugServiceShape/$substituteVariables (ExtHost)
-	rpc ExtHostDebugServiceShape__substituteVariables(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostDecorationsShape (ExtHost)
 	rpc ExtHostDecorationsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDecorationsShape/$provideDecorations (ExtHost)
-	rpc ExtHostDecorationsShape__provideDecorations(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostDiagnosticsShape (ExtHost)
 	rpc ExtHostDiagnosticsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDiagnosticsShape/$acceptMarkersChange (ExtHost)
-	rpc ExtHostDiagnosticsShape__acceptMarkersChange(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostDocumentContentProvidersShape (ExtHost)
 	rpc ExtHostDocumentContentProvidersShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDocumentContentProvidersShape/$provideTextDocumentContent (ExtHost)
-	rpc ExtHostDocumentContentProvidersShape__provideTextDocumentContent(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostDocumentSaveParticipantShape (ExtHost)
 	rpc ExtHostDocumentSaveParticipantShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDocumentSaveParticipantShape/$participateInSave (ExtHost)
-	rpc ExtHostDocumentSaveParticipantShape__participateInSave(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostDocumentsAndEditorsShape (ExtHost)
 	rpc ExtHostDocumentsAndEditorsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDocumentsAndEditorsShape/$acceptDocumentsAndEditorsDelta (ExtHost)
-	rpc ExtHostDocumentsAndEditorsShape__acceptDocumentsAndEditorsDelta(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostDocumentsShape (ExtHost)
 	rpc ExtHostDocumentsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDocumentsShape/$acceptDirtyStateChanged (ExtHost)
-	rpc ExtHostDocumentsShape__acceptDirtyStateChanged(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDocumentsShape/$acceptEncodingChanged (ExtHost)
-	rpc ExtHostDocumentsShape__acceptEncodingChanged(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDocumentsShape/$acceptModelChanged (ExtHost)
-	rpc ExtHostDocumentsShape__acceptModelChanged(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDocumentsShape/$acceptModelLanguageChanged (ExtHost)
-	rpc ExtHostDocumentsShape__acceptModelLanguageChanged(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDocumentsShape/$acceptModelSaved (ExtHost)
-	rpc ExtHostDocumentsShape__acceptModelSaved(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostDocumentsShape/$acceptReadonlyStateChanged (ExtHost)
-	rpc ExtHostDocumentsShape__acceptReadonlyStateChanged(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostEditorInsetsShape (ExtHost)
 	rpc ExtHostEditorInsetsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostEditorInsetsShape/$onDidDispose (ExtHost)
-	rpc ExtHostEditorInsetsShape__onDidDispose(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostEditorInsetsShape/$onDidReceiveMessage (ExtHost)
-	rpc ExtHostEditorInsetsShape__onDidReceiveMessage(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostEditorsShape (ExtHost)
 	rpc ExtHostEditorsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostEditorsShape/$acceptEditorDiffInformation (ExtHost)
-	rpc ExtHostEditorsShape__acceptEditorDiffInformation(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostEditorsShape/$acceptEditorPositionData (ExtHost)
-	rpc ExtHostEditorsShape__acceptEditorPositionData(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostEditorsShape/$acceptEditorPropertiesChanged (ExtHost)
-	rpc ExtHostEditorsShape__acceptEditorPropertiesChanged(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostEmbeddingsShape (ExtHost)
 	rpc ExtHostEmbeddingsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostEmbeddingsShape/$acceptEmbeddingModels (ExtHost)
-	rpc ExtHostEmbeddingsShape__acceptEmbeddingModels(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostEmbeddingsShape/$provideEmbeddings (ExtHost)
-	rpc ExtHostEmbeddingsShape__provideEmbeddings(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostExtensionServiceShape (ExtHost)
 	rpc ExtHostExtensionServiceShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostExtensionServiceShape/$activate (ExtHost)
-	rpc ExtHostExtensionServiceShape__activate(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostExtensionServiceShape/$activateByEvent (ExtHost)
-	rpc ExtHostExtensionServiceShape__activateByEvent(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostExtensionServiceShape/$deltaExtensions (ExtHost)
-	rpc ExtHostExtensionServiceShape__deltaExtensions(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostExtensionServiceShape/$drainExtensionLocks (ExtHost)
-	rpc ExtHostExtensionServiceShape__drainExtensionLocks(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostExtensionServiceShape/$extensionTestsExecute (ExtHost)
-	rpc ExtHostExtensionServiceShape__extensionTestsExecute(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostExtensionServiceShape/$getCanonicalURI (ExtHost)
-	rpc ExtHostExtensionServiceShape__getCanonicalURI(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostExtensionServiceShape/$resolveAuthority (ExtHost)
-	rpc ExtHostExtensionServiceShape__resolveAuthority(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostExtensionServiceShape/$setRemoteEnvironment (ExtHost)
-	rpc ExtHostExtensionServiceShape__setRemoteEnvironment(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostExtensionServiceShape/$startExtensionHost (ExtHost)
-	rpc ExtHostExtensionServiceShape__startExtensionHost(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostExtensionServiceShape/$test_down (ExtHost)
-	rpc ExtHostExtensionServiceShape__test_down(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostExtensionServiceShape/$test_latency (ExtHost)
-	rpc ExtHostExtensionServiceShape__test_latency(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostExtensionServiceShape/$test_up (ExtHost)
-	rpc ExtHostExtensionServiceShape__test_up(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostExtensionServiceShape/$updateRemoteConnectionData (ExtHost)
-	rpc ExtHostExtensionServiceShape__updateRemoteConnectionData(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostFileSystemEventServiceShape (ExtHost)
 	rpc ExtHostFileSystemEventServiceShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostFileSystemEventServiceShape/$onDidRunFileOperation (ExtHost)
-	rpc ExtHostFileSystemEventServiceShape__onDidRunFileOperation(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostFileSystemEventServiceShape/$onFileEvent (ExtHost)
-	rpc ExtHostFileSystemEventServiceShape__onFileEvent(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostFileSystemEventServiceShape/$onWillRunFileOperation (ExtHost)
-	rpc ExtHostFileSystemEventServiceShape__onWillRunFileOperation(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostFileSystemInfoShape (ExtHost)
 	rpc ExtHostFileSystemInfoShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostFileSystemInfoShape/$acceptProviderInfos (ExtHost)
-	rpc ExtHostFileSystemInfoShape__acceptProviderInfos(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostFileSystemShape (ExtHost)
 	rpc ExtHostFileSystemShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostFileSystemShape/$close (ExtHost)
-	rpc ExtHostFileSystemShape__close(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostFileSystemShape/$copy (ExtHost)
-	rpc ExtHostFileSystemShape__copy(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostFileSystemShape/$delete (ExtHost)
-	rpc ExtHostFileSystemShape__delete(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostFileSystemShape/$mkdir (ExtHost)
-	rpc ExtHostFileSystemShape__mkdir(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostFileSystemShape/$open (ExtHost)
-	rpc ExtHostFileSystemShape__open(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostFileSystemShape/$read (ExtHost)
-	rpc ExtHostFileSystemShape__read(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostFileSystemShape/$readFile (ExtHost)
-	rpc ExtHostFileSystemShape__readFile(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostFileSystemShape/$readdir (ExtHost)
-	rpc ExtHostFileSystemShape__readdir(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostFileSystemShape/$rename (ExtHost)
-	rpc ExtHostFileSystemShape__rename(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostFileSystemShape/$stat (ExtHost)
-	rpc ExtHostFileSystemShape__stat(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostFileSystemShape/$unwatch (ExtHost)
-	rpc ExtHostFileSystemShape__unwatch(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostFileSystemShape/$watch (ExtHost)
-	rpc ExtHostFileSystemShape__watch(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostFileSystemShape/$write (ExtHost)
-	rpc ExtHostFileSystemShape__write(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostFileSystemShape/$writeFile (ExtHost)
-	rpc ExtHostFileSystemShape__writeFile(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostHeapServiceShape (ExtHost)
 	rpc ExtHostHeapServiceShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostHeapServiceShape/$onGarbageCollection (ExtHost)
-	rpc ExtHostHeapServiceShape__onGarbageCollection(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostInteractiveShape (ExtHost)
 	rpc ExtHostInteractiveShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostInteractiveShape/$willAddInteractiveDocument (ExtHost)
-	rpc ExtHostInteractiveShape__willAddInteractiveDocument(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostInteractiveShape/$willRemoveInteractiveDocument (ExtHost)
-	rpc ExtHostInteractiveShape__willRemoveInteractiveDocument(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostLabelServiceShape (ExtHost)
 	rpc ExtHostLabelServiceShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLabelServiceShape/$registerResourceLabelFormatter (ExtHost)
-	rpc ExtHostLabelServiceShape__registerResourceLabelFormatter(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostLanguageFeaturesShape (ExtHost)
 	rpc ExtHostLanguageFeaturesShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$acceptInlineCompletionsUnificationState (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__acceptInlineCompletionsUnificationState(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$freeInlineCompletionsList (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__freeInlineCompletionsList(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$handleInlineCompletionDidShow (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__handleInlineCompletionDidShow(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$handleInlineCompletionEndOfLifetime (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__handleInlineCompletionEndOfLifetime(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$handleInlineCompletionPartialAccept (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__handleInlineCompletionPartialAccept(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$handleInlineCompletionRejection (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__handleInlineCompletionRejection(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$handleInlineCompletionSetCurrentModelId (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__handleInlineCompletionSetCurrentModelId(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$handleInlineCompletionSetProviderOption (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__handleInlineCompletionSetProviderOption(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$prepareCallHierarchy (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__prepareCallHierarchy(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$prepareDocumentPaste (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__prepareDocumentPaste(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$prepareTypeHierarchy (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__prepareTypeHierarchy(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideCallHierarchyIncomingCalls (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideCallHierarchyIncomingCalls(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideCallHierarchyOutgoingCalls (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideCallHierarchyOutgoingCalls(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideCodeActions (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideCodeActions(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideCodeLenses (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideCodeLenses(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideColorPresentations (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideColorPresentations(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideCompletionItems (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideCompletionItems(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideDeclaration (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideDeclaration(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideDefinition (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideDefinition(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideDocumentColors (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideDocumentColors(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideDocumentFormattingEdits (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideDocumentFormattingEdits(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideDocumentHighlights (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideDocumentHighlights(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideDocumentLinks (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideDocumentLinks(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideDocumentOnDropEdits (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideDocumentOnDropEdits(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideDocumentRangeFormattingEdits (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideDocumentRangeFormattingEdits(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideDocumentRangeSemanticTokens (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideDocumentRangeSemanticTokens(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideDocumentRangesFormattingEdits (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideDocumentRangesFormattingEdits(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideDocumentSemanticTokens (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideDocumentSemanticTokens(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideDocumentSymbols (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideDocumentSymbols(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideEvaluatableExpression (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideEvaluatableExpression(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideFoldingRanges (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideFoldingRanges(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideHover (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideHover(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideImplementation (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideImplementation(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideInlayHints (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideInlayHints(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideInlineCompletions (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideInlineCompletions(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideInlineValues (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideInlineValues(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideLinkedEditingRanges (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideLinkedEditingRanges(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideMultiDocumentHighlights (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideMultiDocumentHighlights(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideNewSymbolNames (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideNewSymbolNames(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideOnTypeFormattingEdits (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideOnTypeFormattingEdits(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$providePasteEdits (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__providePasteEdits(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideReferences (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideReferences(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideRenameEdits (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideRenameEdits(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideSelectionRanges (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideSelectionRanges(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideSignatureHelp (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideSignatureHelp(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideStructuralDiff (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideStructuralDiff(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideTypeDefinition (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideTypeDefinition(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideTypeHierarchySubtypes (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideTypeHierarchySubtypes(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideTypeHierarchySupertypes (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideTypeHierarchySupertypes(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$provideWorkspaceSymbols (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__provideWorkspaceSymbols(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$releaseCallHierarchy (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__releaseCallHierarchy(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$releaseCodeActions (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__releaseCodeActions(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$releaseCodeLenses (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__releaseCodeLenses(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$releaseCompletionItems (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__releaseCompletionItems(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$releaseDocumentLinks (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__releaseDocumentLinks(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$releaseDocumentOnDropEdits (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__releaseDocumentOnDropEdits(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$releaseDocumentSemanticTokens (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__releaseDocumentSemanticTokens(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$releaseHover (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__releaseHover(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$releaseInlayHints (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__releaseInlayHints(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$releasePasteEdits (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__releasePasteEdits(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$releaseSignatureHelp (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__releaseSignatureHelp(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$releaseTypeHierarchy (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__releaseTypeHierarchy(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$releaseWorkspaceSymbols (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__releaseWorkspaceSymbols(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$resolveCodeAction (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__resolveCodeAction(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$resolveCodeLens (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__resolveCodeLens(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$resolveCompletionItem (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__resolveCompletionItem(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$resolveDocumentLink (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__resolveDocumentLink(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$resolveInlayHint (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__resolveInlayHint(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$resolvePasteEdit (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__resolvePasteEdit(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$resolveRenameLocation (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__resolveRenameLocation(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$resolveWorkspaceSymbol (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__resolveWorkspaceSymbol(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$setWordDefinitions (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__setWordDefinitions(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageFeaturesShape/$supportsAutomaticNewSymbolNamesTriggerKind (ExtHost)
-	rpc ExtHostLanguageFeaturesShape__supportsAutomaticNewSymbolNamesTriggerKind(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostLanguageModelToolsShape (ExtHost)
 	rpc ExtHostLanguageModelToolsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageModelToolsShape/$countTokensForInvocation (ExtHost)
-	rpc ExtHostLanguageModelToolsShape__countTokensForInvocation(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageModelToolsShape/$handleToolStream (ExtHost)
-	rpc ExtHostLanguageModelToolsShape__handleToolStream(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageModelToolsShape/$invokeTool (ExtHost)
-	rpc ExtHostLanguageModelToolsShape__invokeTool(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageModelToolsShape/$onDidChangeTools (ExtHost)
-	rpc ExtHostLanguageModelToolsShape__onDidChangeTools(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageModelToolsShape/$prepareToolInvocation (ExtHost)
-	rpc ExtHostLanguageModelToolsShape__prepareToolInvocation(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostLanguageModelsShape (ExtHost)
 	rpc ExtHostLanguageModelsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageModelsShape/$acceptResponseDone (ExtHost)
-	rpc ExtHostLanguageModelsShape__acceptResponseDone(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageModelsShape/$acceptResponsePart (ExtHost)
-	rpc ExtHostLanguageModelsShape__acceptResponsePart(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageModelsShape/$cancelLanguageModelChatRequest (ExtHost)
-	rpc ExtHostLanguageModelsShape__cancelLanguageModelChatRequest(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageModelsShape/$isFileIgnored (ExtHost)
-	rpc ExtHostLanguageModelsShape__isFileIgnored(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageModelsShape/$onChatModelsChange (ExtHost)
-	rpc ExtHostLanguageModelsShape__onChatModelsChange(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageModelsShape/$provideLanguageModelChatInfo (ExtHost)
-	rpc ExtHostLanguageModelsShape__provideLanguageModelChatInfo(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageModelsShape/$provideTokenLength (ExtHost)
-	rpc ExtHostLanguageModelsShape__provideTokenLength(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageModelsShape/$startChatRequest (ExtHost)
-	rpc ExtHostLanguageModelsShape__startChatRequest(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguageModelsShape/$updateModelAccesslist (ExtHost)
-	rpc ExtHostLanguageModelsShape__updateModelAccesslist(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostLanguagesShape (ExtHost)
 	rpc ExtHostLanguagesShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguagesShape/$acceptLanguageIds (ExtHost)
-	rpc ExtHostLanguagesShape__acceptLanguageIds(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLanguagesShape/$acceptSyntaxHighlightingThemeChanged (ExtHost)
-	rpc ExtHostLanguagesShape__acceptSyntaxHighlightingThemeChanged(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostLocalizationShape (ExtHost)
 	rpc ExtHostLocalizationShape(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostLogLevelServiceShape (ExtHost)
 	rpc ExtHostLogLevelServiceShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostLogLevelServiceShape/$setLogLevel (ExtHost)
-	rpc ExtHostLogLevelServiceShape__setLogLevel(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostManagedSocketsShape (ExtHost)
 	rpc ExtHostManagedSocketsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostManagedSocketsShape/$openRemoteSocket (ExtHost)
-	rpc ExtHostManagedSocketsShape__openRemoteSocket(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostManagedSocketsShape/$remoteSocketDrain (ExtHost)
-	rpc ExtHostManagedSocketsShape__remoteSocketDrain(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostManagedSocketsShape/$remoteSocketEnd (ExtHost)
-	rpc ExtHostManagedSocketsShape__remoteSocketEnd(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostManagedSocketsShape/$remoteSocketWrite (ExtHost)
-	rpc ExtHostManagedSocketsShape__remoteSocketWrite(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostMcpShape (ExtHost)
 	rpc ExtHostMcpShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostMcpShape/$expandEnvironmentVariables (ExtHost)
-	rpc ExtHostMcpShape__expandEnvironmentVariables(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostMcpShape/$onDidChangeMcpServerDefinitions (ExtHost)
-	rpc ExtHostMcpShape__onDidChangeMcpServerDefinitions(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostMcpShape/$resolveMcpLaunch (ExtHost)
-	rpc ExtHostMcpShape__resolveMcpLaunch(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostMcpShape/$resolveMcpPolicyVariables (ExtHost)
-	rpc ExtHostMcpShape__resolveMcpPolicyVariables(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostMcpShape/$sendMessage (ExtHost)
-	rpc ExtHostMcpShape__sendMessage(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostMcpShape/$startMcp (ExtHost)
-	rpc ExtHostMcpShape__startMcp(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostMcpShape/$stopMcp (ExtHost)
-	rpc ExtHostMcpShape__stopMcp(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostMcpShape/$substituteVariables (ExtHost)
-	rpc ExtHostMcpShape__substituteVariables(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostMcpShape/$waitForInitialCollectionProviders (ExtHost)
-	rpc ExtHostMcpShape__waitForInitialCollectionProviders(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostMeteredConnectionShape (ExtHost)
 	rpc ExtHostMeteredConnectionShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostMeteredConnectionShape/$initializeIsConnectionMetered (ExtHost)
-	rpc ExtHostMeteredConnectionShape__initializeIsConnectionMetered(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostMeteredConnectionShape/$onDidChangeIsConnectionMetered (ExtHost)
-	rpc ExtHostMeteredConnectionShape__onDidChangeIsConnectionMetered(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostNotebookDocumentSaveParticipantShape (ExtHost)
 	rpc ExtHostNotebookDocumentSaveParticipantShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostNotebookDocumentSaveParticipantShape/$participateInSave (ExtHost)
-	rpc ExtHostNotebookDocumentSaveParticipantShape__participateInSave(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostNotebookDocumentsAndEditorsShape (ExtHost)
 	rpc ExtHostNotebookDocumentsAndEditorsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostNotebookDocumentsAndEditorsShape/$acceptDocumentAndEditorsDelta (ExtHost)
-	rpc ExtHostNotebookDocumentsAndEditorsShape__acceptDocumentAndEditorsDelta(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostNotebookDocumentsShape (ExtHost)
 	rpc ExtHostNotebookDocumentsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostNotebookDocumentsShape/$acceptDirtyStateChanged (ExtHost)
-	rpc ExtHostNotebookDocumentsShape__acceptDirtyStateChanged(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostNotebookDocumentsShape/$acceptModelChanged (ExtHost)
-	rpc ExtHostNotebookDocumentsShape__acceptModelChanged(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostNotebookDocumentsShape/$acceptModelSaved (ExtHost)
-	rpc ExtHostNotebookDocumentsShape__acceptModelSaved(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostNotebookEditorsShape (ExtHost)
 	rpc ExtHostNotebookEditorsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostNotebookEditorsShape/$acceptEditorPropertiesChanged (ExtHost)
-	rpc ExtHostNotebookEditorsShape__acceptEditorPropertiesChanged(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostNotebookEditorsShape/$acceptEditorViewColumns (ExtHost)
-	rpc ExtHostNotebookEditorsShape__acceptEditorViewColumns(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostNotebookKernelsShape (ExtHost)
 	rpc ExtHostNotebookKernelsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostNotebookKernelsShape/$acceptKernelMessageFromRenderer (ExtHost)
-	rpc ExtHostNotebookKernelsShape__acceptKernelMessageFromRenderer(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostNotebookKernelsShape/$acceptNotebookAssociation (ExtHost)
-	rpc ExtHostNotebookKernelsShape__acceptNotebookAssociation(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostNotebookKernelsShape/$cancelCells (ExtHost)
-	rpc ExtHostNotebookKernelsShape__cancelCells(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostNotebookKernelsShape/$executeCells (ExtHost)
-	rpc ExtHostNotebookKernelsShape__executeCells(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostNotebookKernelsShape/$provideKernelSourceActions (ExtHost)
-	rpc ExtHostNotebookKernelsShape__provideKernelSourceActions(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostNotebookKernelsShape/$provideVariables (ExtHost)
-	rpc ExtHostNotebookKernelsShape__provideVariables(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostNotebookRenderersShape (ExtHost)
 	rpc ExtHostNotebookRenderersShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostNotebookRenderersShape/$postRendererMessage (ExtHost)
-	rpc ExtHostNotebookRenderersShape__postRendererMessage(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostNotebookShape (ExtHost)
 	rpc ExtHostNotebookShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostNotebookShape/$dataToNotebook (ExtHost)
-	rpc ExtHostNotebookShape__dataToNotebook(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostNotebookShape/$notebookToData (ExtHost)
-	rpc ExtHostNotebookShape__notebookToData(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostNotebookShape/$provideNotebookCellStatusBarItems (ExtHost)
-	rpc ExtHostNotebookShape__provideNotebookCellStatusBarItems(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostNotebookShape/$releaseNotebookCellStatusBarItems (ExtHost)
-	rpc ExtHostNotebookShape__releaseNotebookCellStatusBarItems(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostNotebookShape/$saveNotebook (ExtHost)
-	rpc ExtHostNotebookShape__saveNotebook(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostNotebookShape/$searchInNotebooks (ExtHost)
-	rpc ExtHostNotebookShape__searchInNotebooks(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostOutputServiceShape (ExtHost)
 	rpc ExtHostOutputServiceShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostOutputServiceShape/$setVisibleChannel (ExtHost)
-	rpc ExtHostOutputServiceShape__setVisibleChannel(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostPowerShape (ExtHost)
 	rpc ExtHostPowerShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostPowerShape/$onDidChangeOnBatteryPower (ExtHost)
-	rpc ExtHostPowerShape__onDidChangeOnBatteryPower(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostPowerShape/$onDidChangeSpeedLimit (ExtHost)
-	rpc ExtHostPowerShape__onDidChangeSpeedLimit(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostPowerShape/$onDidChangeThermalState (ExtHost)
-	rpc ExtHostPowerShape__onDidChangeThermalState(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostPowerShape/$onDidLockScreen (ExtHost)
-	rpc ExtHostPowerShape__onDidLockScreen(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostPowerShape/$onDidResume (ExtHost)
-	rpc ExtHostPowerShape__onDidResume(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostPowerShape/$onDidSuspend (ExtHost)
-	rpc ExtHostPowerShape__onDidSuspend(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostPowerShape/$onDidUnlockScreen (ExtHost)
-	rpc ExtHostPowerShape__onDidUnlockScreen(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostPowerShape/$onWillShutdown (ExtHost)
-	rpc ExtHostPowerShape__onWillShutdown(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostProfileContentHandlersShape (ExtHost)
 	rpc ExtHostProfileContentHandlersShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostProfileContentHandlersShape/$readProfile (ExtHost)
-	rpc ExtHostProfileContentHandlersShape__readProfile(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostProfileContentHandlersShape/$saveProfile (ExtHost)
-	rpc ExtHostProfileContentHandlersShape__saveProfile(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostProgressShape (ExtHost)
 	rpc ExtHostProgressShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostProgressShape/$acceptProgressCanceled (ExtHost)
-	rpc ExtHostProgressShape__acceptProgressCanceled(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostQuickDiffShape (ExtHost)
 	rpc ExtHostQuickDiffShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostQuickDiffShape/$acceptSourceControlDiffInformation (ExtHost)
-	rpc ExtHostQuickDiffShape__acceptSourceControlDiffInformation(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostQuickDiffShape/$provideOriginalResource (ExtHost)
-	rpc ExtHostQuickDiffShape__provideOriginalResource(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostQuickOpenShape (ExtHost)
 	rpc ExtHostQuickOpenShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostQuickOpenShape/$onDidAccept (ExtHost)
-	rpc ExtHostQuickOpenShape__onDidAccept(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostQuickOpenShape/$onDidChangeActive (ExtHost)
-	rpc ExtHostQuickOpenShape__onDidChangeActive(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostQuickOpenShape/$onDidChangeSelection (ExtHost)
-	rpc ExtHostQuickOpenShape__onDidChangeSelection(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostQuickOpenShape/$onDidChangeValue (ExtHost)
-	rpc ExtHostQuickOpenShape__onDidChangeValue(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostQuickOpenShape/$onDidHide (ExtHost)
-	rpc ExtHostQuickOpenShape__onDidHide(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostQuickOpenShape/$onDidTriggerButton (ExtHost)
-	rpc ExtHostQuickOpenShape__onDidTriggerButton(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostQuickOpenShape/$onDidTriggerItemButton (ExtHost)
-	rpc ExtHostQuickOpenShape__onDidTriggerItemButton(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostQuickOpenShape/$onItemSelected (ExtHost)
-	rpc ExtHostQuickOpenShape__onItemSelected(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostQuickOpenShape/$validateInput (ExtHost)
-	rpc ExtHostQuickOpenShape__validateInput(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostSCMShape (ExtHost)
 	rpc ExtHostSCMShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSCMShape/$executeResourceCommand (ExtHost)
-	rpc ExtHostSCMShape__executeResourceCommand(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSCMShape/$onInputBoxValueChange (ExtHost)
-	rpc ExtHostSCMShape__onInputBoxValueChange(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSCMShape/$provideArtifactGroups (ExtHost)
-	rpc ExtHostSCMShape__provideArtifactGroups(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSCMShape/$provideArtifacts (ExtHost)
-	rpc ExtHostSCMShape__provideArtifacts(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSCMShape/$provideHistoryItemChanges (ExtHost)
-	rpc ExtHostSCMShape__provideHistoryItemChanges(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSCMShape/$provideHistoryItemRefs (ExtHost)
-	rpc ExtHostSCMShape__provideHistoryItemRefs(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSCMShape/$provideHistoryItems (ExtHost)
-	rpc ExtHostSCMShape__provideHistoryItems(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSCMShape/$provideOriginalResource (ExtHost)
-	rpc ExtHostSCMShape__provideOriginalResource(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSCMShape/$provideSecondaryOriginalResource (ExtHost)
-	rpc ExtHostSCMShape__provideSecondaryOriginalResource(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSCMShape/$resolveHistoryItem (ExtHost)
-	rpc ExtHostSCMShape__resolveHistoryItem(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSCMShape/$resolveHistoryItemChangeRangeChatContext (ExtHost)
-	rpc ExtHostSCMShape__resolveHistoryItemChangeRangeChatContext(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSCMShape/$resolveHistoryItemChatContext (ExtHost)
-	rpc ExtHostSCMShape__resolveHistoryItemChatContext(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSCMShape/$resolveHistoryItemRefsCommonAncestor (ExtHost)
-	rpc ExtHostSCMShape__resolveHistoryItemRefsCommonAncestor(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSCMShape/$setSelectedSourceControl (ExtHost)
-	rpc ExtHostSCMShape__setSelectedSourceControl(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSCMShape/$validateInput (ExtHost)
-	rpc ExtHostSCMShape__validateInput(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostSearchShape (ExtHost)
 	rpc ExtHostSearchShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSearchShape/$clearCache (ExtHost)
-	rpc ExtHostSearchShape__clearCache(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSearchShape/$enableExtensionHostSearch (ExtHost)
-	rpc ExtHostSearchShape__enableExtensionHostSearch(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSearchShape/$getAIName (ExtHost)
-	rpc ExtHostSearchShape__getAIName(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSearchShape/$provideAITextSearchResults (ExtHost)
-	rpc ExtHostSearchShape__provideAITextSearchResults(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSearchShape/$provideFileSearchResults (ExtHost)
-	rpc ExtHostSearchShape__provideFileSearchResults(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSearchShape/$provideTextSearchResults (ExtHost)
-	rpc ExtHostSearchShape__provideTextSearchResults(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostSecretStateShape (ExtHost)
 	rpc ExtHostSecretStateShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSecretStateShape/$onDidChangePassword (ExtHost)
-	rpc ExtHostSecretStateShape__onDidChangePassword(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostShareShape (ExtHost)
 	rpc ExtHostShareShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostShareShape/$provideShare (ExtHost)
-	rpc ExtHostShareShape__provideShare(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostSpeechShape (ExtHost)
 	rpc ExtHostSpeechShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSpeechShape/$cancelKeywordRecognitionSession (ExtHost)
-	rpc ExtHostSpeechShape__cancelKeywordRecognitionSession(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSpeechShape/$cancelSpeechToTextSession (ExtHost)
-	rpc ExtHostSpeechShape__cancelSpeechToTextSession(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSpeechShape/$cancelTextToSpeechSession (ExtHost)
-	rpc ExtHostSpeechShape__cancelTextToSpeechSession(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSpeechShape/$createKeywordRecognitionSession (ExtHost)
-	rpc ExtHostSpeechShape__createKeywordRecognitionSession(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSpeechShape/$createSpeechToTextSession (ExtHost)
-	rpc ExtHostSpeechShape__createSpeechToTextSession(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSpeechShape/$createTextToSpeechSession (ExtHost)
-	rpc ExtHostSpeechShape__createTextToSpeechSession(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSpeechShape/$createVoiceLiveSession (ExtHost)
-	rpc ExtHostSpeechShape__createVoiceLiveSession(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostSpeechShape/$synthesizeSpeech (ExtHost)
-	rpc ExtHostSpeechShape__synthesizeSpeech(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostStatusBarShape (ExtHost)
 	rpc ExtHostStatusBarShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostStatusBarShape/$acceptStaticEntries (ExtHost)
-	rpc ExtHostStatusBarShape__acceptStaticEntries(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostStatusBarShape/$provideTooltip (ExtHost)
-	rpc ExtHostStatusBarShape__provideTooltip(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostStorageShape (ExtHost)
 	rpc ExtHostStorageShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostStorageShape/$acceptValue (ExtHost)
-	rpc ExtHostStorageShape__acceptValue(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostTaskShape (ExtHost)
 	rpc ExtHostTaskShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTaskShape/$OnDidEndTask (ExtHost)
-	rpc ExtHostTaskShape__OnDidEndTask(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTaskShape/$findExecutable (ExtHost)
-	rpc ExtHostTaskShape__findExecutable(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTaskShape/$jsonTasksSupported (ExtHost)
-	rpc ExtHostTaskShape__jsonTasksSupported(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTaskShape/$onDidEndTaskProblemMatchers (ExtHost)
-	rpc ExtHostTaskShape__onDidEndTaskProblemMatchers(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTaskShape/$onDidEndTaskProcess (ExtHost)
-	rpc ExtHostTaskShape__onDidEndTaskProcess(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTaskShape/$onDidStartTask (ExtHost)
-	rpc ExtHostTaskShape__onDidStartTask(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTaskShape/$onDidStartTaskProblemMatchers (ExtHost)
-	rpc ExtHostTaskShape__onDidStartTaskProblemMatchers(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTaskShape/$onDidStartTaskProcess (ExtHost)
-	rpc ExtHostTaskShape__onDidStartTaskProcess(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTaskShape/$onWillStartTask (ExtHost)
-	rpc ExtHostTaskShape__onWillStartTask(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTaskShape/$provideTasks (ExtHost)
-	rpc ExtHostTaskShape__provideTasks(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTaskShape/$resolveTask (ExtHost)
-	rpc ExtHostTaskShape__resolveTask(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTaskShape/$resolveVariables (ExtHost)
-	rpc ExtHostTaskShape__resolveVariables(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostTelemetryShape (ExtHost)
 	rpc ExtHostTelemetryShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTelemetryShape/$initializeTelemetryLevel (ExtHost)
-	rpc ExtHostTelemetryShape__initializeTelemetryLevel(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTelemetryShape/$onDidChangeTelemetryLevel (ExtHost)
-	rpc ExtHostTelemetryShape__onDidChangeTelemetryLevel(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostTerminalServiceShape (ExtHost)
 	rpc ExtHostTerminalServiceShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalServiceShape/$acceptActiveTerminalChanged (ExtHost)
-	rpc ExtHostTerminalServiceShape__acceptActiveTerminalChanged(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalServiceShape/$acceptDefaultProfile (ExtHost)
-	rpc ExtHostTerminalServiceShape__acceptDefaultProfile(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalServiceShape/$acceptDidExecuteCommand (ExtHost)
-	rpc ExtHostTerminalServiceShape__acceptDidExecuteCommand(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalServiceShape/$acceptProcessAckDataEvent (ExtHost)
-	rpc ExtHostTerminalServiceShape__acceptProcessAckDataEvent(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalServiceShape/$acceptProcessInput (ExtHost)
-	rpc ExtHostTerminalServiceShape__acceptProcessInput(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalServiceShape/$acceptProcessRequestCwd (ExtHost)
-	rpc ExtHostTerminalServiceShape__acceptProcessRequestCwd(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalServiceShape/$acceptProcessRequestInitialCwd (ExtHost)
-	rpc ExtHostTerminalServiceShape__acceptProcessRequestInitialCwd(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalServiceShape/$acceptProcessRequestLatency (ExtHost)
-	rpc ExtHostTerminalServiceShape__acceptProcessRequestLatency(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalServiceShape/$acceptProcessResize (ExtHost)
-	rpc ExtHostTerminalServiceShape__acceptProcessResize(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalServiceShape/$acceptProcessShutdown (ExtHost)
-	rpc ExtHostTerminalServiceShape__acceptProcessShutdown(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalServiceShape/$acceptTerminalClosed (ExtHost)
-	rpc ExtHostTerminalServiceShape__acceptTerminalClosed(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalServiceShape/$acceptTerminalDimensions (ExtHost)
-	rpc ExtHostTerminalServiceShape__acceptTerminalDimensions(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalServiceShape/$acceptTerminalInteraction (ExtHost)
-	rpc ExtHostTerminalServiceShape__acceptTerminalInteraction(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalServiceShape/$acceptTerminalMaximumDimensions (ExtHost)
-	rpc ExtHostTerminalServiceShape__acceptTerminalMaximumDimensions(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalServiceShape/$acceptTerminalOpened (ExtHost)
-	rpc ExtHostTerminalServiceShape__acceptTerminalOpened(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalServiceShape/$acceptTerminalProcessData (ExtHost)
-	rpc ExtHostTerminalServiceShape__acceptTerminalProcessData(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalServiceShape/$acceptTerminalProcessId (ExtHost)
-	rpc ExtHostTerminalServiceShape__acceptTerminalProcessId(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalServiceShape/$acceptTerminalSelection (ExtHost)
-	rpc ExtHostTerminalServiceShape__acceptTerminalSelection(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalServiceShape/$acceptTerminalShellType (ExtHost)
-	rpc ExtHostTerminalServiceShape__acceptTerminalShellType(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalServiceShape/$acceptTerminalTitleChange (ExtHost)
-	rpc ExtHostTerminalServiceShape__acceptTerminalTitleChange(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalServiceShape/$activateLink (ExtHost)
-	rpc ExtHostTerminalServiceShape__activateLink(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalServiceShape/$createContributedProfileTerminal (ExtHost)
-	rpc ExtHostTerminalServiceShape__createContributedProfileTerminal(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalServiceShape/$initEnvironmentVariableCollections (ExtHost)
-	rpc ExtHostTerminalServiceShape__initEnvironmentVariableCollections(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalServiceShape/$provideLinks (ExtHost)
-	rpc ExtHostTerminalServiceShape__provideLinks(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalServiceShape/$provideTerminalCompletions (ExtHost)
-	rpc ExtHostTerminalServiceShape__provideTerminalCompletions(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalServiceShape/$provideTerminalQuickFixes (ExtHost)
-	rpc ExtHostTerminalServiceShape__provideTerminalQuickFixes(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalServiceShape/$startExtensionTerminal (ExtHost)
-	rpc ExtHostTerminalServiceShape__startExtensionTerminal(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostTerminalShellIntegrationShape (ExtHost)
 	rpc ExtHostTerminalShellIntegrationShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalShellIntegrationShape/$closeTerminal (ExtHost)
-	rpc ExtHostTerminalShellIntegrationShape__closeTerminal(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalShellIntegrationShape/$cwdChange (ExtHost)
-	rpc ExtHostTerminalShellIntegrationShape__cwdChange(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalShellIntegrationShape/$shellEnvChange (ExtHost)
-	rpc ExtHostTerminalShellIntegrationShape__shellEnvChange(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalShellIntegrationShape/$shellExecutionData (ExtHost)
-	rpc ExtHostTerminalShellIntegrationShape__shellExecutionData(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalShellIntegrationShape/$shellExecutionEnd (ExtHost)
-	rpc ExtHostTerminalShellIntegrationShape__shellExecutionEnd(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalShellIntegrationShape/$shellExecutionStart (ExtHost)
-	rpc ExtHostTerminalShellIntegrationShape__shellExecutionStart(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTerminalShellIntegrationShape/$shellIntegrationChange (ExtHost)
-	rpc ExtHostTerminalShellIntegrationShape__shellIntegrationChange(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostTestingShape (ExtHost)
 	rpc ExtHostTestingShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTestingShape/$acceptDiff (ExtHost)
-	rpc ExtHostTestingShape__acceptDiff(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTestingShape/$cancelExtensionTestRun (ExtHost)
-	rpc ExtHostTestingShape__cancelExtensionTestRun(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTestingShape/$configureRunProfile (ExtHost)
-	rpc ExtHostTestingShape__configureRunProfile(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTestingShape/$disposeRun (ExtHost)
-	rpc ExtHostTestingShape__disposeRun(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTestingShape/$disposeTestFollowups (ExtHost)
-	rpc ExtHostTestingShape__disposeTestFollowups(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTestingShape/$executeTestFollowup (ExtHost)
-	rpc ExtHostTestingShape__executeTestFollowup(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTestingShape/$expandTest (ExtHost)
-	rpc ExtHostTestingShape__expandTest(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTestingShape/$getCodeRelatedToTest (ExtHost)
-	rpc ExtHostTestingShape__getCodeRelatedToTest(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTestingShape/$getCoverageDetails (ExtHost)
-	rpc ExtHostTestingShape__getCoverageDetails(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTestingShape/$getTestsRelatedToCode (ExtHost)
-	rpc ExtHostTestingShape__getTestsRelatedToCode(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTestingShape/$provideTestFollowups (ExtHost)
-	rpc ExtHostTestingShape__provideTestFollowups(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTestingShape/$publishTestResults (ExtHost)
-	rpc ExtHostTestingShape__publishTestResults(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTestingShape/$refreshTests (ExtHost)
-	rpc ExtHostTestingShape__refreshTests(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTestingShape/$runControllerTests (ExtHost)
-	rpc ExtHostTestingShape__runControllerTests(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTestingShape/$setDefaultRunProfiles (ExtHost)
-	rpc ExtHostTestingShape__setDefaultRunProfiles(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTestingShape/$startContinuousRun (ExtHost)
-	rpc ExtHostTestingShape__startContinuousRun(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTestingShape/$syncTests (ExtHost)
-	rpc ExtHostTestingShape__syncTests(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostThemingShape (ExtHost)
 	rpc ExtHostThemingShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostThemingShape/$onColorThemeChange (ExtHost)
-	rpc ExtHostThemingShape__onColorThemeChange(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostTimelineShape (ExtHost)
 	rpc ExtHostTimelineShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTimelineShape/$getTimeline (ExtHost)
-	rpc ExtHostTimelineShape__getTimeline(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostTreeViewsShape (ExtHost)
 	rpc ExtHostTreeViewsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTreeViewsShape/$changeCheckboxState (ExtHost)
-	rpc ExtHostTreeViewsShape__changeCheckboxState(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTreeViewsShape/$getChildren (ExtHost)
-	rpc ExtHostTreeViewsShape__getChildren(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTreeViewsShape/$handleDrag (ExtHost)
-	rpc ExtHostTreeViewsShape__handleDrag(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTreeViewsShape/$handleDrop (ExtHost)
-	rpc ExtHostTreeViewsShape__handleDrop(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTreeViewsShape/$hasResolve (ExtHost)
-	rpc ExtHostTreeViewsShape__hasResolve(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTreeViewsShape/$releaseDragOperation (ExtHost)
-	rpc ExtHostTreeViewsShape__releaseDragOperation(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTreeViewsShape/$resolve (ExtHost)
-	rpc ExtHostTreeViewsShape__resolve(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTreeViewsShape/$setExpanded (ExtHost)
-	rpc ExtHostTreeViewsShape__setExpanded(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTreeViewsShape/$setSelectionAndFocus (ExtHost)
-	rpc ExtHostTreeViewsShape__setSelectionAndFocus(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTreeViewsShape/$setVisible (ExtHost)
-	rpc ExtHostTreeViewsShape__setVisible(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostTunnelServiceShape (ExtHost)
 	rpc ExtHostTunnelServiceShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTunnelServiceShape/$applyCandidateFilter (ExtHost)
-	rpc ExtHostTunnelServiceShape__applyCandidateFilter(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTunnelServiceShape/$closeTunnel (ExtHost)
-	rpc ExtHostTunnelServiceShape__closeTunnel(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTunnelServiceShape/$forwardPort (ExtHost)
-	rpc ExtHostTunnelServiceShape__forwardPort(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTunnelServiceShape/$onDidTunnelsChange (ExtHost)
-	rpc ExtHostTunnelServiceShape__onDidTunnelsChange(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTunnelServiceShape/$providePortAttributes (ExtHost)
-	rpc ExtHostTunnelServiceShape__providePortAttributes(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostTunnelServiceShape/$registerCandidateFinder (ExtHost)
-	rpc ExtHostTunnelServiceShape__registerCandidateFinder(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostUriOpenersShape (ExtHost)
 	rpc ExtHostUriOpenersShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostUriOpenersShape/$canOpenUri (ExtHost)
-	rpc ExtHostUriOpenersShape__canOpenUri(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostUriOpenersShape/$openUri (ExtHost)
-	rpc ExtHostUriOpenersShape__openUri(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostUrlsShape (ExtHost)
 	rpc ExtHostUrlsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostUrlsShape/$handleExternalUri (ExtHost)
-	rpc ExtHostUrlsShape__handleExternalUri(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostWebviewPanelsShape (ExtHost)
 	rpc ExtHostWebviewPanelsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostWebviewPanelsShape/$deserializeWebviewPanel (ExtHost)
-	rpc ExtHostWebviewPanelsShape__deserializeWebviewPanel(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostWebviewPanelsShape/$onDidChangeWebviewPanelViewStates (ExtHost)
-	rpc ExtHostWebviewPanelsShape__onDidChangeWebviewPanelViewStates(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostWebviewPanelsShape/$onDidDisposeWebviewPanel (ExtHost)
-	rpc ExtHostWebviewPanelsShape__onDidDisposeWebviewPanel(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostWebviewViewsShape (ExtHost)
 	rpc ExtHostWebviewViewsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostWebviewViewsShape/$disposeWebviewView (ExtHost)
-	rpc ExtHostWebviewViewsShape__disposeWebviewView(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostWebviewViewsShape/$onDidChangeWebviewViewVisibility (ExtHost)
-	rpc ExtHostWebviewViewsShape__onDidChangeWebviewViewVisibility(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostWebviewViewsShape/$resolveWebviewView (ExtHost)
-	rpc ExtHostWebviewViewsShape__resolveWebviewView(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostWebviewsShape (ExtHost)
 	rpc ExtHostWebviewsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostWebviewsShape/$onMessage (ExtHost)
-	rpc ExtHostWebviewsShape__onMessage(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostWebviewsShape/$onMissingCsp (ExtHost)
-	rpc ExtHostWebviewsShape__onMissingCsp(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostWindowShape (ExtHost)
 	rpc ExtHostWindowShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostWindowShape/$onDidChangeActiveNativeWindowHandle (ExtHost)
-	rpc ExtHostWindowShape__onDidChangeActiveNativeWindowHandle(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostWindowShape/$onDidChangeWindowActive (ExtHost)
-	rpc ExtHostWindowShape__onDidChangeWindowActive(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostWindowShape/$onDidChangeWindowFocus (ExtHost)
-	rpc ExtHostWindowShape__onDidChangeWindowFocus(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/ExtHostWorkspaceShape (ExtHost)
 	rpc ExtHostWorkspaceShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostWorkspaceShape/$acceptWorkspaceData (ExtHost)
-	rpc ExtHostWorkspaceShape__acceptWorkspaceData(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostWorkspaceShape/$acceptWorkspaceFolderLocations (ExtHost)
-	rpc ExtHostWorkspaceShape__acceptWorkspaceFolderLocations(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostWorkspaceShape/$getEditSessionIdentifier (ExtHost)
-	rpc ExtHostWorkspaceShape__getEditSessionIdentifier(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostWorkspaceShape/$handleTextSearchResult (ExtHost)
-	rpc ExtHostWorkspaceShape__handleTextSearchResult(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostWorkspaceShape/$initializeWorkspace (ExtHost)
-	rpc ExtHostWorkspaceShape__initializeWorkspace(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostWorkspaceShape/$onDidChangeWorkspaceTrustedFolders (ExtHost)
-	rpc ExtHostWorkspaceShape__onDidChangeWorkspaceTrustedFolders(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostWorkspaceShape/$onDidGrantWorkspaceTrust (ExtHost)
-	rpc ExtHostWorkspaceShape__onDidGrantWorkspaceTrust(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostWorkspaceShape/$onWillCreateEditSessionIdentity (ExtHost)
-	rpc ExtHostWorkspaceShape__onWillCreateEditSessionIdentity(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostWorkspaceShape/$provideCanonicalUri (ExtHost)
-	rpc ExtHostWorkspaceShape__provideCanonicalUri(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/ExtHostWorkspaceShape/$provideEditSessionIdentityMatch (ExtHost)
-	rpc ExtHostWorkspaceShape__provideEditSessionIdentityMatch(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/IChatAgentProgressShape (Other)
 	rpc IChatAgentProgressShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/IChatAgentProgressShape/$handleAnchorResolve (Other)
-	rpc IChatAgentProgressShape__handleAnchorResolve(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/IChatAgentProgressShape/$handleProgressChunk (Other)
-	rpc IChatAgentProgressShape__handleProgressChunk(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/IExtHostEditorTabsShape (ExtHost)
 	rpc IExtHostEditorTabsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/IExtHostEditorTabsShape/$acceptEditorTabModel (ExtHost)
-	rpc IExtHostEditorTabsShape__acceptEditorTabModel(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/IExtHostEditorTabsShape/$acceptTabGroupUpdate (ExtHost)
-	rpc IExtHostEditorTabsShape__acceptTabGroupUpdate(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/IExtHostEditorTabsShape/$acceptTabOperation (ExtHost)
-	rpc IExtHostEditorTabsShape__acceptTabOperation(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadAiEmbeddingVectorShape (MainThread)
 	rpc MainThreadAiEmbeddingVectorShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadAiEmbeddingVectorShape/$registerAiEmbeddingVectorProvider (MainThread)
-	rpc MainThreadAiEmbeddingVectorShape__registerAiEmbeddingVectorProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadAiEmbeddingVectorShape/$unregisterAiEmbeddingVectorProvider (MainThread)
-	rpc MainThreadAiEmbeddingVectorShape__unregisterAiEmbeddingVectorProvider(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadAiRelatedInformationShape (MainThread)
 	rpc MainThreadAiRelatedInformationShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadAiRelatedInformationShape/$getAiRelatedInformation (MainThread)
-	rpc MainThreadAiRelatedInformationShape__getAiRelatedInformation(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadAiRelatedInformationShape/$registerAiRelatedInformationProvider (MainThread)
-	rpc MainThreadAiRelatedInformationShape__registerAiRelatedInformationProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadAiRelatedInformationShape/$unregisterAiRelatedInformationProvider (MainThread)
-	rpc MainThreadAiRelatedInformationShape__unregisterAiRelatedInformationProvider(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadAiSettingsSearchShape (MainThread)
 	rpc MainThreadAiSettingsSearchShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadAiSettingsSearchShape/$handleSearchResult (MainThread)
-	rpc MainThreadAiSettingsSearchShape__handleSearchResult(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadAiSettingsSearchShape/$registerAiSettingsSearchProvider (MainThread)
-	rpc MainThreadAiSettingsSearchShape__registerAiSettingsSearchProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadAiSettingsSearchShape/$unregisterAiSettingsSearchProvider (MainThread)
-	rpc MainThreadAiSettingsSearchShape__unregisterAiSettingsSearchProvider(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadAuthenticationShape (MainThread)
 	rpc MainThreadAuthenticationShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadAuthenticationShape/$ensureProvider (MainThread)
-	rpc MainThreadAuthenticationShape__ensureProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadAuthenticationShape/$getAccounts (MainThread)
-	rpc MainThreadAuthenticationShape__getAccounts(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadAuthenticationShape/$getSession (MainThread)
-	rpc MainThreadAuthenticationShape__getSession(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadAuthenticationShape/$getSessionsForDynamicAuthProvider (MainThread)
-	rpc MainThreadAuthenticationShape__getSessionsForDynamicAuthProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadAuthenticationShape/$promptForClientRegistration (MainThread)
-	rpc MainThreadAuthenticationShape__promptForClientRegistration(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadAuthenticationShape/$promptForResourceClientSecret (MainThread)
-	rpc MainThreadAuthenticationShape__promptForResourceClientSecret(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadAuthenticationShape/$registerAuthenticationProvider (MainThread)
-	rpc MainThreadAuthenticationShape__registerAuthenticationProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadAuthenticationShape/$registerDynamicAuthenticationProvider (MainThread)
-	rpc MainThreadAuthenticationShape__registerDynamicAuthenticationProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadAuthenticationShape/$removeSession (MainThread)
-	rpc MainThreadAuthenticationShape__removeSession(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadAuthenticationShape/$sendDidChangeDynamicProviderInfo (MainThread)
-	rpc MainThreadAuthenticationShape__sendDidChangeDynamicProviderInfo(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadAuthenticationShape/$sendDidChangeSessions (MainThread)
-	rpc MainThreadAuthenticationShape__sendDidChangeSessions(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadAuthenticationShape/$setSessionsForDynamicAuthProvider (MainThread)
-	rpc MainThreadAuthenticationShape__setSessionsForDynamicAuthProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadAuthenticationShape/$showContinueNotification (MainThread)
-	rpc MainThreadAuthenticationShape__showContinueNotification(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadAuthenticationShape/$showDeviceCodeModal (MainThread)
-	rpc MainThreadAuthenticationShape__showDeviceCodeModal(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadAuthenticationShape/$unregisterAuthenticationProvider (MainThread)
-	rpc MainThreadAuthenticationShape__unregisterAuthenticationProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadAuthenticationShape/$waitForUriHandler (MainThread)
-	rpc MainThreadAuthenticationShape__waitForUriHandler(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadBrowserTunnelProxyShape (MainThread)
 	rpc MainThreadBrowserTunnelProxyShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadBrowserTunnelProxyShape/$closeNetworkConnection (MainThread)
-	rpc MainThreadBrowserTunnelProxyShape__closeNetworkConnection(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadBrowserTunnelProxyShape/$endNetworkConnection (MainThread)
-	rpc MainThreadBrowserTunnelProxyShape__endNetworkConnection(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadBrowserTunnelProxyShape/$openNetworkConnection (MainThread)
-	rpc MainThreadBrowserTunnelProxyShape__openNetworkConnection(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadBrowserTunnelProxyShape/$readNetworkConnection (MainThread)
-	rpc MainThreadBrowserTunnelProxyShape__readNetworkConnection(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadBrowserTunnelProxyShape/$writeNetworkConnection (MainThread)
-	rpc MainThreadBrowserTunnelProxyShape__writeNetworkConnection(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadBrowsersShape (MainThread)
 	rpc MainThreadBrowsersShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadBrowsersShape/$closeBrowserTab (MainThread)
-	rpc MainThreadBrowsersShape__closeBrowserTab(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadBrowsersShape/$closeCDPSession (MainThread)
-	rpc MainThreadBrowsersShape__closeCDPSession(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadBrowsersShape/$openBrowserTab (MainThread)
-	rpc MainThreadBrowsersShape__openBrowserTab(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadBrowsersShape/$sendCDPMessage (MainThread)
-	rpc MainThreadBrowsersShape__sendCDPMessage(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadBrowsersShape/$startCDPSession (MainThread)
-	rpc MainThreadBrowsersShape__startCDPSession(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadBulkEditsShape (MainThread)
 	rpc MainThreadBulkEditsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadBulkEditsShape/$tryApplyWorkspaceEdit (MainThread)
-	rpc MainThreadBulkEditsShape__tryApplyWorkspaceEdit(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadBulkEditsShape/$tryApplyWorkspaceEditSequence (MainThread)
-	rpc MainThreadBulkEditsShape__tryApplyWorkspaceEditSequence(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadChatAgentsShape2 (MainThread)
 	rpc MainThreadChatAgentsShape2(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatAgentsShape2/$onDidChangeCustomizations (MainThread)
-	rpc MainThreadChatAgentsShape2__onDidChangeCustomizations(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatAgentsShape2/$onDidChangePromptFiles (MainThread)
-	rpc MainThreadChatAgentsShape2__onDidChangePromptFiles(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatAgentsShape2/$provideCustomAgents (MainThread)
-	rpc MainThreadChatAgentsShape2__provideCustomAgents(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatAgentsShape2/$provideHooks (MainThread)
-	rpc MainThreadChatAgentsShape2__provideHooks(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatAgentsShape2/$provideInstructions (MainThread)
-	rpc MainThreadChatAgentsShape2__provideInstructions(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatAgentsShape2/$providePlugins (MainThread)
-	rpc MainThreadChatAgentsShape2__providePlugins(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatAgentsShape2/$provideSkills (MainThread)
-	rpc MainThreadChatAgentsShape2__provideSkills(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatAgentsShape2/$provideSlashCommands (MainThread)
-	rpc MainThreadChatAgentsShape2__provideSlashCommands(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatAgentsShape2/$registerAgent (MainThread)
-	rpc MainThreadChatAgentsShape2__registerAgent(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatAgentsShape2/$registerAgentCompletionsProvider (MainThread)
-	rpc MainThreadChatAgentsShape2__registerAgentCompletionsProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatAgentsShape2/$registerChatParticipantDetectionProvider (MainThread)
-	rpc MainThreadChatAgentsShape2__registerChatParticipantDetectionProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatAgentsShape2/$registerChatSessionCustomizationProvider (MainThread)
-	rpc MainThreadChatAgentsShape2__registerChatSessionCustomizationProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatAgentsShape2/$registerPromptFileProvider (MainThread)
-	rpc MainThreadChatAgentsShape2__registerPromptFileProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatAgentsShape2/$transferActiveChatSession (MainThread)
-	rpc MainThreadChatAgentsShape2__transferActiveChatSession(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatAgentsShape2/$unregisterAgent (MainThread)
-	rpc MainThreadChatAgentsShape2__unregisterAgent(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatAgentsShape2/$unregisterAgentCompletionsProvider (MainThread)
-	rpc MainThreadChatAgentsShape2__unregisterAgentCompletionsProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatAgentsShape2/$unregisterChatParticipantDetectionProvider (MainThread)
-	rpc MainThreadChatAgentsShape2__unregisterChatParticipantDetectionProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatAgentsShape2/$unregisterChatSessionCustomizationProvider (MainThread)
-	rpc MainThreadChatAgentsShape2__unregisterChatSessionCustomizationProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatAgentsShape2/$unregisterPromptFileProvider (MainThread)
-	rpc MainThreadChatAgentsShape2__unregisterPromptFileProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatAgentsShape2/$updateAgent (MainThread)
-	rpc MainThreadChatAgentsShape2__updateAgent(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadChatArtifactIntegrationsShape (MainThread)
 	rpc MainThreadChatArtifactIntegrationsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatArtifactIntegrationsShape/$disableAutomation (MainThread)
-	rpc MainThreadChatArtifactIntegrationsShape__disableAutomation(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatArtifactIntegrationsShape/$onDidChangeDetails (MainThread)
-	rpc MainThreadChatArtifactIntegrationsShape__onDidChangeDetails(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatArtifactIntegrationsShape/$onDidChangeIntegration (MainThread)
-	rpc MainThreadChatArtifactIntegrationsShape__onDidChangeIntegration(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatArtifactIntegrationsShape/$onDidChangeProvider (MainThread)
-	rpc MainThreadChatArtifactIntegrationsShape__onDidChangeProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatArtifactIntegrationsShape/$reconcileAutomationRun (MainThread)
-	rpc MainThreadChatArtifactIntegrationsShape__reconcileAutomationRun(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatArtifactIntegrationsShape/$registerProvider (MainThread)
-	rpc MainThreadChatArtifactIntegrationsShape__registerProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatArtifactIntegrationsShape/$runAutomation (MainThread)
-	rpc MainThreadChatArtifactIntegrationsShape__runAutomation(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatArtifactIntegrationsShape/$unregisterProvider (MainThread)
-	rpc MainThreadChatArtifactIntegrationsShape__unregisterProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatArtifactIntegrationsShape/$writeAutomationState (MainThread)
-	rpc MainThreadChatArtifactIntegrationsShape__writeAutomationState(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadChatContextShape (MainThread)
 	rpc MainThreadChatContextShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatContextShape/$executeChatContextItemCommand (MainThread)
-	rpc MainThreadChatContextShape__executeChatContextItemCommand(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatContextShape/$registerChatExplicitContextProvider (MainThread)
-	rpc MainThreadChatContextShape__registerChatExplicitContextProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatContextShape/$registerChatResourceContextProvider (MainThread)
-	rpc MainThreadChatContextShape__registerChatResourceContextProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatContextShape/$registerChatWorkspaceContextProvider (MainThread)
-	rpc MainThreadChatContextShape__registerChatWorkspaceContextProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatContextShape/$unregisterChatContextProvider (MainThread)
-	rpc MainThreadChatContextShape__unregisterChatContextProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatContextShape/$updateWorkspaceContextItems (MainThread)
-	rpc MainThreadChatContextShape__updateWorkspaceContextItems(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadChatDebugShape (MainThread)
 	rpc MainThreadChatDebugShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatDebugShape/$acceptChatDebugEvent (MainThread)
-	rpc MainThreadChatDebugShape__acceptChatDebugEvent(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatDebugShape/$registerChatDebugLogProvider (MainThread)
-	rpc MainThreadChatDebugShape__registerChatDebugLogProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatDebugShape/$subscribeToCoreDebugEvents (MainThread)
-	rpc MainThreadChatDebugShape__subscribeToCoreDebugEvents(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatDebugShape/$unregisterChatDebugLogProvider (MainThread)
-	rpc MainThreadChatDebugShape__unregisterChatDebugLogProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatDebugShape/$unsubscribeFromCoreDebugEvents (MainThread)
-	rpc MainThreadChatDebugShape__unsubscribeFromCoreDebugEvents(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadChatInputNotificationShape (MainThread)
 	rpc MainThreadChatInputNotificationShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatInputNotificationShape/$disposeNotification (MainThread)
-	rpc MainThreadChatInputNotificationShape__disposeNotification(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatInputNotificationShape/$setNotification (MainThread)
-	rpc MainThreadChatInputNotificationShape__setNotification(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadChatOutputRendererShape (MainThread)
 	rpc MainThreadChatOutputRendererShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatOutputRendererShape/$registerChatOutputRenderer (MainThread)
-	rpc MainThreadChatOutputRendererShape__registerChatOutputRenderer(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatOutputRendererShape/$unregisterChatOutputRenderer (MainThread)
-	rpc MainThreadChatOutputRendererShape__unregisterChatOutputRenderer(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadChatQuotaShape (MainThread)
 	rpc MainThreadChatQuotaShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatQuotaShape/$updateQuotas (MainThread)
-	rpc MainThreadChatQuotaShape__updateQuotas(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadChatSessionsShape (MainThread)
 	rpc MainThreadChatSessionsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatSessionsShape/$addOrUpdateChatSessionItem (MainThread)
-	rpc MainThreadChatSessionsShape__addOrUpdateChatSessionItem(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatSessionsShape/$handleAnchorResolve (MainThread)
-	rpc MainThreadChatSessionsShape__handleAnchorResolve(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatSessionsShape/$handleProgressChunk (MainThread)
-	rpc MainThreadChatSessionsShape__handleProgressChunk(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatSessionsShape/$handleProgressComplete (MainThread)
-	rpc MainThreadChatSessionsShape__handleProgressComplete(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatSessionsShape/$onDidChangeChatSessionOptions (MainThread)
-	rpc MainThreadChatSessionsShape__onDidChangeChatSessionOptions(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatSessionsShape/$onDidChangeChatSessionProviderOptions (MainThread)
-	rpc MainThreadChatSessionsShape__onDidChangeChatSessionProviderOptions(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatSessionsShape/$onDidCommitChatSessionItem (MainThread)
-	rpc MainThreadChatSessionsShape__onDidCommitChatSessionItem(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatSessionsShape/$registerChatSessionContentProvider (MainThread)
-	rpc MainThreadChatSessionsShape__registerChatSessionContentProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatSessionsShape/$registerChatSessionItemController (MainThread)
-	rpc MainThreadChatSessionsShape__registerChatSessionItemController(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatSessionsShape/$unregisterChatSessionContentProvider (MainThread)
-	rpc MainThreadChatSessionsShape__unregisterChatSessionContentProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatSessionsShape/$unregisterChatSessionItemController (MainThread)
-	rpc MainThreadChatSessionsShape__unregisterChatSessionItemController(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatSessionsShape/$updateChatSessionInputState (MainThread)
-	rpc MainThreadChatSessionsShape__updateChatSessionInputState(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatSessionsShape/$updateChatSessionItemControllerCapabilities (MainThread)
-	rpc MainThreadChatSessionsShape__updateChatSessionItemControllerCapabilities(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatSessionsShape/$updateChatSessionItems (MainThread)
-	rpc MainThreadChatSessionsShape__updateChatSessionItems(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadChatStatusShape (MainThread)
 	rpc MainThreadChatStatusShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatStatusShape/$disposeEntry (MainThread)
-	rpc MainThreadChatStatusShape__disposeEntry(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadChatStatusShape/$setEntry (MainThread)
-	rpc MainThreadChatStatusShape__setEntry(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadClipboardShape (MainThread)
 	rpc MainThreadClipboardShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadClipboardShape/$readText (MainThread)
-	rpc MainThreadClipboardShape__readText(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadClipboardShape/$writeText (MainThread)
-	rpc MainThreadClipboardShape__writeText(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadCodeMapperShape (MainThread)
 	rpc MainThreadCodeMapperShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadCodeMapperShape/$handleProgress (MainThread)
-	rpc MainThreadCodeMapperShape__handleProgress(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadCodeMapperShape/$registerCodeMapperProvider (MainThread)
-	rpc MainThreadCodeMapperShape__registerCodeMapperProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadCodeMapperShape/$unregisterCodeMapperProvider (MainThread)
-	rpc MainThreadCodeMapperShape__unregisterCodeMapperProvider(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadCommandsShape (MainThread)
 	rpc MainThreadCommandsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadCommandsShape/$executeCommand (MainThread)
-	rpc MainThreadCommandsShape__executeCommand(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadCommandsShape/$fireCommandActivationEvent (MainThread)
-	rpc MainThreadCommandsShape__fireCommandActivationEvent(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadCommandsShape/$getCommands (MainThread)
-	rpc MainThreadCommandsShape__getCommands(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadCommandsShape/$registerCommand (MainThread)
-	rpc MainThreadCommandsShape__registerCommand(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadCommandsShape/$unregisterCommand (MainThread)
-	rpc MainThreadCommandsShape__unregisterCommand(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadCommentThreadsViewShape (MainThread)
 	rpc MainThreadCommentThreadsViewShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadCommentThreadsViewShape/$createCommentThread (MainThread)
-	rpc MainThreadCommentThreadsViewShape__createCommentThread(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadCommentThreadsViewShape/$createCommentThreadsView (MainThread)
-	rpc MainThreadCommentThreadsViewShape__createCommentThreadsView(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadCommentThreadsViewShape/$disposeCommentThreadsView (MainThread)
-	rpc MainThreadCommentThreadsViewShape__disposeCommentThreadsView(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadCommentThreadsViewShape/$runCommentThreadAction (MainThread)
-	rpc MainThreadCommentThreadsViewShape__runCommentThreadAction(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadCommentsShape (MainThread)
 	rpc MainThreadCommentsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadCommentsShape/$createCommentThread (MainThread)
-	rpc MainThreadCommentsShape__createCommentThread(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadCommentsShape/$deleteCommentThread (MainThread)
-	rpc MainThreadCommentsShape__deleteCommentThread(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadCommentsShape/$hideCommentThread (MainThread)
-	rpc MainThreadCommentsShape__hideCommentThread(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadCommentsShape/$registerCommentController (MainThread)
-	rpc MainThreadCommentsShape__registerCommentController(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadCommentsShape/$revealCommentThread (MainThread)
-	rpc MainThreadCommentsShape__revealCommentThread(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadCommentsShape/$unregisterCommentController (MainThread)
-	rpc MainThreadCommentsShape__unregisterCommentController(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadCommentsShape/$updateCommentControllerFeatures (MainThread)
-	rpc MainThreadCommentsShape__updateCommentControllerFeatures(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadCommentsShape/$updateCommentThread (MainThread)
-	rpc MainThreadCommentsShape__updateCommentThread(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadCommentsShape/$updateCommentingRanges (MainThread)
-	rpc MainThreadCommentsShape__updateCommentingRanges(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadConfigurationShape (MainThread)
 	rpc MainThreadConfigurationShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadConfigurationShape/$removeConfigurationOption (MainThread)
-	rpc MainThreadConfigurationShape__removeConfigurationOption(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadConfigurationShape/$updateConfigurationOption (MainThread)
-	rpc MainThreadConfigurationShape__updateConfigurationOption(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadConsoleShape (MainThread)
 	rpc MainThreadConsoleShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadConsoleShape/$logExtensionHostMessage (MainThread)
-	rpc MainThreadConsoleShape__logExtensionHostMessage(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadCustomEditorsShape (MainThread)
 	rpc MainThreadCustomEditorsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadCustomEditorsShape/$onContentChange (MainThread)
-	rpc MainThreadCustomEditorsShape__onContentChange(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadCustomEditorsShape/$onDidChangeCustomEditorOutline (MainThread)
-	rpc MainThreadCustomEditorsShape__onDidChangeCustomEditorOutline(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadCustomEditorsShape/$onDidChangeCustomTextEditorSelection (MainThread)
-	rpc MainThreadCustomEditorsShape__onDidChangeCustomTextEditorSelection(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadCustomEditorsShape/$onDidEdit (MainThread)
-	rpc MainThreadCustomEditorsShape__onDidEdit(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadCustomEditorsShape/$registerCustomEditorProvider (MainThread)
-	rpc MainThreadCustomEditorsShape__registerCustomEditorProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadCustomEditorsShape/$registerTextEditorProvider (MainThread)
-	rpc MainThreadCustomEditorsShape__registerTextEditorProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadCustomEditorsShape/$unregisterEditorProvider (MainThread)
-	rpc MainThreadCustomEditorsShape__unregisterEditorProvider(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadDataChannelsShape (MainThread)
 	rpc MainThreadDataChannelsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDataChannelsShape/$acceptLinkPresentationProviderData (MainThread)
-	rpc MainThreadDataChannelsShape__acceptLinkPresentationProviderData(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDataChannelsShape/$createLinkPresentationWatcher (MainThread)
-	rpc MainThreadDataChannelsShape__createLinkPresentationWatcher(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDataChannelsShape/$disposeLinkPresentationWatcher (MainThread)
-	rpc MainThreadDataChannelsShape__disposeLinkPresentationWatcher(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDataChannelsShape/$registerLinkPresentationProvider (MainThread)
-	rpc MainThreadDataChannelsShape__registerLinkPresentationProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDataChannelsShape/$unregisterLinkPresentationProvider (MainThread)
-	rpc MainThreadDataChannelsShape__unregisterLinkPresentationProvider(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadDebugServiceShape (MainThread)
 	rpc MainThreadDebugServiceShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDebugServiceShape/$acceptDAError (MainThread)
-	rpc MainThreadDebugServiceShape__acceptDAError(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDebugServiceShape/$acceptDAExit (MainThread)
-	rpc MainThreadDebugServiceShape__acceptDAExit(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDebugServiceShape/$acceptDAMessage (MainThread)
-	rpc MainThreadDebugServiceShape__acceptDAMessage(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDebugServiceShape/$appendDebugConsole (MainThread)
-	rpc MainThreadDebugServiceShape__appendDebugConsole(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDebugServiceShape/$customDebugAdapterRequest (MainThread)
-	rpc MainThreadDebugServiceShape__customDebugAdapterRequest(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDebugServiceShape/$getDebugProtocolBreakpoint (MainThread)
-	rpc MainThreadDebugServiceShape__getDebugProtocolBreakpoint(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDebugServiceShape/$registerBreakpoints (MainThread)
-	rpc MainThreadDebugServiceShape__registerBreakpoints(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDebugServiceShape/$registerDebugAdapterDescriptorFactory (MainThread)
-	rpc MainThreadDebugServiceShape__registerDebugAdapterDescriptorFactory(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDebugServiceShape/$registerDebugConfigurationProvider (MainThread)
-	rpc MainThreadDebugServiceShape__registerDebugConfigurationProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDebugServiceShape/$registerDebugTypes (MainThread)
-	rpc MainThreadDebugServiceShape__registerDebugTypes(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDebugServiceShape/$registerDebugVisualizer (MainThread)
-	rpc MainThreadDebugServiceShape__registerDebugVisualizer(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDebugServiceShape/$registerDebugVisualizerTree (MainThread)
-	rpc MainThreadDebugServiceShape__registerDebugVisualizerTree(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDebugServiceShape/$sessionCached (MainThread)
-	rpc MainThreadDebugServiceShape__sessionCached(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDebugServiceShape/$setDebugSessionName (MainThread)
-	rpc MainThreadDebugServiceShape__setDebugSessionName(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDebugServiceShape/$startDebugging (MainThread)
-	rpc MainThreadDebugServiceShape__startDebugging(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDebugServiceShape/$stopDebugging (MainThread)
-	rpc MainThreadDebugServiceShape__stopDebugging(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDebugServiceShape/$unregisterBreakpoints (MainThread)
-	rpc MainThreadDebugServiceShape__unregisterBreakpoints(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDebugServiceShape/$unregisterDebugAdapterDescriptorFactory (MainThread)
-	rpc MainThreadDebugServiceShape__unregisterDebugAdapterDescriptorFactory(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDebugServiceShape/$unregisterDebugConfigurationProvider (MainThread)
-	rpc MainThreadDebugServiceShape__unregisterDebugConfigurationProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDebugServiceShape/$unregisterDebugVisualizer (MainThread)
-	rpc MainThreadDebugServiceShape__unregisterDebugVisualizer(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDebugServiceShape/$unregisterDebugVisualizerTree (MainThread)
-	rpc MainThreadDebugServiceShape__unregisterDebugVisualizerTree(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadDecorationsShape (MainThread)
 	rpc MainThreadDecorationsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDecorationsShape/$onDidChange (MainThread)
-	rpc MainThreadDecorationsShape__onDidChange(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDecorationsShape/$registerDecorationProvider (MainThread)
-	rpc MainThreadDecorationsShape__registerDecorationProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDecorationsShape/$unregisterDecorationProvider (MainThread)
-	rpc MainThreadDecorationsShape__unregisterDecorationProvider(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadDiaglogsShape (MainThread)
 	rpc MainThreadDiaglogsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDiaglogsShape/$showOpenDialog (MainThread)
-	rpc MainThreadDiaglogsShape__showOpenDialog(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDiaglogsShape/$showSaveDialog (MainThread)
-	rpc MainThreadDiaglogsShape__showSaveDialog(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadDiagnosticsShape (MainThread)
 	rpc MainThreadDiagnosticsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDiagnosticsShape/$changeMany (MainThread)
-	rpc MainThreadDiagnosticsShape__changeMany(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDiagnosticsShape/$clear (MainThread)
-	rpc MainThreadDiagnosticsShape__clear(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadDocumentContentProvidersShape (MainThread)
 	rpc MainThreadDocumentContentProvidersShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDocumentContentProvidersShape/$onVirtualDocumentChange (MainThread)
-	rpc MainThreadDocumentContentProvidersShape__onVirtualDocumentChange(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDocumentContentProvidersShape/$registerTextContentProvider (MainThread)
-	rpc MainThreadDocumentContentProvidersShape__registerTextContentProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDocumentContentProvidersShape/$unregisterTextContentProvider (MainThread)
-	rpc MainThreadDocumentContentProvidersShape__unregisterTextContentProvider(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadDocumentDiffShape (MainThread)
 	rpc MainThreadDocumentDiffShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDocumentDiffShape/$computeDocumentDiff (MainThread)
-	rpc MainThreadDocumentDiffShape__computeDocumentDiff(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadDocumentsShape (MainThread)
 	rpc MainThreadDocumentsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDocumentsShape/$tryCreateDocument (MainThread)
-	rpc MainThreadDocumentsShape__tryCreateDocument(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDocumentsShape/$tryOpenDocument (MainThread)
-	rpc MainThreadDocumentsShape__tryOpenDocument(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDocumentsShape/$trySaveDocument (MainThread)
-	rpc MainThreadDocumentsShape__trySaveDocument(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadDownloadServiceShape (MainThread)
 	rpc MainThreadDownloadServiceShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadDownloadServiceShape/$download (MainThread)
-	rpc MainThreadDownloadServiceShape__download(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadEditorInsetsShape (MainThread)
 	rpc MainThreadEditorInsetsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadEditorInsetsShape/$createEditorInset (MainThread)
-	rpc MainThreadEditorInsetsShape__createEditorInset(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadEditorInsetsShape/$disposeEditorInset (MainThread)
-	rpc MainThreadEditorInsetsShape__disposeEditorInset(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadEditorInsetsShape/$postMessage (MainThread)
-	rpc MainThreadEditorInsetsShape__postMessage(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadEditorInsetsShape/$setHtml (MainThread)
-	rpc MainThreadEditorInsetsShape__setHtml(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadEditorInsetsShape/$setOptions (MainThread)
-	rpc MainThreadEditorInsetsShape__setOptions(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadEditorTabsShape (MainThread)
 	rpc MainThreadEditorTabsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadEditorTabsShape/$closeGroup (MainThread)
-	rpc MainThreadEditorTabsShape__closeGroup(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadEditorTabsShape/$closeTab (MainThread)
-	rpc MainThreadEditorTabsShape__closeTab(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadEditorTabsShape/$moveTab (MainThread)
-	rpc MainThreadEditorTabsShape__moveTab(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadEmbeddingsShape (MainThread)
 	rpc MainThreadEmbeddingsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadEmbeddingsShape/$computeEmbeddings (MainThread)
-	rpc MainThreadEmbeddingsShape__computeEmbeddings(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadEmbeddingsShape/$registerEmbeddingProvider (MainThread)
-	rpc MainThreadEmbeddingsShape__registerEmbeddingProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadEmbeddingsShape/$unregisterEmbeddingProvider (MainThread)
-	rpc MainThreadEmbeddingsShape__unregisterEmbeddingProvider(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadErrorsShape (MainThread)
 	rpc MainThreadErrorsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadErrorsShape/$onUnexpectedError (MainThread)
-	rpc MainThreadErrorsShape__onUnexpectedError(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadExtensionServiceShape (MainThread)
 	rpc MainThreadExtensionServiceShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadExtensionServiceShape/$acquireExtensionLock (MainThread)
-	rpc MainThreadExtensionServiceShape__acquireExtensionLock(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadExtensionServiceShape/$activateExtension (MainThread)
-	rpc MainThreadExtensionServiceShape__activateExtension(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadExtensionServiceShape/$asBrowserUri (MainThread)
-	rpc MainThreadExtensionServiceShape__asBrowserUri(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadExtensionServiceShape/$getExtension (MainThread)
-	rpc MainThreadExtensionServiceShape__getExtension(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadExtensionServiceShape/$onDidActivateExtension (MainThread)
-	rpc MainThreadExtensionServiceShape__onDidActivateExtension(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadExtensionServiceShape/$onExtensionActivationError (MainThread)
-	rpc MainThreadExtensionServiceShape__onExtensionActivationError(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadExtensionServiceShape/$onExtensionRuntimeError (MainThread)
-	rpc MainThreadExtensionServiceShape__onExtensionRuntimeError(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadExtensionServiceShape/$onWillActivateExtension (MainThread)
-	rpc MainThreadExtensionServiceShape__onWillActivateExtension(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadExtensionServiceShape/$releaseExtensionLock (MainThread)
-	rpc MainThreadExtensionServiceShape__releaseExtensionLock(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadExtensionServiceShape/$setPerformanceMarks (MainThread)
-	rpc MainThreadExtensionServiceShape__setPerformanceMarks(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadFileSystemEventServiceShape (MainThread)
 	rpc MainThreadFileSystemEventServiceShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadFileSystemEventServiceShape/$unwatch (MainThread)
-	rpc MainThreadFileSystemEventServiceShape__unwatch(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadFileSystemEventServiceShape/$watch (MainThread)
-	rpc MainThreadFileSystemEventServiceShape__watch(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadFileSystemShape (MainThread)
 	rpc MainThreadFileSystemShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadFileSystemShape/$copy (MainThread)
-	rpc MainThreadFileSystemShape__copy(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadFileSystemShape/$delete (MainThread)
-	rpc MainThreadFileSystemShape__delete(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadFileSystemShape/$ensureActivation (MainThread)
-	rpc MainThreadFileSystemShape__ensureActivation(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadFileSystemShape/$mkdir (MainThread)
-	rpc MainThreadFileSystemShape__mkdir(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadFileSystemShape/$onFileSystemChange (MainThread)
-	rpc MainThreadFileSystemShape__onFileSystemChange(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadFileSystemShape/$readFile (MainThread)
-	rpc MainThreadFileSystemShape__readFile(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadFileSystemShape/$readdir (MainThread)
-	rpc MainThreadFileSystemShape__readdir(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadFileSystemShape/$registerFileSystemProvider (MainThread)
-	rpc MainThreadFileSystemShape__registerFileSystemProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadFileSystemShape/$rename (MainThread)
-	rpc MainThreadFileSystemShape__rename(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadFileSystemShape/$stat (MainThread)
-	rpc MainThreadFileSystemShape__stat(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadFileSystemShape/$unregisterProvider (MainThread)
-	rpc MainThreadFileSystemShape__unregisterProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadFileSystemShape/$writeFile (MainThread)
-	rpc MainThreadFileSystemShape__writeFile(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadGitHubShape (MainThread)
 	rpc MainThreadGitHubShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadGitHubShape/$createGist (MainThread)
-	rpc MainThreadGitHubShape__createGist(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadGitHubShape/$createGitHubPullRequest (MainThread)
-	rpc MainThreadGitHubShape__createGitHubPullRequest(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadGitHubShape/$createGitHubRepository (MainThread)
-	rpc MainThreadGitHubShape__createGitHubRepository(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadGitHubShape/$forkGitHubRepository (MainThread)
-	rpc MainThreadGitHubShape__forkGitHubRepository(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadGitHubShape/$getAnonymousClient (MainThread)
-	rpc MainThreadGitHubShape__getAnonymousClient(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadGitHubShape/$getClient (MainThread)
-	rpc MainThreadGitHubShape__getClient(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadGitHubShape/$getGist (MainThread)
-	rpc MainThreadGitHubShape__getGist(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadGitHubShape/$getGitHubCommitAuthor (MainThread)
-	rpc MainThreadGitHubShape__getGitHubCommitAuthor(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadGitHubShape/$getGitHubRepository (MainThread)
-	rpc MainThreadGitHubShape__getGitHubRepository(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadGitHubShape/$getGitHubRepositoryViewerInfo (MainThread)
-	rpc MainThreadGitHubShape__getGitHubRepositoryViewerInfo(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadGitHubShape/$getGitHubUser (MainThread)
-	rpc MainThreadGitHubShape__getGitHubUser(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadGitHubShape/$listGitHubAssignableUsers (MainThread)
-	rpc MainThreadGitHubShape__listGitHubAssignableUsers(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadGitHubShape/$listGitHubBranches (MainThread)
-	rpc MainThreadGitHubShape__listGitHubBranches(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadGitHubShape/$listGitHubPullRequests (MainThread)
-	rpc MainThreadGitHubShape__listGitHubPullRequests(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadGitHubShape/$listGitHubRepositories (MainThread)
-	rpc MainThreadGitHubShape__listGitHubRepositories(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadGitHubShape/$listGitHubRulesetConnection (MainThread)
-	rpc MainThreadGitHubShape__listGitHubRulesetConnection(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadGitHubShape/$releaseClient (MainThread)
-	rpc MainThreadGitHubShape__releaseClient(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadGitHubShape/$searchGitHubRepositories (MainThread)
-	rpc MainThreadGitHubShape__searchGitHubRepositories(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadInteractiveShape (MainThread)
 	rpc MainThreadInteractiveShape(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadLabelServiceShape (MainThread)
 	rpc MainThreadLabelServiceShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLabelServiceShape/$registerResourceLabelFormatter (MainThread)
-	rpc MainThreadLabelServiceShape__registerResourceLabelFormatter(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLabelServiceShape/$unregisterResourceLabelFormatter (MainThread)
-	rpc MainThreadLabelServiceShape__unregisterResourceLabelFormatter(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadLanguageFeaturesShape (MainThread)
 	rpc MainThreadLanguageFeaturesShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$emitCodeLensEvent (MainThread)
-	rpc MainThreadLanguageFeaturesShape__emitCodeLensEvent(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$emitDocumentRangeSemanticTokensEvent (MainThread)
-	rpc MainThreadLanguageFeaturesShape__emitDocumentRangeSemanticTokensEvent(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$emitDocumentSemanticTokensEvent (MainThread)
-	rpc MainThreadLanguageFeaturesShape__emitDocumentSemanticTokensEvent(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$emitFoldingRangeEvent (MainThread)
-	rpc MainThreadLanguageFeaturesShape__emitFoldingRangeEvent(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$emitInlayHintsEvent (MainThread)
-	rpc MainThreadLanguageFeaturesShape__emitInlayHintsEvent(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$emitInlineCompletionModelInfoChange (MainThread)
-	rpc MainThreadLanguageFeaturesShape__emitInlineCompletionModelInfoChange(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$emitInlineCompletionProviderOptionsChange (MainThread)
-	rpc MainThreadLanguageFeaturesShape__emitInlineCompletionProviderOptionsChange(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$emitInlineCompletionsChange (MainThread)
-	rpc MainThreadLanguageFeaturesShape__emitInlineCompletionsChange(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$emitInlineValuesEvent (MainThread)
-	rpc MainThreadLanguageFeaturesShape__emitInlineValuesEvent(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerCallHierarchyProvider (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerCallHierarchyProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerCodeActionSupport (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerCodeActionSupport(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerCodeLensSupport (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerCodeLensSupport(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerCompletionsProvider (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerCompletionsProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerDeclarationSupport (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerDeclarationSupport(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerDefinitionSupport (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerDefinitionSupport(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerDocumentColorProvider (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerDocumentColorProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerDocumentFormattingSupport (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerDocumentFormattingSupport(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerDocumentHighlightProvider (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerDocumentHighlightProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerDocumentLinkProvider (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerDocumentLinkProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerDocumentOnDropEditProvider (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerDocumentOnDropEditProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerDocumentRangeSemanticTokensProvider (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerDocumentRangeSemanticTokensProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerDocumentSemanticTokensProvider (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerDocumentSemanticTokensProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerDocumentSymbolProvider (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerDocumentSymbolProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerEvaluatableExpressionProvider (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerEvaluatableExpressionProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerFoldingRangeProvider (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerFoldingRangeProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerHoverProvider (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerHoverProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerImplementationSupport (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerImplementationSupport(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerInlayHintsProvider (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerInlayHintsProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerInlineCompletionsSupport (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerInlineCompletionsSupport(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerInlineValuesProvider (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerInlineValuesProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerLinkedEditingRangeProvider (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerLinkedEditingRangeProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerMultiDocumentHighlightProvider (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerMultiDocumentHighlightProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerNavigateTypeSupport (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerNavigateTypeSupport(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerNewSymbolNamesProvider (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerNewSymbolNamesProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerOnTypeFormattingSupport (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerOnTypeFormattingSupport(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerPasteEditProvider (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerPasteEditProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerRangeFormattingSupport (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerRangeFormattingSupport(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerReferenceSupport (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerReferenceSupport(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerRenameSupport (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerRenameSupport(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerSelectionRangeProvider (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerSelectionRangeProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerSignatureHelpProvider (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerSignatureHelpProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerStructuralDiffProvider (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerStructuralDiffProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerTypeDefinitionSupport (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerTypeDefinitionSupport(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$registerTypeHierarchyProvider (MainThread)
-	rpc MainThreadLanguageFeaturesShape__registerTypeHierarchyProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$resolveDocumentOnDropFileData (MainThread)
-	rpc MainThreadLanguageFeaturesShape__resolveDocumentOnDropFileData(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$resolvePasteFileData (MainThread)
-	rpc MainThreadLanguageFeaturesShape__resolvePasteFileData(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$setLanguageConfiguration (MainThread)
-	rpc MainThreadLanguageFeaturesShape__setLanguageConfiguration(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageFeaturesShape/$unregister (MainThread)
-	rpc MainThreadLanguageFeaturesShape__unregister(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadLanguageModelToolsShape (MainThread)
 	rpc MainThreadLanguageModelToolsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageModelToolsShape/$acceptToolProgress (MainThread)
-	rpc MainThreadLanguageModelToolsShape__acceptToolProgress(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageModelToolsShape/$countTokensForInvocation (MainThread)
-	rpc MainThreadLanguageModelToolsShape__countTokensForInvocation(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageModelToolsShape/$getTools (MainThread)
-	rpc MainThreadLanguageModelToolsShape__getTools(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageModelToolsShape/$invokeTool (MainThread)
-	rpc MainThreadLanguageModelToolsShape__invokeTool(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageModelToolsShape/$registerTool (MainThread)
-	rpc MainThreadLanguageModelToolsShape__registerTool(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageModelToolsShape/$registerToolWithDefinition (MainThread)
-	rpc MainThreadLanguageModelToolsShape__registerToolWithDefinition(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageModelToolsShape/$unregisterTool (MainThread)
-	rpc MainThreadLanguageModelToolsShape__unregisterTool(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadLanguageModelsShape (MainThread)
 	rpc MainThreadLanguageModelsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageModelsShape/$cancelLanguageModelChatRequest (MainThread)
-	rpc MainThreadLanguageModelsShape__cancelLanguageModelChatRequest(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageModelsShape/$countTokens (MainThread)
-	rpc MainThreadLanguageModelsShape__countTokens(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageModelsShape/$fileIsIgnored (MainThread)
-	rpc MainThreadLanguageModelsShape__fileIsIgnored(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageModelsShape/$onLMProviderChange (MainThread)
-	rpc MainThreadLanguageModelsShape__onLMProviderChange(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageModelsShape/$registerFileIgnoreProvider (MainThread)
-	rpc MainThreadLanguageModelsShape__registerFileIgnoreProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageModelsShape/$registerLanguageModelProvider (MainThread)
-	rpc MainThreadLanguageModelsShape__registerLanguageModelProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageModelsShape/$reportResponseDone (MainThread)
-	rpc MainThreadLanguageModelsShape__reportResponseDone(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageModelsShape/$reportResponsePart (MainThread)
-	rpc MainThreadLanguageModelsShape__reportResponsePart(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageModelsShape/$selectChatModels (MainThread)
-	rpc MainThreadLanguageModelsShape__selectChatModels(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageModelsShape/$tryStartChatRequest (MainThread)
-	rpc MainThreadLanguageModelsShape__tryStartChatRequest(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageModelsShape/$unregisterFileIgnoreProvider (MainThread)
-	rpc MainThreadLanguageModelsShape__unregisterFileIgnoreProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguageModelsShape/$unregisterProvider (MainThread)
-	rpc MainThreadLanguageModelsShape__unregisterProvider(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadLanguagesShape (MainThread)
 	rpc MainThreadLanguagesShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguagesShape/$changeLanguage (MainThread)
-	rpc MainThreadLanguagesShape__changeLanguage(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguagesShape/$computeFullSyntaxHighlighting (MainThread)
-	rpc MainThreadLanguagesShape__computeFullSyntaxHighlighting(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguagesShape/$removeLanguageStatus (MainThread)
-	rpc MainThreadLanguagesShape__removeLanguageStatus(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguagesShape/$setLanguageStatus (MainThread)
-	rpc MainThreadLanguagesShape__setLanguageStatus(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLanguagesShape/$tokensAtPosition (MainThread)
-	rpc MainThreadLanguagesShape__tokensAtPosition(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadLocalizationShape (MainThread)
 	rpc MainThreadLocalizationShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLocalizationShape/$fetchBuiltInBundleUri (MainThread)
-	rpc MainThreadLocalizationShape__fetchBuiltInBundleUri(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLocalizationShape/$fetchBundleContents (MainThread)
-	rpc MainThreadLocalizationShape__fetchBundleContents(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadLoggerShape (MainThread)
 	rpc MainThreadLoggerShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLoggerShape/$createLogger (MainThread)
-	rpc MainThreadLoggerShape__createLogger(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLoggerShape/$deregisterLogger (MainThread)
-	rpc MainThreadLoggerShape__deregisterLogger(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLoggerShape/$flush (MainThread)
-	rpc MainThreadLoggerShape__flush(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLoggerShape/$log (MainThread)
-	rpc MainThreadLoggerShape__log(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLoggerShape/$registerLogger (MainThread)
-	rpc MainThreadLoggerShape__registerLogger(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadLoggerShape/$setVisibility (MainThread)
-	rpc MainThreadLoggerShape__setVisibility(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadManagedSocketsShape (MainThread)
 	rpc MainThreadManagedSocketsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadManagedSocketsShape/$onDidManagedSocketClose (MainThread)
-	rpc MainThreadManagedSocketsShape__onDidManagedSocketClose(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadManagedSocketsShape/$onDidManagedSocketEnd (MainThread)
-	rpc MainThreadManagedSocketsShape__onDidManagedSocketEnd(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadManagedSocketsShape/$onDidManagedSocketHaveData (MainThread)
-	rpc MainThreadManagedSocketsShape__onDidManagedSocketHaveData(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadManagedSocketsShape/$registerSocketFactory (MainThread)
-	rpc MainThreadManagedSocketsShape__registerSocketFactory(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadManagedSocketsShape/$unregisterSocketFactory (MainThread)
-	rpc MainThreadManagedSocketsShape__unregisterSocketFactory(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadMcpShape (MainThread)
 	rpc MainThreadMcpShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadMcpShape/$checkMcpServerAllowed (MainThread)
-	rpc MainThreadMcpShape__checkMcpServerAllowed(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadMcpShape/$deleteMcpCollection (MainThread)
-	rpc MainThreadMcpShape__deleteMcpCollection(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadMcpShape/$getTokenForProviderId (MainThread)
-	rpc MainThreadMcpShape__getTokenForProviderId(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadMcpShape/$getTokenFromServerMetadata (MainThread)
-	rpc MainThreadMcpShape__getTokenFromServerMetadata(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadMcpShape/$logMcpAuthSetup (MainThread)
-	rpc MainThreadMcpShape__logMcpAuthSetup(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadMcpShape/$onDidChangeState (MainThread)
-	rpc MainThreadMcpShape__onDidChangeState(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadMcpShape/$onDidPublishLog (MainThread)
-	rpc MainThreadMcpShape__onDidPublishLog(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadMcpShape/$onDidReceiveMessage (MainThread)
-	rpc MainThreadMcpShape__onDidReceiveMessage(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadMcpShape/$upsertMcpCollection (MainThread)
-	rpc MainThreadMcpShape__upsertMcpCollection(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadMessageServiceShape (MainThread)
 	rpc MainThreadMessageServiceShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadMessageServiceShape/$showMessage (MainThread)
-	rpc MainThreadMessageServiceShape__showMessage(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadMeteredConnectionShape (MainThread)
 	rpc MainThreadMeteredConnectionShape(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadNotebookDocumentsShape (MainThread)
 	rpc MainThreadNotebookDocumentsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookDocumentsShape/$tryCreateNotebook (MainThread)
-	rpc MainThreadNotebookDocumentsShape__tryCreateNotebook(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookDocumentsShape/$tryOpenNotebook (MainThread)
-	rpc MainThreadNotebookDocumentsShape__tryOpenNotebook(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookDocumentsShape/$trySaveNotebook (MainThread)
-	rpc MainThreadNotebookDocumentsShape__trySaveNotebook(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadNotebookEditorsShape (MainThread)
 	rpc MainThreadNotebookEditorsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookEditorsShape/$tryRevealRange (MainThread)
-	rpc MainThreadNotebookEditorsShape__tryRevealRange(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookEditorsShape/$trySetSelections (MainThread)
-	rpc MainThreadNotebookEditorsShape__trySetSelections(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookEditorsShape/$tryShowNotebookDocument (MainThread)
-	rpc MainThreadNotebookEditorsShape__tryShowNotebookDocument(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadNotebookKernelsShape (MainThread)
 	rpc MainThreadNotebookKernelsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookKernelsShape/$addKernel (MainThread)
-	rpc MainThreadNotebookKernelsShape__addKernel(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookKernelsShape/$addKernelDetectionTask (MainThread)
-	rpc MainThreadNotebookKernelsShape__addKernelDetectionTask(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookKernelsShape/$addKernelSourceActionProvider (MainThread)
-	rpc MainThreadNotebookKernelsShape__addKernelSourceActionProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookKernelsShape/$beginNotebookExecution (MainThread)
-	rpc MainThreadNotebookKernelsShape__beginNotebookExecution(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookKernelsShape/$completeExecution (MainThread)
-	rpc MainThreadNotebookKernelsShape__completeExecution(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookKernelsShape/$completeNotebookExecution (MainThread)
-	rpc MainThreadNotebookKernelsShape__completeNotebookExecution(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookKernelsShape/$createExecution (MainThread)
-	rpc MainThreadNotebookKernelsShape__createExecution(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookKernelsShape/$createNotebookExecution (MainThread)
-	rpc MainThreadNotebookKernelsShape__createNotebookExecution(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookKernelsShape/$emitNotebookKernelSourceActionsChangeEvent (MainThread)
-	rpc MainThreadNotebookKernelsShape__emitNotebookKernelSourceActionsChangeEvent(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookKernelsShape/$postMessage (MainThread)
-	rpc MainThreadNotebookKernelsShape__postMessage(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookKernelsShape/$receiveVariable (MainThread)
-	rpc MainThreadNotebookKernelsShape__receiveVariable(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookKernelsShape/$removeKernel (MainThread)
-	rpc MainThreadNotebookKernelsShape__removeKernel(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookKernelsShape/$removeKernelDetectionTask (MainThread)
-	rpc MainThreadNotebookKernelsShape__removeKernelDetectionTask(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookKernelsShape/$removeKernelSourceActionProvider (MainThread)
-	rpc MainThreadNotebookKernelsShape__removeKernelSourceActionProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookKernelsShape/$updateExecution (MainThread)
-	rpc MainThreadNotebookKernelsShape__updateExecution(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookKernelsShape/$updateKernel (MainThread)
-	rpc MainThreadNotebookKernelsShape__updateKernel(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookKernelsShape/$updateNotebookPriority (MainThread)
-	rpc MainThreadNotebookKernelsShape__updateNotebookPriority(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookKernelsShape/$variablesUpdated (MainThread)
-	rpc MainThreadNotebookKernelsShape__variablesUpdated(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadNotebookRenderersShape (MainThread)
 	rpc MainThreadNotebookRenderersShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookRenderersShape/$postMessage (MainThread)
-	rpc MainThreadNotebookRenderersShape__postMessage(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadNotebookShape (MainThread)
 	rpc MainThreadNotebookShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookShape/$emitCellStatusBarEvent (MainThread)
-	rpc MainThreadNotebookShape__emitCellStatusBarEvent(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookShape/$registerNotebookCellStatusBarItemProvider (MainThread)
-	rpc MainThreadNotebookShape__registerNotebookCellStatusBarItemProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookShape/$registerNotebookSerializer (MainThread)
-	rpc MainThreadNotebookShape__registerNotebookSerializer(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookShape/$unregisterNotebookCellStatusBarItemProvider (MainThread)
-	rpc MainThreadNotebookShape__unregisterNotebookCellStatusBarItemProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadNotebookShape/$unregisterNotebookSerializer (MainThread)
-	rpc MainThreadNotebookShape__unregisterNotebookSerializer(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadOutputServiceShape (MainThread)
 	rpc MainThreadOutputServiceShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadOutputServiceShape/$close (MainThread)
-	rpc MainThreadOutputServiceShape__close(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadOutputServiceShape/$dispose (MainThread)
-	rpc MainThreadOutputServiceShape__dispose(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadOutputServiceShape/$register (MainThread)
-	rpc MainThreadOutputServiceShape__register(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadOutputServiceShape/$reveal (MainThread)
-	rpc MainThreadOutputServiceShape__reveal(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadOutputServiceShape/$update (MainThread)
-	rpc MainThreadOutputServiceShape__update(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadPowerShape (MainThread)
 	rpc MainThreadPowerShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadPowerShape/$getCurrentThermalState (MainThread)
-	rpc MainThreadPowerShape__getCurrentThermalState(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadPowerShape/$getSystemIdleState (MainThread)
-	rpc MainThreadPowerShape__getSystemIdleState(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadPowerShape/$getSystemIdleTime (MainThread)
-	rpc MainThreadPowerShape__getSystemIdleTime(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadPowerShape/$isOnBatteryPower (MainThread)
-	rpc MainThreadPowerShape__isOnBatteryPower(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadPowerShape/$isPowerSaveBlockerStarted (MainThread)
-	rpc MainThreadPowerShape__isPowerSaveBlockerStarted(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadPowerShape/$startPowerSaveBlocker (MainThread)
-	rpc MainThreadPowerShape__startPowerSaveBlocker(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadPowerShape/$stopPowerSaveBlocker (MainThread)
-	rpc MainThreadPowerShape__stopPowerSaveBlocker(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadProfileContentHandlersShape (MainThread)
 	rpc MainThreadProfileContentHandlersShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadProfileContentHandlersShape/$registerProfileContentHandler (MainThread)
-	rpc MainThreadProfileContentHandlersShape__registerProfileContentHandler(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadProfileContentHandlersShape/$unregisterProfileContentHandler (MainThread)
-	rpc MainThreadProfileContentHandlersShape__unregisterProfileContentHandler(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadProgressShape (MainThread)
 	rpc MainThreadProgressShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadProgressShape/$progressEnd (MainThread)
-	rpc MainThreadProgressShape__progressEnd(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadProgressShape/$progressReport (MainThread)
-	rpc MainThreadProgressShape__progressReport(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadProgressShape/$startProgress (MainThread)
-	rpc MainThreadProgressShape__startProgress(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadQuickDiffShape (MainThread)
 	rpc MainThreadQuickDiffShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadQuickDiffShape/$createSourceControlDiffInformation (MainThread)
-	rpc MainThreadQuickDiffShape__createSourceControlDiffInformation(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadQuickDiffShape/$disposeSourceControlDiffInformation (MainThread)
-	rpc MainThreadQuickDiffShape__disposeSourceControlDiffInformation(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadQuickDiffShape/$registerQuickDiffProvider (MainThread)
-	rpc MainThreadQuickDiffShape__registerQuickDiffProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadQuickDiffShape/$unregisterQuickDiffProvider (MainThread)
-	rpc MainThreadQuickDiffShape__unregisterQuickDiffProvider(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadQuickOpenShape (MainThread)
 	rpc MainThreadQuickOpenShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadQuickOpenShape/$createOrUpdate (MainThread)
-	rpc MainThreadQuickOpenShape__createOrUpdate(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadQuickOpenShape/$dispose (MainThread)
-	rpc MainThreadQuickOpenShape__dispose(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadQuickOpenShape/$input (MainThread)
-	rpc MainThreadQuickOpenShape__input(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadQuickOpenShape/$setError (MainThread)
-	rpc MainThreadQuickOpenShape__setError(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadQuickOpenShape/$setItems (MainThread)
-	rpc MainThreadQuickOpenShape__setItems(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadQuickOpenShape/$show (MainThread)
-	rpc MainThreadQuickOpenShape__show(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadRemoteAgentHostsShape (MainThread)
 	rpc MainThreadRemoteAgentHostsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadRemoteAgentHostsShape/$registerRemoteAgentHost (MainThread)
-	rpc MainThreadRemoteAgentHostsShape__registerRemoteAgentHost(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadRemoteAgentHostsShape/$unregisterRemoteAgentHost (MainThread)
-	rpc MainThreadRemoteAgentHostsShape__unregisterRemoteAgentHost(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadSCMShape (MainThread)
 	rpc MainThreadSCMShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSCMShape/$onDidChangeArtifacts (MainThread)
-	rpc MainThreadSCMShape__onDidChangeArtifacts(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSCMShape/$onDidChangeHistoryProviderCurrentHistoryItemRefs (MainThread)
-	rpc MainThreadSCMShape__onDidChangeHistoryProviderCurrentHistoryItemRefs(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSCMShape/$onDidChangeHistoryProviderHistoryItemRefs (MainThread)
-	rpc MainThreadSCMShape__onDidChangeHistoryProviderHistoryItemRefs(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSCMShape/$registerGroups (MainThread)
-	rpc MainThreadSCMShape__registerGroups(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSCMShape/$registerSourceControl (MainThread)
-	rpc MainThreadSCMShape__registerSourceControl(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSCMShape/$setInputBoxEnablement (MainThread)
-	rpc MainThreadSCMShape__setInputBoxEnablement(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSCMShape/$setInputBoxPlaceholder (MainThread)
-	rpc MainThreadSCMShape__setInputBoxPlaceholder(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSCMShape/$setInputBoxValue (MainThread)
-	rpc MainThreadSCMShape__setInputBoxValue(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSCMShape/$setInputBoxVisibility (MainThread)
-	rpc MainThreadSCMShape__setInputBoxVisibility(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSCMShape/$setValidationProviderIsEnabled (MainThread)
-	rpc MainThreadSCMShape__setValidationProviderIsEnabled(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSCMShape/$showValidationMessage (MainThread)
-	rpc MainThreadSCMShape__showValidationMessage(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSCMShape/$spliceResourceStates (MainThread)
-	rpc MainThreadSCMShape__spliceResourceStates(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSCMShape/$unregisterGroup (MainThread)
-	rpc MainThreadSCMShape__unregisterGroup(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSCMShape/$unregisterSourceControl (MainThread)
-	rpc MainThreadSCMShape__unregisterSourceControl(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSCMShape/$updateGroup (MainThread)
-	rpc MainThreadSCMShape__updateGroup(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSCMShape/$updateGroupLabel (MainThread)
-	rpc MainThreadSCMShape__updateGroupLabel(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSCMShape/$updateSourceControl (MainThread)
-	rpc MainThreadSCMShape__updateSourceControl(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadSearchShape (MainThread)
 	rpc MainThreadSearchShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSearchShape/$handleFileMatch (MainThread)
-	rpc MainThreadSearchShape__handleFileMatch(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSearchShape/$handleKeywordResult (MainThread)
-	rpc MainThreadSearchShape__handleKeywordResult(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSearchShape/$handleTelemetry (MainThread)
-	rpc MainThreadSearchShape__handleTelemetry(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSearchShape/$handleTextMatch (MainThread)
-	rpc MainThreadSearchShape__handleTextMatch(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSearchShape/$registerAITextSearchProvider (MainThread)
-	rpc MainThreadSearchShape__registerAITextSearchProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSearchShape/$registerFileSearchProvider (MainThread)
-	rpc MainThreadSearchShape__registerFileSearchProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSearchShape/$registerTextSearchProvider (MainThread)
-	rpc MainThreadSearchShape__registerTextSearchProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSearchShape/$unregisterProvider (MainThread)
-	rpc MainThreadSearchShape__unregisterProvider(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadSecretStateShape (MainThread)
 	rpc MainThreadSecretStateShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSecretStateShape/$deletePassword (MainThread)
-	rpc MainThreadSecretStateShape__deletePassword(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSecretStateShape/$getKeys (MainThread)
-	rpc MainThreadSecretStateShape__getKeys(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSecretStateShape/$getPassword (MainThread)
-	rpc MainThreadSecretStateShape__getPassword(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSecretStateShape/$setPassword (MainThread)
-	rpc MainThreadSecretStateShape__setPassword(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadShareShape (MainThread)
 	rpc MainThreadShareShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadShareShape/$registerShareProvider (MainThread)
-	rpc MainThreadShareShape__registerShareProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadShareShape/$unregisterShareProvider (MainThread)
-	rpc MainThreadShareShape__unregisterShareProvider(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadSpeechShape (MainThread)
 	rpc MainThreadSpeechShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSpeechShape/$emitKeywordRecognitionEvent (MainThread)
-	rpc MainThreadSpeechShape__emitKeywordRecognitionEvent(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSpeechShape/$emitSpeechToTextEvent (MainThread)
-	rpc MainThreadSpeechShape__emitSpeechToTextEvent(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSpeechShape/$emitTextToSpeechEvent (MainThread)
-	rpc MainThreadSpeechShape__emitTextToSpeechEvent(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSpeechShape/$registerProvider (MainThread)
-	rpc MainThreadSpeechShape__registerProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSpeechShape/$registerVoiceLiveSessionProvider (MainThread)
-	rpc MainThreadSpeechShape__registerVoiceLiveSessionProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadSpeechShape/$unregisterProvider (MainThread)
-	rpc MainThreadSpeechShape__unregisterProvider(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadStatusBarShape (MainThread)
 	rpc MainThreadStatusBarShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadStatusBarShape/$disposeEntry (MainThread)
-	rpc MainThreadStatusBarShape__disposeEntry(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadStatusBarShape/$setEntry (MainThread)
-	rpc MainThreadStatusBarShape__setEntry(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadStorageShape (MainThread)
 	rpc MainThreadStorageShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadStorageShape/$initializeExtensionStorage (MainThread)
-	rpc MainThreadStorageShape__initializeExtensionStorage(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadStorageShape/$registerExtensionStorageKeysToSync (MainThread)
-	rpc MainThreadStorageShape__registerExtensionStorageKeysToSync(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadStorageShape/$setValue (MainThread)
-	rpc MainThreadStorageShape__setValue(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadTaskShape (MainThread)
 	rpc MainThreadTaskShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTaskShape/$createTaskId (MainThread)
-	rpc MainThreadTaskShape__createTaskId(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTaskShape/$customExecutionComplete (MainThread)
-	rpc MainThreadTaskShape__customExecutionComplete(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTaskShape/$executeTask (MainThread)
-	rpc MainThreadTaskShape__executeTask(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTaskShape/$fetchTasks (MainThread)
-	rpc MainThreadTaskShape__fetchTasks(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTaskShape/$getTaskExecution (MainThread)
-	rpc MainThreadTaskShape__getTaskExecution(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTaskShape/$registerSupportedExecutions (MainThread)
-	rpc MainThreadTaskShape__registerSupportedExecutions(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTaskShape/$registerTaskProvider (MainThread)
-	rpc MainThreadTaskShape__registerTaskProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTaskShape/$registerTaskSystem (MainThread)
-	rpc MainThreadTaskShape__registerTaskSystem(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTaskShape/$terminateTask (MainThread)
-	rpc MainThreadTaskShape__terminateTask(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTaskShape/$unregisterTaskProvider (MainThread)
-	rpc MainThreadTaskShape__unregisterTaskProvider(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadTelemetryShape (MainThread)
 	rpc MainThreadTelemetryShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTelemetryShape/$publicLog (MainThread)
-	rpc MainThreadTelemetryShape__publicLog(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTelemetryShape/$publicLog2 (MainThread)
-	rpc MainThreadTelemetryShape__publicLog2(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadTerminalServiceShape (MainThread)
 	rpc MainThreadTerminalServiceShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTerminalServiceShape/$createTerminal (MainThread)
-	rpc MainThreadTerminalServiceShape__createTerminal(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTerminalServiceShape/$dispose (MainThread)
-	rpc MainThreadTerminalServiceShape__dispose(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTerminalServiceShape/$hide (MainThread)
-	rpc MainThreadTerminalServiceShape__hide(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTerminalServiceShape/$registerCompletionProvider (MainThread)
-	rpc MainThreadTerminalServiceShape__registerCompletionProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTerminalServiceShape/$registerProcessSupport (MainThread)
-	rpc MainThreadTerminalServiceShape__registerProcessSupport(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTerminalServiceShape/$registerProfileProvider (MainThread)
-	rpc MainThreadTerminalServiceShape__registerProfileProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTerminalServiceShape/$registerQuickFixProvider (MainThread)
-	rpc MainThreadTerminalServiceShape__registerQuickFixProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTerminalServiceShape/$sendProcessData (MainThread)
-	rpc MainThreadTerminalServiceShape__sendProcessData(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTerminalServiceShape/$sendProcessExit (MainThread)
-	rpc MainThreadTerminalServiceShape__sendProcessExit(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTerminalServiceShape/$sendProcessProperty (MainThread)
-	rpc MainThreadTerminalServiceShape__sendProcessProperty(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTerminalServiceShape/$sendProcessReady (MainThread)
-	rpc MainThreadTerminalServiceShape__sendProcessReady(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTerminalServiceShape/$sendText (MainThread)
-	rpc MainThreadTerminalServiceShape__sendText(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTerminalServiceShape/$setEnvironmentVariableCollection (MainThread)
-	rpc MainThreadTerminalServiceShape__setEnvironmentVariableCollection(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTerminalServiceShape/$show (MainThread)
-	rpc MainThreadTerminalServiceShape__show(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTerminalServiceShape/$startLinkProvider (MainThread)
-	rpc MainThreadTerminalServiceShape__startLinkProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTerminalServiceShape/$startSendingCommandEvents (MainThread)
-	rpc MainThreadTerminalServiceShape__startSendingCommandEvents(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTerminalServiceShape/$startSendingDataEvents (MainThread)
-	rpc MainThreadTerminalServiceShape__startSendingDataEvents(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTerminalServiceShape/$stopLinkProvider (MainThread)
-	rpc MainThreadTerminalServiceShape__stopLinkProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTerminalServiceShape/$stopSendingCommandEvents (MainThread)
-	rpc MainThreadTerminalServiceShape__stopSendingCommandEvents(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTerminalServiceShape/$stopSendingDataEvents (MainThread)
-	rpc MainThreadTerminalServiceShape__stopSendingDataEvents(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTerminalServiceShape/$unregisterCompletionProvider (MainThread)
-	rpc MainThreadTerminalServiceShape__unregisterCompletionProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTerminalServiceShape/$unregisterProfileProvider (MainThread)
-	rpc MainThreadTerminalServiceShape__unregisterProfileProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTerminalServiceShape/$unregisterQuickFixProvider (MainThread)
-	rpc MainThreadTerminalServiceShape__unregisterQuickFixProvider(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadTerminalShellIntegrationShape (MainThread)
 	rpc MainThreadTerminalShellIntegrationShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTerminalShellIntegrationShape/$executeCommand (MainThread)
-	rpc MainThreadTerminalShellIntegrationShape__executeCommand(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadTestingShape (MainThread)
 	rpc MainThreadTestingShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTestingShape/$addTestsToRun (MainThread)
-	rpc MainThreadTestingShape__addTestsToRun(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTestingShape/$appendCoverage (MainThread)
-	rpc MainThreadTestingShape__appendCoverage(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTestingShape/$appendOutputToRun (MainThread)
-	rpc MainThreadTestingShape__appendOutputToRun(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTestingShape/$appendTestMessagesInRun (MainThread)
-	rpc MainThreadTestingShape__appendTestMessagesInRun(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTestingShape/$applyTestRunUpdates (MainThread)
-	rpc MainThreadTestingShape__applyTestRunUpdates(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTestingShape/$finishedExtensionTestRun (MainThread)
-	rpc MainThreadTestingShape__finishedExtensionTestRun(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTestingShape/$finishedTestRunTask (MainThread)
-	rpc MainThreadTestingShape__finishedTestRunTask(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTestingShape/$getCoverageDetails (MainThread)
-	rpc MainThreadTestingShape__getCoverageDetails(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTestingShape/$markTestRetired (MainThread)
-	rpc MainThreadTestingShape__markTestRetired(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTestingShape/$publishDiff (MainThread)
-	rpc MainThreadTestingShape__publishDiff(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTestingShape/$publishTestRunProfile (MainThread)
-	rpc MainThreadTestingShape__publishTestRunProfile(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTestingShape/$registerTestController (MainThread)
-	rpc MainThreadTestingShape__registerTestController(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTestingShape/$removeTestProfile (MainThread)
-	rpc MainThreadTestingShape__removeTestProfile(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTestingShape/$runTests (MainThread)
-	rpc MainThreadTestingShape__runTests(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTestingShape/$startedExtensionTestRun (MainThread)
-	rpc MainThreadTestingShape__startedExtensionTestRun(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTestingShape/$startedTestRunTask (MainThread)
-	rpc MainThreadTestingShape__startedTestRunTask(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTestingShape/$subscribeToDiffs (MainThread)
-	rpc MainThreadTestingShape__subscribeToDiffs(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTestingShape/$unregisterTestController (MainThread)
-	rpc MainThreadTestingShape__unregisterTestController(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTestingShape/$unsubscribeFromDiffs (MainThread)
-	rpc MainThreadTestingShape__unsubscribeFromDiffs(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTestingShape/$updateController (MainThread)
-	rpc MainThreadTestingShape__updateController(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTestingShape/$updateTestRunConfig (MainThread)
-	rpc MainThreadTestingShape__updateTestRunConfig(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTestingShape/$updateTestStateInRun (MainThread)
-	rpc MainThreadTestingShape__updateTestStateInRun(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadTextEditorsShape (MainThread)
 	rpc MainThreadTextEditorsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTextEditorsShape/$getDiffInformation (MainThread)
-	rpc MainThreadTextEditorsShape__getDiffInformation(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTextEditorsShape/$registerTextEditorDecorationType (MainThread)
-	rpc MainThreadTextEditorsShape__registerTextEditorDecorationType(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTextEditorsShape/$removeTextEditorDecorationType (MainThread)
-	rpc MainThreadTextEditorsShape__removeTextEditorDecorationType(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTextEditorsShape/$tryApplyEdits (MainThread)
-	rpc MainThreadTextEditorsShape__tryApplyEdits(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTextEditorsShape/$tryHideEditor (MainThread)
-	rpc MainThreadTextEditorsShape__tryHideEditor(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTextEditorsShape/$tryInsertSnippet (MainThread)
-	rpc MainThreadTextEditorsShape__tryInsertSnippet(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTextEditorsShape/$tryRevealRange (MainThread)
-	rpc MainThreadTextEditorsShape__tryRevealRange(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTextEditorsShape/$trySetDecorations (MainThread)
-	rpc MainThreadTextEditorsShape__trySetDecorations(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTextEditorsShape/$trySetDecorationsFast (MainThread)
-	rpc MainThreadTextEditorsShape__trySetDecorationsFast(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTextEditorsShape/$trySetOptions (MainThread)
-	rpc MainThreadTextEditorsShape__trySetOptions(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTextEditorsShape/$trySetSelections (MainThread)
-	rpc MainThreadTextEditorsShape__trySetSelections(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTextEditorsShape/$tryShowEditor (MainThread)
-	rpc MainThreadTextEditorsShape__tryShowEditor(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTextEditorsShape/$tryShowTextDocument (MainThread)
-	rpc MainThreadTextEditorsShape__tryShowTextDocument(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadThemingShape (MainThread)
 	rpc MainThreadThemingShape(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadTimelineShape (MainThread)
 	rpc MainThreadTimelineShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTimelineShape/$emitTimelineChangeEvent (MainThread)
-	rpc MainThreadTimelineShape__emitTimelineChangeEvent(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTimelineShape/$emitWorkspaceTimelineChangeEvent (MainThread)
-	rpc MainThreadTimelineShape__emitWorkspaceTimelineChangeEvent(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTimelineShape/$registerTimelineProvider (MainThread)
-	rpc MainThreadTimelineShape__registerTimelineProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTimelineShape/$registerWorkspaceTimelineProvider (MainThread)
-	rpc MainThreadTimelineShape__registerWorkspaceTimelineProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTimelineShape/$unregisterTimelineProvider (MainThread)
-	rpc MainThreadTimelineShape__unregisterTimelineProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTimelineShape/$unregisterWorkspaceTimelineProvider (MainThread)
-	rpc MainThreadTimelineShape__unregisterWorkspaceTimelineProvider(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadTreeViewsShape (MainThread)
 	rpc MainThreadTreeViewsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTreeViewsShape/$disposeTree (MainThread)
-	rpc MainThreadTreeViewsShape__disposeTree(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTreeViewsShape/$logResolveTreeNodeFailure (MainThread)
-	rpc MainThreadTreeViewsShape__logResolveTreeNodeFailure(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTreeViewsShape/$refresh (MainThread)
-	rpc MainThreadTreeViewsShape__refresh(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTreeViewsShape/$registerTreeViewDataProvider (MainThread)
-	rpc MainThreadTreeViewsShape__registerTreeViewDataProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTreeViewsShape/$resolveDropFileData (MainThread)
-	rpc MainThreadTreeViewsShape__resolveDropFileData(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTreeViewsShape/$reveal (MainThread)
-	rpc MainThreadTreeViewsShape__reveal(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTreeViewsShape/$setBadge (MainThread)
-	rpc MainThreadTreeViewsShape__setBadge(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTreeViewsShape/$setMessage (MainThread)
-	rpc MainThreadTreeViewsShape__setMessage(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTreeViewsShape/$setTitle (MainThread)
-	rpc MainThreadTreeViewsShape__setTitle(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadTunnelServiceShape (MainThread)
 	rpc MainThreadTunnelServiceShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTunnelServiceShape/$closeTunnel (MainThread)
-	rpc MainThreadTunnelServiceShape__closeTunnel(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTunnelServiceShape/$getTunnels (MainThread)
-	rpc MainThreadTunnelServiceShape__getTunnels(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTunnelServiceShape/$hasTunnelProvider (MainThread)
-	rpc MainThreadTunnelServiceShape__hasTunnelProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTunnelServiceShape/$onFoundNewCandidates (MainThread)
-	rpc MainThreadTunnelServiceShape__onFoundNewCandidates(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTunnelServiceShape/$openTunnel (MainThread)
-	rpc MainThreadTunnelServiceShape__openTunnel(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTunnelServiceShape/$registerPortsAttributesProvider (MainThread)
-	rpc MainThreadTunnelServiceShape__registerPortsAttributesProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTunnelServiceShape/$setCandidateFilter (MainThread)
-	rpc MainThreadTunnelServiceShape__setCandidateFilter(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTunnelServiceShape/$setCandidatePortSource (MainThread)
-	rpc MainThreadTunnelServiceShape__setCandidatePortSource(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTunnelServiceShape/$setRemoteTunnelService (MainThread)
-	rpc MainThreadTunnelServiceShape__setRemoteTunnelService(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTunnelServiceShape/$setTunnelProvider (MainThread)
-	rpc MainThreadTunnelServiceShape__setTunnelProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadTunnelServiceShape/$unregisterPortsAttributesProvider (MainThread)
-	rpc MainThreadTunnelServiceShape__unregisterPortsAttributesProvider(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadUriOpenersShape (MainThread)
 	rpc MainThreadUriOpenersShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadUriOpenersShape/$registerUriOpener (MainThread)
-	rpc MainThreadUriOpenersShape__registerUriOpener(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadUriOpenersShape/$unregisterUriOpener (MainThread)
-	rpc MainThreadUriOpenersShape__unregisterUriOpener(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadUrlsShape (MainThread)
 	rpc MainThreadUrlsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadUrlsShape/$createAppUri (MainThread)
-	rpc MainThreadUrlsShape__createAppUri(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadUrlsShape/$registerUriHandler (MainThread)
-	rpc MainThreadUrlsShape__registerUriHandler(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadUrlsShape/$unregisterUriHandler (MainThread)
-	rpc MainThreadUrlsShape__unregisterUriHandler(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadWebviewPanelsShape (MainThread)
 	rpc MainThreadWebviewPanelsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWebviewPanelsShape/$createWebviewPanel (MainThread)
-	rpc MainThreadWebviewPanelsShape__createWebviewPanel(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWebviewPanelsShape/$disposeWebview (MainThread)
-	rpc MainThreadWebviewPanelsShape__disposeWebview(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWebviewPanelsShape/$registerSerializer (MainThread)
-	rpc MainThreadWebviewPanelsShape__registerSerializer(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWebviewPanelsShape/$reveal (MainThread)
-	rpc MainThreadWebviewPanelsShape__reveal(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWebviewPanelsShape/$setIconPath (MainThread)
-	rpc MainThreadWebviewPanelsShape__setIconPath(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWebviewPanelsShape/$setTitle (MainThread)
-	rpc MainThreadWebviewPanelsShape__setTitle(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWebviewPanelsShape/$unregisterSerializer (MainThread)
-	rpc MainThreadWebviewPanelsShape__unregisterSerializer(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadWebviewViewsShape (MainThread)
 	rpc MainThreadWebviewViewsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWebviewViewsShape/$registerWebviewViewProvider (MainThread)
-	rpc MainThreadWebviewViewsShape__registerWebviewViewProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWebviewViewsShape/$setWebviewViewBadge (MainThread)
-	rpc MainThreadWebviewViewsShape__setWebviewViewBadge(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWebviewViewsShape/$setWebviewViewDescription (MainThread)
-	rpc MainThreadWebviewViewsShape__setWebviewViewDescription(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWebviewViewsShape/$setWebviewViewTitle (MainThread)
-	rpc MainThreadWebviewViewsShape__setWebviewViewTitle(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWebviewViewsShape/$show (MainThread)
-	rpc MainThreadWebviewViewsShape__show(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWebviewViewsShape/$unregisterWebviewViewProvider (MainThread)
-	rpc MainThreadWebviewViewsShape__unregisterWebviewViewProvider(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadWebviewsShape (MainThread)
 	rpc MainThreadWebviewsShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWebviewsShape/$postMessage (MainThread)
-	rpc MainThreadWebviewsShape__postMessage(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWebviewsShape/$setHtml (MainThread)
-	rpc MainThreadWebviewsShape__setHtml(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWebviewsShape/$setOptions (MainThread)
-	rpc MainThreadWebviewsShape__setOptions(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadWindowShape (MainThread)
 	rpc MainThreadWindowShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWindowShape/$asExternalUri (MainThread)
-	rpc MainThreadWindowShape__asExternalUri(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWindowShape/$getInitialState (MainThread)
-	rpc MainThreadWindowShape__getInitialState(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWindowShape/$openUri (MainThread)
-	rpc MainThreadWindowShape__openUri(RPCRequest) returns (RPCResponse);
 	// ExtHostRPC/MainThreadWorkspaceShape (MainThread)
 	rpc MainThreadWorkspaceShape(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWorkspaceShape/$checkExists (MainThread)
-	rpc MainThreadWorkspaceShape__checkExists(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWorkspaceShape/$getWorkspaceFolderLocations (MainThread)
-	rpc MainThreadWorkspaceShape__getWorkspaceFolderLocations(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWorkspaceShape/$isResourceTrusted (MainThread)
-	rpc MainThreadWorkspaceShape__isResourceTrusted(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWorkspaceShape/$loadCertificates (MainThread)
-	rpc MainThreadWorkspaceShape__loadCertificates(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWorkspaceShape/$lookupAuthorization (MainThread)
-	rpc MainThreadWorkspaceShape__lookupAuthorization(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWorkspaceShape/$lookupKerberosAuthorization (MainThread)
-	rpc MainThreadWorkspaceShape__lookupKerberosAuthorization(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWorkspaceShape/$registerCanonicalUriProvider (MainThread)
-	rpc MainThreadWorkspaceShape__registerCanonicalUriProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWorkspaceShape/$registerEditSessionIdentityProvider (MainThread)
-	rpc MainThreadWorkspaceShape__registerEditSessionIdentityProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWorkspaceShape/$requestResourceTrust (MainThread)
-	rpc MainThreadWorkspaceShape__requestResourceTrust(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWorkspaceShape/$requestWorkspaceTrust (MainThread)
-	rpc MainThreadWorkspaceShape__requestWorkspaceTrust(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWorkspaceShape/$resolveDecoding (MainThread)
-	rpc MainThreadWorkspaceShape__resolveDecoding(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWorkspaceShape/$resolveEncoding (MainThread)
-	rpc MainThreadWorkspaceShape__resolveEncoding(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWorkspaceShape/$resolveProxy (MainThread)
-	rpc MainThreadWorkspaceShape__resolveProxy(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWorkspaceShape/$save (MainThread)
-	rpc MainThreadWorkspaceShape__save(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWorkspaceShape/$saveAll (MainThread)
-	rpc MainThreadWorkspaceShape__saveAll(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWorkspaceShape/$startFileSearch (MainThread)
-	rpc MainThreadWorkspaceShape__startFileSearch(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWorkspaceShape/$startTextSearch (MainThread)
-	rpc MainThreadWorkspaceShape__startTextSearch(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWorkspaceShape/$unregisterCanonicalUriProvider (MainThread)
-	rpc MainThreadWorkspaceShape__unregisterCanonicalUriProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWorkspaceShape/$unregisterEditSessionIdentityProvider (MainThread)
-	rpc MainThreadWorkspaceShape__unregisterEditSessionIdentityProvider(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWorkspaceShape/$updateWorkspaceFolders (MainThread)
-	rpc MainThreadWorkspaceShape__updateWorkspaceFolders(RPCRequest) returns (RPCResponse);
-	// ExtHostRPC/MainThreadWorkspaceShape/$validateDetectedEncoding (MainThread)
-	rpc MainThreadWorkspaceShape__validateDetectedEncoding(RPCRequest) returns (RPCResponse);
 }
