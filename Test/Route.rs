@@ -1019,8 +1019,10 @@ fn Wind_RouteCatalog_Matches_Vine() {
 
 	Ids.dedup();
 
-	let Expected:Vec<String> =
+	let mut Expected:Vec<String> =
 		(1..=43).map(|Index| format!("R{Index}")).collect();
+
+	Expected.sort();
 
 	assert_eq!(Ids, Expected, "Wind RouteCatalog R1-R43");
 
