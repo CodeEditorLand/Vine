@@ -39,7 +39,6 @@ pub const Artifact:&[u8] =
 /// One `FileDescriptorProto`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct File {
-
 	/// File name as the compiler recorded it.
 	pub Name:String,
 
@@ -62,7 +61,6 @@ pub struct File {
 /// One `DescriptorProto`, flattened with its fully qualified name.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Message {
-
 	/// Message name without its package or parent prefix.
 	pub Name:String,
 
@@ -90,7 +88,6 @@ pub struct Message {
 /// One `FieldDescriptorProto`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Field {
-
 	/// Field name as declared in the `.proto`.
 	pub Name:String,
 
@@ -121,7 +118,6 @@ pub struct Field {
 /// One `EnumDescriptorProto`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Enumeration {
-
 	/// Enum name without its package or parent prefix.
 	pub Name:String,
 
@@ -135,7 +131,6 @@ pub struct Enumeration {
 /// One `ServiceDescriptorProto`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Service {
-
 	/// Service name.
 	pub Name:String,
 
@@ -146,7 +141,6 @@ pub struct Service {
 /// One `MethodDescriptorProto`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Method {
-
 	/// Method name.
 	pub Name:String,
 
@@ -165,7 +159,6 @@ pub struct Method {
 
 #[cfg(test)]
 impl Field {
-
 	/// The protobuf scalar type name for this field, or `"message"` /
 	/// `"enum"` for a resolved reference.
 	pub fn TypeName(&self) -> &'static str {
@@ -219,7 +212,6 @@ pub fn Files() -> Vec<File> { ParseSet(Artifact) }
 /// A malformed byte sequence stops the walk at the last complete field; the
 /// caller sees what could be read rather than a fabricated record.
 pub fn ParseSet(Bytes:&[u8]) -> Vec<File> {
-
 	let mut Reader = Reader::New(Bytes);
 
 	let mut Files = Vec::new();
@@ -249,7 +241,6 @@ pub fn ParseSet(Bytes:&[u8]) -> Vec<File> {
 
 /// Decode one `FileDescriptorProto`; `None` on a malformed field.
 fn ParseFile(Bytes:&[u8]) -> Option<File> {
-
 	let mut Reader = Reader::New(Bytes);
 
 	let mut File = File::default();
@@ -291,7 +282,6 @@ fn ParseFile(Bytes:&[u8]) -> Option<File> {
 /// Nested messages and enums are decoded after this message's own name is
 /// known, because their `FullName` resolves against it.
 fn ParseMessage(Bytes:&[u8], Package:&str, Parent:&str) -> Option<Message> {
-
 	let mut Reader = Reader::New(Bytes);
 
 	let mut Message = Message::default();
@@ -357,7 +347,6 @@ fn ParseMessage(Bytes:&[u8], Package:&str, Parent:&str) -> Option<Message> {
 
 /// Decode `MessageOptions` and return its `map_entry` flag (field 7).
 fn ParseMessageOptions(Bytes:&[u8]) -> Option<bool> {
-
 	let mut Reader = Reader::New(Bytes);
 
 	let mut MapEntry = false;
@@ -376,7 +365,6 @@ fn ParseMessageOptions(Bytes:&[u8]) -> Option<bool> {
 /// Decode one `FieldDescriptorProto`, trimming the leading dot from
 /// `type_name`.
 fn ParseField(Bytes:&[u8]) -> Option<Field> {
-
 	let mut Reader = Reader::New(Bytes);
 
 	let mut Field = Field::default();
@@ -415,7 +403,6 @@ fn ParseEnumeration(
 
 	Parent:&str,
 ) -> Option<Enumeration> {
-
 	let mut Reader = Reader::New(Bytes);
 
 	let mut Enumeration = Enumeration::default();
@@ -445,7 +432,6 @@ fn ParseEnumeration(
 
 /// Decode one `EnumValueDescriptorProto` into its name and number.
 fn ParseEnumValue(Bytes:&[u8]) -> Option<(String, i32)> {
-
 	let mut Reader = Reader::New(Bytes);
 
 	let mut Name = String::new();
@@ -467,7 +453,6 @@ fn ParseEnumValue(Bytes:&[u8]) -> Option<(String, i32)> {
 
 /// Decode one `ServiceDescriptorProto` and its methods.
 fn ParseService(Bytes:&[u8]) -> Option<Service> {
-
 	let mut Reader = Reader::New(Bytes);
 
 	let mut Service = Service::default();
@@ -488,7 +473,6 @@ fn ParseService(Bytes:&[u8]) -> Option<Service> {
 /// Decode one `MethodDescriptorProto`, trimming the leading dot from its input
 /// and output type names.
 fn ParseMethod(Bytes:&[u8]) -> Option<Method> {
-
 	let mut Reader = Reader::New(Bytes);
 
 	let mut Method = Method::default();
@@ -514,7 +498,6 @@ fn ParseMethod(Bytes:&[u8]) -> Option<Method> {
 
 /// Decode one `OneofDescriptorProto` into its name.
 fn ParseOneof(Bytes:&[u8]) -> Option<String> {
-
 	let mut Reader = Reader::New(Bytes);
 
 	let mut Name = String::new();
@@ -533,7 +516,6 @@ fn ParseOneof(Bytes:&[u8]) -> Option<String> {
 /// Join a qualification prefix and a name, leaving the name bare when the
 /// prefix is empty.
 fn Join(Prefix:&str, Name:&str) -> String {
-
 	if Prefix.is_empty() {
 		Name.to_string()
 	} else {
@@ -544,7 +526,6 @@ fn Join(Prefix:&str, Name:&str) -> String {
 /// Decode a length-delimited string and drop one leading `.`, as `type_name`
 /// fields carry it.
 fn TrimDot(Bytes:&[u8]) -> String {
-
 	let Text = String::from_utf8_lossy(Bytes);
 
 	Text.strip_prefix('.').unwrap_or(&Text).to_string()
@@ -556,7 +537,6 @@ fn Text(Bytes:&[u8]) -> String { String::from_utf8_lossy(Bytes).into_owned() }
 
 /// Every message in the set, including nested messages and map entries.
 pub fn Messages(Files:&[File]) -> Vec<Message> {
-
 	fn Walk(Message:&Message, Out:&mut Vec<Message>) {
 		Out.push(Message.clone());
 
@@ -578,7 +558,6 @@ pub fn Messages(Files:&[File]) -> Vec<Message> {
 
 /// Every service and method in the set.
 pub fn Methods(Files:&[File]) -> Vec<(String, Method)> {
-
 	let mut Out = Vec::new();
 
 	for File in Files {
@@ -595,7 +574,6 @@ pub fn Methods(Files:&[File]) -> Vec<(String, Method)> {
 /// Cursor over a protobuf wire buffer; every read returns `None` past the end
 /// or on an unsupported wire type instead of panicking.
 struct Reader<'a> {
-
 	/// The buffer being walked.
 	Bytes:&'a [u8],
 
@@ -604,7 +582,6 @@ struct Reader<'a> {
 }
 
 impl<'a> Reader<'a> {
-
 	/// A reader positioned at the start of `Bytes`.
 	fn New(Bytes:&'a [u8]) -> Self { Self { Bytes, Offset:0 } }
 
@@ -754,15 +731,10 @@ mod Tests {
 			"descriptor: files={} methods={} mountain={} cocoon={} \
 			 messages={} enums={}",
 			Files.len(),
-
 			Methods.len(),
-
 			Mountain,
-
 			Cocoon,
-
 			Messages(&Files).len(),
-
 			Files[0].Enums.len()
 		);
 
@@ -783,25 +755,17 @@ mod Tests {
 		for (Service, Method) in Methods(&Files) {
 			assert!(
 				Declared.contains(&Method.InputType),
-
 				"{}::{} input {} is not a declared message",
-
 				Service,
-
 				Method.Name,
-
 				Method.InputType
 			);
 
 			assert!(
 				Declared.contains(&Method.OutputType),
-
 				"{}::{} output {} is not a declared message",
-
 				Service,
-
 				Method.Name,
-
 				Method.OutputType
 			);
 		}
@@ -822,16 +786,13 @@ mod Tests {
 		for (Service, Name, Client, Server) in &Streams {
 			println!(
 				"stream: {}::{} client={} server={}",
-
 				Service, Name, Client, Server
 			);
 
 			assert!(
 				*Client && *Server,
 				"{}::{} is not bidirectional",
-
 				Service,
-
 				Name
 			);
 		}
@@ -859,16 +820,11 @@ mod Tests {
 
 		assert_eq!(
 			Tags,
-
 			vec![
 				("notification".to_string(), 1),
-
 				("request".to_string(), 2),
-
 				("response".to_string(), 3),
-
 				("cancel".to_string(), 4),
-
 				("ChannelId".to_string(), 5),
 			]
 		);
@@ -893,14 +849,10 @@ mod Tests {
 
 		assert_eq!(
 			Tags,
-
 			vec![
 				("IsFile".to_string(), 1, "bool"),
-
 				("IsDirectory".to_string(), 2, "bool"),
-
 				("Size".to_string(), 3, "uint64"),
-
 				("Mtime".to_string(), 4, "uint64"),
 			]
 		);
@@ -912,9 +864,7 @@ mod Tests {
 
 		println!(
 			"top-level: messages={} enums={}",
-
 			Files[0].Messages.len(),
-
 			Files[0].Enums.len()
 		);
 
@@ -929,11 +879,8 @@ mod Tests {
 			for Field in &Message.Field {
 				assert!(
 					Field.Number > 0,
-
 					"{}::{} has field number 0",
-
 					Message.FullName,
-
 					Field.Name
 				);
 			}
@@ -983,13 +930,11 @@ mod Tests {
 				} else if let Some(Name) = Trim
 					.strip_prefix("enum ")
 					.and_then(|Rest| Rest.strip_suffix('{'))
-
 				{
 					Enums.push(Name.trim().to_string());
 				} else if let Some(Name) = Trim
 					.strip_prefix("service ")
 					.and_then(|Rest| Rest.strip_suffix('{'))
-
 				{
 					Services.push((Name.trim().to_string(), Vec::new()));
 				}
@@ -1027,7 +972,6 @@ mod Tests {
 			.map(|Service| {
 				(
 					Service.Name.clone(),
-
 					Service
 						.Methods
 						.iter()

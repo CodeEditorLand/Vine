@@ -18,12 +18,10 @@ use crate::{Host::VineHost, dev_log};
 /// Handles `outputChannel.hide` by emitting `sky://output/show` with
 /// `visible: false` for the channel named by `channel`, `name` or `handle`.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-
 	let Channel = V!(Alias3_Text(Parameter, "channel", "name", "handle", ""));
 
 	Host.EmitToRenderer(
 		"sky://output/show",
-
 		json!({
 			"channel": Channel,
 			"visible": false,

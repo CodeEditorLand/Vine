@@ -18,7 +18,6 @@ use crate::Client::Shared;
 
 /// Flip the global Vine-client shutdown flag and close every multiplexer.
 pub fn Fn() {
-
 	Shared::Shutdown::Store::Fn(true);
 
 	#[cfg(feature = "multiplexer")]

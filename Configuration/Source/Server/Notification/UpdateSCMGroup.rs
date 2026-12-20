@@ -33,7 +33,6 @@ use crate::{Host::VineHost, dev_log};
 /// The resolved `update_scm_group` fields, independent of the host.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Resolved {
-
 	/// Numeric SCM handle from `scmHandle` or the `groupHandle` prefix.
 	pub SCMHandle:Option<u32>,
 
@@ -51,7 +50,6 @@ pub struct Resolved {
 }
 
 impl Resolved {
-
 	/// The refusal reason, or `None` when the payload is actionable.
 	pub fn Refusal(&self) -> Option<&'static str> {
 		if self.SCMHandle.is_none() && self.ProviderID.is_empty() {
@@ -68,7 +66,6 @@ impl Resolved {
 
 /// Resolves the `update_scm_group` payload without touching the host.
 pub fn Resolve(Parameter:&Value) -> Resolved {
-
 	let SCMHandle = V!(Alias_Handle(Parameter, "scmHandle", "scm_handle"));
 
 	let GroupHandle =
@@ -124,21 +121,15 @@ pub fn Resolve(Parameter:&Value) -> Resolved {
 /// (`scm_handle`, `group_handle`, `provider_id`, `group_id`, `resource_states`)
 /// as fallbacks.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-
 	let Fields = Resolve(Parameter);
 
 	if let Some(Reason) = Fields.Refusal() {
 		dev_log!(
 			"grpc",
-
 			"[SCMGroup] skip: {} (scm_handle={:?} group_handle={:?} group={:?})",
-
 			Reason,
-
 			Fields.SCMHandle,
-
 			Fields.GroupHandle,
-
 			Fields.GroupID
 		);
 
@@ -150,9 +141,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		Some(Handle) => {
 			Host.UpdateSCMGroupMarkers(
 				Handle,
-
 				&Fields.GroupID,
-
 				&Fields.ResourceStates,
 			);
 		},
@@ -162,7 +151,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	Host.EmitToRenderer(
 		"sky://scm/updateGroup",
-
 		json!({
 			"groupHandle": &Fields.GroupHandle,
 			"groupId": &Fields.GroupID,
@@ -174,13 +162,9 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	dev_log!(
 		"grpc",
-
 		"[SCMGroup] scm_handle={:?} group={} resources={}",
-
 		Fields.SCMHandle,
-
 		Fields.GroupID,
-
 		V!(Fields.ResourceStates.as_array() |> Map(Vec::len) |> Or(0))
 	);
 }

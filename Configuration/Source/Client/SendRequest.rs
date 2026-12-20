@@ -31,7 +31,6 @@
 use std::{sync::OnceLock, time::Duration};
 
 use serde_json::{Value, from_slice, to_vec};
-
 use tokio::{sync::watch, time::timeout};
 
 use crate::{
@@ -73,7 +72,6 @@ pub mod Cancellable {
 	use std::{sync::OnceLock, time::Duration};
 
 	use serde_json::{Value, from_slice, to_vec};
-
 	use tokio::{sync::watch, time::timeout};
 
 	use crate::{
@@ -146,7 +144,6 @@ pub mod Cancellable {
 		{
 			if std::env::var("LAND_VINE_STREAMING").as_deref() == Ok("1") {
 				match crate::Multiplexer::Multiplexer::Lookup(SideCarIdentifier)
-
 				{
 					Some(Mux) => {
 						match Mux.IsClosed() {
@@ -154,11 +151,8 @@ pub mod Cancellable {
 								match Mux
 									.Request(
 										Method.clone(),
-
 										Parameters.clone(),
-
 										TimeoutDuration,
-
 										CancelSignal.clone(),
 									)
 									.await
@@ -166,7 +160,6 @@ pub mod Cancellable {
 									Ok(Result_) => {
 										UpdateSideCarActivity(
 											SideCarIdentifier,
-
 											Generation,
 										);
 
@@ -176,18 +169,14 @@ pub mod Cancellable {
 									// Nothing reached the peer: a unary attempt
 									// is the same request, not a replay.
 									Err(Delivery::NotAdmitted(Reason))
-
 									| Err(Delivery::NotSent(Reason)) => {
 										dev_log!(
 											"grpc",
-
 											"warn: [VineClient::SendRequest] \
 											 streaming attempt was not sent \
 											 for '{}::{}' ({}); trying unary",
 											SideCarIdentifier,
-
 											Method,
-
 											Reason
 										);
 									},
@@ -206,7 +195,6 @@ pub mod Cancellable {
 									},
 
 									Err(Delivery::CanceledBeforeSend)
-
 									| Err(Delivery::CanceledAfterSend) => {
 										return Err(
 											VineError::RequestCanceled {
@@ -239,7 +227,6 @@ pub mod Cancellable {
 		let ParameterBytes = to_vec(&Parameters).map_err(|E| {
 			VineError::RPCError(format!(
 				"Failed to serialize parameters: {}",
-
 				E
 			))
 		})?;
@@ -341,11 +328,9 @@ pub mod Cancellable {
 
 				dev_log!(
 					"grpc",
-
 					"[VineClient] Request sent successfully to sidecar '{}': \
 					 method='{}'",
 					SideCarIdentifier,
-
 					MethodForLog
 				);
 
@@ -357,7 +342,6 @@ pub mod Cancellable {
 					return Err(VineError::Delivery(
 						Delivery::ProtocolViolation(format!(
 							"response id {} does not match request id {}",
-
 							InnerResponse.request_identifier, RequestIdentifier
 						)),
 					));
@@ -411,7 +395,6 @@ pub mod Cancellable {
 						});
 
 					if crate::Security::AttachToken(&mut CancelRequest).is_err()
-
 					{
 						return;
 					}
@@ -420,12 +403,10 @@ pub mod Cancellable {
 						Err(Status) => {
 							dev_log!(
 								"grpc",
-
 								"warn: [VineClient::SendRequest] \
 								 CancelOperation after timeout for request {} \
 								 failed: {}",
 								RequestIdentifier,
-
 								Status
 							);
 						},
@@ -472,16 +453,11 @@ pub async fn Fn(
 
 	TimeoutMilliseconds:u64,
 ) -> Result<Value, VineError> {
-
 	Cancellable::Fn(
 		SideCarIdentifier,
-
 		Method,
-
 		Parameters,
-
 		TimeoutMilliseconds,
-
 		NeverCancelled(),
 	)
 	.await
@@ -490,7 +466,6 @@ pub async fn Fn(
 /// A shared, always-`false` cancel signal whose sender is held alive for the
 /// process lifetime, so `Fn` callers never observe a spurious cancellation.
 fn NeverCancelled() -> watch::Receiver<bool> {
-
 	static Signal:OnceLock<(watch::Sender<bool>, watch::Receiver<bool>)> =
 		OnceLock::new();
 

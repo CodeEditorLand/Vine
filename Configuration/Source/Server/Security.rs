@@ -30,14 +30,12 @@ use crate::Security;
 /// Rejects unauthenticated and (by policy) non-loopback gRPC requests.
 #[derive(Clone, Debug)]
 pub struct SessionInterceptor {
-
 	Token:String,
 
 	Allow_Remote:bool,
 }
 
 impl SessionInterceptor {
-
 	/// Build an interceptor for an explicit session token (loopback only).
 	pub fn New(Token:String) -> Self { Self { Token, Allow_Remote:false } }
 
@@ -59,7 +57,6 @@ impl SessionInterceptor {
 }
 
 impl Interceptor for SessionInterceptor {
-
 	fn call(&mut self, Request_:Request<()>) -> Result<Request<()>, Status> {
 		let Some(Remote) = Request_.remote_addr() else {
 			return Err(Status::permission_denied(

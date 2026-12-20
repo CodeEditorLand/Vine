@@ -22,12 +22,9 @@ use crate::{Host::VineHost, dev_log};
 /// Distinct from `Window.ShowMessage` (capitalised, round-trip request); this
 /// form does not wait for a button selection.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-
 	dev_log!(
 		"grpc",
-
 		"[WindowShowMessage] message={:?}",
-
 		V!(Parameter |> Key("message") |> Texted |> Or(""))
 	);
 

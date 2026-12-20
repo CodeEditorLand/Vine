@@ -35,7 +35,6 @@ use crate::{Error::VineError, dev_log};
 /// Which addresses a listener may bind.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BindScope {
-
 	/// Only a loopback address (`127.0.0.0/8`, `::1`).
 	Loopback,
 
@@ -54,7 +53,6 @@ pub fn Fn(
 
 	ServerName:&str,
 ) -> Result<SocketAddr, VineError> {
-
 	FnScoped(AddressString, ServerName, BindScope::Loopback)
 }
 
@@ -71,11 +69,9 @@ pub fn FnScoped(
 
 	Scope:BindScope,
 ) -> Result<SocketAddr, VineError> {
-
 	if AddressString.is_empty() {
 		return Err(VineError::InvalidMessageFormat(format!(
 			"{} address cannot be empty",
-
 			ServerName
 		)));
 	}
@@ -83,7 +79,6 @@ pub fn FnScoped(
 	if AddressString.len() > 256 {
 		return Err(VineError::InvalidMessageFormat(format!(
 			"{} address exceeds maximum length (256 characters)",
-
 			ServerName
 		)));
 	}
@@ -93,7 +88,6 @@ pub fn FnScoped(
 	if Scope == BindScope::Loopback && !Address.ip().is_loopback() {
 		return Err(VineError::InvalidMessageFormat(format!(
 			"{} may only bind a loopback address, got {}",
-
 			ServerName, Address
 		)));
 	}
@@ -101,7 +95,6 @@ pub fn FnScoped(
 	if Address.port() == 0 {
 		dev_log!(
 			"grpc",
-
 			"[Vine::Server] {} requested an ephemeral port; the bound address \
 			 is published after bind",
 			ServerName
@@ -109,11 +102,9 @@ pub fn FnScoped(
 	} else if Address.port() < 1024 {
 		dev_log!(
 			"grpc",
-
 			"warn: [Vine::Server] {} using privileged port {}, this may \
 			 require elevated privileges",
 			ServerName,
-
 			Address.port()
 		);
 	}
@@ -132,7 +123,6 @@ mod Tests {
 			Fn("127.0.0.1:50051", "MountainService")
 				.map(|Address| Address.port())
 				.ok(),
-
 			Some(50051)
 		);
 
@@ -161,7 +151,6 @@ mod Tests {
 	fn AnEphemeralPortIsAllowed() {
 		assert_eq!(
 			Fn("127.0.0.1:0", "AirService").map(|Address| Address.port()).ok(),
-
 			Some(0)
 		);
 	}

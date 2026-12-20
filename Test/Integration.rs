@@ -461,7 +461,6 @@ async fn Tls_Roundtrip_With_Generated_Cert_And_Token() {
 
 	let Channel = tonic::transport::Endpoint::from_shared(format!(
 		"https://{}",
-
 		Server_.Addr
 	))
 	.expect("https endpoint")
@@ -497,7 +496,6 @@ async fn Tls_Roundtrip_With_Generated_Cert_And_Token() {
 			.await
 			.expect_err("tls missing token")
 			.code(),
-
 		tonic::Code::Unauthenticated
 	);
 
@@ -513,7 +511,6 @@ async fn Tls_Roundtrip_With_Generated_Cert_And_Token() {
 			.await
 			.expect_err("tls wrong token")
 			.code(),
-
 		tonic::Code::Unauthenticated
 	);
 

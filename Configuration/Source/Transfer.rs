@@ -29,7 +29,6 @@ use thiserror::Error;
 /// A representation transfer refused its input.
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum TransferError {
-
 	/// A value is not canonical decimal for a `uint64`, or is an unsupported
 	/// JSON shape.
 	#[error("'{0}' is not canonical decimal for a uint64")]

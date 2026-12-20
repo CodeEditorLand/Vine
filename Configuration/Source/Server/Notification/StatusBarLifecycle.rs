@@ -30,7 +30,6 @@ use crate::{Host::VineHost, dev_log};
 /// Panics when `MethodName` is shorter than the `statusBar.` prefix or the
 /// prefix boundary is not a UTF-8 character boundary.
 pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
-
 	let EventName =
 		format!("sky://statusbar/{}", &MethodName["statusBar.".len()..]);
 

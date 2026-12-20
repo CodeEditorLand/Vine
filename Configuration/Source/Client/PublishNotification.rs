@@ -32,7 +32,6 @@ pub fn Fn(
 
 	Direction:NotificationFrame::Direction,
 ) {
-
 	let Frame = NotificationFrame::Struct {
 		Direction,
 

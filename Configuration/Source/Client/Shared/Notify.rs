@@ -16,7 +16,6 @@
 use std::sync::{Arc, OnceLock};
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::Notify;
 
 /// One lazily created notifier per sidecar identifier.

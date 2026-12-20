@@ -17,14 +17,11 @@ use crate::{Host::VineHost, dev_log};
 /// Handles `set_language_configuration` by re-emitting the payload on
 /// `sky://language/configure` and logging the language id.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-
 	Host.EmitToRenderer("sky://language/configure", Parameter.clone());
 
 	dev_log!(
 		"grpc",
-
 		"[Language] configure id={}",
-
 		V!(Parameter |> Key("languageId") |> Texted |> Or("?"))
 	);
 }
