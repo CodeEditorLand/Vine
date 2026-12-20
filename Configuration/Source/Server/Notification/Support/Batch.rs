@@ -369,6 +369,25 @@ mod Tests {
 		assert!(Collect(&mut Rx, &Policy(), |_| 0).await.is_none());
 	}
 
+	/// A bounded receiver drains every queued item and reports closure.
+	#[tokio::test]
+	async fn BoundedReceiverDrainsQueuedItemsThenCloses() {
+		let (Tx, mut Rx) = tokio::sync::mpsc::channel::<u64>(4);
+
+		for Value in 1..=3 {
+			Tx.try_send(Value).expect("queued");
+		}
+
+		drop(Tx);
+
+		let (Items, Reason_) =
+			Collect(&mut Rx, &Policy(), |_| 0).await.expect("batch");
+
+		assert_eq!(Items, vec![1, 2, 3]);
+
+		assert_eq!(Reason_, Reason::Closed);
+	}
+
 	/// Distinct emitters have distinct owner keys; cloning an `Arc` keeps the
 	/// key.
 	#[test]

@@ -162,6 +162,14 @@ mod Tests {
 		);
 	}
 
+	/// Every coalescer shares the one bounded queue capacity.
+	#[test]
+	fn QueueCapacityIsShared() {
+		assert_eq!(super::Limit::Queue, crate::Server::Notification::Support::Queue::Capacity);
+
+		assert_eq!(crate::Server::Notification::Support::Queue::Capacity, 1024);
+	}
+
 	/// A burst of appends across channels coalesces into a few emits while
 	/// preserving every queued byte, and the bounded queue reports `Full`
 	/// instead of growing without limit.

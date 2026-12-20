@@ -20,6 +20,16 @@
 //!   round trip accepts the session token while missing/wrong tokens are
 //!   rejected `Unauthenticated`.
 //!
+//! - `Loopback_Policy_Interceptor_Accepts_Loopback_Peer`: serves with
+//!   `SessionInterceptor::FromPolicy(&Loopback_Policy())`: a loopback peer
+//!   with the session token is accepted, missing and wrong tokens are
+//!   rejected `Unauthenticated`.
+//! - `Vine_Client_Pool_Roundtrips_Over_Tls`: serves with
+//!   `SessionInterceptor::FromPolicy(&Remote_Policy())` plus
+//!   `ServerTLSFromEnv`, then drives `ConnectToSideCar` /
+//!   `SendRequest` / `DisconnectFromSideCar` over `https://` so the client
+//!   pool's `TLSEnabled` + `ClientTLSFromEnv` path is exercised end to end.
+//!
 //! ## Limits
 //!
 //! - Requires the default features (`client`, `server`); not built with
@@ -77,6 +87,7 @@ use Vine::{
 		mountain_service_client::MountainServiceClient,
 		mountain_service_server::{MountainService, MountainServiceServer},
 	},
+	Route::{Loopback_Policy, Remote_Policy},
 	Security::{
 		AttachToken,
 		AuthTokenMetadataKey,
@@ -402,6 +413,157 @@ async fn Vine_Client_Pool_Roundtrips_With_Token() {
 	let _ = Server_.Shutdown.send(());
 
 	let _ = Server_.Task.await;
+}
+
+#[tokio::test]
+async fn Loopback_Policy_Interceptor_Accepts_Loopback_Peer() {
+	let Server_ =
+		Serve(None, SessionInterceptor::FromPolicy(&Loopback_Policy())).await;
+
+	let mut Mountain =
+		MountainServiceClient::connect(format!("http://{}", Server_.Addr))
+			.await
+			.expect("mountain connect");
+
+	let Reply = Mountain
+		.process_cocoon_request(With_Token(GenericRequest {
+			request_identifier:13,
+
+			method:"ping".to_string(),
+
+			parameter:b"{}".to_vec(),
+		}))
+		.await
+		.expect("loopback authorized call")
+		.into_inner();
+
+	assert_eq!(Reply.request_identifier, 13);
+
+	assert_eq!(
+		Mountain
+			.process_cocoon_request(GenericRequest::default())
+			.await
+			.expect_err("loopback missing token")
+			.code(),
+		tonic::Code::Unauthenticated
+	);
+
+	let mut Wrong = Request::new(GenericRequest::default());
+
+	Wrong.metadata_mut().insert(
+		AuthTokenMetadataKey,
+		"wrong-token".parse().expect("ascii"),
+	);
+
+	assert_eq!(
+		Mountain
+			.process_cocoon_request(Wrong)
+			.await
+			.expect_err("loopback wrong token")
+			.code(),
+		tonic::Code::Unauthenticated
+	);
+
+	let _ = Server_.Shutdown.send(());
+
+	let _ = Server_.Task.await;
+}
+
+#[tokio::test]
+async fn Vine_Client_Pool_Roundtrips_Over_Tls() {
+	let _Guard = ENV_LOCK.lock().unwrap_or_else(|Error| Error.into_inner());
+
+	let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+
+	let Certified = rcgen::generate_simple_self_signed(vec![
+		"localhost".to_string(),
+
+		"127.0.0.1".to_string(),
+	])
+	.expect("generate cert");
+
+	let Cert_Pem = Certified.cert.pem();
+
+	let Key_Pem = Certified.signing_key.serialize_pem();
+
+	let Dir = std::env::temp_dir()
+		.join(format!("vine-tls-pool-{}", std::process::id()));
+
+	std::fs::create_dir_all(&Dir).expect("create tls dir");
+
+	let Cert_Path = Dir.join("cert.pem");
+
+	let Key_Path = Dir.join("key.pem");
+
+	let Ca_Path = Dir.join("ca.pem");
+
+	std::fs::write(&Cert_Path, &Cert_Pem).expect("write cert");
+
+	std::fs::write(&Key_Path, &Key_Pem).expect("write key");
+
+	std::fs::write(&Ca_Path, &Cert_Pem).expect("write ca");
+
+	// SAFETY: serialized by ENV_LOCK; this file's TLS tests own these vars.
+	unsafe {
+		std::env::set_var(EnableTLSEnv, "1");
+
+		std::env::set_var(TLSCertEnv, Cert_Path.to_string_lossy().as_ref());
+
+		std::env::set_var(TLSKeyEnv, Key_Path.to_string_lossy().as_ref());
+
+		std::env::set_var(TLSCaEnv, Ca_Path.to_string_lossy().as_ref());
+	}
+
+	let Server_TLS = ServerTLSFromEnv()
+		.expect("server tls config")
+		.expect("tls enabled");
+
+	let Server_ = Serve(
+		Some(Server_TLS),
+		SessionInterceptor::FromPolicy(&Remote_Policy()),
+	)
+	.await;
+
+	let Identifier = "integration-tls".to_string();
+
+	ConnectToSideCar::Fn(
+		Identifier.clone(),
+		format!("https://{}", Server_.Addr),
+	)
+	.await
+	.expect("connect sidecar over tls");
+
+	let Parameters = json!({ "secure": true });
+
+	let Result_ = SendRequest::Fn(
+		&Identifier,
+		"echo".to_string(),
+		Parameters.clone(),
+		0,
+	)
+	.await
+	.expect("send request over tls");
+
+	assert_eq!(Result_, Parameters);
+
+	DisconnectFromSideCar::Fn(Identifier.clone()).expect("disconnect");
+
+	let _ = Server_.Shutdown.send(());
+
+	let _ = Server_.Task.await;
+
+	// SAFETY: serialized by ENV_LOCK.
+	unsafe {
+		std::env::remove_var(EnableTLSEnv);
+
+		std::env::remove_var(TLSCertEnv);
+
+		std::env::remove_var(TLSKeyEnv);
+
+		std::env::remove_var(TLSCaEnv);
+	}
+
+	let _ = std::fs::remove_dir_all(&Dir);
 }
 
 #[tokio::test]
