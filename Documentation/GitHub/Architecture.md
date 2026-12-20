@@ -59,7 +59,7 @@ graph TB
 | Rust impl       | `tonic` (server) + built `prost` types |
 | TypeScript impl | `@grpc/grpc-js` + `protoc-gen-ts`      |
 | Transport       | TCP loopback (`127.0.0.1` only)        |
-| Security        | No TLS (localhost-only enforced)       |
+| Security        | Session token auth + optional TLS (`Security` env configuration) |
 
 ---
 
@@ -90,8 +90,9 @@ graph TB
 
 | File          | Location                             | Defines                                  |
 | ------------- | ------------------------------------ | ---------------------------------------- |
-| `Vine.proto`  | `Element/Mountain/Proto/Vine.proto`  | Core `Mountain`<->`Cocoon` gRPC services |
+| `Vine.proto`  | `Element/Vine/Proto/Vine.proto`      | Core `Mountain`<->`Cocoon` gRPC services |
 | `Spine.proto` | `Element/Mountain/Proto/Spine.proto` | Extension host coordination protocol     |
+| `Water.proto` | `Element/Vine/Configuration/Generated/Water.proto` | Generated `ExtHostRPC` service/method entries (Water Emit) |
 | `Air.proto`   | (in-source in `Air` Element)         | `Mountain`<->`Air` background services   |
 
 ---
@@ -366,20 +367,27 @@ graph TB
 
 ```mermaid
 graph LR
-    PROTO["Proto/Vine.proto"] --> BS["build.rs via tonic-prost-build"]
-    BS --> RS["Source/Generated/vine.rs<br/>Rust types and stubs"]
+    PROTO["Proto/Vine.proto"] --> BS["Configuration/Build.rs via tonic-prost-build"]
+    BS --> RS["Configuration/Source/Generated.rs<br/>Rust types and stubs"]
     PROTO --> TS["protoc-gen-ts"]
     TS --> COCOON["Cocoon/Source/Generated/<br/>TypeScript types"]
+    WATER["Configuration/Generated/Water.proto"] --> WBS["Configuration/Build.rs<br/>Water_Generated"]
+    WBS --> WRS["OUT_DIR/vine.water.rs +<br/>vine.water.service.rs"]
 ```
 
-### `Rust` (compile-time via `build.rs`) ⚙️
+### `Rust` (compile-time via `Configuration/Build.rs`) ⚙️
 
 ```rust
-// Mountain/build.rs
-fn main() {
-    tonic_build::configure()
-        .compile(&["Proto/Vine.proto", "Proto/Spine.proto"], &["Proto"])
-        .expect("Failed to compile protos");
+// Configuration/Build.rs (Vine)
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    tonic_prost_build::configure()
+        .build_server(true)
+        .build_client(true)
+        .out_dir(&OutDir)
+        .compile_protos(&["Proto/Vine.proto"], &["Proto"])?;
+    // Under Water_Generated: compile Configuration/Generated/Water.proto and
+    // derive OUT_DIR/vine.water.service.rs dispatching to WaterService::Route.
+    Ok(())
 }
 ```
 
