@@ -17,27 +17,35 @@
 //!   under `[dependencies]`, `[build-dependencies]` or `[dev-dependencies]`.
 //! - `Facades_Of(Text) -> Vec<(usize, String)>`: `pub use` facade lines found
 //!   in product source; a facade crossing a plane is refused.
-//! - `Report(VineRoot) -> Result<Summary, String>`: scans
+//! - `Report(VineRoot, WaterDir) -> Result<Summary, String>`: scans
 //!   `Configuration/Source`, `Configuration/Override`, `Configuration/Generated`,
 //!   `Configuration/Build.rs` and `Proto` for forbidden references,
 //!   `Keys`/`Research` files, forbidden dependencies, local classification
 //!   ledgers (`Configuration/Classification.json`,
 //!   `Configuration/RouteState.json`), `pub use` facades, the generated tree
 //!   against `Configuration/Generated/.Water_Emit.json` (every manifest entry
-//!   present, no untracked file, every file carries a generated marker) and
-//!   checks that `README.md` declares the Product plane.
+//!   present, no untracked file, every file carries a generated marker),
+//!   checks that `README.md` declares the Product plane, and consumes the
+//!   Water switch ledger `<WaterDir>/RouteState.json` (`RouteState/0.1.0`):
+//!   every generated `RPC.rs` handler row must be a `ProductTile` or
+//!   `Classified` surface, and every `ExtHostRPC/*` `ProductTile` surface must
+//!   have a generated handler row.
 //! - `Summary::Passed`: no forbidden references, files, dependencies, local
 //!   ledgers or facades, the generated tree equals its manifest with every
-//!   file marked generated, and `Plane_Declared`.
-//! - `Check(VineRoot) -> Result<String, String>`: hard gate.
-//! - `MUST NOT` read a source key to decide: the only external input is the
-//!   generated manifest Water Emit writes.
+//!   file marked generated, `Generated_Rows > 0`, `Unpromoted_Rows` and
+//!   `Unemitted_ProductTiles` empty, and `Plane_Declared`.
+//! - `Check(VineRoot, WaterDir) -> Result<String, String>`: hard gate.
+//! - `MUST NOT` read a source key to decide: the only external inputs are the
+//!   generated manifest Water Emit writes and the Water switch ledger.
 //!
 //! ## Limits
 //!
 //! - Scans text, not a Rust AST; only `//` comments are stripped.
-//! - Does not read the Water route ledger; Vine has no local surface table,
-//!   its generated tree is the proto/RPC contract only.
+//! - Does not resolve or author rows; an `ExtHostRPC/*` `ProductTile` missing
+//!   from `RPC.rs` is reported as `Unemitted_ProductTiles` for the Water Emit
+//!   map owner to close, never hand-added here.
+//! - A missing `RouteState.json` yields zero product tiles and refuses every
+//!   generated row.
 
 use std::{
 	collections::BTreeSet,
@@ -116,6 +124,19 @@ pub struct Summary {
 	/// Generated files that do not carry a generated marker.
 	pub Generated_Unmarked:Vec<String>,
 
+	/// `ExtHostRPC/<Shape>` handler rows in `Configuration/Generated/RPC.rs`.
+	pub Generated_Rows:usize,
+
+	/// Generated handler rows whose surface is not a `ProductTile` or
+	/// `Classified` row in `RouteState.json`.
+	pub Unpromoted_Rows:Vec<String>,
+
+	/// `states.ProductTile` count in the Water switch ledger.
+	pub Switch_ProductTiles:usize,
+
+	/// `ExtHostRPC/*` `ProductTile` surfaces with no generated handler row.
+	pub Unemitted_ProductTiles:Vec<String>,
+
 	/// Whether `README.md` declares the Product plane.
 	pub Plane_Declared:bool,
 }
@@ -132,6 +153,9 @@ impl Summary {
 			&& self.Generated_Missing.is_empty()
 			&& self.Generated_Untracked.is_empty()
 			&& self.Generated_Unmarked.is_empty()
+			&& self.Generated_Rows > 0
+			&& self.Unpromoted_Rows.is_empty()
+			&& self.Unemitted_ProductTiles.is_empty()
 			&& self.Plane_Declared
 	}
 
@@ -140,7 +164,8 @@ impl Summary {
 		format!(
 			"files {} scanned; forbidden refs {} files {} deps {}; local ledgers \
 			 {} facades {}; generated manifest {} missing {} untracked {} unmarked \
-			 {}; plane {}",
+			 {}; generated rows {} unpromoted {}; productTiles {} unemitted {}; \
+			 plane {}",
 			self.Files_Scanned,
 			self.Forbidden_Refs.len(),
 			self.Research_Files.len(),
@@ -151,6 +176,10 @@ impl Summary {
 			self.Generated_Missing.len(),
 			self.Generated_Untracked.len(),
 			self.Generated_Unmarked.len(),
+			self.Generated_Rows,
+			self.Unpromoted_Rows.len(),
+			self.Switch_ProductTiles,
+			self.Unemitted_ProductTiles.len(),
 			self.Plane_Declared,
 		)
 	}
@@ -311,13 +340,37 @@ fn Manifest_Files(Path:&Path) -> Result<Vec<String>, String> {
 	Ok(Out)
 }
 
-/// Builds the boundary report for `VineRoot`.
+/// Generated `Surface` names from `RPC.rs` handler rows, sorted.
+fn Row_Surfaces(Text:&str) -> Vec<String> {
+	let mut Out:Vec<String> = Vec::new();
+
+	for Line in Text.lines() {
+		let Trimmed = Line.trim();
+
+		let Some(Rest) = Trimmed.strip_prefix("Surface: \"") else {
+			continue;
+		};
+
+		let Some(End) = Rest.find('"') else {
+			continue;
+		};
+
+		Out.push(Rest[..End].to_string());
+	}
+
+	Out.sort();
+
+	Out
+}
+
+/// Builds the boundary report for `VineRoot` against `WaterDir`.
 ///
 /// # Errors
 ///
-/// Returns an error when `Cargo.toml`, `README.md`, the generated manifest or
-/// a scanned source file is unreadable, or the manifest is malformed.
-pub fn Report(VineRoot:&Path) -> Result<Summary, String> {
+/// Returns an error when `Cargo.toml`, `README.md`, the generated manifest,
+/// `RouteState.json` or a scanned source file is unreadable, or the manifest
+/// or switch ledger is malformed.
+pub fn Report(VineRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 	let Configuration = VineRoot.join("Configuration");
 
 	let mut Summary = Summary::default();
@@ -471,6 +524,78 @@ pub fn Report(VineRoot:&Path) -> Result<Summary, String> {
 	Summary.Plane_Declared =
 		Readme.contains("Product plane") && Readme.contains("owner `Vine`");
 
+	let RpcPath = Generated.join("RPC.rs");
+
+	let RpcText = std::fs::read_to_string(&RpcPath)
+		.map_err(|Error| format!("boundary: {}: {Error}", RpcPath.display()))?;
+
+	let Rows = Row_Surfaces(&RpcText);
+
+	Summary.Generated_Rows = Rows.len();
+
+	let mut Product_Tiles:BTreeSet<String> = BTreeSet::new();
+
+	let mut Classified:BTreeSet<String> = BTreeSet::new();
+
+	let RouteState_Path = WaterDir.join("RouteState.json");
+
+	if RouteState_Path.is_file() {
+		let Text = std::fs::read_to_string(&RouteState_Path).map_err(|Error| {
+			format!("boundary: {}: {Error}", RouteState_Path.display())
+		})?;
+
+		let Value:serde_json::Value = serde_json::from_str(&Text).map_err(|Error| {
+			format!("boundary: {}: {Error}", RouteState_Path.display())
+		})?;
+
+		match Value.get("schema").and_then(serde_json::Value::as_str) {
+			Some("RouteState/0.1.0") => {},
+
+			Other => {
+				return Err(format!(
+					"boundary: {}: unsupported schema {:?}",
+					RouteState_Path.display(),
+					Other
+				));
+			},
+		}
+
+		for (Key, Set) in [
+			("ProductTile", &mut Product_Tiles),
+			("Classified", &mut Classified),
+		] {
+			if let Some(Items) = Value
+				.pointer(&format!("/states/{}", Key))
+				.and_then(serde_json::Value::as_array)
+			{
+				for Item in Items {
+					if let Some(Name) = Item.as_str() {
+						Set.insert(Name.to_string());
+					}
+				}
+			}
+		}
+	}
+
+	Summary.Switch_ProductTiles = Product_Tiles.len();
+
+	Summary.Unpromoted_Rows = Rows
+		.iter()
+		.filter(|Surface| {
+			!Product_Tiles.contains(*Surface) && !Classified.contains(*Surface)
+		})
+		.cloned()
+		.collect();
+
+	let Emitted:BTreeSet<&str> = Rows.iter().map(String::as_str).collect();
+
+	Summary.Unemitted_ProductTiles = Product_Tiles
+		.iter()
+		.filter(|Surface| Surface.starts_with("ExtHostRPC/"))
+		.filter(|Surface| !Emitted.contains(Surface.as_str()))
+		.cloned()
+		.collect();
+
 	Ok(Summary)
 }
 
@@ -479,8 +604,8 @@ pub fn Report(VineRoot:&Path) -> Result<Summary, String> {
 /// # Errors
 ///
 /// Returns the `Report` error or the refusal detail with every count.
-pub fn Check(VineRoot:&Path) -> Result<String, String> {
-	let Summary = Report(VineRoot)?;
+pub fn Check(VineRoot:&Path, WaterDir:&Path) -> Result<String, String> {
+	let Summary = Report(VineRoot, WaterDir)?;
 
 	if Summary.Passed() {
 		Ok(Summary.Detail())

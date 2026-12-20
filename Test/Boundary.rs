@@ -13,14 +13,18 @@
 //!   forbidden references, research files, forbidden dependencies, local
 //!   ledgers or facades, the generated tree equals its `.Water_Emit.json`
 //!   manifest with every file marked generated, `README.md` declares the
-//!   Product plane, and `Passed()`/`Check()` are true.
+//!   Product plane, every generated `RPC.rs` handler row is a `ProductTile`
+//!   in Water `RouteState.json`, the documented `ExtHostRPC/*` `ProductTile`
+//!   set minus generated rows is `Unemitted_ProductTiles`, and `Passed()` is
+//!   true iff that set is empty.
 //!
 //! ## Limits
 //!
-//! - The live test asserts the documented current generated manifest
-//!   (`Module.rs`, `RPC.rs`, `Water.proto`); a new emitted file requires
-//!   updating the expected list here.
-//! - Does not read the Water route ledger; Vine has no local surface table.
+//! - The live test asserts the documented current state (171 generated rows,
+//!   one unemitted ProductTile `ExtHostRPC/MainThreadChatAgentsShape2`, absent
+//!   from Water `Map/Mountain.json`) and flips to `Passed()` automatically
+//!   once Water Emit emits that row; Vine never hand-adds it.
+//! - Does not read the Water route partition; only the switch ledger.
 
 #![allow(
 	non_snake_case,
@@ -82,7 +86,9 @@ fn Deps_Of_Reports_Only_Forbidden_Product_Dependencies() {
 fn Current_Tree_Reports_Boundary_State() {
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
-	let Summary = Report(Root).expect("vine boundary report");
+	let Water = Root.join("..").join("Water").join("Target");
+
+	let Summary = Report(Root, &Water).expect("vine boundary report");
 
 	assert!(Summary.Forbidden_Refs.is_empty(), "{:?}", Summary.Forbidden_Refs);
 
@@ -119,6 +125,18 @@ fn Current_Tree_Reports_Boundary_State() {
 
 	assert!(Summary.Plane_Declared, "README must declare the Product plane");
 
+	assert_eq!(Summary.Generated_Rows, 171, "generated RPC handler rows");
+
+	assert!(Summary.Unpromoted_Rows.is_empty(), "{:?}", Summary.Unpromoted_Rows);
+
+	assert_eq!(Summary.Switch_ProductTiles, 402, "RouteState ProductTiles");
+
+	assert_eq!(
+		Summary.Unemitted_ProductTiles,
+		vec!["ExtHostRPC/MainThreadChatAgentsShape2".to_string()],
+		"unemitted ExtHostRPC ProductTiles"
+	);
+
 	let Detail = Summary.Detail();
 
 	assert!(Detail.contains("forbidden refs 0 files 0 deps 0"), "{Detail}");
@@ -130,11 +148,26 @@ fn Current_Tree_Reports_Boundary_State() {
 		"{Detail}"
 	);
 
+	assert!(
+		Detail.contains("generated rows 171 unpromoted 0; productTiles 402 unemitted 1"),
+		"{Detail}"
+	);
+
 	assert!(Detail.contains("plane true"), "{Detail}");
 
-	assert!(Summary.Passed(), "{Detail}");
+	let Passed = Summary.Generated_Rows > 0
+		&& Summary.Unpromoted_Rows.is_empty()
+		&& Summary.Unemitted_ProductTiles.is_empty()
+		&& Summary.Facades.is_empty()
+		&& Summary.Plane_Declared;
 
-	let Gate = Check(Root).expect("vine boundary gate");
+	assert_eq!(Summary.Passed(), Passed, "{Detail}");
 
-	assert_eq!(Gate, Detail);
+	if Passed {
+		assert!(Check(Root, &Water).is_ok(), "{Detail}");
+	} else {
+		let Refusal = Check(Root, &Water).expect_err("vine boundary refuses");
+
+		assert!(Refusal.contains("vine_boundary refused"), "{Refusal}");
+	}
 }
