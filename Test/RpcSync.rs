@@ -4,9 +4,9 @@
 //!
 //! - `Shared_Rpc_Rows_Match_Mountain`: reads Vine's
 //!   `Configuration/Generated/RPC.rs` and the sibling
-//!   `../Mountain/Configuration/Generated/RPC.rs`, extracts the shared
-//!   `DIGEST` (SHA-256 over the `|`-joined handler row cells) and `COUNT`
-//!   constants from both, and asserts they are equal and non-empty.
+//!   `../Mountain/Configuration/Generated/RPC.rs`, extracts the shared `DIGEST`
+//!   (SHA-256 over the `|`-joined handler row cells) and `COUNT` constants from
+//!   both, and asserts they are equal and non-empty.
 //!
 //! ## Limits
 //!
@@ -68,7 +68,8 @@ fn Shared_Rpc_Rows_Match_Mountain() {
 		.join("Generated")
 		.join("RPC.rs");
 
-	let VineText = std::fs::read_to_string(&VinePath).expect("read Vine RPC.rs");
+	let VineText =
+		std::fs::read_to_string(&VinePath).expect("read Vine RPC.rs");
 
 	let MountainText =
 		std::fs::read_to_string(&MountainPath).expect("read Mountain RPC.rs");

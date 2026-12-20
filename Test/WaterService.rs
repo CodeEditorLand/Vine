@@ -3,24 +3,25 @@
 //! ## Contract
 //!
 //! - `Outcome_Matches_Provider_Model`: proves `Outcome` returns `""` for
-//!   `Discard`, `Relay:<Surface>`, `Native:<Surface>` and `Passthrough:<Surface>`
-//!   for anything else (the `Parity::Replay::Replay_One` model).
+//!   `Discard`, `Relay:<Surface>`, `Native:<Surface>` and
+//!   `Passthrough:<Surface>` for anything else (the
+//!   `Parity::Replay::Replay_One` model).
 //! - `Route_Unknown_Surface_Is_Not_Found`: proves `Route` returns
 //!   `Status::not_found` naming the surface when no generated row exists.
 //! - `Route_Generated_Row_Returns_Provider_Outcome`: proves a generated row
 //!   routes to its provider outcome with an empty payload.
 //! - `Generated_Trait_Methods_Dispatch_To_Rows`: proves the distinct
 //!   `Water.proto` rpc surfaces (a per-method `<Shape>__<method>` keys to
-//!   `ExtHostRPC/<Shape>`) equal the generated `RPC.rs` rows and each routes
-//!   to that row's provider outcome, and that a trait method compiled from the
+//!   `ExtHostRPC/<Shape>`) equal the generated `RPC.rs` rows and each routes to
+//!   that row's provider outcome, and that a trait method compiled from the
 //!   generated dispatch impl answers through `Route`.
 //!
 //! ## Limits
 //!
 //! - Requires `Water_Generated`; compiled out of the default feature set.
-//! - Asserts the current provider model only: every row is `Passthrough`
-//!   today, so the trait call asserts `Passthrough:<Surface>`; it follows the
-//!   row provider once Water promotes concrete providers.
+//! - Asserts the current provider model only: every row is `Passthrough` today,
+//!   so the trait call asserts `Passthrough:<Surface>`; it follows the row
+//!   provider once Water promotes concrete providers.
 
 #![cfg(feature = "Water_Generated")]
 #![allow(
@@ -73,7 +74,8 @@ fn Route_Unknown_Surface_Is_Not_Found() {
 
 #[test]
 fn Route_Generated_Row_Returns_Provider_Outcome() {
-	let Row = RPC::Find("ExtHostRPC/ExtHostAiEmbeddingVectorShape").expect("row");
+	let Row =
+		RPC::Find("ExtHostRPC/ExtHostAiEmbeddingVectorShape").expect("row");
 
 	let Response = futures::executor::block_on(WaterService::Route(
 		Row.Surface,
@@ -81,10 +83,7 @@ fn Route_Generated_Row_Returns_Provider_Outcome() {
 	))
 	.expect("route");
 
-	assert_eq!(
-		Response.get_ref().error,
-		Outcome(Row.Provider, Row.Surface)
-	);
+	assert_eq!(Response.get_ref().error, Outcome(Row.Provider, Row.Surface));
 
 	assert!(Response.get_ref().payload.is_empty());
 }
@@ -112,7 +111,8 @@ fn Generated_Trait_Methods_Dispatch_To_Rows() {
 		})
 		.collect();
 
-	let mut Surfaces:std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+	let mut Surfaces:std::collections::BTreeSet<String> =
+		std::collections::BTreeSet::new();
 
 	for Name in Rpcs.iter() {
 		let Shape = Name.split("__").next().unwrap_or(Name);
@@ -151,10 +151,8 @@ fn Generated_Trait_Methods_Dispatch_To_Rows() {
 	)
 	.expect("trait dispatch");
 
-	let Row = RPC::Find("ExtHostRPC/ExtHostAiEmbeddingVectorShape").expect("row");
+	let Row =
+		RPC::Find("ExtHostRPC/ExtHostAiEmbeddingVectorShape").expect("row");
 
-	assert_eq!(
-		Response.get_ref().error,
-		Outcome(Row.Provider, Row.Surface)
-	);
+	assert_eq!(Response.get_ref().error, Outcome(Row.Provider, Row.Surface));
 }

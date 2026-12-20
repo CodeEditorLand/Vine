@@ -40,20 +40,20 @@ graph TB
 
 ## Key Modules
 
-| Path                              | Description                                                              |
-| :-------------------------------- | :----------------------------------------------------------------------- |
-| `Proto/Vine.proto`                | Hand-authored gRPC schema (`MountainService` + `CocoonService`)          |
-| `Configuration/Generated/`        | Water Emit contract: `Water.proto` (`ExtHostRPC` rpcs), `RPC.rs` (`ExtHostRPC/*` handler rows), `Module.rs`, `.Water_Emit.json` |
-| `Configuration/Source/Library.rs` | Crate root: port constants, protocol version, constants                  |
-| `Configuration/Source/Host.rs`    | `VineHost` + `IPCProvider` embedder seam                                 |
-| `Configuration/Source/Generated.rs` | prost-built types + tonic clients/servers from `Proto/Vine.proto`      |
-| `Configuration/Source/WaterService.rs` | `WaterService::Route`/`Outcome` + generated `ExtHostRpc` trait dispatch into `RPC.rs` rows |
-| `Configuration/Source/Boundary.rs` | Product-plane boundary gate (`Report`, `Check`): generated tree == manifest, `RouteState` ProductTile consumption, proto↔rows parity |
-| `Configuration/Source/Client/`    | Connection helpers, request/notification dispatch, sidecar health checks |
-| `Configuration/Source/Server/`    | Bind helpers + notification handler tree                                 |
-| `Configuration/Source/Multiplexer.rs` | Bidirectional streaming envelope multiplexer (`LAND_VINE_STREAMING=1`) |
-| `Configuration/Source/Error.rs`   | Canonical `VineError` variants                                           |
-| `Configuration/Source/Policy.rs`  | One home for ports, addresses, timeouts and ceilings                     |
+| Path                                   | Description                                                                                                                          |
+| :------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
+| `Proto/Vine.proto`                     | Hand-authored gRPC schema (`MountainService` + `CocoonService`)                                                                      |
+| `Configuration/Generated/`             | Water Emit contract: `Water.proto` (`ExtHostRPC` rpcs), `RPC.rs` (`ExtHostRPC/*` handler rows), `Module.rs`, `.Water_Emit.json`      |
+| `Configuration/Source/Library.rs`      | Crate root: port constants, protocol version, constants                                                                              |
+| `Configuration/Source/Host.rs`         | `VineHost` + `IPCProvider` embedder seam                                                                                             |
+| `Configuration/Source/Generated.rs`    | prost-built types + tonic clients/servers from `Proto/Vine.proto`                                                                    |
+| `Configuration/Source/WaterService.rs` | `WaterService::Route`/`Outcome` + generated `ExtHostRpc` trait dispatch into `RPC.rs` rows                                           |
+| `Configuration/Source/Boundary.rs`     | Product-plane boundary gate (`Report`, `Check`): generated tree == manifest, `RouteState` ProductTile consumption, proto↔rows parity |
+| `Configuration/Source/Client/`         | Connection helpers, request/notification dispatch, sidecar health checks                                                             |
+| `Configuration/Source/Server/`         | Bind helpers + notification handler tree                                                                                             |
+| `Configuration/Source/Multiplexer.rs`  | Bidirectional streaming envelope multiplexer (`LAND_VINE_STREAMING=1`)                                                               |
+| `Configuration/Source/Error.rs`        | Canonical `VineError` variants                                                                                                       |
+| `Configuration/Source/Policy.rs`       | One home for ports, addresses, timeouts and ceilings                                                                                 |
 
 The protocol implementation spans Mountain's `Source/RPC/Vine/` (server), Air's
 Vine client modules, and Cocoon's `Source/Effect/RPCServer.ts` (client). The
@@ -114,10 +114,10 @@ sequenceDiagram
 
 ## Configuration
 
-| Parameter | Value                  | Description                                      |
-| :-------- | :--------------------- | :----------------------------------------------- |
-| Transport | TCP loopback           | `[::1]` only; no external exposure               |
-| Security  | Session token auth     | Optional TLS (`Security` env configuration); token required for transport |
+| Parameter | Value              | Description                                                               |
+| :-------- | :----------------- | :------------------------------------------------------------------------ |
+| Transport | TCP loopback       | `[::1]` only; no external exposure                                        |
+| Security  | Session token auth | Optional TLS (`Security` env configuration); token required for transport |
 
 Addresses are listed in [Integration Points](#integration-points).
 

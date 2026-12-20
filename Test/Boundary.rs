@@ -13,24 +13,24 @@
 //!   forbidden references, research files, forbidden dependencies, local
 //!   ledgers or facades, the generated tree equals its `.Water_Emit.json`
 //!   manifest with every file marked generated, `README.md` declares the
-//!   Product plane, every generated `RPC.rs` handler row is a `ProductTile`
-//!   in Water `RouteState.json`, no `ExtHostRPC/*` `ProductTile` is missing
-//!   from the generated rows, the generated contract agrees (`RPC.rs` shape
-//!   rows ↔ `Water.proto` `rpc` entries, 0 mismatches), and `Passed()`/`Check()`
-//!   are true.
+//!   Product plane, every generated `RPC.rs` handler row is a `ProductTile` in
+//!   Water `RouteState.json`, no `ExtHostRPC/*` `ProductTile` is missing from
+//!   the generated rows, the generated contract agrees (`RPC.rs` shape rows ↔
+//!   `Water.proto` `rpc` entries, 0 mismatches), and `Passed()`/`Check()` are
+//!   true.
 //!
 //! ## Limits
 //!
 //! - The live test asserts the documented current state (172 generated rows,
 //!   172 shape-level `rpc` entries). Water Emit currently emits shape-level
 //!   entries only because `Dependency/Microsoft/Dependency/Editor/src/vs/
-//!   workbench/api/common/extHost.protocol.ts` is absent from the workspace,
-//!   so the 1017 per-method `<Shape>__<method>` entries emitted before 18:05
-//!   are missing; that is a Water Emit gap (derive methods from `Protocol.json`
-//!   or restore the source), never hand-added in Vine. Update `Proto_Rpcs`
-//!   here when Emit restores per-method entries.
-//! - Does not read the Water route partition or schema ledgers; only the
-//!   switch ledger and the generated tree.
+//!   workbench/api/common/extHost.protocol.ts` is absent from the workspace, so
+//!   the 1017 per-method `<Shape>__<method>` entries emitted before 18:05 are
+//!   missing; that is a Water Emit gap (derive methods from `Protocol.json` or
+//!   restore the source), never hand-added in Vine. Update `Proto_Rpcs` here
+//!   when Emit restores per-method entries.
+//! - Does not read the Water route partition or schema ledgers; only the switch
+//!   ledger and the generated tree.
 
 #![allow(
 	non_snake_case,
@@ -115,7 +115,11 @@ fn Current_Tree_Reports_Boundary_State() {
 		]
 	);
 
-	assert!(Summary.Generated_Missing.is_empty(), "{:?}", Summary.Generated_Missing);
+	assert!(
+		Summary.Generated_Missing.is_empty(),
+		"{:?}",
+		Summary.Generated_Missing
+	);
 
 	assert!(
 		Summary.Generated_Untracked.is_empty(),
@@ -133,7 +137,11 @@ fn Current_Tree_Reports_Boundary_State() {
 
 	assert_eq!(Summary.Generated_Rows, 172, "generated RPC handler rows");
 
-	assert!(Summary.Unpromoted_Rows.is_empty(), "{:?}", Summary.Unpromoted_Rows);
+	assert!(
+		Summary.Unpromoted_Rows.is_empty(),
+		"{:?}",
+		Summary.Unpromoted_Rows
+	);
 
 	assert_eq!(Summary.Switch_ProductTiles, 402, "RouteState ProductTiles");
 
@@ -158,12 +166,15 @@ fn Current_Tree_Reports_Boundary_State() {
 	assert!(Detail.contains("facades 0"), "{Detail}");
 
 	assert!(
-		Detail.contains("generated manifest 3 missing 0 untracked 0 unmarked 0"),
+		Detail
+			.contains("generated manifest 3 missing 0 untracked 0 unmarked 0"),
 		"{Detail}"
 	);
 
 	assert!(
-		Detail.contains("generated rows 172 unpromoted 0; productTiles 402 unemitted 0"),
+		Detail.contains(
+			"generated rows 172 unpromoted 0; productTiles 402 unemitted 0"
+		),
 		"{Detail}"
 	);
 

@@ -16,8 +16,8 @@
 //!   Surface)` in `RpcResponse.error` (`payload` empty); the request's own
 //!   `surface` field is ignored - the method name owns the surface.
 //! - Includes `$OUT_DIR/vine.water.service.rs`, derived by the build script
-//!   from the generated trait: one `ExtHostRpc` method per generated rpc,
-//!   keyed by the exact `ExtHostRPC/<Shape>` doc line, each calling `Route`.
+//!   from the generated trait: one `ExtHostRpc` method per generated rpc, keyed
+//!   by the exact `ExtHostRPC/<Shape>` doc line, each calling `Route`.
 //! - `MUST NOT` be hand-edited into a real handler: overrides and manual impls
 //!   replace the generated dispatch, not this module's includes.
 //!

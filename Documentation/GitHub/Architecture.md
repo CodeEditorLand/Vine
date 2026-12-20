@@ -53,12 +53,12 @@ graph TB
 - `Rust` code is produced via `prost`/`tonic-build` at compile time
 - `TypeScript` code is produced via `protoc-gen-ts`
 
-| Attribute       | Value                                  |
-| --------------- | -------------------------------------- |
-| Language        | `protobuf` (`.proto`)                  |
-| Rust impl       | `tonic` (server) + built `prost` types |
-| TypeScript impl | `@grpc/grpc-js` + `protoc-gen-ts`      |
-| Transport       | TCP loopback (`127.0.0.1` only)        |
+| Attribute       | Value                                                            |
+| --------------- | ---------------------------------------------------------------- |
+| Language        | `protobuf` (`.proto`)                                            |
+| Rust impl       | `tonic` (server) + built `prost` types                           |
+| TypeScript impl | `@grpc/grpc-js` + `protoc-gen-ts`                                |
+| Transport       | TCP loopback (`127.0.0.1` only)                                  |
 | Security        | Session token auth + optional TLS (`Security` env configuration) |
 
 ---
@@ -88,12 +88,12 @@ graph TB
 
 ### Protocol Files 📋
 
-| File          | Location                             | Defines                                  |
-| ------------- | ------------------------------------ | ---------------------------------------- |
-| `Vine.proto`  | `Element/Vine/Proto/Vine.proto`      | Core `Mountain`<->`Cocoon` gRPC services |
-| `Spine.proto` | `Element/Mountain/Proto/Spine.proto` | Extension host coordination protocol     |
+| File          | Location                                           | Defines                                                    |
+| ------------- | -------------------------------------------------- | ---------------------------------------------------------- |
+| `Vine.proto`  | `Element/Vine/Proto/Vine.proto`                    | Core `Mountain`<->`Cocoon` gRPC services                   |
+| `Spine.proto` | `Element/Mountain/Proto/Spine.proto`               | Extension host coordination protocol                       |
 | `Water.proto` | `Element/Vine/Configuration/Generated/Water.proto` | Generated `ExtHostRPC` service/method entries (Water Emit) |
-| `Air.proto`   | (in-source in `Air` Element)         | `Mountain`<->`Air` background services   |
+| `Air.proto`   | (in-source in `Air` Element)                       | `Mountain`<->`Air` background services                     |
 
 ---
 
