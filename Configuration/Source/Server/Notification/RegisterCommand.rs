@@ -176,7 +176,8 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	let Emitter = Host.RendererEmitter();
 
-	let Descriptor = json!({ "commandId": CommandID, "id": CommandID, "kind": Kind });
+	let Descriptor =
+		json!({ "commandId": CommandID, "id": CommandID, "kind": Kind });
 
 	if Ch
 		.Sender

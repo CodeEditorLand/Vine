@@ -15,8 +15,8 @@
 //!
 //! ## Limits
 //!
-//! - A full or closed queue emits the single update inline instead of
-//!   queueing it; no update is dropped.
+//! - A full or closed queue emits the single update inline instead of queueing
+//!   it; no update is dropped.
 //! - `increment` is read with `as_f64()`; a non-numeric value becomes `0.0`.
 //!
 //! Because: the git extension alone fires thousands of these per session; one

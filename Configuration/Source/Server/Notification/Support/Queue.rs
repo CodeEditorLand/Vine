@@ -2,15 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Capacity`: `1024`; the bounded mpsc capacity every notification
-//!   coalescer uses (`OutputChannelCoalesce`, `ProgressReport`,
-//!   `DecorationTypeLifecycle`, `RegisterCommand`,
-//!   `SetTextEditorDecorations`).
+//! - `Capacity`: `1024`; the bounded mpsc capacity every notification coalescer
+//!   uses (`OutputChannelCoalesce`, `ProgressReport`,
+//!   `DecorationTypeLifecycle`, `RegisterCommand`, `SetTextEditorDecorations`).
 //!
 //! ## Limits
 //!
-//! - Counts queued items, not bytes; each coalescer also bounds its batch
-//!   bytes (`Limit::Const`, `Batch::Policy`).
+//! - Counts queued items, not bytes; each coalescer also bounds its batch bytes
+//!   (`Limit::Const`, `Batch::Policy`).
 //! - A full queue never blocks a handler: callers fall back to an inline emit
 //!   or a logged drop.
 

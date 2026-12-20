@@ -990,7 +990,8 @@ fn Wind_RouteCatalog_Matches_Vine() {
 		.join("Configuration")
 		.join("RouteCatalog.ts");
 
-	let Text = std::fs::read_to_string(&Path).expect("read Wind RouteCatalog.ts");
+	let Text =
+		std::fs::read_to_string(&Path).expect("read Wind RouteCatalog.ts");
 
 	let Section = Text
 		.split("export const RouteCatalog")
@@ -1018,7 +1019,8 @@ fn Wind_RouteCatalog_Matches_Vine() {
 
 	Ids.dedup();
 
-	let Expected:Vec<String> = (1..=43).map(|Index| format!("R{Index}")).collect();
+	let Expected:Vec<String> =
+		(1..=43).map(|Index| format!("R{Index}")).collect();
 
 	assert_eq!(Ids, Expected, "Wind RouteCatalog R1-R43");
 

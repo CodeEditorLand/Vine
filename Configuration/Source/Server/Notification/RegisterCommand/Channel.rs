@@ -35,6 +35,7 @@ pub enum Item {
 
 /// The queue handle.
 pub struct Struct {
-	/// Bounded queue into the registration coalescer (`Support::Queue::Capacity`).
+	/// Bounded queue into the registration coalescer
+	/// (`Support::Queue::Capacity`).
 	pub(crate) Sender:Sender<Item>,
 }

@@ -51,24 +51,42 @@ use std::{
 use futures::Stream;
 use serde_json::{Value, json};
 use tonic::{
-	Request, Response, Status, Streaming,
+	Request,
+	Response,
+	Status,
+	Streaming,
 	service::{Interceptor, interceptor::InterceptedService},
 	transport::{Server, ServerTlsConfig},
 };
-
 use Vine::{
-	Client::{ConnectToSideCar, DisconnectFromSideCar, SendNotification, SendRequest},
+	Client::{
+		ConnectToSideCar,
+		DisconnectFromSideCar,
+		SendNotification,
+		SendRequest,
+	},
 	Generated::{
-		CancelOperationRequest, Empty, Envelope, GenericNotification,
-		GenericRequest, GenericResponse,
+		CancelOperationRequest,
+		Empty,
+		Envelope,
+		GenericNotification,
+		GenericRequest,
+		GenericResponse,
 		cocoon_service_client::CocoonServiceClient,
 		cocoon_service_server::{CocoonService, CocoonServiceServer},
 		mountain_service_client::MountainServiceClient,
 		mountain_service_server::{MountainService, MountainServiceServer},
 	},
 	Security::{
-		AttachToken, AuthTokenMetadataKey, ClientTLSFromEnv, EnableTLSEnv,
-		ServerTLSFromEnv, SessionToken, TLSCaEnv, TLSCertEnv, TLSKeyEnv,
+		AttachToken,
+		AuthTokenMetadataKey,
+		ClientTLSFromEnv,
+		EnableTLSEnv,
+		ServerTLSFromEnv,
+		SessionToken,
+		TLSCaEnv,
+		TLSCertEnv,
+		TLSKeyEnv,
 	},
 	Server::Security::SessionInterceptor,
 };
@@ -279,10 +297,9 @@ async fn Mountain_And_Cocoon_Services_Share_One_Authenticated_Server() {
 
 	let mut Wrong = Request::new(GenericRequest::default());
 
-	Wrong.metadata_mut().insert(
-		AuthTokenMetadataKey,
-		"wrong-token".parse().expect("ascii"),
-	);
+	Wrong
+		.metadata_mut()
+		.insert(AuthTokenMetadataKey, "wrong-token".parse().expect("ascii"));
 
 	assert_eq!(
 		Mountain
@@ -327,9 +344,10 @@ async fn Mountain_And_Cocoon_Services_Share_One_Authenticated_Server() {
 		.expect("cocoon cancel");
 
 	Cocoon
-		.open_channel_from_mountain(With_Token(tokio_stream::iter(
-			Vec::<Envelope>::new(),
-		)))
+		.open_channel_from_mountain(With_Token(tokio_stream::iter(Vec::<
+			Envelope,
+		>::new(
+		))))
 		.await
 		.expect("cocoon channel");
 
@@ -364,14 +382,10 @@ async fn Vine_Client_Pool_Roundtrips_With_Token() {
 
 	let Parameters = json!({ "hello": "world" });
 
-	let Result_ = SendRequest::Fn(
-		&Identifier,
-		"echo".to_string(),
-		Parameters.clone(),
-		0,
-	)
-	.await
-	.expect("send request");
+	let Result_ =
+		SendRequest::Fn(&Identifier, "echo".to_string(), Parameters.clone(), 0)
+			.await
+			.expect("send request");
 
 	assert_eq!(Result_, Parameters);
 
@@ -400,7 +414,6 @@ async fn Tls_Roundtrip_With_Generated_Cert_And_Token() {
 
 	let Certified = rcgen::generate_simple_self_signed(vec![
 		"localhost".to_string(),
-
 		"127.0.0.1".to_string(),
 	])
 	.expect("generate cert");
@@ -437,15 +450,14 @@ async fn Tls_Roundtrip_With_Generated_Cert_And_Token() {
 		std::env::set_var(TLSCaEnv, Ca_Path.to_string_lossy().as_ref());
 	}
 
-	let Server_TLS = ServerTLSFromEnv()
-		.expect("server tls config")
-		.expect("tls enabled");
+	let Server_TLS =
+		ServerTLSFromEnv().expect("server tls config").expect("tls enabled");
 
-	let Client_TLS = ClientTLSFromEnv()
-		.expect("client tls config")
-		.expect("tls enabled");
+	let Client_TLS =
+		ClientTLSFromEnv().expect("client tls config").expect("tls enabled");
 
-	let Server_ = Serve(Some(Server_TLS), SessionInterceptor::FromSession()).await;
+	let Server_ =
+		Serve(Some(Server_TLS), SessionInterceptor::FromSession()).await;
 
 	let Channel = tonic::transport::Endpoint::from_shared(format!(
 		"https://{}",
@@ -489,10 +501,9 @@ async fn Tls_Roundtrip_With_Generated_Cert_And_Token() {
 
 	let mut Wrong = Request::new(GenericRequest::default());
 
-	Wrong.metadata_mut().insert(
-		AuthTokenMetadataKey,
-		"wrong-token".parse().expect("ascii"),
-	);
+	Wrong
+		.metadata_mut()
+		.insert(AuthTokenMetadataKey, "wrong-token".parse().expect("ascii"));
 
 	assert_eq!(
 		Mountain

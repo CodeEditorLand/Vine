@@ -16,8 +16,8 @@
 //!
 //! ## Limits
 //!
-//! - A full or closed queue emits the single payload inline as a one-item
-//!   batch on its channel instead of queueing it; no payload is dropped.
+//! - A full or closed queue emits the single payload inline as a one-item batch
+//!   on its channel instead of queueing it; no payload is dropped.
 //! - The 16 ms window bounds the wait of the first item; a batch also closes
 //!   when its byte or item budget is reached.
 //!

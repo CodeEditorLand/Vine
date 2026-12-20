@@ -12,8 +12,8 @@
 //!
 //! ## Limits
 //!
-//! - A full or closed queue emits the single payload inline as a one-item
-//!   batch instead of queueing it; no payload is dropped.
+//! - A full or closed queue emits the single payload inline as a one-item batch
+//!   instead of queueing it; no payload is dropped.
 //! - A lone call flushes at the window, not on the next call.
 //!
 //! Because: the renderer emitter is captured per item as an
@@ -112,11 +112,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	let Emitter = Host.RendererEmitter();
 
-	if Ch
-		.Sender
-		.try_send((Emitter.clone(), Parameter.clone()))
-		.is_err()
-	{
+	if Ch.Sender.try_send((Emitter.clone(), Parameter.clone())).is_err() {
 		Emitter.Emit(
 			"sky://decoration/set-ranges",
 			json!({ "batch": [Parameter] }),
