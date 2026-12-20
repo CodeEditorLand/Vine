@@ -335,6 +335,7 @@ graph LR
 | Assembly Test         | `Test/Assembly.rs`                                | `Connective::Element_Assembly_Test!(Vine, "Vine")` - the assembly graph must fold and validate                                        |
 | Boundary Test         | `Test/Boundary.rs`                                | 4 tests: product-plane scan, generated tree == `.Water_Emit.json`, `RouteState` ProductTile rows, `Water.proto` ↔ `RPC.rs` parity      |
 | Water Service Test    | `Test/WaterService.rs`                            | 4 tests (`Water_Generated`): `Outcome` model, unknown surface `not_found`, row provider outcome, trait dispatch through `Route`       |
+| RPC Sync Test         | `Test/RpcSync.rs`                                 | Shared `DIGEST` + `COUNT` of `Configuration/Generated/RPC.rs` equal Mountain's `Generated/RPC.rs` (172 rows)                           |
 
 ---
 
@@ -400,7 +401,8 @@ Element/Vine/
 ├── Test/
 │   ├── Assembly.rs                   # Element assembly declaration test
 │   ├── Boundary.rs                   # Product-plane boundary gate test
-│   └── WaterService.rs               # Generated ExtHostRpc dispatch test (Water_Generated)
+│   ├── WaterService.rs               # Generated ExtHostRpc dispatch test (Water_Generated)
+│   └── RpcSync.rs                    # Shared RPC handler row digest sync with Mountain
 ├── Documentation/
 │   └── GitHub/
 │       ├── Architecture.md           # Protocol specification and module structure
