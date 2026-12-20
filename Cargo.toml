@@ -66,6 +66,11 @@ tonic-prost-build = { workspace = true }
 
 [features]
 default = ["server", "client"]
+# Water-generated RPC handler rows (`Configuration/Generated/{Rpc,Module}.rs`,
+# written by `Water Emit` from the shared ExtHostRPC surface rows). Off by
+# default so a missing or stale tree never breaks the build; turn it on to
+# compile `WaterGenerated::Rpc`.
+Water_Generated = []
 # Server-side gRPC handler scaffolding (Mountain consumes this).
 server = []
 # Client-side gRPC stubs (Air + Cocoon Rust client consume this).

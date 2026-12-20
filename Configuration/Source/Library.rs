@@ -4,8 +4,9 @@
 //!
 //! - Declares the module tree: `Template`, `Assembly`, `DevLog`, `Error`,
 //!   `Generated`, `Host`, `Policy`, `Protocol`, `Transfer`, plus the
-//!   feature-gated `Client` (`client`), `Server` (`server`) and `Multiplexer`
-//!   (`multiplexer`).
+//!   feature-gated `Client` (`client`), `Server` (`server`),
+//!   `Multiplexer` (`multiplexer`) and `WaterGenerated` (`Water_Generated`,
+//!   including `Configuration/Generated/Module.rs` written by `Water Emit`).
 //! - Declares the crate-root default constants: `ProtocolVersion`,
 //!   `DefaultMaxMessageSize`, `DefaultRequestTimeoutMs`,
 //!   `DefaultMountainAddress`, `DefaultCocoonAddress`, `DefaultAirAddress`. The
@@ -48,6 +49,13 @@ pub mod DevLog;
 pub mod Error;
 
 pub mod Generated;
+
+/// Water-generated RPC handler rows (`Configuration/Generated/`): `Module.rs`
+/// and `Rpc.rs` written by `Water Emit` from the shared `ExtHostRPC/*` rows.
+#[cfg(feature = "Water_Generated")]
+pub mod WaterGenerated {
+	include!("../Generated/Module.rs");
+}
 
 pub mod Host;
 
