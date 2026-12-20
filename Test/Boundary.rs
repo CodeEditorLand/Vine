@@ -15,8 +15,9 @@
 //!   manifest with every file marked generated, `README.md` declares the
 //!   Product plane, every generated `RPC.rs` handler row is a `ProductTile`
 //!   in Water `RouteState.json`, the documented `ExtHostRPC/*` `ProductTile`
-//!   set minus generated rows is `Unemitted_ProductTiles`, and `Passed()` is
-//!   true iff that set is empty.
+//!   set minus generated rows is `Unemitted_ProductTiles`, the generated
+//!   contract agrees (`RPC.rs` shape rows ↔ `Water.proto` `rpc` entries, 1188
+//!   entries, 0 mismatches), and `Passed()` is true iff no gap remains.
 //!
 //! ## Limits
 //!
@@ -137,6 +138,14 @@ fn Current_Tree_Reports_Boundary_State() {
 		"unemitted ExtHostRPC ProductTiles"
 	);
 
+	assert_eq!(Summary.Proto_Rpcs, 1188, "generated proto rpc entries");
+
+	assert!(
+		Summary.Proto_Mismatches.is_empty(),
+		"{:?}",
+		Summary.Proto_Mismatches
+	);
+
 	let Detail = Summary.Detail();
 
 	assert!(Detail.contains("forbidden refs 0 files 0 deps 0"), "{Detail}");
@@ -153,11 +162,15 @@ fn Current_Tree_Reports_Boundary_State() {
 		"{Detail}"
 	);
 
+	assert!(Detail.contains("proto rpcs 1188 mismatches 0"), "{Detail}");
+
 	assert!(Detail.contains("plane true"), "{Detail}");
 
 	let Passed = Summary.Generated_Rows > 0
 		&& Summary.Unpromoted_Rows.is_empty()
 		&& Summary.Unemitted_ProductTiles.is_empty()
+		&& Summary.Proto_Rpcs > 0
+		&& Summary.Proto_Mismatches.is_empty()
 		&& Summary.Facades.is_empty()
 		&& Summary.Plane_Declared;
 

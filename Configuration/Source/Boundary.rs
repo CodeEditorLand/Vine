@@ -28,12 +28,15 @@
 //!   checks that `README.md` declares the Product plane, and consumes the
 //!   Water switch ledger `<WaterDir>/RouteState.json` (`RouteState/0.1.0`):
 //!   every generated `RPC.rs` handler row must be a `ProductTile` or
-//!   `Classified` surface, and every `ExtHostRPC/*` `ProductTile` surface must
-//!   have a generated handler row.
+//!   `Classified` surface, every `ExtHostRPC/*` `ProductTile` surface must
+//!   have a generated handler row, and the generated contract must agree:
+//!   each `RPC.rs` shape row has a shape-level `rpc` in `Water.proto`, and
+//!   every `rpc` is `<Shape>` or `<Shape>__<method>` for an emitted shape.
 //! - `Summary::Passed`: no forbidden references, files, dependencies, local
 //!   ledgers or facades, the generated tree equals its manifest with every
-//!   file marked generated, `Generated_Rows > 0`, `Unpromoted_Rows` and
-//!   `Unemitted_ProductTiles` empty, and `Plane_Declared`.
+//!   file marked generated, `Generated_Rows > 0`, `Unpromoted_Rows`,
+//!   `Unemitted_ProductTiles` and `Proto_Mismatches` empty, and
+//!   `Plane_Declared`.
 //! - `Check(VineRoot, WaterDir) -> Result<String, String>`: hard gate.
 //! - `MUST NOT` read a source key to decide: the only external inputs are the
 //!   generated manifest Water Emit writes and the Water switch ledger.
@@ -137,6 +140,13 @@ pub struct Summary {
 	/// `ExtHostRPC/*` `ProductTile` surfaces with no generated handler row.
 	pub Unemitted_ProductTiles:Vec<String>,
 
+	/// `rpc` method entries in `Configuration/Generated/Water.proto`.
+	pub Proto_Rpcs:usize,
+
+	/// Generated contract mismatches between `RPC.rs` shape rows and
+	/// `Water.proto` `rpc` entries.
+	pub Proto_Mismatches:Vec<String>,
+
 	/// Whether `README.md` declares the Product plane.
 	pub Plane_Declared:bool,
 }
@@ -156,6 +166,8 @@ impl Summary {
 			&& self.Generated_Rows > 0
 			&& self.Unpromoted_Rows.is_empty()
 			&& self.Unemitted_ProductTiles.is_empty()
+			&& self.Proto_Rpcs > 0
+			&& self.Proto_Mismatches.is_empty()
 			&& self.Plane_Declared
 	}
 
@@ -165,7 +177,7 @@ impl Summary {
 			"files {} scanned; forbidden refs {} files {} deps {}; local ledgers \
 			 {} facades {}; generated manifest {} missing {} untracked {} unmarked \
 			 {}; generated rows {} unpromoted {}; productTiles {} unemitted {}; \
-			 plane {}",
+			 proto rpcs {} mismatches {}; plane {}",
 			self.Files_Scanned,
 			self.Forbidden_Refs.len(),
 			self.Research_Files.len(),
@@ -180,6 +192,8 @@ impl Summary {
 			self.Unpromoted_Rows.len(),
 			self.Switch_ProductTiles,
 			self.Unemitted_ProductTiles.len(),
+			self.Proto_Rpcs,
+			self.Proto_Mismatches.len(),
 			self.Plane_Declared,
 		)
 	}
@@ -356,6 +370,29 @@ fn Row_Surfaces(Text:&str) -> Vec<String> {
 		};
 
 		Out.push(Rest[..End].to_string());
+	}
+
+	Out.sort();
+
+	Out
+}
+
+/// `rpc` method names from `Water.proto`, sorted.
+fn Proto_Rpcs(Text:&str) -> Vec<String> {
+	let mut Out:Vec<String> = Vec::new();
+
+	for Line in Text.lines() {
+		let Trimmed = Line.trim();
+
+		let Some(Rest) = Trimmed.strip_prefix("rpc ") else {
+			continue;
+		};
+
+		let Some(End) = Rest.find('(') else {
+			continue;
+		};
+
+		Out.push(Rest[..End].trim().to_string());
 	}
 
 	Out.sort();
@@ -595,6 +632,50 @@ pub fn Report(VineRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 		.filter(|Surface| !Emitted.contains(Surface.as_str()))
 		.cloned()
 		.collect();
+
+	let ProtoPath = Generated.join("Water.proto");
+
+	let ProtoText = std::fs::read_to_string(&ProtoPath)
+		.map_err(|Error| format!("boundary: {}: {Error}", ProtoPath.display()))?;
+
+	let Rpcs = Proto_Rpcs(&ProtoText);
+
+	Summary.Proto_Rpcs = Rpcs.len();
+
+	let Shapes:BTreeSet<&str> =
+		Rows.iter().map(|Surface| {
+			Surface.strip_prefix("ExtHostRPC/").unwrap_or(Surface.as_str())
+		}).collect();
+
+	let mut Seen:BTreeSet<&str> = BTreeSet::new();
+
+	for Name in Rpcs.iter() {
+		let Name = Name.as_str();
+
+		if !Seen.insert(Name) {
+			Summary.Proto_Mismatches.push(format!("duplicate rpc {}", Name));
+
+			continue;
+		}
+
+		let Base = Name.split("__").next().unwrap_or(Name);
+
+		if !Shapes.contains(Base) {
+			Summary
+				.Proto_Mismatches
+				.push(format!("unexpected rpc {}", Name));
+		}
+	}
+
+	for Shape in Shapes.iter() {
+		if !Seen.contains(*Shape) {
+			Summary
+				.Proto_Mismatches
+				.push(format!("missing rpc {}", Shape));
+		}
+	}
+
+	Summary.Proto_Mismatches.sort();
 
 	Ok(Summary)
 }
