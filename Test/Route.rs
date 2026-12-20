@@ -29,7 +29,7 @@
 //!   (`debug-remote` -> Remote, `debug-server` -> Disabled, `debug-mountain` ->
 //!   Loopback).
 //! - `Presets_Profiles_And_Overlays_Are_Preserved`: all 15 canonical presets,
-//!   35 profiles and 13 overlays are mapped; tier-only overlays return `None`.
+//!   37 profiles and 13 overlays are mapped; tier-only overlays return `None`.
 //! - `Generated_Route_Table_Matches_Vine_Mirror`: reads Water Emit's
 //!   `../Mountain/Configuration/Generated/Route.rs` (136 rows: 4 Route, 84
 //!   Combination, 35 Profile, 13 Overlay) and asserts every generated preset,
@@ -39,7 +39,7 @@
 //!   `Workbench=RemoteWeb`, else `Loopback`).
 //! - `Mountain_Route_Source_Tables_Match_Vine`: reads
 //!   `../Mountain/Configuration/Source/Route.rs` `PRESETS` (15), `PROFILES`
-//!   (35) and `OVERLAYS` (13) and asserts Vine's `ROUTES` (73), `PROFILES` and
+//!   (37) and `OVERLAYS` (13) and asserts Vine's `ROUTES` (73), `PROFILES` and
 //!   `OVERLAYS` carry the same names and mappings, with each preset resolving
 //!   to the same policy.
 //!
@@ -469,7 +469,7 @@ fn Presets_Profiles_And_Overlays_Are_Preserved() {
 		assert_eq!(Policy_By_Name(Name), Some(Policy), "preset {Name}");
 	}
 
-	assert_eq!(PROFILES.len(), 35);
+	assert_eq!(PROFILES.len(), 37);
 
 	for (Profile, Preset) in PROFILES {
 		assert!(
@@ -695,7 +695,10 @@ fn Generated_Route_Table_Matches_Vine_Mirror() {
 
 	assert_eq!(Combinations, 84, "generated valid combinations");
 
-	assert_eq!(Profiles, 35, "generated Profile rows");
+	assert_eq!(
+		Profiles, 35,
+		"generated Profile rows (emitted before the 37-profile source)"
+	);
 
 	assert_eq!(Overlays, 13, "generated Overlay rows");
 }
@@ -768,7 +771,7 @@ fn Mountain_Route_Source_Tables_Match_Vine() {
 
 	Vine_Profiles.sort();
 
-	assert_eq!(Mountain_Profiles.len(), 35);
+	assert_eq!(Mountain_Profiles.len(), 37);
 
 	assert_eq!(Vine_Profiles, Mountain_Profiles, "profile mappings");
 

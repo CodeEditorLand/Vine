@@ -28,7 +28,7 @@
 //!   `Portable`, `Offline`, `HotReload`, `Smoke`, `WebWorker`, `GroveWasm`,
 //!   `InProcess`); every configuration is preserved as a row, none deleted.
 //! - `PROFILES` and `OVERLAYS`: the build profile and `.env.Land.*` overlay
-//!   tables mirroring the canonical Route record (35 profiles, 13 overlays);
+//!   tables mirroring the canonical Route record (37 profiles, 13 overlays);
 //!   `Profile_Policy`/`Overlay_Policy` map them onto Vine policies, tier-only
 //!   overlays return `None` (route unchanged).
 //! - `Policy_Of(Record) -> Policy`: the named `Route` row first, else dimension
@@ -319,6 +319,8 @@ pub const PROFILES:&[(&str, &str)] = &[
 	("production", "Sidecar"),
 	("release", "Sidecar"),
 	("web-browser", "ServerBrowser"),
+	("oxc-bundle", "Bundled"),
+	("swc-bundle", "Bundled"),
 	("debug-bundled", "Bundled"),
 	("debug-embedded", "Embedded"),
 	("debug-headless", "Headless"),
