@@ -22,15 +22,12 @@
 //! ## Limits
 //!
 //! - The live test asserts the documented current state (172 generated rows,
-//!   172 shape-level `rpc` entries). Water Emit currently emits shape-level
-//!   entries only because `Dependency/Microsoft/Dependency/Editor/src/vs/
-//!   workbench/api/common/extHost.protocol.ts` is absent from the workspace, so
-//!   the 1017 per-method `<Shape>__<method>` entries emitted before 18:05 are
-//!   missing; that is a Water Emit gap (derive methods from `Protocol.json` or
-//!   restore the source), never hand-added in Vine. Update `Proto_Rpcs` here
-//!   when Emit restores per-method entries.
-//! - Does not read the Water route partition or schema ledgers; only the switch
-//!   ledger and the generated tree.
+//!   1209 `rpc` entries = 172 shape-level + 1037 per-method `<Shape>__<method>`
+//!   entries from `Protocol.json` `shapeMethods`; `ExtHostChatAgentsShape2`'s
+//!   22 methods are excluded because the shape is unobservable). Update
+//!   `Proto_Rpcs` here when Water Emit's row/method set changes.
+//! - Does not read the Water route partition or schema ledgers; only the
+//!   switch ledger and the generated tree.
 
 #![allow(
 	non_snake_case,
@@ -151,7 +148,7 @@ fn Current_Tree_Reports_Boundary_State() {
 		Summary.Unemitted_ProductTiles
 	);
 
-	assert_eq!(Summary.Proto_Rpcs, 172, "generated proto rpc entries");
+	assert_eq!(Summary.Proto_Rpcs, 1209, "generated proto rpc entries");
 
 	assert!(
 		Summary.Proto_Mismatches.is_empty(),
@@ -178,7 +175,7 @@ fn Current_Tree_Reports_Boundary_State() {
 		"{Detail}"
 	);
 
-	assert!(Detail.contains("proto rpcs 172 mismatches 0"), "{Detail}");
+	assert!(Detail.contains("proto rpcs 1209 mismatches 0"), "{Detail}");
 
 	assert!(Detail.contains("plane true"), "{Detail}");
 
