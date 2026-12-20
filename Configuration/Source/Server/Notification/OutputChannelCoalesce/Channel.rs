@@ -4,7 +4,9 @@
 //! ## Contract
 //!
 //! - `Struct`: the sending half of the coalescing queue; each entry carries the
-//!   emitter that will flush it.
+//!   emitter that will flush it. The queue is bounded at `Limit::Queue`, so a
+//!   flood of appends cannot grow memory without limit: a full queue returns
+//!   `Outcome::Full` and the caller emits inline.
 //!
 //! ## Limits
 //!
@@ -13,13 +15,13 @@
 
 use std::sync::Arc;
 
-use tokio::sync::mpsc::UnboundedSender;
+use tokio::sync::mpsc::Sender;
 
 use crate::Host::RendererEmitter;
 use super::Item;
 
 /// Sending half of the coalescing queue; each entry carries its emitter.
 pub(crate) struct Struct {
-	/// Unbounded queue into the flusher task.
-	pub(crate) Sender:UnboundedSender<(Arc<dyn RendererEmitter>, Item::Struct)>,
+	/// Bounded queue into the flusher task (`Limit::Queue` capacity).
+	pub(crate) Sender:Sender<(Arc<dyn RendererEmitter>, Item::Struct)>,
 }

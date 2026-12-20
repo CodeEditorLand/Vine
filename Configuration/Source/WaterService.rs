@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - Includes `$OUT_DIR/vine.water.rs` - the prost/tonic output for
-//!   `Configuration/Generated/Water.proto` (messages and the default-stub
-//!   `ExtHostRpc` server trait) - under `WaterService::Generated`.
+//!   `Configuration/Generated/Water.proto` (messages and the required-method
+//!   `ExtHostRpc` server trait; no default bodies) - under
+//!   `WaterService::Generated`.
 //! - `Outcome(Provider, Surface) -> String`: the provider-model outcome shared
 //!   with `Parity::Replay::Replay_One`: `""` for `Discard`, `Relay:<Surface>`
 //!   for `Relay`, `Native:<Surface>` for `Native`, `Passthrough:<Surface>`

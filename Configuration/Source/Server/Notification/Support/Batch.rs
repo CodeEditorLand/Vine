@@ -33,11 +33,53 @@
 //! Because: `recv_many` waits when the queue is empty, so the drain step
 //! blocked until a second item arrived; `try_recv` drains only what is queued.
 
-use std::time::Duration;
+use std::{
+	future::Future,
+	pin::Pin,
+	time::Duration,
+};
 
-use tokio::sync::mpsc::{UnboundedReceiver, error::TryRecvError};
+use tokio::sync::mpsc::{
+	Receiver, UnboundedReceiver, error::TryRecvError,
+};
 
 use crate::Host::RendererEmitter;
+
+/// A receiver the batch collector can read from: both the bounded and the
+/// unbounded tokio mpsc receivers implement it.
+pub trait Source<Item> {
+	/// Wait for the next item; `None` when the channel is closed and empty.
+	fn Recv<'A>(
+		&'A mut self,
+	) -> Pin<Box<dyn Future<Output = Option<Item>> + Send + 'A>>;
+
+	/// Take an already-queued item without waiting.
+	fn Try_Recv(&mut self) -> Result<Item, TryRecvError>;
+}
+
+impl<Item: Send + 'static> Source<Item> for UnboundedReceiver<Item> {
+	fn Recv<'A>(
+		&'A mut self,
+	) -> Pin<Box<dyn Future<Output = Option<Item>> + Send + 'A>> {
+		Box::pin(UnboundedReceiver::recv(self))
+	}
+
+	fn Try_Recv(&mut self) -> Result<Item, TryRecvError> {
+		UnboundedReceiver::try_recv(self)
+	}
+}
+
+impl<Item: Send + 'static> Source<Item> for Receiver<Item> {
+	fn Recv<'A>(
+		&'A mut self,
+	) -> Pin<Box<dyn Future<Output = Option<Item>> + Send + 'A>> {
+		Box::pin(Receiver::recv(self))
+	}
+
+	fn Try_Recv(&mut self) -> Result<Item, TryRecvError> {
+		Receiver::try_recv(self)
+	}
+}
 
 /// The limits one coalescer applies.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -70,14 +112,14 @@ pub enum Reason {
 
 /// Collect one batch. Returns `None` only when the channel is closed and no
 /// item was waiting.
-pub async fn Collect<Item>(
-	Receiver:&mut UnboundedReceiver<Item>,
+pub async fn Collect<Item, R:Source<Item>>(
+	Receiver:&mut R,
 
 	Policy:&Policy,
 
 	SizeOf:impl Fn(&Item) -> usize,
 ) -> Option<(Vec<Item>, Reason)> {
-	let First = Receiver.recv().await?;
+	let First = Receiver.Recv().await?;
 
 	let Deadline = tokio::time::Instant::now() + Policy.MaxDelay;
 
@@ -94,7 +136,7 @@ pub async fn Collect<Item>(
 	let Reason = loop {
 		// Drain only what is already queued: try_recv never waits.
 		while Buffer.len() < Policy.MaxItems {
-			match Receiver.try_recv() {
+			match Receiver.Try_Recv() {
 				Ok(Item) => {
 					TotalBytes += SizeOf(&Item);
 
@@ -123,7 +165,7 @@ pub async fn Collect<Item>(
 
 			_ = tokio::time::sleep_until(Deadline) => break Reason::Deadline,
 
-			Received = Receiver.recv() => match Received {
+			Received = Receiver.Recv() => match Received {
 				Some(Item) => {
 					TotalBytes += SizeOf(&Item);
 

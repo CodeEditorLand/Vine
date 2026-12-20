@@ -5,8 +5,9 @@
 //! - `Fn(<Host>, <Parameter>)`: reads the channel name (`channel`, else `name`,
 //!   else `?`) and the `value`; tries the per-channel coalescer
 //!   (`OutputChannelCoalesce::Fn`) first and returns when it enqueued the text.
-//! - `MUST` fall back to a legacy per-append emit on `sky://output/append` when
-//!   `OutputCoalesce=0` is set or the payload has no `value` field.
+//! - `MUST` fall back to an inline per-append emit on `sky://output/append`
+//!   when the coalescer is disabled (`OutputCoalesce=0`), its bounded queue is
+//!   full, the flusher is closed, or the payload has no `value` field.
 //! - `MUST` tag the dev log by channel: the git family (`git`, `source
 //!   control`, `scm`) logs at `grpc` with the value truncated at a char
 //!   boundary past 200 chars; everything else logs at `output-verbose`.
@@ -27,10 +28,11 @@ use crate::{
 
 /// Handle `outputChannel.append`, the twin of `output.append`.
 ///
-/// Tries the per-channel coalescer first; falls back to a legacy per-append
-/// emit on `sky://output/append` when `OutputCoalesce=0` is set or when the
-/// payload has no `value` field. Channel-aware dev-log tagging routes the git
-/// family to `grpc`, everything else to `output-verbose`.
+/// Tries the per-channel coalescer first; falls back to an inline per-append
+/// emit on `sky://output/append` when the coalescer is disabled
+/// (`OutputCoalesce=0`), its bounded queue is full, the flusher is closed, or
+/// the payload has no `value` field. Channel-aware dev-log tagging routes the
+/// git family to `grpc`, everything else to `output-verbose`.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let ChannelName = V!(Alias_Text(Parameter, "channel", "name", "?"));
 

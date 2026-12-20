@@ -5,6 +5,8 @@
 //! - `Fn() -> &'static Channel::Struct`: initialises (once per process) and
 //!   returns the queue handle; the spawned task collects batches with `MaxBytes
 //!   = 1 MiB`, `MaxDelay = Window::Const`, `MaxItems = 4096`.
+//! - `MUST` use a bounded mpsc channel of `Limit::Queue` capacity; a full
+//!   queue never blocks the caller (it falls back to inline emit).
 //! - `MUST` buffer per `(owner, channel)` and flush every non-empty buffer as
 //!   one `sky://output/append` per group in first-seen order.
 //! - `MUST` flush a channel immediately when its buffered text reaches
@@ -21,7 +23,7 @@
 
 use std::{collections::HashMap, sync::Arc};
 
-use tokio::sync::mpsc::unbounded_channel;
+use tokio::sync::mpsc::channel;
 
 use crate::Host::RendererEmitter;
 use super::{
@@ -39,7 +41,7 @@ use super::{
 pub(crate) fn Fn() -> &'static Channel::Struct {
 	State::Const.get_or_init(|| {
 		let (Tx, mut Rx) =
-			unbounded_channel::<(Arc<dyn RendererEmitter>, Item::Struct)>();
+			channel::<(Arc<dyn RendererEmitter>, Item::Struct)>(Limit::Queue);
 
 		tokio::spawn(async move {
 			let Policy = Batch::Policy {

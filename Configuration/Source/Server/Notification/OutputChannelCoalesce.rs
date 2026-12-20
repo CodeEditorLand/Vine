@@ -4,9 +4,10 @@
 //! ## Contract
 //!
 //! - `Submit(<Emitter>, <Channel>, <Value>) -> Outcome`: refuses when
-//!   `Disabled::Fn()` is true (`Outcome::Disabled`), otherwise enqueues the
-//!   `(Emitter, Item::Struct)` pair and reports `Outcome::Queued` or
-//!   `Outcome::Closed` when the flusher is gone.
+//!   `Disabled::Fn()` is true (`Outcome::Disabled`), otherwise `try_send`s the
+//!   `(Emitter, Item::Struct)` pair into the bounded queue (`Limit::Queue`
+//!   capacity) and reports `Outcome::Queued`, `Outcome::Full` when the queue
+//!   is full, or `Outcome::Closed` when the flusher is gone.
 //! - `Fn(<Emitter>, <Channel>, <Value>) -> bool`: `true` only when `Submit`
 //!   returned `Outcome::Queued`.
 //! - `MUST` buffer per `(owner, channel)` and flush the concatenated text as
@@ -29,7 +30,7 @@ use std::{
 };
 
 use serde_json::{Value, json};
-use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
+use tokio::sync::mpsc::{Sender, error::TrySendError};
 
 use crate::{Host::RendererEmitter, dev_log};
 
@@ -58,8 +59,30 @@ pub enum Outcome {
 	/// Coalescing is disabled: the caller must flush inline.
 	Disabled,
 
+	/// The bounded queue is full: the caller must flush inline.
+	Full,
+
 	/// The flusher is gone: the caller must flush inline or drop explicitly.
 	Closed,
+}
+
+/// Try to enqueue one append on `Sender` without blocking.
+pub(crate) fn Send_To(
+	Sender:&Sender<(Arc<dyn RendererEmitter>, Item::Struct)>,
+
+	Emitter:Arc<dyn RendererEmitter>,
+
+	Channel:String,
+
+	Value:String,
+) -> Outcome {
+	match Sender.try_send((Emitter, Item::Struct { Channel, Value })) {
+		Ok(()) => Outcome::Queued,
+
+		Err(TrySendError::Full(_)) => Outcome::Full,
+
+		Err(TrySendError::Closed(_)) => Outcome::Closed,
+	}
 }
 
 /// Submit a pending append for coalescing.
@@ -76,11 +99,7 @@ pub fn Submit(
 
 	let Ch = Drain::Fn();
 
-	match Ch.Sender.send((Emitter, Item::Struct { Channel, Value })) {
-		Ok(()) => Outcome::Queued,
-
-		Err(_) => Outcome::Closed,
-	}
+	Send_To(&Ch.Sender, Emitter, Channel, Value)
 }
 
 /// Submit a pending append for coalescing. Returns `true` when the item was
@@ -94,4 +113,52 @@ pub fn Fn(
 	Value:String,
 ) -> bool {
 	Submit(Emitter, Channel, Value) == Outcome::Queued
+}
+
+#[cfg(test)]
+mod Tests {
+	use std::sync::Arc;
+
+	use tokio::sync::mpsc::channel;
+
+	use super::*;
+
+	struct TestEmitter;
+
+	impl RendererEmitter for TestEmitter {
+		fn Emit(&self, _Channel:&str, _Payload:Value) {}
+	}
+
+	#[test]
+	fn Send_To_Reports_Queued_Full_And_Closed() {
+		let (Tx, mut Rx) = channel(1);
+
+		let Emitter:Arc<dyn RendererEmitter> = Arc::new(TestEmitter);
+
+		assert_eq!(
+			Send_To(&Tx, Emitter.clone(), "c".to_string(), "a".to_string()),
+			Outcome::Queued
+		);
+
+		// The bounded queue is full: the caller falls back to inline emit.
+		assert_eq!(
+			Send_To(&Tx, Emitter.clone(), "c".to_string(), "b".to_string()),
+			Outcome::Full
+		);
+
+		// Draining one slot makes room again.
+		assert!(Rx.try_recv().is_ok());
+
+		assert_eq!(
+			Send_To(&Tx, Emitter.clone(), "c".to_string(), "c".to_string()),
+			Outcome::Queued
+		);
+
+		drop(Rx);
+
+		assert_eq!(
+			Send_To(&Tx, Emitter, "c".to_string(), "d".to_string()),
+			Outcome::Closed
+		);
+	}
 }

@@ -8,14 +8,15 @@
 //!   servers, included by `crate::Generated`) and `VineDescriptor.bin` (the
 //!   `FileDescriptorSet`, read by `crate::Protocol`) into `OUT_DIR`.
 //! - Under `CARGO_FEATURE_WATER_GENERATED`, also compiles
-//!   `Configuration/Generated/Water.proto` with
-//!   `.generate_default_stubs(true)`, writing `vine.water.rs` (messages and
-//!   default-stub `ExtHostRPC` server trait, included by
-//!   `crate::WaterService::Generated`) into `OUT_DIR`, then derives
+//!   `Configuration/Generated/Water.proto` without default trait bodies,
+//!   writing `vine.water.rs` (messages and the `ExtHostRPC` server trait,
+//!   included by `crate::WaterService::Generated`) into `OUT_DIR`, then derives
 //!   `vine.water.service.rs` from the generated trait: one `ExtHostRpc` method
 //!   per generated rpc, keyed by the exact `ExtHostRPC/<Shape>` surface named
 //!   in the trait doc comment, each dispatching to `WaterService::Route`
-//!   (included by `crate::WaterService`).
+//!   (included by `crate::WaterService`). No default stubs exist, so a trait
+//!   method the dispatch does not implement fails the build instead of
+//!   returning `unimplemented`.
 //! - `MUST` write all artifacts under `OUT_DIR`; no path outside the build
 //!   directory is written.
 //! - Refuses a build without `OUT_DIR`, a missing generated `Water.proto` when
@@ -97,7 +98,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		tonic_prost_build::configure()
 			.build_server(true)
 			.build_client(false)
-			.generate_default_stubs(true)
 			.out_dir(&OutDir)
 			.compile_protos(&[WaterProto], &["Configuration/Generated"])?;
 
