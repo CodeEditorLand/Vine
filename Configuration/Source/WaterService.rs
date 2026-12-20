@@ -1,21 +1,32 @@
-//! # Vine::WaterService: generated Water gRPC bindings and empty server stub
+//! # Vine::WaterService: generated Water gRPC bindings and handler-row dispatch
 //!
 //! ## Contract
 //!
 //! - Includes `$OUT_DIR/vine.water.rs` - the prost/tonic output for
 //!   `Configuration/Generated/Water.proto` (messages and the default-stub
 //!   `ExtHostRpc` server trait) - under `WaterService::Generated`.
-//! - Declares `WaterService` and implements the generated `ExtHostRpc` server
-//!   trait with the generated default stubs (every method returns
-//!   `Status::unimplemented`), so a server can bind without hand-written method
-//!   bodies.
+//! - `Outcome(Provider, Surface) -> String`: the provider-model outcome shared
+//!   with `Parity::Replay::Replay_One`: `""` for `Discard`, `Relay:<Surface>`
+//!   for `Relay`, `Native:<Surface>` for `Native`, `Passthrough:<Surface>`
+//!   otherwise.
+//! - `Route(Surface, Request) -> Result<Response<RpcResponse>, Status>`:
+//!   resolves the exact `ExtHostRPC/<Shape>` surface through the generated
+//!   `WaterGenerated::RPC::Find` handler rows, returns `Status::not_found` for
+//!   an unknown surface, and otherwise answers with `Outcome(Row.Provider,
+//!   Surface)` in `RpcResponse.error` (`payload` empty); the request's own
+//!   `surface` field is ignored - the method name owns the surface.
+//! - Includes `$OUT_DIR/vine.water.service.rs`, derived by the build script
+//!   from the generated trait: one `ExtHostRpc` method per generated rpc,
+//!   keyed by the exact `ExtHostRPC/<Shape>` doc line, each calling `Route`.
 //! - `MUST NOT` be hand-edited into a real handler: overrides and manual impls
-//!   replace the empty scaffold, not this module's include.
+//!   replace the generated dispatch, not this module's includes.
 //!
 //! ## Limits
 //!
-//! - Every `ExtHostRpc` method is the generated unimplemented default; no
-//!   method dispatches to Water-generated handler rows yet.
+//! - `Passthrough`, `Relay` and `Native` rows answer with their provider error
+//!   text; no row has a concrete implementation in this tree yet (precedence
+//!   manual → Override → Generated → wildcard relay is not wired; overrides
+//!   live in the Mountain Override tree).
 //! - Compiled only with the `Water_Generated` feature and requires
 //!   `Configuration/Generated/Water.proto` to exist before the build.
 
@@ -50,10 +61,47 @@ pub mod Generated {
 	include!(concat!(env!("OUT_DIR"), "/vine.water.rs"));
 }
 
-/// Empty `ExtHostRPC` server: every generated method keeps its unimplemented
-/// default stub.
+/// `ExtHostRPC` server dispatching every generated method to its handler row.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct WaterService;
 
-#[tonic::async_trait]
-impl Generated::ext_host_rpc_server::ExtHostRpc for WaterService {}
+/// Provider-model outcome for one surface, matching the replay model.
+pub fn Outcome(Provider:&str, Surface:&str) -> String {
+	match Provider {
+		"Discard" => String::new(),
+
+		"Relay" => format!("Relay:{}", Surface),
+
+		"Native" => format!("Native:{}", Surface),
+
+		_ => format!("Passthrough:{}", Surface),
+	}
+}
+
+impl WaterService {
+	/// Route one call to the generated handler row for its exact surface.
+	///
+	/// # Errors
+	///
+	/// Returns `Status::not_found` when the surface has no generated row.
+	pub async fn Route(
+		Surface:&str,
+
+		_Request:tonic::Request<Generated::RpcRequest>,
+	) -> Result<tonic::Response<Generated::RpcResponse>, tonic::Status> {
+		let Some(Row) = crate::WaterGenerated::RPC::Find(Surface) else {
+			return Err(tonic::Status::not_found(format!(
+				"Unknown_Surface:{}",
+				Surface
+			)));
+		};
+
+		Ok(tonic::Response::new(Generated::RpcResponse {
+			payload:String::new(),
+
+			error:Outcome(Row.Provider, Surface),
+		}))
+	}
+}
+
+include!(concat!(env!("OUT_DIR"), "/vine.water.service.rs"));

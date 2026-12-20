@@ -93,3 +93,7 @@ path = "Test/Assembly.rs"
 [[test]]
 name = "Boundary"
 path = "Test/Boundary.rs"
+
+[[test]]
+name = "WaterService"
+path = "Test/WaterService.rs"
