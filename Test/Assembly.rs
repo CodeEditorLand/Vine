@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Connective::Element_Assembly_Test!(Vine, "Vine")`: generates the test
+//! - `Compositional::Element_Assembly_Test!(Vine, "Vine")`: generates the test
 //!   suite for `Vine::Assembly`; `Assembly::Graph` must fold and validate, and
 //!   the declaration must pass `Check` with every material carrying an address.
 //! - Refuses a graph that fails to fold or a declaration with an unaddressed
@@ -13,7 +13,7 @@
 //! - Does not test runtime gRPC behaviour; only the assembly declaration and
 //!   its graph.
 //! - Nothing else at this level: macro invocation; the generated tests are
-//!   owned by `Connective::Element_Assembly_Test!`.
+//!   owned by `Compositional::Element_Assembly_Test!`.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -34,4 +34,4 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-Connective::Element_Assembly_Test!(Vine, "Vine");
+Compositional::Element_Assembly_Test!(Vine, "Vine");

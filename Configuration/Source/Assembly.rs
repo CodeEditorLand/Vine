@@ -16,7 +16,7 @@
 //! - Does not reject duplicate material or provider keys; `Connective::Fold`
 //!   deduplicates nodes instead.
 
-Connective::Element_Assembly! {
+Compositional::Element_Assembly! {
 	Name: "Vine",
 
 	Materials: [
