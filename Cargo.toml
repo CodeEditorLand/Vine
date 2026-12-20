@@ -89,3 +89,7 @@ multiplexer = ["client"]
 [[test]]
 name = "Assembly"
 path = "Test/Assembly.rs"
+
+[[test]]
+name = "Boundary"
+path = "Test/Boundary.rs"

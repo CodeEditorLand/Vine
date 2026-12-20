@@ -67,6 +67,8 @@ pub mod WaterGenerated;
 #[cfg(feature = "Water_Generated")]
 pub mod WaterService;
 
+pub mod Boundary;
+
 pub mod Host;
 
 pub mod Policy;
