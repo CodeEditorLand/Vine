@@ -418,7 +418,7 @@ async fn Vine_Client_Pool_Roundtrips_With_Token() {
 #[tokio::test]
 async fn Loopback_Policy_Interceptor_Accepts_Loopback_Peer() {
 	let Server_ =
-		Serve(None, SessionInterceptor::FromPolicy(&Loopback_Policy())).await;
+		Serve(None, SessionInterceptor::FromPolicy(&Loopback_Policy)).await;
 
 	let mut Mountain =
 		MountainServiceClient::connect(format!("http://{}", Server_.Addr))
@@ -520,7 +520,7 @@ async fn Vine_Client_Pool_Roundtrips_Over_Tls() {
 
 	let Server_ = Serve(
 		Some(Server_TLS),
-		SessionInterceptor::FromPolicy(&Remote_Policy()),
+		SessionInterceptor::FromPolicy(&Remote_Policy),
 	)
 	.await;
 

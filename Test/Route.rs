@@ -28,7 +28,7 @@
 //!   record and select the policy; `LandProfile` maps a profile onto its preset
 //!   (`debug-remote` -> Remote, `debug-server` -> Disabled, `debug-mountain` ->
 //!   Loopback).
-//! - `Presets_Profiles_And_Overlays_Are_Preserved`: all 17 canonical presets,
+//! - `Presets_Profiles_And_Overlays_Are_Preserved`: all 18 canonical presets,
 //!   37 profiles and 13 overlays are mapped; tier-only overlays return `None`.
 //! - `Generated_Route_Table_Matches_Vine_Mirror`: reads Water Emit's
 //!   `../Mountain/Configuration/Generated/Route.rs` (138 rows: 4 Route, 84
@@ -38,8 +38,8 @@
 //!   `ExtensionHost=None|WebWorker|ExtensionHostWorker|GroveWasm`, `Remote` for
 //!   `Workbench=RemoteWeb`, else `Loopback`).
 //! - `Mountain_Route_Source_Tables_Match_Vine`: reads
-//!   `../Mountain/Configuration/Source/Route.rs` `PRESETS` (17), `PROFILES`
-//!   (37) and `OVERLAYS` (13) and asserts Vine's `ROUTES` (75), `PROFILES` and
+//!   `../Mountain/Configuration/Source/Route.rs` `PRESETS` (18), `PROFILES`
+//!   (37) and `OVERLAYS` (13) and asserts Vine's `ROUTES` (76), `PROFILES` and
 //!   `OVERLAYS` carry the same names and mappings, with each preset resolving
 //!   to the same policy.
 //! - `Policies_Are_Self_Consistent`: for every row in `ROUTES` the policy
@@ -48,7 +48,7 @@
 //!   `Allows_Bind`/`Allows_Peer` accept loopback always and non-loopback only
 //!   for `Remote`.
 //! - `Cocoon_RoutePolicies_Match_Vine`: reads Cocoon's
-//!   `../Cocoon/Source/Configuration/Route.ts` `RoutePolicies` table (75 rows)
+//!   `../Cocoon/Source/Configuration/Route.ts` `RoutePolicies` table (76 rows)
 //!   and asserts every route name maps to the same Vine policy constant
 //!   (`Disabled`/`Loopback`/`Bridge`/`Remote`), with no extra or missing rows.
 //! - `Wind_RouteCatalog_Matches_Vine`: reads Wind's
@@ -464,7 +464,7 @@ fn Policy_From_Env_Reads_Route_Record() {
 
 #[test]
 fn Presets_Profiles_And_Overlays_Are_Preserved() {
-	// The 17 canonical Mountain presets.
+	// The 18 canonical Mountain presets.
 	for (Name, Policy) in [
 		("Bundled", Loopback_Policy),
 		("Electron", Loopback_Policy),
@@ -472,6 +472,7 @@ fn Presets_Profiles_And_Overlays_Are_Preserved() {
 		("Grove", Disabled_Policy),
 		("GroveWeb", Disabled_Policy),
 		("Headless", Loopback_Policy),
+		("HeadlessWorker", Disabled_Policy),
 		("Ipc", Loopback_Policy),
 		("Minimal", Disabled_Policy),
 		("Remote", Remote_Policy),
@@ -854,9 +855,9 @@ fn Mountain_Route_Source_Tables_Match_Vine() {
 		Presets += 1;
 	}
 
-	assert_eq!(Presets, 17, "Mountain presets");
+	assert_eq!(Presets, 18, "Mountain presets");
 
-	assert_eq!(ROUTES.len(), 75, "Vine ROUTES rows");
+	assert_eq!(ROUTES.len(), 76, "Vine ROUTES rows");
 }
 
 #[test]
@@ -961,7 +962,7 @@ fn Cocoon_RoutePolicies_Match_Vine() {
 
 	Vine.sort();
 
-	assert_eq!(Cocoon.len(), 75, "Cocoon RoutePolicies rows");
+	assert_eq!(Cocoon.len(), 76, "Cocoon RoutePolicies rows");
 
 	assert_eq!(Vine, Cocoon, "Cocoon/Vine route policy table");
 }
