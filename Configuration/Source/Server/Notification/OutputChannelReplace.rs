@@ -17,11 +17,16 @@ use crate::{Host::VineHost, Server::Notification::Support::RelayToSky};
 /// Handles `outputChannel.replace` by relaying the payload unchanged to
 /// `sky://output/replace`.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
+
 	RelayToSky::Fn(
 		Host,
+
 		"sky://output/replace",
+
 		Parameter,
+
 		"grpc",
+
 		"[OutputChannel] replace",
 	);
 }

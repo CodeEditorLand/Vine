@@ -19,6 +19,7 @@ use crate::Host::VineHost;
 /// Handles `progress.start` by emitting `sky://notification/progress-begin`
 /// with the handle, title and cancellable flag.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
+
 	let Handle = V!(Parameter |> Key("handle") |> Texted |> Or(""));
 
 	let Title = V!(Parameter |> Key("title") |> Texted |> Or(""));
@@ -28,6 +29,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	Host.EmitToRenderer(
 		"sky://notification/progress-begin",
+
 		json!({
 			"cancellable": Cancellable,
 			"id": Handle,

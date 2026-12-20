@@ -23,6 +23,7 @@
 use prost::Message;
 
 use super::TransferError;
+
 use crate::Generated::ReadFileResponse;
 
 /// Encode and decode `Content` through the generated codec, returning the bytes
@@ -33,6 +34,7 @@ use crate::Generated::ReadFileResponse;
 /// Returns `TransferError::Codec` when decoding the encoded `ReadFileResponse`
 /// fails.
 pub fn RoundTrip(Content:&[u8]) -> Result<Vec<u8>, TransferError> {
+
 	let Frame =
 		ReadFileResponse { content:Content.to_vec(), encoding:String::new() };
 

@@ -27,12 +27,15 @@ use crate::{Host::VineHost, dev_log};
 /// Reads `handle` from `Parameter`; a zero or missing handle logs a skip and
 /// returns without calling `Host.UnregisterProvider`.
 pub fn Fn(Host:&dyn VineHost, Parameter:&Value, TypeName:&str) {
+
 	let Handle = V!(Parameter |> Key("handle") |> Numbered |> Or(0)) as u32;
 
 	if Handle == 0 {
 		dev_log!(
 			"provider-register",
+
 			"[ProviderUnregister] {} skip: missing handle",
+
 			TypeName
 		);
 
@@ -43,8 +46,11 @@ pub fn Fn(Host:&dyn VineHost, Parameter:&Value, TypeName:&str) {
 
 	dev_log!(
 		"provider-register",
+
 		"[ProviderUnregister] {} handle={}",
+
 		TypeName,
+
 		Handle
 	);
 }

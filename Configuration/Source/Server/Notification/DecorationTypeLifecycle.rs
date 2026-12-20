@@ -50,6 +50,7 @@ const Window:Duration = Duration::from_millis(16);
 /// Returns the process-wide decoration queue, starting the flusher on first
 /// call.
 fn GetOrInitChannel() -> &'static Channel::Struct {
+
 	State::Const.get_or_init(|| {
 		let (Tx, mut Rx) = tokio::sync::mpsc::channel::<Item::Struct>(
 			crate::Server::Notification::Support::Queue::Capacity,
@@ -79,7 +80,9 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 				// first-seen order, which a HashMap would not.
 				let mut Groups:Vec<(
 					(usize, String),
+
 					Arc<dyn RendererEmitter>,
+
 					Vec<Value>,
 				)> = Vec::new();
 
@@ -89,6 +92,7 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 					match Groups
 						.iter_mut()
 						.find(|(Existing, ..)| *Existing == Key)
+
 					{
 						Some((_, _, Payloads)) => Payloads.push(Item.Payload),
 
@@ -105,8 +109,11 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 
 					dev_log!(
 						"sky-emit",
+
 						"[SkyEmit] ok channel={} batch={}",
+
 						ChannelName,
+
 						Count
 					);
 				}
@@ -119,9 +126,11 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 
 /// Handles the decoration-type notifications: enqueue one item per call.
 pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
+
 	let Suffix = V!(Let_Some(MethodName.strip_prefix("window."), Suffix, {
 		dev_log!(
 			"sky-emit",
+
 			"warn: [DecorationTypeLifecycle] refused a method without the \
 			 window. prefix: {}",
 			MethodName
@@ -150,12 +159,15 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 			Payload:Parameter.clone(),
 		})
 		.is_err()
+
 	{
 		Emitter.Emit(&EventName, json!({ "batch": [Parameter] }));
 
 		dev_log!(
 			"sky-emit",
+
 			"warn: [DecorationTypeLifecycle] queue full/closed; emitted inline channel={}",
+
 			EventName
 		);
 	}

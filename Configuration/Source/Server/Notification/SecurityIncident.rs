@@ -18,13 +18,18 @@ use crate::{Host::VineHost, dev_log};
 /// Handles `security.incident` by re-emitting the payload on
 /// `sky://security/incident` and logging its type, severity and extension id.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
+
 	Host.EmitToRenderer("sky://security/incident", Parameter.clone());
 
 	dev_log!(
 		"grpc",
+
 		"warn: [Security] incident type={} severity={} ext={}",
+
 		V!(Parameter |> Key("type") |> Texted |> Or("?")),
+
 		V!(Parameter |> Key("severity") |> Texted |> Or("?")),
+
 		V!(Parameter |> Key("extensionId") |> Texted |> Or("?"))
 	);
 }

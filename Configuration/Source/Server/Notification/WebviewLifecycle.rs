@@ -41,10 +41,12 @@ use crate::{Host::VineHost, dev_log};
 /// path. Suffix mapping: `setHtml` becomes `set-html` (kebab) to match the
 /// typed-RPC channel; other suffixes pass through as received.
 pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
+
 	let RawSuffix =
 		V!(Let_Some(MethodName.strip_prefix("webview."), RawSuffix, {
 			dev_log!(
 				"grpc",
+
 				"warn: [WebviewLifecycle] refused a method without the \
 				 webview. prefix: {}",
 				MethodName
@@ -82,6 +84,7 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 
 							Object.insert(
 								"method".to_string(),
+
 								Value::String(MethodName.to_string()),
 							);
 
@@ -109,6 +112,7 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 
 									Object.insert(
 										Alias.to_string(),
+
 										Second.clone(),
 									);
 
@@ -118,6 +122,7 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 												Some(Third) => {
 													Object.insert(
 														"title".to_string(),
+
 														Third.clone(),
 													);
 												},
@@ -147,8 +152,11 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 
 	dev_log!(
 		"grpc",
+
 		"[WebviewLifecycle] emit {} handle={:?}",
+
 		EventName,
+
 		CanonicalPayload.get("handle")
 	);
 

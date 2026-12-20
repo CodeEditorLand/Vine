@@ -16,10 +16,12 @@ use crate::Host::VineHost;
 /// Handles `progress.end` by emitting `sky://notification/progress-end` with
 /// the handle id.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
+
 	let Handle = V!(Parameter |> Key("handle") |> Texted |> Or(""));
 
 	Host.EmitToRenderer(
 		"sky://notification/progress-end",
+
 		json!({ "id": Handle }),
 	);
 }

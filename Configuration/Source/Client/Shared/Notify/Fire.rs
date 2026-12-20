@@ -16,6 +16,7 @@ use super::Const;
 
 /// Wake every waiter currently registered for `SideCarIdentifier`.
 pub fn Fn(SideCarIdentifier:&str) {
+
 	match Const.get() {
 		Some(Map) => {
 			let _ = Map.read(SideCarIdentifier, |_, Notifier| {

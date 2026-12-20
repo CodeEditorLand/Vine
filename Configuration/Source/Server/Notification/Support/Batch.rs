@@ -42,6 +42,7 @@ use crate::Host::RendererEmitter;
 /// A receiver the batch collector can read from: both the bounded and the
 /// unbounded tokio mpsc receivers implement it.
 pub trait Source<Item> {
+
 	/// Wait for the next item; `None` when the channel is closed and empty.
 	fn Recv<'A>(
 		&'A mut self,
@@ -52,6 +53,7 @@ pub trait Source<Item> {
 }
 
 impl<Item:Send + 'static> Source<Item> for UnboundedReceiver<Item> {
+
 	fn Recv<'A>(
 		&'A mut self,
 	) -> Pin<Box<dyn Future<Output = Option<Item>> + Send + 'A>> {
@@ -64,6 +66,7 @@ impl<Item:Send + 'static> Source<Item> for UnboundedReceiver<Item> {
 }
 
 impl<Item:Send + 'static> Source<Item> for Receiver<Item> {
+
 	fn Recv<'A>(
 		&'A mut self,
 	) -> Pin<Box<dyn Future<Output = Option<Item>> + Send + 'A>> {
@@ -78,6 +81,7 @@ impl<Item:Send + 'static> Source<Item> for Receiver<Item> {
 /// The limits one coalescer applies.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Policy {
+
 	/// The largest number of items in one batch.
 	pub MaxItems:usize,
 
@@ -91,6 +95,7 @@ pub struct Policy {
 /// Why a batch stopped collecting.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Reason {
+
 	/// The delay window elapsed.
 	Deadline,
 
@@ -113,6 +118,7 @@ pub async fn Collect<Item, R:Source<Item>>(
 
 	SizeOf:impl Fn(&Item) -> usize,
 ) -> Option<(Vec<Item>, Reason)> {
+
 	let First = Receiver.Recv().await?;
 
 	let Deadline = tokio::time::Instant::now() + Policy.MaxDelay;
@@ -183,6 +189,7 @@ pub async fn Collect<Item, R:Source<Item>>(
 /// Buffers are keyed by this so two hosts sharing a coalescer cannot have their
 /// events merged or routed to each other's emitter.
 pub fn OwnerKey(Emitter:&std::sync::Arc<dyn RendererEmitter>) -> usize {
+
 	std::sync::Arc::as_ptr(Emitter) as *const () as usize
 }
 
@@ -191,6 +198,7 @@ pub fn OwnerKey(Emitter:&std::sync::Arc<dyn RendererEmitter>) -> usize {
 /// It counts the text and the structural overhead without serialising the value
 /// a second time.
 pub fn Estimate(Value:&serde_json::Value) -> usize {
+
 	match Value {
 		serde_json::Value::Null => 4,
 

@@ -28,12 +28,14 @@
 use std::{io, net::SocketAddr};
 
 use tokio_stream::wrappers::TcpListenerStream;
+
 use tonic::transport::server::Router;
 
 use crate::{Error::VineError, dev_log};
 
 /// A running server: the address it bound and its completion handle.
 pub struct ServerHandle {
+
 	/// The address the OS actually bound. With port `0`, this is the assigned
 	/// ephemeral port.
 	pub Endpoint:SocketAddr,
@@ -53,25 +55,30 @@ pub struct ServerHandle {
 pub(crate) fn Bind(
 	Address:SocketAddr,
 ) -> Result<(SocketAddr, TcpListenerStream), VineError> {
+
 	// Loopback-only bind assertion: a non-loopback address is refused before
 	// any socket is created.
 	crate::Security::AssertLoopback(Address, "Vine gRPC server")?;
 
 	let Listener = V!(RPC_Formatted(
 		std::net::TcpListener::bind(Address),
+
 		"failed to bind {}: {}",
+
 		Address
 	))?;
 
 	Listener.set_nonblocking(true).map_err(|Error| {
 		VineError::RPCError(format!(
 			"failed to make {} non-blocking: {}",
+
 			Address, Error
 		))
 	})?;
 
 	let Bound = V!(RPC_Error(
 		Listener.local_addr(),
+
 		"failed to read the bound address"
 	))?;
 
@@ -79,6 +86,7 @@ pub(crate) fn Bind(
 		|Error:io::Error| {
 			VineError::RPCError(format!(
 				"failed to register the listener: {}",
+
 				Error
 			))
 		},
@@ -102,7 +110,9 @@ mod Tests {
 
 			assert!(
 				Result_.is_err(),
+
 				"{} must be refused by the loopback bind assertion",
+
 				Address
 			);
 		}
@@ -133,12 +143,16 @@ pub fn Fn(
 
 	Router:Router,
 ) -> Result<ServerHandle, VineError> {
+
 	let (Endpoint, Incoming) = Bind(Address)?;
 
 	dev_log!(
 		"grpc",
+
 		"[Vine::Server] Starting {} gRPC server on {}",
+
 		ServerName,
+
 		Endpoint
 	);
 
@@ -149,7 +163,9 @@ pub fn Fn(
 			Ok(()) => {
 				dev_log!(
 					"grpc",
+
 					"[Vine::Server] {} server shut down gracefully",
+
 					ServerName
 				);
 			},
@@ -157,8 +173,11 @@ pub fn Fn(
 			Err(Error) => {
 				dev_log!(
 					"grpc",
+
 					"error: [Vine::Server] {} gRPC server error: {}",
+
 					ServerName,
+
 					Error
 				);
 			},
