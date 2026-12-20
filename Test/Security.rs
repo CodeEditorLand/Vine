@@ -246,10 +246,9 @@ fn Request_With_Peer(
 	);
 
 	if let Some(Token) = Token {
-		Request_.metadata_mut().insert(
-			AuthTokenMetadataKey,
-			Token.parse().expect("ascii token"),
-		);
+		Request_
+			.metadata_mut()
+			.insert(AuthTokenMetadataKey, Token.parse().expect("ascii token"));
 	}
 
 	Request_
@@ -273,15 +272,11 @@ fn Interceptor_Policy_Parity() {
 
 	// Loopback peer with the session token passes both policies.
 	assert!(
-		Loopback
-			.call(Request_With_Peer(Loopback_Peer, Some(Session)))
-			.is_ok()
+		Loopback.call(Request_With_Peer(Loopback_Peer, Some(Session))).is_ok()
 	);
 
 	assert!(
-		Remote
-			.call(Request_With_Peer(Loopback_Peer, Some(Session)))
-			.is_ok()
+		Remote.call(Request_With_Peer(Loopback_Peer, Some(Session))).is_ok()
 	);
 
 	// Non-loopback peer with the token: loopback policy refuses, remote allows.
@@ -291,11 +286,7 @@ fn Interceptor_Policy_Parity() {
 
 	assert_eq!(Error.code(), tonic::Code::PermissionDenied);
 
-	assert!(
-		Remote
-			.call(Request_With_Peer(Remote_Peer, Some(Session)))
-			.is_ok()
-	);
+	assert!(Remote.call(Request_With_Peer(Remote_Peer, Some(Session))).is_ok());
 
 	// Non-loopback peer without a token: remote policy still requires it.
 	let Error = Remote

@@ -33,15 +33,9 @@
 //! Because: `recv_many` waits when the queue is empty, so the drain step
 //! blocked until a second item arrived; `try_recv` drains only what is queued.
 
-use std::{
-	future::Future,
-	pin::Pin,
-	time::Duration,
-};
+use std::{future::Future, pin::Pin, time::Duration};
 
-use tokio::sync::mpsc::{
-	Receiver, UnboundedReceiver, error::TryRecvError,
-};
+use tokio::sync::mpsc::{Receiver, UnboundedReceiver, error::TryRecvError};
 
 use crate::Host::RendererEmitter;
 
@@ -57,7 +51,7 @@ pub trait Source<Item> {
 	fn Try_Recv(&mut self) -> Result<Item, TryRecvError>;
 }
 
-impl<Item: Send + 'static> Source<Item> for UnboundedReceiver<Item> {
+impl<Item:Send + 'static> Source<Item> for UnboundedReceiver<Item> {
 	fn Recv<'A>(
 		&'A mut self,
 	) -> Pin<Box<dyn Future<Output = Option<Item>> + Send + 'A>> {
@@ -69,7 +63,7 @@ impl<Item: Send + 'static> Source<Item> for UnboundedReceiver<Item> {
 	}
 }
 
-impl<Item: Send + 'static> Source<Item> for Receiver<Item> {
+impl<Item:Send + 'static> Source<Item> for Receiver<Item> {
 	fn Recv<'A>(
 		&'A mut self,
 	) -> Pin<Box<dyn Future<Output = Option<Item>> + Send + 'A>> {

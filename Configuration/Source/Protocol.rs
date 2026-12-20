@@ -921,13 +921,11 @@ mod Tests {
 			let Trim = Code.trim();
 
 			if Depth == 0 {
-				if let Some(Name) = Trim
-					.strip_prefix("message ")
-					.and_then(|Rest| {
+				if let Some(Name) =
+					Trim.strip_prefix("message ").and_then(|Rest| {
 						Rest.strip_suffix('{')
 							.or_else(|| Rest.strip_suffix("{}"))
-					})
-				{
+					}) {
 					Messages.push(Name.trim().to_string());
 				} else if let Some(Name) = Trim
 					.strip_prefix("enum ")
@@ -974,7 +972,6 @@ mod Tests {
 			.map(|Service| {
 				(
 					Service.Name.clone(),
-
 					Service
 						.Methods
 						.iter()

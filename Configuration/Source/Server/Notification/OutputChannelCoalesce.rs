@@ -6,8 +6,8 @@
 //! - `Submit(<Emitter>, <Channel>, <Value>) -> Outcome`: refuses when
 //!   `Disabled::Fn()` is true (`Outcome::Disabled`), otherwise `try_send`s the
 //!   `(Emitter, Item::Struct)` pair into the bounded queue (`Limit::Queue`
-//!   capacity) and reports `Outcome::Queued`, `Outcome::Full` when the queue
-//!   is full, or `Outcome::Closed` when the flusher is gone.
+//!   capacity) and reports `Outcome::Queued`, `Outcome::Full` when the queue is
+//!   full, or `Outcome::Closed` when the flusher is gone.
 //! - `Fn(<Emitter>, <Channel>, <Value>) -> bool`: `true` only when `Submit`
 //!   returned `Outcome::Queued`.
 //! - `MUST` buffer per `(owner, channel)` and flush the concatenated text as
@@ -179,8 +179,7 @@ mod Tests {
 			fn Emit(&self, _Channel:&str, Payload:Value) {
 				self.Count.fetch_add(1, Ordering::Relaxed);
 
-				if let Some(Text) =
-					Payload.get("value").and_then(Value::as_str)
+				if let Some(Text) = Payload.get("value").and_then(Value::as_str)
 				{
 					self.Bytes.fetch_add(Text.len(), Ordering::Relaxed);
 				}

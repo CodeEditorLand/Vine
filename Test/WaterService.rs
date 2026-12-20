@@ -132,10 +132,7 @@ fn Generated_Trait_Method_Dispatches_MainThreadChatAgentsShape2() {
 
 	let Row = RPC::Find("ExtHostRPC/MainThreadChatAgentsShape2").expect("row");
 
-	assert_eq!(
-		Response.get_ref().error,
-		Outcome(Row.Provider, Row.Surface)
-	);
+	assert_eq!(Response.get_ref().error, Outcome(Row.Provider, Row.Surface));
 }
 
 #[test]

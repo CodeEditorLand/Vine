@@ -71,7 +71,8 @@ pub fn Resolve(Parameter:&Value) -> Resolved {
 	let GroupHandle =
 		V!(Alias_Owned(Parameter, "groupHandle", "group_handle", ""));
 
-	let ProviderID = V!(Alias_Owned(Parameter, "providerId", "provider_id", ""));
+	let ProviderID =
+		V!(Alias_Owned(Parameter, "providerId", "provider_id", ""));
 
 	let FlatGroupID = V!(Alias_Owned(Parameter, "groupId", "group_id", ""));
 
@@ -175,10 +176,10 @@ mod Tests {
 	#[test]
 	fn Canonical_Keys_Resolve() {
 		let Fields = Resolve(&json!({
-			"scmHandle": 7,
 			"groupHandle": "7/group-a",
 			"providerId": "git",
 			"resourceStates": [{ "resourceUri": "file:///a" }],
+			"scmHandle": 7,
 		}));
 
 		assert_eq!(Fields.SCMHandle, Some(7));
@@ -206,11 +207,11 @@ mod Tests {
 	#[test]
 	fn Snake_Case_Fallback_Keys_Resolve() {
 		let Fields = Resolve(&json!({
-			"scm_handle": 3,
 			"group_handle": "3/suffix",
-			"provider_id": "scm",
 			"group_id": "flat",
+			"provider_id": "scm",
 			"resource_states": [],
+			"scm_handle": 3,
 		}));
 
 		assert_eq!(Fields.SCMHandle, Some(3));
@@ -224,8 +225,8 @@ mod Tests {
 	#[test]
 	fn Flat_Group_Id_Is_Used_When_No_Group_Handle() {
 		let Fields = Resolve(&json!({
-			"providerId": "git",
 			"groupId": "flat",
+			"providerId": "git",
 		}));
 
 		assert_eq!(Fields.SCMHandle, None);

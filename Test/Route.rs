@@ -865,11 +865,7 @@ fn Policies_Are_Self_Consistent() {
 
 		assert_eq!(Is_Remote, Policy.Tls == Tls::Required, "{Name}: TLS rule");
 
-		assert_eq!(
-			Is_Remote,
-			!Policy.LoopbackOnly,
-			"{Name}: loopback rule"
-		);
+		assert_eq!(Is_Remote, !Policy.LoopbackOnly, "{Name}: loopback rule");
 
 		if !Is_Remote {
 			assert_eq!(Policy.Tls, Tls::Optional, "{Name}: optional TLS");
@@ -930,7 +926,9 @@ fn Cocoon_RoutePolicies_Match_Vine() {
 
 		let Constant = Rest
 			.trim_start_matches(|C:char| C == ',' || C.is_whitespace())
-			.trim_end_matches(|C:char| C == ',' || C == ']' || C.is_whitespace());
+			.trim_end_matches(|C:char| {
+				C == ',' || C == ']' || C.is_whitespace()
+			});
 
 		let Policy = match Constant {
 			"DisabledPolicy" => Disabled_Policy,
