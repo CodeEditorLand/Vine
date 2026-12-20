@@ -69,7 +69,7 @@ every component talks to every other component - what messages they can send,
 what responses they expect, and how data streams between them.
 
 All IPC in `Land` is defined in a single file: `Proto/Vine.proto`. It declares
-**124 RPC methods** (4 on `MountainService`, 120 on `CocoonService`), **182
+**8 RPC methods** (4 on `MountainService`, 4 generic envelope RPCs on `CocoonService`; the 116 per-method typed RPCs were retired once the generated `MainContext` table covered every `MainThread*` surface), **182
 messages** and **3 enums**. `Configuration/Build.rs` compiles it with
 `tonic-prost-build` into `OUT_DIR`: `vine.rs` (messages, clients and server
 traits), which `Configuration/Source/Generated.rs` includes, and
@@ -127,7 +127,7 @@ graph TB
 
 **Single-Source Protocol** - Every `gRPC` contract lives in `Proto/Vine.proto`,
 the canonical specification for `MountainService` (4 RPCs, hosted by `Mountain`)
-and `CocoonService` (120 RPCs, hosted by the `Cocoon` sidecar): 124 RPC methods,
+and `CocoonService` (4 generic envelope RPCs, hosted by the `Cocoon` sidecar): 8 RPC methods,
 182 messages and 3 enums. `Configuration/Build.rs` feeds this file to
 `tonic-prost-build`.
 
@@ -219,7 +219,7 @@ graph LR
 
 | Principle                     | Description                                                                                                                                                  | Key Components                                                                             |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| **Single Authority**          | One `.proto` file defines every contract: 124 RPC methods, 182 messages, 3 enums. No duplication, no drift.                                                  | `Proto/Vine.proto`, `Configuration/Source/Generated.rs`, `Configuration/Build.rs`          |
+| **Single Authority**          | One `.proto` file defines every contract: 8 RPC methods, 182 messages, 3 enums. No duplication, no drift.                                                  | `Proto/Vine.proto`, `Configuration/Source/Generated.rs`, `Configuration/Build.rs`          |
 | **Type Safety**               | `prost`-built code ensures every message, RPC, and streaming frame matches the proto schema at compile time.                                                 | `Configuration/Source/Generated.rs`, `tonic-prost-build`                                   |
 | **Independent Witness**       | `Protocol` decodes the compiled `FileDescriptorSet` itself and `DescriptorMain` publishes it as JSON, so a generator change becomes a disagreement.          | `Configuration/Source/Protocol.rs`, `Configuration/Source/Bin/DescriptorMain.rs`           |
 | **Transport Agnosticism**     | The `VineHost` trait and `tonic`'s transport layer abstract the network substrate. Local `[::1]` or remote - same handler tree.                              | `VineHost` trait, `tonic` `Server`/`Channel`                                               |
@@ -242,7 +242,7 @@ graph LR
     subgraph PROTO["Proto/Vine.proto - Contract Definition"]
         direction TB
         MountainSvc["MountainService<br/>ProcessCocoonRequest<br/>SendCocoonNotification<br/>CancelOperation<br/>OpenChannelFromCocoon (streaming)"]:::proto
-        CocoonSvc["CocoonService<br/>120 RPCs - ProcessMountainRequest<br/>SendMountainNotification<br/>CancelOperation<br/>OpenChannelFromMountain (streaming)"]:::proto
+        CocoonSvc["CocoonService<br/>4 generic RPCs - ProcessMountainRequest<br/>SendMountainNotification<br/>CancelOperation<br/>OpenChannelFromMountain (streaming)"]:::proto
     end
 
     subgraph VINE["Vine - Crate"]
@@ -305,7 +305,7 @@ graph LR
 
 | Component             | Path                                              | Description                                                                                                                                                                                                                                                         |
 | --------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Proto Definition      | `Proto/Vine.proto`                                | Canonical `gRPC` contract: `MountainService` (4 RPCs) + `CocoonService` (120 RPCs), 182 messages, 3 enums                                                                                                                                                           |
+| Proto Definition      | `Proto/Vine.proto`                                | Canonical `gRPC` contract: `MountainService` (4 RPCs) + `CocoonService` (4 generic envelope RPCs), 182 messages, 3 enums                                                                                                                                                           |
 | Build Script          | `Configuration/Build.rs`                          | `tonic-prost-build` into `OUT_DIR`: `vine.rs`, `VineDescriptor.bin`; under `Water_Generated` also `vine.water.rs` + `vine.water.service.rs` (generated trait dispatch); never writes into the source tree                                                           |
 | Derived Bindings      | `Configuration/Source/Generated.rs`               | `include!(concat!(env!("OUT_DIR"), "/vine.rs"))` under the stable `Vine::Generated` path                                                                                                                                                                            |
 | Generated Contract    | `Configuration/Generated/`                        | Water Emit output: `Water.proto` (1209 `ExtHostRPC` `rpc` entries = 172 shapes + 1037 per-method), `RPC.rs` (172 `ExtHostRPC/*` handler rows), `Module.rs`, `.Water_Emit.json`                                                                                      |
@@ -348,7 +348,7 @@ graph LR
 ```text
 Element/Vine/
 ├── Proto/
-│   └── Vine.proto                    # Canonical gRPC contract: MountainService (4 RPCs) + CocoonService (120 RPCs)
+│   └── Vine.proto                    # Canonical gRPC contract: MountainService (4 RPCs) + CocoonService (4 generic RPCs)
 ├── Configuration/
 │   ├── Build.rs                      # tonic-prost-build into OUT_DIR: vine.rs + VineDescriptor.bin (+ Water_Generated dispatch)
 │   ├── Generated/                    # Water Emit output: Water.proto, RPC.rs, Module.rs, .Water_Emit.json
@@ -430,7 +430,7 @@ that all implementations conform to:
 | Component  | Role                                                       | Port  | Consumes `Vine`                      |
 | ---------- | ---------------------------------------------------------- | ----- | ------------------------------------ |
 | `Mountain` | Desktop shell, hosts `MountainService` (4 RPCs)            | 50051 | `server` feature                     |
-| `Cocoon`   | `Node.js` extension host, hosts `CocoonService` (120 RPCs) | 50052 | `TypeScript` mirror of the proto     |
+| `Cocoon`   | `Node.js` extension host, hosts `CocoonService` (4 generic RPCs) | 50052 | `TypeScript` mirror of the proto     |
 | `Air`      | Background daemon, hosts `AirService`                      | 50053 | `client` feature                     |
 | `Grove`    | `Rust`/`WASM` extension host                               | -     | `client` feature via `gRPCTransport` |
 
