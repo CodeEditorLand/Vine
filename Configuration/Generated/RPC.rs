@@ -1,11 +1,11 @@
-//! # Vine::Generated::Rpc: Vine RPC handler rows
+//! # Vine::Generated::RPC: Vine RPC handler rows
 //!
 //! ## Contract
 //!
 //! - `Handler`: one generated row for an `ExtHostRPC/<Shape>` surface, with
 //!   `Surface`, `Shape`, `Side`, `Tile`, `Match`, `Provider` and `State`.
 //! - `HANDLERS`: the rows sorted by `Surface`; `DIGEST` is the SHA-256 over
-//!   each row's `|`-joined cells and equals Mountain's `Generated::Rpc::DIGEST`
+//!   each row's `|`-joined cells and equals Mountain's `Generated::RPC::DIGEST`
 //!   for the same surface rows; `COUNT` is the row count.
 //! - `Find(<Surface>) -> Option<&'static Handler>` and `Known(<Surface>) ->
 //!   bool` look up one row by exact surface name.
