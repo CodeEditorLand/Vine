@@ -28,7 +28,7 @@
 //!   record and select the policy; `LandProfile` maps a profile onto its preset
 //!   (`debug-remote` -> Remote, `debug-server` -> Disabled, `debug-mountain` ->
 //!   Loopback).
-//! - `Presets_Profiles_And_Overlays_Are_Preserved`: all 15 canonical presets,
+//! - `Presets_Profiles_And_Overlays_Are_Preserved`: all 17 canonical presets,
 //!   37 profiles and 13 overlays are mapped; tier-only overlays return `None`.
 //! - `Generated_Route_Table_Matches_Vine_Mirror`: reads Water Emit's
 //!   `../Mountain/Configuration/Generated/Route.rs` (136 rows: 4 Route, 84
@@ -38,8 +38,8 @@
 //!   `ExtensionHost=None|WebWorker|ExtensionHostWorker|GroveWasm`, `Remote` for
 //!   `Workbench=RemoteWeb`, else `Loopback`).
 //! - `Mountain_Route_Source_Tables_Match_Vine`: reads
-//!   `../Mountain/Configuration/Source/Route.rs` `PRESETS` (15), `PROFILES`
-//!   (37) and `OVERLAYS` (13) and asserts Vine's `ROUTES` (73), `PROFILES` and
+//!   `../Mountain/Configuration/Source/Route.rs` `PRESETS` (17), `PROFILES`
+//!   (37) and `OVERLAYS` (13) and asserts Vine's `ROUTES` (75), `PROFILES` and
 //!   `OVERLAYS` carry the same names and mappings, with each preset resolving
 //!   to the same policy.
 //!
@@ -448,11 +448,13 @@ fn Policy_From_Env_Reads_Route_Record() {
 
 #[test]
 fn Presets_Profiles_And_Overlays_Are_Preserved() {
-	// The 15 canonical Mountain presets.
+	// The 17 canonical Mountain presets.
 	for (Name, Policy) in [
 		("Bundled", Loopback_Policy),
 		("Electron", Loopback_Policy),
 		("Embedded", Loopback_Policy),
+		("Grove", Disabled_Policy),
+		("GroveWeb", Disabled_Policy),
 		("Headless", Loopback_Policy),
 		("Ipc", Loopback_Policy),
 		("Minimal", Disabled_Policy),
@@ -839,7 +841,7 @@ fn Mountain_Route_Source_Tables_Match_Vine() {
 		Presets += 1;
 	}
 
-	assert_eq!(Presets, 15, "Mountain presets");
+	assert_eq!(Presets, 17, "Mountain presets");
 
-	assert_eq!(ROUTES.len(), 73, "Vine ROUTES rows");
+	assert_eq!(ROUTES.len(), 75, "Vine ROUTES rows");
 }

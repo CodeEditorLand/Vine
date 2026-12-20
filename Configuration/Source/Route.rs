@@ -21,9 +21,9 @@
 //! - `Policy`: `Transport`, `RequireToken`, `Tls`, `LoopbackOnly`.
 //! - `ROUTES`: mapping table for every named route in the route matrix
 //!   (R1-R43), the canonical Mountain presets (`Bundled`, `Electron`,
-//!   `Embedded`, `Headless`, `Ipc`, `Minimal`, `Remote`, `Server`,
-//!   `ServerBrowser`, `ServerNode`, `Sidecar`, `Sky`, `Static`, `Worker`,
-//!   `WorkerBrowser`) and the route profile names (`Static`, `IPC`,
+//!   `Embedded`, `Grove`, `GroveWeb`, `Headless`, `Ipc`, `Minimal`, `Remote`,
+//!   `Server`, `ServerBrowser`, `ServerNode`, `Sidecar`, `Sky`, `Static`,
+//!   `Worker`, `WorkerBrowser`) and the route profile names (`Static`, `IPC`,
 //!   `NodeBridge`, `RustParent`, `MultiWindow`, `MultiWorkspace`, `MultiHost`,
 //!   `Portable`, `Offline`, `HotReload`, `Smoke`, `WebWorker`, `GroveWasm`,
 //!   `InProcess`); every configuration is preserved as a row, none deleted.
@@ -283,6 +283,8 @@ pub const ROUTES:&[(&str, Policy)] = &[
 	("Bundled", Loopback_Policy),
 	("Embedded", Loopback_Policy),
 	("Electron", Loopback_Policy),
+	("Grove", Disabled_Policy),
+	("GroveWeb", Disabled_Policy),
 	("Ipc", Loopback_Policy),
 	("Minimal", Disabled_Policy),
 	("Worker", Disabled_Policy),
