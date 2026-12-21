@@ -26,7 +26,7 @@
 //!   against `Configuration/Generated/.Water_Emit.json` (every manifest entry
 //!   present, no untracked file, every file carries a generated marker), checks
 //!   that `README.md` declares the Product plane, and consumes the Water switch
-//!   ledger `<WaterDir>/RouteState.json` (`RouteState/0.1.0`): every generated
+//!   ledger `<WaterDir>/RouteState.json` (`RouteState/0.0.1`): every generated
 //!   `RPC.rs` handler row must be a `ProductTile` or `Classified` surface,
 //!   every `ExtHostRPC/*` `ProductTile` surface must have a generated handler
 //!   row, and the generated contract must agree: each `RPC.rs` shape row has a
@@ -458,7 +458,7 @@ pub fn Report(VineRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 			})?;
 
 		match Value.get("schema").and_then(serde_json::Value::as_str) {
-			Some("RouteState/0.1.0") => {},
+			Some("RouteState/0.0.1") => {},
 
 			Other => {
 				return Err(format!(
