@@ -66,7 +66,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	let Package = std::env::current_dir()?;
 
-	Maintain::Identity::Emit::Fn(&mut Directives, &Package)?;
+	Identity::Emit::Fn(&mut Directives, &Package)?;
 
 	let WaterProto = "Configuration/Generated/Water.proto";
 

@@ -64,7 +64,7 @@ subtle = { workspace = true }
 
 [build-dependencies]
 Compositional = { workspace = true }
-Maintain = { workspace = true }
+Identity = { workspace = true }
 
 tonic-build = { workspace = true }
 tonic-prost-build = { workspace = true }
