@@ -63,6 +63,11 @@
 //!   asserts they are exactly Vine's `Env*` constants (`LandRoute`,
 //!   `LandProfile`, `LandShell`, `LandWorkbench`, `LandExtensionHost`,
 //!   `LandTransport`, `LandCompile`).
+//! - `R19_And_R23_Are_Disabled_Static_Routes`: pins R19 (static workbench, no
+//!   extension host, no server) and R23 (bundled workbench + WebWorker
+//!   extension host) to `Disabled_Policy` (loopback-only bind/peer, token
+//!   required, TLS optional) and asserts Wind's `RouteCatalog` shapes still
+//!   declare those dimensions.
 //!
 //! ## Limits
 //!
@@ -1140,4 +1145,94 @@ fn Mountain_Env_Names_Match_Vine() {
 	Vine.sort();
 
 	assert_eq!(Mountain, Vine, "Mountain/Vine route env names");
+}
+
+#[test]
+fn R19_And_R23_Are_Disabled_Static_Routes() {
+	let Loopback:std::net::IpAddr = "127.0.0.1".parse().unwrap();
+
+	let Non_Loopback:std::net::IpAddr = "0.0.0.0".parse().unwrap();
+
+	for (Name, Workbench, ExtensionHost) in [
+		("R19", "Static", "None"),
+		("R23", "Bundled", "WebWorker"),
+	] {
+		let Policy = Policy_By_Name(Name)
+			.unwrap_or_else(|| panic!("{Name} must be in ROUTES"));
+
+		assert_eq!(Policy.Transport, Transport::Disabled, "{Name} transport");
+
+		assert!(Policy.RequireToken, "{Name} token");
+
+		assert_eq!(Policy.Tls, Tls::Optional, "{Name} tls");
+
+		assert!(Policy.LoopbackOnly, "{Name} loopback only");
+
+		assert_eq!(Policy, Disabled_Policy, "{Name} policy");
+
+		assert!(
+			Expected_From_Dims(Workbench, ExtensionHost) == Disabled_Policy,
+			"{Name} dims rule"
+		);
+
+		assert!(Allows_Bind(&Policy, Loopback), "{Name} loopback bind");
+
+		assert!(!Allows_Bind(&Policy, Non_Loopback), "{Name} non-loopback bind");
+
+		assert!(Allows_Peer(&Policy, Loopback), "{Name} loopback peer");
+
+		assert!(!Allows_Peer(&Policy, Non_Loopback), "{Name} non-loopback peer");
+
+		assert!(Require_TLS(&Policy).is_ok(), "{Name} tls optional");
+	}
+
+	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+
+	let Path = Root
+		.join("..")
+		.join("Wind")
+		.join("Source")
+		.join("Configuration")
+		.join("RouteCatalog.ts");
+
+	let Text = std::fs::read_to_string(&Path).expect("read Wind RouteCatalog.ts");
+
+	for (Name, Expected) in [
+		(
+			"R19",
+			&[
+				"ExtensionHost: \"None\"",
+				"Compile: [\"Static\"]",
+				"Workbench: \"Static\"",
+			][..],
+		),
+		(
+			"R23",
+			&[
+				"ExtensionHost: \"WebWorker\"",
+				"Compile: [\"Static\", \"ExtensionHostWorker\"]",
+				"Workbench: \"Bundled\"",
+				"Transport: \"None\"",
+			][..],
+		),
+	] {
+		let Start = Text
+			.find(&format!("{Name}: {{"))
+			.unwrap_or_else(|| panic!("Wind catalog has {Name}"));
+
+		let Block = &Text[Start..];
+
+		let End = Block
+			.find("\n	},")
+			.unwrap_or(Block.len());
+
+		let Block = &Block[..End];
+
+		for Needle in Expected {
+			assert!(
+				Block.contains(Needle),
+				"{Name} catalog must keep `{Needle}`"
+			);
+		}
+	}
 }
