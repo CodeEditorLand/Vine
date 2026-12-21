@@ -68,6 +68,9 @@
 //!   extension host) to `Disabled_Policy` (loopback-only bind/peer, token
 //!   required, TLS optional) and asserts Wind's `RouteCatalog` shapes still
 //!   declare those dimensions.
+//! - `Every_Profile_Resolves_Through_Env`: sets `LandProfile` to each of the
+//!   37 profiles in turn (no `LandRoute`) and asserts `From_Env().Route` is the
+//!   mapped preset and `Policy_From_Env()` equals `Profile_Policy(Profile)`.
 //!
 //! ## Limits
 //!
@@ -1235,4 +1238,35 @@ fn R19_And_R23_Are_Disabled_Static_Routes() {
 			);
 		}
 	}
+}
+
+#[test]
+fn Every_Profile_Resolves_Through_Env() {
+	let _Guard = ENV_LOCK.lock().unwrap_or_else(|Error| Error.into_inner());
+
+	Clear_Env();
+
+	// SAFETY: serialized by ENV_LOCK.
+	unsafe {
+		std::env::remove_var(EnvRoute);
+	}
+
+	for (Profile, Preset) in PROFILES {
+		// SAFETY: serialized by ENV_LOCK.
+		unsafe {
+			std::env::set_var(EnvProfile, Profile);
+		}
+
+		let Record = From_Env();
+
+		assert_eq!(Record.Route, *Preset, "profile {Profile} route");
+
+		assert_eq!(
+			Policy_From_Env(),
+			Profile_Policy(Profile).expect("profile policy"),
+			"profile {Profile} policy"
+		);
+	}
+
+	Clear_Env();
 }
