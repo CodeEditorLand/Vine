@@ -13,6 +13,10 @@
 //!   before checking the token.
 //! - `Interceptor_New_Uses_Explicit_Token`: proves `SessionInterceptor::New`
 //!   accepts the explicit token and rejects the process session token.
+//! - `Cocoon_Security_Constants_Match_Vine`: reads Cocoon's
+//!   `Source/Configuration/Route.ts` and `Source/Protocol/Relay.ts` and asserts
+//!   the TS mirror uses Vine's exact env/header literals (`MOUNTAIN_ENABLE_TLS`,
+//!   `x-vine-auth-token`, `VINE_AUTH_TOKEN`, `MOUNTAIN_TLS_CA`).
 //!
 //! ## Limits
 //!
@@ -316,5 +320,61 @@ fn Interceptor_Policy_Parity() {
 			.expect_err("remote missing peer")
 			.code(),
 		tonic::Code::PermissionDenied
+	);
+}
+
+#[test]
+fn Cocoon_Security_Constants_Match_Vine() {
+	assert_eq!(Vine::Security::AuthTokenEnv, "VINE_AUTH_TOKEN");
+
+	assert_eq!(Vine::Security::AuthTokenMetadataKey, "x-vine-auth-token");
+
+	assert_eq!(Vine::Security::EnableTLSEnv, "MOUNTAIN_ENABLE_TLS");
+
+	assert_eq!(Vine::Security::TLSCaEnv, "MOUNTAIN_TLS_CA");
+
+	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+
+	let Cocoon = Root.join("..").join("Cocoon").join("Source");
+
+	let Route_Text = std::fs::read_to_string(
+		Cocoon.join("Configuration").join("Route.ts"),
+	)
+	.expect("read Cocoon Route.ts");
+
+	let Relay_Text =
+		std::fs::read_to_string(Cocoon.join("Protocol").join("Relay.ts"))
+			.expect("read Cocoon Relay.ts");
+
+	assert!(
+		Route_Text.contains(&format!(
+			"export const TlsEnv = \"{}\"",
+			Vine::Security::EnableTLSEnv
+		)),
+		"Cocoon TlsEnv must equal Vine EnableTLSEnv"
+	);
+
+	assert!(
+		Relay_Text.contains(&format!(
+			"export const RelayTokenHeader = \"{}\"",
+			Vine::Security::AuthTokenMetadataKey
+		)),
+		"Cocoon RelayTokenHeader must equal Vine AuthTokenMetadataKey"
+	);
+
+	assert!(
+		Relay_Text.contains(&format!(
+			"process.env[\"{}\"]",
+			Vine::Security::AuthTokenEnv
+		)),
+		"Cocoon must read Vine AuthTokenEnv"
+	);
+
+	assert!(
+		Relay_Text.contains(&format!(
+			"process.env[\"{}\"]",
+			Vine::Security::TLSCaEnv
+		)),
+		"Cocoon must read Vine TLSCaEnv"
 	);
 }
