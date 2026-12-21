@@ -219,9 +219,39 @@ pub fn ValidateMessageSize(Data:&[u8]) -> Result<(), VineError> {
 	if Data.len() > crate::Client::Shared::Message::Const {
 		Err(VineError::MessageTooLarge {
 			ActualSize:Data.len(),
+
 			MaxSize:crate::Client::Shared::Message::Const,
 		})
 	} else {
 		Ok(())
+	}
+}
+
+#[cfg(test)]
+mod Tests {
+	use super::*;
+
+	/// `ValidateMessageSize` accepts the ceiling and refuses one byte above it.
+	#[test]
+	fn MessageSizeBoundaryIsExact() {
+		let Limit = crate::Client::Shared::Message::Const;
+
+		assert_eq!(Limit, crate::Policy::MaxMessageBytes);
+
+		let AtLimit = vec![0u8; Limit];
+
+		let Above = vec![0u8; Limit + 1];
+
+		assert!(ValidateMessageSize(&AtLimit).is_ok());
+
+		match ValidateMessageSize(&Above) {
+			Err(VineError::MessageTooLarge { ActualSize, MaxSize }) => {
+				assert_eq!(ActualSize, Limit + 1);
+
+				assert_eq!(MaxSize, Limit);
+			},
+
+			Other => panic!("expected MessageTooLarge, got {Other:?}"),
+		}
 	}
 }

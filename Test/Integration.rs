@@ -24,6 +24,10 @@
 //!   `SessionInterceptor::FromPolicy(&Loopback_Policy())`: a loopback peer
 //!   with the session token is accepted, missing and wrong tokens are
 //!   rejected `Unauthenticated`.
+//! - `Vine_Client_Pool_Refuses_Oversized_Payload`: a parameter JSON larger than
+//!   `Client::Shared::Message::Const` is refused client-side with
+//!   `VineError::MessageTooLarge` for both `SendRequest` and
+//!   `SendNotification` before any wire call.
 //! - `Vine_Client_Pool_Roundtrips_Over_Tls`: serves with
 //!   `SessionInterceptor::FromPolicy(&Remote_Policy())` plus
 //!   `ServerTLSFromEnv`, then drives `ConnectToSideCar` /
@@ -496,6 +500,54 @@ async fn Loopback_Policy_Interceptor_Accepts_Loopback_Peer() {
 			.code(),
 		tonic::Code::Unauthenticated
 	);
+
+	let _ = Server_.Shutdown.send(());
+
+	let _ = Server_.Task.await;
+}
+
+#[tokio::test]
+async fn Vine_Client_Pool_Refuses_Oversized_Payload() {
+	let Server_ = Serve(None, SessionInterceptor::FromSession()).await;
+
+	let Identifier = "integration-oversize".to_string();
+
+	ConnectToSideCar::Fn(Identifier.clone(), format!("http://{}", Server_.Addr))
+		.await
+		.expect("connect sidecar");
+
+	let Limit = Vine::Client::Shared::Message::Const;
+
+	let Oversize = json!({ "blob": "x".repeat(Limit) });
+
+	let Request_Error = SendRequest::Fn(
+		&Identifier,
+		"echo".to_string(),
+		Oversize.clone(),
+		0,
+	)
+	.await
+	.expect_err("oversized request refused");
+
+	assert!(
+		matches!(Request_Error, Vine::Error::VineError::MessageTooLarge { .. }),
+		"unexpected request error: {Request_Error}"
+	);
+
+	let Notify_Error = SendNotification::Fn(
+		Identifier.clone(),
+		"note".to_string(),
+		Oversize,
+	)
+	.await
+	.expect_err("oversized notification refused");
+
+	assert!(
+		matches!(Notify_Error, Vine::Error::VineError::MessageTooLarge { .. }),
+		"unexpected notification error: {Notify_Error}"
+	);
+
+	DisconnectFromSideCar::Fn(Identifier.clone()).expect("disconnect");
 
 	let _ = Server_.Shutdown.send(());
 
