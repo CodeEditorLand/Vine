@@ -17,6 +17,11 @@
 //!   `Source/Configuration/Route.ts` and `Source/Protocol/Relay.ts` and asserts
 //!   the TS mirror uses Vine's exact env/header literals (`MOUNTAIN_ENABLE_TLS`,
 //!   `x-vine-auth-token`, `VINE_AUTH_TOKEN`, `MOUNTAIN_TLS_CA`).
+//! - `Consumers_Use_Vine_Security_Helpers`: reads Mountain's
+//!   `Vine/Server/Initialize.rs` and Air's `Binary.rs` and asserts both servers
+//!   use `Server::Security::SessionInterceptor::FromPolicy`,
+//!   `Security::ServerTLSFromEnv` and `InterceptedService::new`, and neither
+//!   hand-rolls the `x-vine-auth-token` header.
 //!
 //! ## Limits
 //!
@@ -402,4 +407,50 @@ fn Cocoon_Security_Constants_Match_Vine() {
 		)),
 		"Cocoon must read Vine TLSCaEnv"
 	);
+}
+
+#[test]
+fn Consumers_Use_Vine_Security_Helpers() {
+	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+
+	let Mountain = Root
+		.join("..")
+		.join("Mountain")
+		.join("Configuration")
+		.join("Source")
+		.join("Vine")
+		.join("Server")
+		.join("Initialize.rs");
+
+	let Air = Root
+		.join("..")
+		.join("Air")
+		.join("Configuration")
+		.join("Source")
+		.join("Binary.rs");
+
+	for (Name, Path) in [("Mountain", Mountain), ("Air", Air)] {
+		let Text = std::fs::read_to_string(&Path)
+			.unwrap_or_else(|Error| panic!("read {Name}: {Error}"));
+
+		assert!(
+			Text.contains("Server::Security::SessionInterceptor::FromPolicy"),
+			"{Name} must use Vine SessionInterceptor::FromPolicy"
+		);
+
+		assert!(
+			Text.contains("Security::ServerTLSFromEnv"),
+			"{Name} must use Vine Security::ServerTLSFromEnv"
+		);
+
+		assert!(
+			Text.contains("InterceptedService::new"),
+			"{Name} must wrap services with InterceptedService"
+		);
+
+		assert!(
+			!Text.contains(&format!("\"{}\"", Vine::Security::AuthTokenMetadataKey)),
+			"{Name} must not hand-roll the auth token header"
+		);
+	}
 }
