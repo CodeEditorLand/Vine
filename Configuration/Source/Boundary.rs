@@ -124,12 +124,15 @@ pub struct Summary {
 impl Summary {
 	/// Whether every product-plane boundary condition holds.
 	pub fn Passed(&self) -> bool {
-		self.Forbidden_Refs.is_empty()
-			&& self.Research_Files.is_empty()
-			&& self.Research_Deps.is_empty()
-			&& self.Local_Ledgers.is_empty()
-			&& self.Facades.is_empty()
-			&& !self.Generated_Manifest.is_empty()
+		Common::Boundary::Passed_Base(
+			&self.Forbidden_Refs,
+			&self.Research_Files,
+			&self.Research_Deps,
+			&self.Local_Ledgers,
+			&self.Facades,
+			0,
+			self.Plane_Declared,
+		) && !self.Generated_Manifest.is_empty()
 			&& self.Generated_Missing.is_empty()
 			&& self.Generated_Untracked.is_empty()
 			&& self.Generated_Unmarked.is_empty()
@@ -138,22 +141,22 @@ impl Summary {
 			&& self.Unemitted_ProductTiles.is_empty()
 			&& self.Proto_Rpcs > 0
 			&& self.Proto_Mismatches.is_empty()
-			&& self.Plane_Declared
 	}
 
 	/// Deterministic one-line detail with every count.
 	pub fn Detail(&self) -> String {
 		format!(
-			"files {} scanned; forbidden refs {} files {} deps {}; local ledgers \
-			 {} facades {}; generated manifest {} missing {} untracked {} unmarked \
-			 {}; generated rows {} unpromoted {}; productTiles {} unemitted {}; \
+			"{}; generated manifest {} missing {} untracked {} unmarked {}; \
+			 generated rows {} unpromoted {}; productTiles {} unemitted {}; \
 			 proto rpcs {} mismatches {}; plane {}",
-			self.Files_Scanned,
-			self.Forbidden_Refs.len(),
-			self.Research_Files.len(),
-			self.Research_Deps.len(),
-			self.Local_Ledgers.len(),
-			self.Facades.len(),
+			Common::Boundary::Detail_Prefix(
+				self.Files_Scanned,
+				self.Forbidden_Refs.len(),
+				self.Research_Files.len(),
+				self.Research_Deps.len(),
+				self.Local_Ledgers.len(),
+				self.Facades.len(),
+			),
 			self.Generated_Manifest.len(),
 			self.Generated_Missing.len(),
 			self.Generated_Untracked.len(),

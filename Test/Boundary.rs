@@ -41,49 +41,9 @@
 
 use std::path::Path;
 
-use Vine::Boundary::{Check, Deps_Of, Facades_Of, Report, Scan_Text};
+use Vine::Boundary::{Check, Report};
 
-#[test]
-fn Facades_Of_Reports_Pub_Use_Lines() {
-	let Text = "pub use crate::X;\n\tpub use Other::Y as Z;\nuse crate::Q;\n// pub use in comment\n";
-
-	let Hits = Facades_Of(Text);
-
-	assert_eq!(Hits.len(), 2, "{Hits:?}");
-
-	assert_eq!(Hits[0].0, 1);
-
-	assert_eq!(Hits[1].0, 2);
-}
-
-#[test]
-fn Scan_Text_Ignores_Comments_And_Names_Code_Hits() {
-	let Text = "// Policy.json in a comment\nlet a = \"Schema.json\";\nlet b = load(\"Keys.json\");\nlet c = \"Protocol.rs\";\n";
-
-	let Hits = Scan_Text(Text);
-
-	assert_eq!(Hits.len(), 2, "{Hits:?}");
-
-	assert_eq!(Hits[0], (2, "Schema.json"));
-
-	assert_eq!(Hits[1], (3, "Keys.json"));
-}
-
-#[test]
-fn Deps_Of_Reports_Only_Forbidden_Product_Dependencies() {
-	let Manifest = "[package]\nname = \"Vine\"\n\n[dependencies]\nWater = { workspace = true }\nVine = { workspace = true }\n\n[build-dependencies]\nHarness = \"1\"\n\n[dev-dependencies]\nDriver = \"1\"\n";
-
-	let Deps = Deps_Of(Manifest);
-
-	assert_eq!(
-		Deps,
-		vec![
-			"[dependencies]:Water".to_string(),
-			"[build-dependencies]:Harness".to_string(),
-			"[dev-dependencies]:Driver".to_string(),
-		]
-	);
-}
+Common::Boundary_Helper_Tests!(Vine);
 
 #[test]
 fn Current_Tree_Reports_Boundary_State() {
