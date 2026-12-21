@@ -68,8 +68,8 @@
 //!   extension host) to `Disabled_Policy` (loopback-only bind/peer, token
 //!   required, TLS optional) and asserts Wind's `RouteCatalog` shapes still
 //!   declare those dimensions.
-//! - `Every_Profile_Resolves_Through_Env`: sets `LandProfile` to each of the
-//!   37 profiles in turn (no `LandRoute`) and asserts `From_Env().Route` is the
+//! - `Every_Profile_Resolves_Through_Env`: sets `LandProfile` to each of the 37
+//!   profiles in turn (no `LandRoute`) and asserts `From_Env().Route` is the
 //!   mapped preset and `Policy_From_Env()` equals `Profile_Policy(Profile)`.
 //!
 //! ## Limits
@@ -1138,8 +1138,13 @@ fn Mountain_Env_Names_Match_Vine() {
 	Mountain.dedup();
 
 	let mut Vine:Vec<String> = [
-		EnvRoute, EnvProfile, EnvShell, EnvWorkbench, EnvExtensionHost,
-		EnvTransport, EnvCompile,
+		EnvRoute,
+		EnvProfile,
+		EnvShell,
+		EnvWorkbench,
+		EnvExtensionHost,
+		EnvTransport,
+		EnvCompile,
 	]
 	.iter()
 	.map(|Name| Name.to_string())
@@ -1156,10 +1161,9 @@ fn R19_And_R23_Are_Disabled_Static_Routes() {
 
 	let Non_Loopback:std::net::IpAddr = "0.0.0.0".parse().unwrap();
 
-	for (Name, Workbench, ExtensionHost) in [
-		("R19", "Static", "None"),
-		("R23", "Bundled", "WebWorker"),
-	] {
+	for (Name, Workbench, ExtensionHost) in
+		[("R19", "Static", "None"), ("R23", "Bundled", "WebWorker")]
+	{
 		let Policy = Policy_By_Name(Name)
 			.unwrap_or_else(|| panic!("{Name} must be in ROUTES"));
 
@@ -1180,11 +1184,17 @@ fn R19_And_R23_Are_Disabled_Static_Routes() {
 
 		assert!(Allows_Bind(&Policy, Loopback), "{Name} loopback bind");
 
-		assert!(!Allows_Bind(&Policy, Non_Loopback), "{Name} non-loopback bind");
+		assert!(
+			!Allows_Bind(&Policy, Non_Loopback),
+			"{Name} non-loopback bind"
+		);
 
 		assert!(Allows_Peer(&Policy, Loopback), "{Name} loopback peer");
 
-		assert!(!Allows_Peer(&Policy, Non_Loopback), "{Name} non-loopback peer");
+		assert!(
+			!Allows_Peer(&Policy, Non_Loopback),
+			"{Name} non-loopback peer"
+		);
 
 		assert!(Require_TLS(&Policy).is_ok(), "{Name} tls optional");
 	}
@@ -1198,7 +1208,8 @@ fn R19_And_R23_Are_Disabled_Static_Routes() {
 		.join("Configuration")
 		.join("RouteCatalog.ts");
 
-	let Text = std::fs::read_to_string(&Path).expect("read Wind RouteCatalog.ts");
+	let Text =
+		std::fs::read_to_string(&Path).expect("read Wind RouteCatalog.ts");
 
 	for (Name, Expected) in [
 		(
@@ -1225,9 +1236,7 @@ fn R19_And_R23_Are_Disabled_Static_Routes() {
 
 		let Block = &Text[Start..];
 
-		let End = Block
-			.find("\n	},")
-			.unwrap_or(Block.len());
+		let End = Block.find("\n	},").unwrap_or(Block.len());
 
 		let Block = &Block[..End];
 

@@ -2,14 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `GateChainCoversEveryTestTarget`: reads `Cargo.toml` `[[test]]` entries and
-//!   asserts `Test/Run.sh` runs `--test <Name>` for every one of them (plus
+//! - `GateChainCoversEveryTestTarget`: reads `Cargo.toml` `[[test]]` entries
+//!   and asserts `Test/Run.sh` runs `--test <Name>` for every one of them (plus
 //!   `--features Water_Generated`, the multiplexer feature library tests,
 //!   `--lib`, `cargo check -p Vine --offline` and the `--all-features` build),
 //!   so a new test target or feature surface cannot silently escape the chain.
-//! - `GateScriptIsAllowlisted`: asserts the chain script is named `Run.sh`
-//!   (the repository `ShellAllowlist` only allows `Run.sh` and
-//!   `prepublishOnly.sh`) and starts with `#!/usr/bin/env bash`.
+//! - `GateScriptIsAllowlisted`: asserts the chain script is named `Run.sh` (the
+//!   repository `ShellAllowlist` only allows `Run.sh` and `prepublishOnly.sh`)
+//!   and starts with `#!/usr/bin/env bash`.
 //!
 //! ## Limits
 //!
@@ -109,10 +109,7 @@ fn GateScriptIsAllowlisted() {
 
 	let Path_ = Root.join("Test").join("Run.sh");
 
-	let Name = Path_
-		.file_name()
-		.and_then(|Each| Each.to_str())
-		.unwrap_or("");
+	let Name = Path_.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
 
 	assert!(
 		matches!(Name, "Run.sh" | "prepublishOnly.sh"),
