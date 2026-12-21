@@ -21,12 +21,13 @@
 //! - `Policy`: `Transport`, `RequireToken`, `Tls`, `LoopbackOnly`.
 //! - `ROUTES`: mapping table for every named route in the route matrix
 //!   (R1-R43), the canonical Mountain presets (`Bundled`, `Electron`,
-//!   `Embedded`, `Grove`, `GroveWeb`, `Headless`, `HeadlessWorker`, `Ipc`, `Minimal`, `Remote`,
-//!   `Server`, `ServerBrowser`, `ServerNode`, `Sidecar`, `Sky`, `Static`,
-//!   `Worker`, `WorkerBrowser`) and the route profile names (`Static`, `IPC`,
-//!   `NodeBridge`, `RustParent`, `MultiWindow`, `MultiWorkspace`, `MultiHost`,
-//!   `Portable`, `Offline`, `HotReload`, `Smoke`, `WebWorker`, `GroveWasm`,
-//!   `InProcess`); every configuration is preserved as a row, none deleted.
+//!   `Embedded`, `Grove`, `GroveWeb`, `Headless`, `HeadlessWorker`, `Ipc`,
+//!   `Minimal`, `Remote`, `Server`, `ServerBrowser`, `ServerNode`, `Sidecar`,
+//!   `Sky`, `Static`, `Worker`, `WorkerBrowser`) and the route profile names
+//!   (`Static`, `IPC`, `NodeBridge`, `RustParent`, `MultiWindow`,
+//!   `MultiWorkspace`, `MultiHost`, `Portable`, `Offline`, `HotReload`,
+//!   `Smoke`, `WebWorker`, `GroveWasm`, `InProcess`); every configuration is
+//!   preserved as a row, none deleted.
 //! - `PROFILES` and `OVERLAYS`: the build profile and `.env.Land.*` overlay
 //!   tables mirroring the canonical Route record (37 profiles, 13 overlays);
 //!   `Profile_Policy`/`Overlay_Policy` map them onto Vine policies, tier-only
@@ -294,7 +295,6 @@ pub const ROUTES:&[(&str, Policy)] = &[
 	("NodeBridge", Bridge_Policy),
 	("RustParent", Loopback_Policy),
 	("Headless", Loopback_Policy),
-
 	("HeadlessWorker", Disabled_Policy),
 	("MultiWindow", Loopback_Policy),
 	("MultiWorkspace", Loopback_Policy),

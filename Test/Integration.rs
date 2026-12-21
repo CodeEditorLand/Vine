@@ -21,13 +21,13 @@
 //!   rejected `Unauthenticated`.
 //!
 //! - `Loopback_Policy_Interceptor_Accepts_Loopback_Peer`: serves with
-//!   `SessionInterceptor::FromPolicy(&Loopback_Policy())`: a loopback peer
-//!   with the session token is accepted, missing and wrong tokens are
-//!   rejected `Unauthenticated`.
+//!   `SessionInterceptor::FromPolicy(&Loopback_Policy())`: a loopback peer with
+//!   the session token is accepted, missing and wrong tokens are rejected
+//!   `Unauthenticated`.
 //! - `Vine_Client_Pool_Refuses_Oversized_Payload`: a parameter JSON larger than
 //!   `Client::Shared::Message::Const` is refused client-side with
-//!   `VineError::MessageTooLarge` for both `SendRequest` and
-//!   `SendNotification` before any wire call.
+//!   `VineError::MessageTooLarge` for both `SendRequest` and `SendNotification`
+//!   before any wire call.
 //! - `Vine_Client_Pool_Roundtrips_Over_Tls`: serves with
 //!   `SessionInterceptor::FromPolicy(&Remote_Policy())` plus
 //!   `ServerTLSFromEnv`, then drives `ConnectToSideCar` /
@@ -487,10 +487,9 @@ async fn Loopback_Policy_Interceptor_Accepts_Loopback_Peer() {
 
 	let mut Wrong = Request::new(GenericRequest::default());
 
-	Wrong.metadata_mut().insert(
-		AuthTokenMetadataKey,
-		"wrong-token".parse().expect("ascii"),
-	);
+	Wrong
+		.metadata_mut()
+		.insert(AuthTokenMetadataKey, "wrong-token".parse().expect("ascii"));
 
 	assert_eq!(
 		Mountain
@@ -512,35 +511,31 @@ async fn Vine_Client_Pool_Refuses_Oversized_Payload() {
 
 	let Identifier = "integration-oversize".to_string();
 
-	ConnectToSideCar::Fn(Identifier.clone(), format!("http://{}", Server_.Addr))
-		.await
-		.expect("connect sidecar");
+	ConnectToSideCar::Fn(
+		Identifier.clone(),
+		format!("http://{}", Server_.Addr),
+	)
+	.await
+	.expect("connect sidecar");
 
 	let Limit = Vine::Client::Shared::Message::Const;
 
 	let Oversize = json!({ "blob": "x".repeat(Limit) });
 
-	let Request_Error = SendRequest::Fn(
-		&Identifier,
-		"echo".to_string(),
-		Oversize.clone(),
-		0,
-	)
-	.await
-	.expect_err("oversized request refused");
+	let Request_Error =
+		SendRequest::Fn(&Identifier, "echo".to_string(), Oversize.clone(), 0)
+			.await
+			.expect_err("oversized request refused");
 
 	assert!(
 		matches!(Request_Error, Vine::Error::VineError::MessageTooLarge { .. }),
 		"unexpected request error: {Request_Error}"
 	);
 
-	let Notify_Error = SendNotification::Fn(
-		Identifier.clone(),
-		"note".to_string(),
-		Oversize,
-	)
-	.await
-	.expect_err("oversized notification refused");
+	let Notify_Error =
+		SendNotification::Fn(Identifier.clone(), "note".to_string(), Oversize)
+			.await
+			.expect_err("oversized notification refused");
 
 	assert!(
 		matches!(Notify_Error, Vine::Error::VineError::MessageTooLarge { .. }),
@@ -562,7 +557,6 @@ async fn Vine_Client_Pool_Roundtrips_Over_Tls() {
 
 	let Certified = rcgen::generate_simple_self_signed(vec![
 		"localhost".to_string(),
-
 		"127.0.0.1".to_string(),
 	])
 	.expect("generate cert");
@@ -599,15 +593,12 @@ async fn Vine_Client_Pool_Roundtrips_Over_Tls() {
 		std::env::set_var(TLSCaEnv, Ca_Path.to_string_lossy().as_ref());
 	}
 
-	let Server_TLS = ServerTLSFromEnv()
-		.expect("server tls config")
-		.expect("tls enabled");
+	let Server_TLS =
+		ServerTLSFromEnv().expect("server tls config").expect("tls enabled");
 
-	let Server_ = Serve(
-		Some(Server_TLS),
-		SessionInterceptor::FromPolicy(&Remote_Policy),
-	)
-	.await;
+	let Server_ =
+		Serve(Some(Server_TLS), SessionInterceptor::FromPolicy(&Remote_Policy))
+			.await;
 
 	let Identifier = "integration-tls".to_string();
 
@@ -620,14 +611,10 @@ async fn Vine_Client_Pool_Roundtrips_Over_Tls() {
 
 	let Parameters = json!({ "secure": true });
 
-	let Result_ = SendRequest::Fn(
-		&Identifier,
-		"echo".to_string(),
-		Parameters.clone(),
-		0,
-	)
-	.await
-	.expect("send request over tls");
+	let Result_ =
+		SendRequest::Fn(&Identifier, "echo".to_string(), Parameters.clone(), 0)
+			.await
+			.expect("send request over tls");
 
 	assert_eq!(Result_, Parameters);
 
