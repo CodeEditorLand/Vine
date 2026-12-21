@@ -101,6 +101,7 @@ path = "Test/Boundary.rs"
 [[test]]
 name = "WaterService"
 path = "Test/WaterService.rs"
+required-features = ["Water_Generated"]
 
 [[test]]
 name = "RpcSync"
@@ -109,6 +110,7 @@ path = "Test/RpcSync.rs"
 [[test]]
 name = "Security"
 path = "Test/Security.rs"
+required-features = ["server"]
 
 [[test]]
 name = "Route"
@@ -117,3 +119,4 @@ path = "Test/Route.rs"
 [[test]]
 name = "Integration"
 path = "Test/Integration.rs"
+required-features = ["client", "server"]

@@ -321,6 +321,39 @@ async fn Mountain_And_Cocoon_Services_Share_One_Authenticated_Server() {
 		tonic::Code::Unauthenticated
 	);
 
+	// MountainService notification, cancel and bidi channel with the token.
+	Mountain
+		.send_cocoon_notification(With_Token(GenericNotification {
+			method:"note".to_string(),
+
+			parameter:b"[]".to_vec(),
+		}))
+		.await
+		.expect("mountain notification");
+
+	Mountain
+		.cancel_operation(With_Token(CancelOperationRequest {
+			request_identifier_to_cancel:7,
+		}))
+		.await
+		.expect("mountain cancel");
+
+	Mountain
+		.open_channel_from_cocoon(With_Token(tokio_stream::iter(
+			Vec::<Envelope>::new(),
+		)))
+		.await
+		.expect("mountain channel");
+
+	assert_eq!(
+		Mountain
+			.send_cocoon_notification(GenericNotification::default())
+			.await
+			.expect_err("mountain notification missing token")
+			.code(),
+		tonic::Code::Unauthenticated
+	);
+
 	// CocoonService on the same router: unary, notification, cancel, stream.
 	let Reply = Cocoon
 		.process_mountain_request(With_Token(GenericRequest {

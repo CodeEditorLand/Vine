@@ -152,7 +152,15 @@ consumers compile only what they need: `client` (connection pool, request
 dispatch, health checks), `server` (bind helpers, notification handler tree),
 and `multiplexer` (bidirectional streaming over a single HTTP/2 connection).
 `default` enables `server` and `client`; `multiplexer = ["client"]` because the
-multiplexer calls the client paths unconditionally.
+multiplexer calls the client paths unconditionally. `Water_Generated` (off by
+default) gates `WaterGenerated` (`Configuration/Generated/Module.rs`) and
+`WaterService` so a missing or stale generated tree never breaks a plain build.
+Audited matrix: `--no-default-features`, `server`, `client`, `multiplexer`,
+`Water_Generated`, and default + `Water_Generated` all `cargo check` clean; test
+binaries declare `required-features` (`WaterService` -> `Water_Generated`,
+`Security` -> `server`, `Integration` -> `client` + `server`), so a narrowed
+build skips rather than fails on unavailable targets. No runtime source path
+reaches into sibling Elements; cross-Element reads live only in parity tests.
 
 **Embedder-Agnostic Handler Tree** - `Configuration/Source/Host.rs` holds the
 `VineHost` trait plus `ApplicationStateAccess`, `RendererEmitter` and
