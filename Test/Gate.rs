@@ -9,11 +9,11 @@
 //!   so a new test target or feature surface cannot silently escape the chain.
 //! - `GateScriptIsAllowlisted`: asserts the chain script is named `Run.sh` (the
 //!   repository `ShellAllowlist` only allows `Run.sh` and `prepublishOnly.sh`)
-//!   and starts with `#!/usr/bin/env bash`.
+//!   and starts with `#!/usr/bin/env sh`.
 //!
 //! ## Limits
 //!
-//! - Does not execute the chain: it is a structural check; `bash Test/Run.sh`
+//! - Does not execute the chain: it is a structural check; `sh Test/Run.sh`
 //!   runs the targets, library tests and build.
 //! - Reads the script and manifest as text; a reformat that still names every
 //!   target keeps passing.
@@ -120,7 +120,7 @@ fn GateScriptIsAllowlisted() {
 
 	assert_eq!(
 		Text.lines().next().unwrap_or(""),
-		"#!/usr/bin/env bash",
+		"#!/usr/bin/env sh",
 		"gate script shebang"
 	);
 }

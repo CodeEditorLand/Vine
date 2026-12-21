@@ -1,12 +1,12 @@
-#!/usr/bin/env bash
+#!/usr/bin/env sh
 # Vine gate chain: every Vine gate target, the library tests and the build.
 #
 # Runs from the Land workspace root (three levels above this script) so the
 # cargo workspace resolves; set LAND_WORKSPACE to override. Prints one receipt
 # line per gate and exits non-zero on the first failing gate.
-set -euo pipefail
+set -eu
 
-Here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+Here="$(cd "$(dirname "$0")" && pwd)"
 Workspace="${LAND_WORKSPACE:-$(cd "$Here/../../.." && pwd)}"
 
 cd "$Workspace"
