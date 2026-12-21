@@ -20,7 +20,8 @@
 //! - `Consumers_Use_Vine_Security_Helpers`: reads Mountain's
 //!   `Vine/Server/Initialize.rs` and Air's `Binary.rs` and asserts both servers
 //!   use `Server::Security::SessionInterceptor::FromPolicy`,
-//!   `Security::ServerTLSFromEnv` and `InterceptedService::new`, and neither
+//!   `Security::ServerTLSFromEnv` and a Vine interceptor wrapper
+//!   (`InterceptedService::new` or tonic `with_interceptor`), and neither
 //!   hand-rolls the `x-vine-auth-token` header.
 //!
 //! ## Limits
@@ -293,6 +294,7 @@ fn Interceptor_Policy_Parity() {
 			Guard
 				.call(Request_With_Peer(Loopback_Peer, Some(Session)))
 				.is_ok(),
+
 			"{Name}: loopback + token"
 		);
 
@@ -301,7 +303,9 @@ fn Interceptor_Policy_Parity() {
 				.call(Request_With_Peer(Loopback_Peer, None))
 				.expect_err("missing token")
 				.code(),
+
 			tonic::Code::Unauthenticated,
+
 			"{Name}: loopback missing token"
 		);
 
@@ -310,7 +314,9 @@ fn Interceptor_Policy_Parity() {
 				.call(Request_With_Peer(Loopback_Peer, Some("wrong-token")))
 				.expect_err("wrong token")
 				.code(),
+
 			tonic::Code::Unauthenticated,
+
 			"{Name}: loopback wrong token"
 		);
 
@@ -324,7 +330,9 @@ fn Interceptor_Policy_Parity() {
 				Remote_Result
 					.expect_err("non-remote policy refuses remote peer")
 					.code(),
+
 				tonic::Code::PermissionDenied,
+
 				"{Name}: remote peer + token"
 			);
 		}
@@ -334,11 +342,13 @@ fn Interceptor_Policy_Parity() {
 
 		assert_eq!(
 			No_Token_Result.expect_err("remote peer no token").code(),
+
 			if Is_Remote {
 				tonic::Code::Unauthenticated
 			} else {
 				tonic::Code::PermissionDenied
 			},
+
 			"{Name}: remote peer no token"
 		);
 
@@ -347,7 +357,9 @@ fn Interceptor_Policy_Parity() {
 				.call(Request_With_Peer(None, Some(Session)))
 				.expect_err("missing peer")
 				.code(),
+
 			tonic::Code::PermissionDenied,
+
 			"{Name}: missing peer"
 		);
 	}
@@ -355,6 +367,7 @@ fn Interceptor_Policy_Parity() {
 
 #[test]
 fn Cocoon_Security_Constants_Match_Vine() {
+
 	assert_eq!(Vine::Security::AuthTokenEnv, "VINE_AUTH_TOKEN");
 
 	assert_eq!(Vine::Security::AuthTokenMetadataKey, "x-vine-auth-token");
@@ -379,38 +392,47 @@ fn Cocoon_Security_Constants_Match_Vine() {
 	assert!(
 		Route_Text.contains(&format!(
 			"export const TlsEnv = \"{}\"",
+
 			Vine::Security::EnableTLSEnv
 		)),
+
 		"Cocoon TlsEnv must equal Vine EnableTLSEnv"
 	);
 
 	assert!(
 		Relay_Text.contains(&format!(
 			"export const RelayTokenHeader = \"{}\"",
+
 			Vine::Security::AuthTokenMetadataKey
 		)),
+
 		"Cocoon RelayTokenHeader must equal Vine AuthTokenMetadataKey"
 	);
 
 	assert!(
 		Relay_Text.contains(&format!(
 			"process.env[\"{}\"]",
+
 			Vine::Security::AuthTokenEnv
 		)),
+
 		"Cocoon must read Vine AuthTokenEnv"
 	);
 
 	assert!(
 		Relay_Text.contains(&format!(
 			"process.env[\"{}\"]",
+
 			Vine::Security::TLSCaEnv
 		)),
+
 		"Cocoon must read Vine TLSCaEnv"
 	);
 }
 
 #[test]
 fn Consumers_Use_Vine_Security_Helpers() {
+
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Mountain = Root
@@ -435,21 +457,26 @@ fn Consumers_Use_Vine_Security_Helpers() {
 
 		assert!(
 			Text.contains("Server::Security::SessionInterceptor::FromPolicy"),
+
 			"{Name} must use Vine SessionInterceptor::FromPolicy"
 		);
 
 		assert!(
 			Text.contains("Security::ServerTLSFromEnv"),
+
 			"{Name} must use Vine Security::ServerTLSFromEnv"
 		);
 
 		assert!(
-			Text.contains("InterceptedService::new"),
-			"{Name} must wrap services with InterceptedService"
+			Text.contains("InterceptedService::new")
+				|| Text.contains("with_interceptor"),
+
+			"{Name} must wrap services with the Vine interceptor"
 		);
 
 		assert!(
 			!Text.contains(&format!("\"{}\"", Vine::Security::AuthTokenMetadataKey)),
+
 			"{Name} must not hand-roll the auth token header"
 		);
 	}
