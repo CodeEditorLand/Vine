@@ -59,6 +59,7 @@ parking_lot = { workspace = true }
 once_cell = { workspace = true }
 open = { workspace = true }
 ring = { workspace = true }
+subtle = { workspace = true }
 
 [build-dependencies]
 Compositional = { workspace = true }

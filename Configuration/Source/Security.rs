@@ -91,11 +91,9 @@ pub fn TokensMatch(Provided:&str, Expected:&str) -> bool {
 		return false;
 	}
 
-	ring::constant_time::verify_slices_are_equal(
-		Provided.as_bytes(),
-		Expected.as_bytes(),
-	)
-	.is_ok()
+	use subtle::ConstantTimeEq;
+
+	bool::from(Provided.as_bytes().ct_eq(Expected.as_bytes()))
 }
 
 /// Attach the session token to an outbound gRPC request.
