@@ -1,18 +1,20 @@
-[lints]
-workspace = true
+# Vine - the gRPC protocol layer for Land.
 
 [package]
-build = "Configuration/Build.rs"
+authors.workspace = true
 autobenches = false
 autobins = false
 autoexamples = false
 autotests = false
-description = "Vine 🌿 - The gRPC Protocol Layer for Land"
-edition = "2024"
-license-file = "LICENSE"
+build = "Configuration/Build.rs"
+description = "Vine 🌿 - The gRPC protocol layer for Land."
+edition.workspace = true
+license.workspace = true
 name = "Vine"
-publish = false
-version = "0.1.0"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
 
 [package.metadata.docs.rs]
 all-features = true
@@ -23,6 +25,9 @@ targets = [
 	"aarch64-apple-darwin",
 ]
 
+[lints]
+workspace = true
+
 [lib]
 name = "Vine"
 path = "Configuration/Source/Library.rs"
@@ -31,41 +36,61 @@ path = "Configuration/Source/Library.rs"
 name = "DescriptorMain"
 path = "Configuration/Source/Bin/DescriptorMain.rs"
 
-[dependencies]
-Lexeme = { workspace = true }
-Compositional = { workspace = true }
-Composite = { workspace = true }
-Common = { workspace = true }
-Hosted = { workspace = true }
+[features]
+default = ["server", "client"]
+# Client-side gRPC stubs (Air + Cocoon Rust client consume this).
+client = []
+# Bidirectional envelope multiplexer (LAND-PATCH B7-S6 P14.1).
+# The multiplexer module calls the client paths unconditionally, so the
+# feature must enable them rather than depend on the default set.
+multiplexer = ["client"]
+# Server-side gRPC handler scaffolding (Mountain consumes this).
+server = []
+# Water-generated RPC handler rows (`Configuration/Generated/{Rpc,Module}.rs`,
+# written by `Water Emit` from the shared ExtHostRPC surface rows). Off by
+# default so a missing or stale tree never breaks the build; turn it on to
+# compile `WaterGenerated::Rpc`.
+Water_Generated = []
 
+[dependencies]
+# --- Workspace crates ---
+Common = { workspace = true }
+Composite = { workspace = true }
+Compositional = { workspace = true }
+Hosted = { workspace = true }
+Lexeme = { workspace = true }
+
+# --- External crates ---
+async-trait = { workspace = true }
 bbtree = { workspace = true }
+bytes = { workspace = true, features = ["serde"] }
 clap = { workspace = true }
+futures = { workspace = true }
+futures-util = { workspace = true }
+http = { workspace = true }
+lazy_static = { workspace = true }
+log = { workspace = true }
+once_cell = { workspace = true }
+open = { workspace = true }
+parking_lot = { workspace = true }
+prost = { workspace = true }
+ring = { workspace = true }
+serde_json = { workspace = true }
+subtle = { workspace = true }
+thiserror = { workspace = true }
 tokio = { workspace = true }
 tokio-stream = { workspace = true, features = ["net"] }
 # `tls-native-roots` exposes `ClientTlsConfig::with_native_roots`, which
 # `Security::ClientTlsFromEnv` calls when no explicit CA path is configured.
 tonic = { workspace = true, features = ["tls-native-roots"] }
 tonic-prost = { workspace = true }
-prost = { workspace = true }
-http = { workspace = true }
-serde_json = { workspace = true }
-thiserror = { workspace = true }
-async-trait = { workspace = true }
-log = { workspace = true }
-futures = { workspace = true }
-futures-util = { workspace = true }
-bytes = { workspace = true, features = ["serde"] }
-lazy_static = { workspace = true }
-parking_lot = { workspace = true }
-once_cell = { workspace = true }
-open = { workspace = true }
-ring = { workspace = true }
-subtle = { workspace = true }
 
 [build-dependencies]
+# --- Workspace crates ---
 Compositional = { workspace = true }
 Identity = { workspace = true }
 
+# --- External crates ---
 tonic-build = { workspace = true }
 tonic-prost-build = { workspace = true }
 
@@ -73,22 +98,7 @@ tonic-prost-build = { workspace = true }
 rcgen = { workspace = true }
 rustls = { workspace = true }
 
-[features]
-default = ["server", "client"]
-# Water-generated RPC handler rows (`Configuration/Generated/{Rpc,Module}.rs`,
-# written by `Water Emit` from the shared ExtHostRPC surface rows). Off by
-# default so a missing or stale tree never breaks the build; turn it on to
-# compile `WaterGenerated::Rpc`.
-Water_Generated = []
-# Server-side gRPC handler scaffolding (Mountain consumes this).
-server = []
-# Client-side gRPC stubs (Air + Cocoon Rust client consume this).
-client = []
-# Bidirectional envelope multiplexer (LAND-PATCH B7-S6 P14.1).
-# The multiplexer module calls the client paths unconditionally, so the
-# feature must enable them rather than depend on the default set.
-multiplexer = ["client"]
-
+# Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]
 name = "Assembly"
 path = "Test/Assembly.rs"
@@ -102,13 +112,17 @@ name = "Gate"
 path = "Test/Gate.rs"
 
 [[test]]
-name = "WaterService"
-path = "Test/WaterService.rs"
-required-features = ["Water_Generated"]
+name = "Integration"
+path = "Test/Integration.rs"
+required-features = ["client", "server"]
 
 [[test]]
 name = "RpcSync"
 path = "Test/RpcSync.rs"
+
+[[test]]
+name = "Route"
+path = "Test/Route.rs"
 
 [[test]]
 name = "Security"
@@ -116,10 +130,6 @@ path = "Test/Security.rs"
 required-features = ["server"]
 
 [[test]]
-name = "Route"
-path = "Test/Route.rs"
-
-[[test]]
-name = "Integration"
-path = "Test/Integration.rs"
-required-features = ["client", "server"]
+name = "WaterService"
+path = "Test/WaterService.rs"
+required-features = ["Water_Generated"]
