@@ -4,8 +4,9 @@
 //!
 //! - `GateChainCoversEveryTestTarget`: reads `Cargo.toml` `[[test]]` entries and
 //!   asserts `Test/Run.sh` runs `--test <Name>` for every one of them (plus
-//!   `--features Water_Generated`, `--lib`, and `cargo check -p Vine
-//!   --offline`), so a new test target cannot silently escape the gate chain.
+//!   `--features Water_Generated`, the multiplexer feature library tests,
+//!   `--lib`, `cargo check -p Vine --offline` and the `--all-features` build),
+//!   so a new test target or feature surface cannot silently escape the chain.
 //! - `GateScriptIsAllowlisted`: asserts the chain script is named `Run.sh`
 //!   (the repository `ShellAllowlist` only allows `Run.sh` and
 //!   `prepublishOnly.sh`) and starts with `#!/usr/bin/env bash`.
@@ -89,7 +90,17 @@ fn GateChainCoversEveryTestTarget() {
 
 	assert!(Script.contains("--lib"));
 
+	assert!(
+		Script.contains("--no-default-features --features multiplexer --lib"),
+		"Test/Run.sh must run the multiplexer feature library tests"
+	);
+
 	assert!(Script.contains("cargo check -p Vine --offline"));
+
+	assert!(
+		Script.contains("--all-features"),
+		"Test/Run.sh must check the all-features build"
+	);
 }
 
 #[test]

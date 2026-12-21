@@ -25,6 +25,10 @@ cargo test -p Vine --offline --no-fail-fast --features Water_Generated \
 
 echo "[Gate] Gate targets (--features Water_Generated): EXIT=0"
 
+cargo test -p Vine --offline --no-default-features --features multiplexer --lib
+
+echo "[Gate] Multiplexer library tests: EXIT=0"
+
 cargo test -p Vine --offline --lib
 
 echo "[Gate] Library tests: EXIT=0"
@@ -32,4 +36,8 @@ echo "[Gate] Library tests: EXIT=0"
 cargo check -p Vine --offline
 
 echo "[Gate] Default-feature build: EXIT=0"
+
+cargo check -p Vine --offline --all-features
+
+echo "[Gate] All-features build: EXIT=0"
 echo "[Gate] All Vine gates passed."
