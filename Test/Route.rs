@@ -139,6 +139,7 @@ fn Clear_Env() {
 			EnvCompile,
 			EnableTLSEnv,
 		];
+
 		Eliminated
 	} {
 		// SAFETY: every env test holds ENV_LOCK.

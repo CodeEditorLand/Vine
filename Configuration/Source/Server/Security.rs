@@ -183,6 +183,7 @@ mod Tests {
 					{
 						let Eliminated:Option<SocketAddr> =
 							Some("192.168.1.20:55000".parse().unwrap());
+
 						Eliminated
 					},
 					Some("session-secret")
