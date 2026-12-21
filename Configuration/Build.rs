@@ -64,6 +64,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	Directives.Watch("Proto/Vine.proto");
 	Directives.Watch("Configuration/Build.rs");
 
+	let Package = std::env::current_dir()?;
+
+	Maintain::Identity::Emit::Fn(&mut Directives, &Package)?;
+
 	let WaterProto = "Configuration/Generated/Water.proto";
 
 	let WaterGenerated =
