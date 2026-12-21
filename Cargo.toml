@@ -33,7 +33,6 @@ path = "Configuration/Source/Bin/DescriptorMain.rs"
 
 [dependencies]
 Lexeme = { workspace = true }
-Connective = { workspace = true }
 Compositional = { workspace = true }
 Composite = { workspace = true }
 Hosted = { workspace = true }
@@ -48,24 +47,20 @@ tonic = { workspace = true, features = ["tls-native-roots"] }
 tonic-prost = { workspace = true }
 prost = { workspace = true }
 http = { workspace = true }
-serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
 async-trait = { workspace = true }
 log = { workspace = true }
-tracing = { workspace = true }
 futures = { workspace = true }
 futures-util = { workspace = true }
 bytes = { workspace = true, features = ["serde"] }
 lazy_static = { workspace = true }
 parking_lot = { workspace = true }
 once_cell = { workspace = true }
-dashmap = { workspace = true }
 open = { workspace = true }
 ring = { workspace = true }
 
 [build-dependencies]
-Connective = { workspace = true }
 Compositional = { workspace = true }
 tonic-build = { workspace = true }
 tonic-prost-build = { workspace = true }

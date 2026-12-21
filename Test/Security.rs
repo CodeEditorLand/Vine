@@ -260,7 +260,9 @@ fn Request_With_Peer(
 
 #[test]
 fn Interceptor_Policy_Parity() {
-	use Vine::Route::{Loopback_Policy, Remote_Policy};
+	use Vine::Route::{
+		Bridge_Policy, Disabled_Policy, Loopback_Policy, Remote_Policy,
+	};
 
 	let Session = SessionToken();
 
@@ -270,57 +272,80 @@ fn Interceptor_Policy_Parity() {
 	let Remote_Peer:Option<std::net::SocketAddr> =
 		Some("10.0.0.5:55000".parse().expect("remote peer"));
 
-	let mut Loopback = SessionInterceptor::FromPolicy(&Loopback_Policy);
+	// Every transport policy requires the token on loopback, refuses a
+	// non-loopback peer unless it is Remote, and fails closed without a peer.
+	for (Name, Policy) in [
+		("Disabled", &Disabled_Policy),
+		("Loopback", &Loopback_Policy),
+		("Bridge", &Bridge_Policy),
+		("Remote", &Remote_Policy),
+	] {
+		let Is_Remote = std::ptr::eq(Policy, &Remote_Policy);
 
-	let mut Remote = SessionInterceptor::FromPolicy(&Remote_Policy);
+		let mut Guard = SessionInterceptor::FromPolicy(Policy);
 
-	// Loopback peer with the session token passes both policies.
-	assert!(
-		Loopback.call(Request_With_Peer(Loopback_Peer, Some(Session))).is_ok()
-	);
+		assert!(
+			Guard
+				.call(Request_With_Peer(Loopback_Peer, Some(Session)))
+				.is_ok(),
+			"{Name}: loopback + token"
+		);
 
-	assert!(
-		Remote.call(Request_With_Peer(Loopback_Peer, Some(Session))).is_ok()
-	);
+		assert_eq!(
+			Guard
+				.call(Request_With_Peer(Loopback_Peer, None))
+				.expect_err("missing token")
+				.code(),
+			tonic::Code::Unauthenticated,
+			"{Name}: loopback missing token"
+		);
 
-	// Non-loopback peer with the token: loopback policy refuses, remote allows.
-	let Error = Loopback
-		.call(Request_With_Peer(Remote_Peer, Some(Session)))
-		.expect_err("loopback policy refuses remote peer");
+		assert_eq!(
+			Guard
+				.call(Request_With_Peer(Loopback_Peer, Some("wrong-token")))
+				.expect_err("wrong token")
+				.code(),
+			tonic::Code::Unauthenticated,
+			"{Name}: loopback wrong token"
+		);
 
-	assert_eq!(Error.code(), tonic::Code::PermissionDenied);
+		let Remote_Result =
+			Guard.call(Request_With_Peer(Remote_Peer, Some(Session)));
 
-	assert!(Remote.call(Request_With_Peer(Remote_Peer, Some(Session))).is_ok());
+		if Is_Remote {
+			assert!(Remote_Result.is_ok(), "{Name}: remote peer + token");
+		} else {
+			assert_eq!(
+				Remote_Result
+					.expect_err("non-remote policy refuses remote peer")
+					.code(),
+				tonic::Code::PermissionDenied,
+				"{Name}: remote peer + token"
+			);
+		}
 
-	// Non-loopback peer without a token: remote policy still requires it.
-	let Error = Remote
-		.call(Request_With_Peer(Remote_Peer, None))
-		.expect_err("remote policy requires token");
+		let No_Token_Result =
+			Guard.call(Request_With_Peer(Remote_Peer, None));
 
-	assert_eq!(Error.code(), tonic::Code::Unauthenticated);
+		assert_eq!(
+			No_Token_Result.expect_err("remote peer no token").code(),
+			if Is_Remote {
+				tonic::Code::Unauthenticated
+			} else {
+				tonic::Code::PermissionDenied
+			},
+			"{Name}: remote peer no token"
+		);
 
-	let Error = Remote
-		.call(Request_With_Peer(Remote_Peer, Some("wrong-token")))
-		.expect_err("wrong token rejected");
-
-	assert_eq!(Error.code(), tonic::Code::Unauthenticated);
-
-	// Missing peer is refused fail-closed by both policies.
-	assert_eq!(
-		Loopback
-			.call(Request_With_Peer(None, Some(Session)))
-			.expect_err("loopback missing peer")
-			.code(),
-		tonic::Code::PermissionDenied
-	);
-
-	assert_eq!(
-		Remote
-			.call(Request_With_Peer(None, Some(Session)))
-			.expect_err("remote missing peer")
-			.code(),
-		tonic::Code::PermissionDenied
-	);
+		assert_eq!(
+			Guard
+				.call(Request_With_Peer(None, Some(Session)))
+				.expect_err("missing peer")
+				.code(),
+			tonic::Code::PermissionDenied,
+			"{Name}: missing peer"
+		);
+	}
 }
 
 #[test]
