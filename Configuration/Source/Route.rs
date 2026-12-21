@@ -406,24 +406,24 @@ fn Env_Value(Name:&str, Fallback:&str) -> String {
 pub fn From_Env() -> Record {
 	let Compile = Env_Value(EnvCompile, "Static,ExtensionHost");
 
-	let Route = match std::env::var(EnvRoute) {
-		Ok(Value) if !Value.trim().is_empty() => Value.trim().to_string(),
-
-		_ => {
-			match std::env::var(EnvProfile) {
-				Ok(Profile) if !Profile.trim().is_empty() => {
-					let Profile = Profile.trim();
-
-					Preset_Of_Profile(Profile).unwrap_or(Profile).to_string()
-				},
-
-				_ => DefaultRoute.to_string(),
-			}
-		},
-	};
-
 	Record {
-		Route,
+		Route:match std::env::var(EnvRoute) {
+			Ok(Value) if !Value.trim().is_empty() => Value.trim().to_string(),
+
+			_ => {
+				match std::env::var(EnvProfile) {
+					Ok(Profile) if !Profile.trim().is_empty() => {
+						let Profile = Profile.trim();
+
+						Preset_Of_Profile(Profile)
+							.unwrap_or(Profile)
+							.to_string()
+					},
+
+					_ => DefaultRoute.to_string(),
+				}
+			},
+		},
 
 		Shell:Env_Value(EnvShell, "Tauri"),
 

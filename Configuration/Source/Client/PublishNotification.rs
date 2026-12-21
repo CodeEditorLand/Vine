@@ -32,7 +32,7 @@ pub fn Fn(
 
 	Direction:NotificationFrame::Direction,
 ) {
-	let Frame = NotificationFrame::Struct {
+	let _ = Shared::NOTIFICATION_BROADCAST.send(NotificationFrame::Struct {
 		Direction,
 
 		Method:Method.to_string(),
@@ -44,7 +44,5 @@ pub fn Fn(
 		SideCarIdentifier:SideCarIdentifier.to_string(),
 
 		TimestampNanos:DevLog::Now::Fn(),
-	};
-
-	let _ = Shared::NOTIFICATION_BROADCAST.send(Frame);
+	});
 }

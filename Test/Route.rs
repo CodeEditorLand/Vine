@@ -127,19 +127,20 @@ use Vine::{
 
 static ENV_LOCK:Mutex<()> = Mutex::new(());
 
-const ENV_NAMES:[&str; 8] = [
-	EnvRoute,
-	EnvProfile,
-	EnvShell,
-	EnvWorkbench,
-	EnvExtensionHost,
-	EnvTransport,
-	EnvCompile,
-	EnableTLSEnv,
-];
-
 fn Clear_Env() {
-	for Name in ENV_NAMES {
+	for Name in {
+		let Eliminated:[&str; 8] = [
+			EnvRoute,
+			EnvProfile,
+			EnvShell,
+			EnvWorkbench,
+			EnvExtensionHost,
+			EnvTransport,
+			EnvCompile,
+			EnableTLSEnv,
+		];
+		Eliminated
+	} {
 		// SAFETY: every env test holds ENV_LOCK.
 		unsafe {
 			std::env::remove_var(Name);
@@ -250,38 +251,41 @@ fn Server_Routes_Disable_Vine() {
 		assert_eq!(Policy_By_Name(Name), Some(Disabled_Policy), "route {Name}");
 	}
 
-	let Server_Workbench = Record {
-		Route:"Custom".to_string(),
-
-		Shell:"Tauri".to_string(),
-
-		Workbench:"Server".to_string(),
-
-		ExtensionHost:"ServerNode".to_string(),
-
-		Transport:"ServerWS".to_string(),
-
-		Compile:vec!["Server".to_string()],
-	};
-
-	assert_eq!(Policy_Of(&Server_Workbench), Disabled_Policy);
-
-	for Host in ["None", "WebWorker", "GroveWASM"] {
-		let No_Host = Record {
+	assert_eq!(
+		Policy_Of(&Record {
 			Route:"Custom".to_string(),
 
 			Shell:"Tauri".to_string(),
 
-			Workbench:"Static".to_string(),
+			Workbench:"Server".to_string(),
 
-			ExtensionHost:Host.to_string(),
+			ExtensionHost:"ServerNode".to_string(),
 
-			Transport:"TauriIPC".to_string(),
+			Transport:"ServerWS".to_string(),
 
-			Compile:vec!["Static".to_string()],
-		};
+			Compile:vec!["Server".to_string()],
+		}),
+		Disabled_Policy
+	);
 
-		assert_eq!(Policy_Of(&No_Host), Disabled_Policy, "host {Host}");
+	for Host in ["None", "WebWorker", "GroveWASM"] {
+		assert_eq!(
+			Policy_Of(&Record {
+				Route:"Custom".to_string(),
+
+				Shell:"Tauri".to_string(),
+
+				Workbench:"Static".to_string(),
+
+				ExtensionHost:Host.to_string(),
+
+				Transport:"TauriIPC".to_string(),
+
+				Compile:vec!["Static".to_string()],
+			}),
+			Disabled_Policy,
+			"host {Host}"
+		);
 	}
 }
 
@@ -299,21 +303,22 @@ fn Remote_Routes_Require_Tls_NonLoopback() {
 
 	assert!(Remote_Policy.RequireToken);
 
-	let Remote_Web = Record {
-		Route:"Custom".to_string(),
+	assert_eq!(
+		Policy_Of(&Record {
+			Route:"Custom".to_string(),
 
-		Shell:"Tauri".to_string(),
+			Shell:"Tauri".to_string(),
 
-		Workbench:"RemoteWeb".to_string(),
+			Workbench:"RemoteWeb".to_string(),
 
-		ExtensionHost:"ServerNode".to_string(),
+			ExtensionHost:"ServerNode".to_string(),
 
-		Transport:"ServerWS".to_string(),
+			Transport:"ServerWS".to_string(),
 
-		Compile:vec!["Static".to_string()],
-	};
-
-	assert_eq!(Policy_Of(&Remote_Web), Remote_Policy);
+			Compile:vec!["Static".to_string()],
+		}),
+		Remote_Policy
+	);
 }
 
 #[test]
@@ -326,21 +331,22 @@ fn Bridge_Routes_Use_Generic_Envelope() {
 		assert_eq!(Policy_By_Name(Name), Some(Loopback_Policy), "route {Name}");
 	}
 
-	let Bridge_Transport = Record {
-		Route:"Custom".to_string(),
+	assert_eq!(
+		Policy_Of(&Record {
+			Route:"Custom".to_string(),
 
-		Shell:"Tauri".to_string(),
+			Shell:"Tauri".to_string(),
 
-		Workbench:"Static".to_string(),
+			Workbench:"Static".to_string(),
 
-		ExtensionHost:"CocoonNode".to_string(),
+			ExtensionHost:"CocoonNode".to_string(),
 
-		Transport:"Bridge".to_string(),
+			Transport:"Bridge".to_string(),
 
-		Compile:vec!["Static".to_string()],
-	};
-
-	assert_eq!(Policy_Of(&Bridge_Transport), Bridge_Policy);
+			Compile:vec!["Static".to_string()],
+		}),
+		Bridge_Policy
+	);
 }
 
 #[test]
@@ -526,9 +532,10 @@ fn Presets_Profiles_And_Overlays_Are_Preserved() {
 
 	assert_eq!(OVERLAYS.len(), 13);
 
-	let Bundled = OVERLAYS.iter().find(|(Name, _)| *Name == "Bundled");
-
-	assert_eq!(Bundled, Some(&("Bundled", Some("Bundled"))));
+	assert_eq!(
+		OVERLAYS.iter().find(|(Name, _)| *Name == "Bundled"),
+		Some(&("Bundled", Some("Bundled")))
+	);
 
 	assert_eq!(Vine::Route::Overlay_Policy("Bundled"), Some(Loopback_Policy));
 
@@ -548,9 +555,7 @@ fn LandProfile_Selects_Policy_When_LandRoute_Is_Absent() {
 		std::env::set_var(EnvProfile, "debug-remote");
 	}
 
-	let Record = From_Env();
-
-	assert_eq!(Record.Route, "Remote");
+	assert_eq!(From_Env().Route, "Remote");
 
 	assert_eq!(Policy_From_Env(), Remote_Policy);
 
@@ -662,22 +667,20 @@ fn Generated_Route_Table_Matches_Vine_Mirror() {
 			"Combination" => {
 				Combinations += 1;
 
-				let Record = Record {
-					Route:"Combination".to_string(),
-
-					Shell:Field(Block, "Shell"),
-
-					Workbench:Workbench.clone(),
-
-					ExtensionHost:ExtensionHost.clone(),
-
-					Transport:Transport.clone(),
-
-					Compile:Vec::new(),
-				};
-
 				assert_eq!(
-					Policy_Of(&Record),
+					Policy_Of(&Record {
+						Route:"Combination".to_string(),
+
+						Shell:Field(Block, "Shell"),
+
+						Workbench:Workbench.clone(),
+
+						ExtensionHost:ExtensionHost.clone(),
+
+						Transport:Transport.clone(),
+
+						Compile:Vec::new(),
+					}),
 					Expected_From_Dims(&Workbench, &ExtensionHost),
 					"combination {ID}"
 				);
@@ -855,13 +858,9 @@ fn Mountain_Route_Source_Tables_Match_Vine() {
 
 		let Name = &Values[0];
 
-		let Workbench = &Values[2];
-
-		let ExtensionHost = &Values[3];
-
 		assert_eq!(
 			Policy_By_Name(Name),
-			Some(Expected_From_Dims(Workbench, ExtensionHost)),
+			Some(Expected_From_Dims((&Values[2]), (&Values[3]))),
 			"preset {Name}"
 		);
 
@@ -945,25 +944,26 @@ fn Cocoon_RoutePolicies_Match_Vine() {
 			continue;
 		};
 
-		let Constant = Rest
-			.trim_start_matches(|C:char| C == ',' || C.is_whitespace())
-			.trim_end_matches(|C:char| {
-				C == ',' || C == ']' || C.is_whitespace()
-			});
+		Cocoon.push((
+			Name.to_string(),
+			Policy_Label(
+				&(match Rest
+					.trim_start_matches(|C:char| C == ',' || C.is_whitespace())
+					.trim_end_matches(|C:char| {
+						C == ',' || C == ']' || C.is_whitespace()
+					}) {
+					"DisabledPolicy" => Disabled_Policy,
 
-		let Policy = match Constant {
-			"DisabledPolicy" => Disabled_Policy,
+					"LoopbackPolicy" => Loopback_Policy,
 
-			"LoopbackPolicy" => Loopback_Policy,
+					"BridgePolicy" => Bridge_Policy,
 
-			"BridgePolicy" => Bridge_Policy,
+					"RemotePolicy" => Remote_Policy,
 
-			"RemotePolicy" => Remote_Policy,
-
-			Other => panic!("unknown Cocoon policy constant {Other}"),
-		};
-
-		Cocoon.push((Name.to_string(), Policy_Label(&Policy)));
+					Other => panic!("unknown Cocoon policy constant {Other}"),
+				}),
+			),
+		));
 	}
 
 	Cocoon.sort();
@@ -1266,9 +1266,7 @@ fn Every_Profile_Resolves_Through_Env() {
 			std::env::set_var(EnvProfile, Profile);
 		}
 
-		let Record = From_Env();
-
-		assert_eq!(Record.Route, *Preset, "profile {Profile} route");
+		assert_eq!(From_Env().Route, *Preset, "profile {Profile} route");
 
 		assert_eq!(
 			Policy_From_Env(),

@@ -134,9 +134,11 @@ mod Tests {
 		let mut Interceptor =
 			SessionInterceptor::New("session-secret".to_string());
 
-		let Request_ = RequestWithPeer(Loopback(), Some("session-secret"));
-
-		assert!(Interceptor.call(Request_).is_ok());
+		assert!(
+			Interceptor
+				.call(RequestWithPeer(Loopback(), Some("session-secret")))
+				.is_ok()
+		);
 	}
 
 	/// Missing token metadata is refused with `Unauthenticated`.
@@ -145,11 +147,13 @@ mod Tests {
 		let mut Interceptor =
 			SessionInterceptor::New("session-secret".to_string());
 
-		let Status = Interceptor
-			.call(RequestWithPeer(Loopback(), None))
-			.expect_err("missing token must be refused");
-
-		assert_eq!(Status.code(), tonic::Code::Unauthenticated);
+		assert_eq!(
+			Interceptor
+				.call(RequestWithPeer(Loopback(), None))
+				.expect_err("missing token must be refused")
+				.code(),
+			tonic::Code::Unauthenticated
+		);
 	}
 
 	/// A wrong token is refused with `Unauthenticated`.
@@ -158,11 +162,13 @@ mod Tests {
 		let mut Interceptor =
 			SessionInterceptor::New("session-secret".to_string());
 
-		let Status = Interceptor
-			.call(RequestWithPeer(Loopback(), Some("wrong-secret")))
-			.expect_err("wrong token must be refused");
-
-		assert_eq!(Status.code(), tonic::Code::Unauthenticated);
+		assert_eq!(
+			Interceptor
+				.call(RequestWithPeer(Loopback(), Some("wrong-secret")))
+				.expect_err("wrong token must be refused")
+				.code(),
+			tonic::Code::Unauthenticated
+		);
 	}
 
 	/// A non-loopback peer is refused even with the right token.
@@ -171,14 +177,20 @@ mod Tests {
 		let mut Interceptor =
 			SessionInterceptor::New("session-secret".to_string());
 
-		let Remote:Option<SocketAddr> =
-			Some("192.168.1.20:55000".parse().unwrap());
-
-		let Status = Interceptor
-			.call(RequestWithPeer(Remote, Some("session-secret")))
-			.expect_err("remote peer must be refused");
-
-		assert_eq!(Status.code(), tonic::Code::PermissionDenied);
+		assert_eq!(
+			Interceptor
+				.call(RequestWithPeer(
+					{
+						let Eliminated:Option<SocketAddr> =
+							Some("192.168.1.20:55000".parse().unwrap());
+						Eliminated
+					},
+					Some("session-secret")
+				))
+				.expect_err("remote peer must be refused")
+				.code(),
+			tonic::Code::PermissionDenied
+		);
 	}
 
 	/// A request with no peer address is refused fail-closed.
@@ -187,10 +199,12 @@ mod Tests {
 		let mut Interceptor =
 			SessionInterceptor::New("session-secret".to_string());
 
-		let Status = Interceptor
-			.call(RequestWithPeer(None, Some("session-secret")))
-			.expect_err("unknown peer must be refused");
-
-		assert_eq!(Status.code(), tonic::Code::PermissionDenied);
+		assert_eq!(
+			Interceptor
+				.call(RequestWithPeer(None, Some("session-secret")))
+				.expect_err("unknown peer must be refused")
+				.code(),
+			tonic::Code::PermissionDenied
+		);
 	}
 }

@@ -48,9 +48,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	let PID = V!(Result |> Key("pid") |> Numbered |> Or(0));
 
-	let ResultName =
-		V!(Result |> Key("name") |> Texted |> Or(Name.as_str()) |> Genic);
-
 	dev_log!("grpc", "[WindowCreateTerminal] created id={} pid={}", ID, PID);
 
 	Host.EmitToRenderer(
@@ -58,7 +55,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		json!({
 			"handle": Handle,
 			"id": ID,
-			"name": ResultName,
+			"name": V!(Result |> Key("name") |> Texted |> Or(Name.as_str()) |> Genic),
 			"pid": PID,
 		}),
 	);

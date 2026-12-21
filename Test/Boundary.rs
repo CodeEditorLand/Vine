@@ -141,7 +141,5 @@ fn Current_Tree_Reports_Boundary_State() {
 
 	assert!(Summary.Passed(), "{Detail}");
 
-	let Gate = Check(Root, &Water).expect("vine boundary gate");
-
-	assert_eq!(Gate, Detail);
+	assert_eq!(Check(Root, &Water).expect("vine boundary gate"), Detail);
 }

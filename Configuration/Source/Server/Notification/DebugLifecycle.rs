@@ -30,9 +30,10 @@ use crate::{Host::VineHost, dev_log};
 /// `vscode.debug.onDidChangeBreakpoints` subscribers in other extensions
 /// observe the change.
 pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
-	let EventName = format!("sky://debug/{}", &MethodName["debug.".len()..]);
-
-	Host.EmitToRenderer(&EventName, Parameter.clone());
+	Host.EmitToRenderer(
+		&format!("sky://debug/{}", &MethodName["debug.".len()..]),
+		Parameter.clone(),
+	);
 
 	if MethodName == "debug.addBreakpoints"
 		|| MethodName == "debug.removeBreakpoints"

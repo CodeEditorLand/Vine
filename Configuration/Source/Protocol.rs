@@ -303,9 +303,7 @@ fn ParseMessage(Bytes:&[u8], Package:&str, Parent:&str) -> Option<Message> {
 			(4, 2) => EnumsRaw.push(Reader.BytesField()?),
 
 			(7, 2) => {
-				let Options = Reader.BytesField()?;
-
-				MapEntry = ParseMessageOptions(Options)?;
+				MapEntry = ParseMessageOptions(Reader.BytesField()?)?;
 			},
 
 			(8, 2) => {
@@ -318,13 +316,14 @@ fn ParseMessage(Bytes:&[u8], Package:&str, Parent:&str) -> Option<Message> {
 
 	Message.MapEntry = MapEntry;
 
-	let Prefix = if Parent.is_empty() {
-		Package.to_string()
-	} else {
-		format!("{}.{}", Package, Parent)
-	};
-
-	Message.FullName = Join(&Prefix, &Message.Name);
+	Message.FullName = Join(
+		&(if Parent.is_empty() {
+			Package.to_string()
+		} else {
+			format!("{}.{}", Package, Parent)
+		}),
+		&Message.Name,
+	);
 
 	let ChildParent = if Parent.is_empty() {
 		Message.Name.clone()
@@ -419,13 +418,14 @@ fn ParseEnumeration(
 		}
 	}
 
-	let Prefix = if Parent.is_empty() {
-		Package.to_string()
-	} else {
-		format!("{}.{}", Package, Parent)
-	};
-
-	Enumeration.FullName = Join(&Prefix, &Enumeration.Name);
+	Enumeration.FullName = Join(
+		&(if Parent.is_empty() {
+			Package.to_string()
+		} else {
+			format!("{}.{}", Package, Parent)
+		}),
+		&Enumeration.Name,
+	);
 
 	Some(Enumeration)
 }
@@ -889,11 +889,9 @@ mod Tests {
 
 	#[test]
 	fn TruncatedInputStopsInsteadOfPanicking() {
-		let Files = ParseSet(&Artifact[..Artifact.len() / 2]);
-
 		// A truncated descriptor may decode fewer files; it must never panic
 		// and must never produce a file it could not read.
-		assert!(Files.len() <= 1);
+		assert!(ParseSet(&Artifact[..Artifact.len() / 2]).len() <= 1);
 	}
 
 	#[test]

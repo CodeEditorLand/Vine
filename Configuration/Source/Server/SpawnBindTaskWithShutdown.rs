@@ -50,31 +50,33 @@ where
 		Endpoint
 	);
 
-	let Completion = tokio::spawn(async move {
-		let Result_ =
-			Router.serve_with_incoming_shutdown(Incoming, ShutdownSignal).await;
+	Ok(ServerHandle {
+		Completion:tokio::spawn(async move {
+			let Result_ = Router
+				.serve_with_incoming_shutdown(Incoming, ShutdownSignal)
+				.await;
 
-		match &Result_ {
-			Ok(()) => {
-				dev_log!(
-					"grpc",
-					"[Vine::Server] {} server stopped cleanly",
-					ServerName
-				);
-			},
+			match &Result_ {
+				Ok(()) => {
+					dev_log!(
+						"grpc",
+						"[Vine::Server] {} server stopped cleanly",
+						ServerName
+					);
+				},
 
-			Err(Error) => {
-				dev_log!(
-					"grpc",
-					"error: [Vine::Server] {} gRPC server error: {}",
-					ServerName,
-					Error
-				);
-			},
-		}
+				Err(Error) => {
+					dev_log!(
+						"grpc",
+						"error: [Vine::Server] {} gRPC server error: {}",
+						ServerName,
+						Error
+					);
+				},
+			}
 
-		V!(Result_ |> Text)
-	});
-
-	Ok(ServerHandle { Completion, Endpoint })
+			V!(Result_ |> Text)
+		}),
+		Endpoint,
+	})
 }

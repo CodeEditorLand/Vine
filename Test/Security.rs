@@ -126,19 +126,21 @@ async fn Serve(
 
 	let (ShutdownTx, ShutdownRx) = tokio::sync::oneshot::channel::<()>();
 
-	let Task = tokio::spawn(async move {
-		Server::builder()
-			.add_service(InterceptedService::new(
-				MountainServiceServer::new(Stub),
-				Interceptor,
-			))
-			.serve_with_incoming_shutdown(Incoming, async {
-				let _ = ShutdownRx.await;
-			})
-			.await
-	});
-
-	(Addr, ShutdownTx, Task)
+	(
+		Addr,
+		ShutdownTx,
+		tokio::spawn(async move {
+			Server::builder()
+				.add_service(InterceptedService::new(
+					MountainServiceServer::new(Stub),
+					Interceptor,
+				))
+				.serve_with_incoming_shutdown(Incoming, async {
+					let _ = ShutdownRx.await;
+				})
+				.await
+		}),
+	)
 }
 
 #[tokio::test]
@@ -153,19 +155,23 @@ async fn Interceptor_Accepts_Token_And_Rejects_Missing() {
 
 	AttachToken(&mut Authorized).expect("attach token");
 
-	let Reply = Client
-		.process_cocoon_request(Authorized)
-		.await
-		.expect("authorized call");
+	assert_eq!(
+		Client
+			.process_cocoon_request(Authorized)
+			.await
+			.expect("authorized call")
+			.into_inner(),
+		GenericResponse::default()
+	);
 
-	assert_eq!(Reply.into_inner(), GenericResponse::default());
-
-	let Missing = Client
-		.process_cocoon_request(GenericRequest::default())
-		.await
-		.expect_err("missing token rejected");
-
-	assert_eq!(Missing.code(), tonic::Code::Unauthenticated);
+	assert_eq!(
+		Client
+			.process_cocoon_request(GenericRequest::default())
+			.await
+			.expect_err("missing token rejected")
+			.code(),
+		tonic::Code::Unauthenticated
+	);
 
 	let mut Wrong = Request::new(GenericRequest::default());
 
@@ -174,12 +180,14 @@ async fn Interceptor_Accepts_Token_And_Rejects_Missing() {
 		"wrong-token".parse().expect("ascii token"),
 	);
 
-	let Rejected = Client
-		.process_cocoon_request(Wrong)
-		.await
-		.expect_err("wrong token rejected");
-
-	assert_eq!(Rejected.code(), tonic::Code::Unauthenticated);
+	assert_eq!(
+		Client
+			.process_cocoon_request(Wrong)
+			.await
+			.expect_err("wrong token rejected")
+			.code(),
+		tonic::Code::Unauthenticated
+	);
 
 	let _ = Shutdown.send(());
 
@@ -211,12 +219,14 @@ async fn Interceptor_New_Uses_Explicit_Token() {
 
 	AttachToken(&mut Session).expect("attach session token");
 
-	let Rejected = Client
-		.process_cocoon_request(Session)
-		.await
-		.expect_err("session token rejected by explicit interceptor");
-
-	assert_eq!(Rejected.code(), tonic::Code::Unauthenticated);
+	assert_eq!(
+		Client
+			.process_cocoon_request(Session)
+			.await
+			.expect_err("session token rejected by explicit interceptor")
+			.code(),
+		tonic::Code::Unauthenticated
+	);
 
 	assert!(!SessionToken().is_empty());
 
@@ -235,9 +245,10 @@ fn Interceptor_Rejects_NonLoopback_And_Missing_Peer() {
 		.metadata_mut()
 		.insert(AuthTokenMetadataKey, "token".parse().expect("ascii"));
 
-	let Error = Interceptor.call(Request_).expect_err("missing peer rejected");
-
-	assert_eq!(Error.code(), tonic::Code::PermissionDenied);
+	assert_eq!(
+		Interceptor.call(Request_).expect_err("missing peer rejected").code(),
+		tonic::Code::PermissionDenied
+	);
 }
 
 /// One request with a `TcpConnectInfo` peer and an optional token.
@@ -332,10 +343,11 @@ fn Interceptor_Policy_Parity() {
 			);
 		}
 
-		let No_Token_Result = Guard.call(Request_With_Peer(Remote_Peer, None));
-
 		assert_eq!(
-			No_Token_Result.expect_err("remote peer no token").code(),
+			Guard
+				.call(Request_With_Peer(Remote_Peer, None))
+				.expect_err("remote peer no token")
+				.code(),
 			if Is_Remote {
 				tonic::Code::Unauthenticated
 			} else {
@@ -423,14 +435,17 @@ fn Consumers_Use_Vine_Security_Helpers() {
 		.join("Server")
 		.join("Initialize.rs");
 
-	let Air = Root
-		.join("..")
-		.join("Air")
-		.join("Configuration")
-		.join("Source")
-		.join("Binary.rs");
-
-	for (Name, Path) in [("Mountain", Mountain), ("Air", Air)] {
+	for (Name, Path) in [
+		("Mountain", Mountain),
+		(
+			"Air",
+			Root.join("..")
+				.join("Air")
+				.join("Configuration")
+				.join("Source")
+				.join("Binary.rs"),
+		),
+	] {
 		let Text = std::fs::read_to_string(&Path)
 			.unwrap_or_else(|Error| panic!("read {Name}: {Error}"));
 

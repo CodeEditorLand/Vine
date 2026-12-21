@@ -60,16 +60,15 @@ pub(crate) fn Fn() -> &'static Channel::Struct {
 			let mut Order:Vec<(usize, String)> = Vec::new();
 
 			loop {
-				let Collected = Batch::Collect(
+				let Some((Batch_, _Reason)) = Batch::Collect(
 					&mut Rx,
 					&Policy,
 					|(_, Item):&(Arc<dyn RendererEmitter>, Item::Struct)| {
 						Item.Value.len()
 					},
 				)
-				.await;
-
-				let Some((Batch_, _Reason)) = Collected else {
+				.await
+				else {
 					break;
 				};
 

@@ -80,13 +80,15 @@ fn Shared_Rpc_Rows_Match_Mountain() {
 
 	let Vine_Count = Count_Of(&VineText).expect("Vine COUNT");
 
-	let Mountain_Count = Count_Of(&MountainText).expect("Mountain COUNT");
-
 	assert!(!Vine_Digest.is_empty(), "empty digest");
 
 	assert_eq!(Vine_Digest, Mountain_Digest, "shared handler row digest");
 
-	assert_eq!(Vine_Count, Mountain_Count, "shared handler row count");
+	assert_eq!(
+		Vine_Count,
+		Count_Of(&MountainText).expect("Mountain COUNT"),
+		"shared handler row count"
+	);
 
 	assert_eq!(Vine_Count, 172, "shared ExtHostRPC handler rows");
 }

@@ -237,12 +237,9 @@ pub mod Pending {
 		fn InsertAndRemoveReleasesTheSlot() {
 			let Pending = Pending::New(1);
 
-			let Lease =
-				Pending.TryInsert(1, oneshot::channel().0).expect("admitted");
-
 			assert_eq!(Pending.Len(), 1);
 
-			drop(Lease);
+			drop(Pending.TryInsert(1, oneshot::channel().0).expect("admitted"));
 
 			assert_eq!(Pending.Len(), 0);
 
@@ -293,17 +290,23 @@ pub mod Pending {
 
 			Pending.FailAll(-32099, "stream closed");
 
-			let First = FirstReceiver.try_recv().expect("first woken");
-
-			let Second = SecondReceiver.try_recv().expect("second woken");
-
 			assert_eq!(
-				First.error.as_ref().map(|Error| Error.code),
+				FirstReceiver
+					.try_recv()
+					.expect("first woken")
+					.error
+					.as_ref()
+					.map(|Error| Error.code),
 				Some(-32099)
 			);
 
 			assert_eq!(
-				Second.error.as_ref().map(|Error| Error.code),
+				SecondReceiver
+					.try_recv()
+					.expect("second woken")
+					.error
+					.as_ref()
+					.map(|Error| Error.code),
 				Some(-32099)
 			);
 
@@ -327,9 +330,11 @@ pub mod Pending {
 
 			let _Lease = Pending.TryInsert(1, Sender).expect("admitted");
 
-			let Delivered = Pending.Remove(1).expect("present");
-
-			Delivered.send(Response()).expect("receiver alive");
+			Pending
+				.Remove(1)
+				.expect("present")
+				.send(Response())
+				.expect("receiver alive");
 
 			assert!(Receiver.blocking_recv().is_ok());
 		}
@@ -440,9 +445,8 @@ impl Multiplexer {
 	) -> Result<Arc<Self>, crate::Error::VineError> {
 		let (Sink, OutboundReceiver) = mpsc::channel::<Envelope>(SinkCapacity);
 
-		let OutboundStream = ReceiverStream::new(OutboundReceiver);
-
-		let mut Request = tonic::Request::new(OutboundStream);
+		let mut Request =
+			tonic::Request::new(ReceiverStream::new(OutboundReceiver));
 
 		crate::Security::AttachToken(&mut Request)?;
 
@@ -544,16 +548,15 @@ impl Multiplexer {
 			&Method
 		)))?;
 
-		let Bytes =
-			V!(Delivery_Serialization(serde_json::to_vec(&Parameters)))?;
-
 		let Frame = Envelope {
 			channel_id:0,
 
 			payload:Some(Payload::Notification(GenericNotification {
 				method:Method,
 
-				parameter:Bytes,
+				parameter:V!(Delivery_Serialization(serde_json::to_vec(
+					&Parameters
+				)))?,
 			})),
 		};
 
@@ -669,12 +672,11 @@ impl Multiplexer {
 			return Err(Delivery::CanceledBeforeSend);
 		}
 
-		let Deadline = tokio::time::Instant::now() + Timeout;
-
 		// One pinned timer for both the admission wait and the response wait:
 		// `timeout_at` plus a separate `sleep_until` registered two timers for
 		// the same deadline.
-		let DeadlineTimer = tokio::time::sleep_until(Deadline);
+		let DeadlineTimer =
+			tokio::time::sleep_until(tokio::time::Instant::now() + Timeout);
 
 		tokio::pin!(DeadlineTimer);
 
@@ -764,15 +766,18 @@ impl Multiplexer {
 			));
 		}
 
-		let Frame = Envelope {
-			channel_id:0,
+		match tokio::time::timeout(
+			CancelBudget,
+			self.Sink.send(Envelope {
+				channel_id:0,
 
-			payload:Some(Payload::Cancel(CancelOperationRequest {
-				request_identifier_to_cancel:RequestIdentifier,
-			})),
-		};
-
-		match tokio::time::timeout(CancelBudget, self.Sink.send(Frame)).await {
+				payload:Some(Payload::Cancel(CancelOperationRequest {
+					request_identifier_to_cancel:RequestIdentifier,
+				})),
+			}),
+		)
+		.await
+		{
 			Ok(Ok(())) => Ok(()),
 
 			Ok(Err(_)) => {
@@ -1069,13 +1074,15 @@ async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 						Response.request_identifier = RequestIdentifier;
 					}
 
-					let Frame = Envelope {
-						channel_id:0,
+					if Sink
+						.send(Envelope {
+							channel_id:0,
 
-						payload:Some(Payload::Response(Response)),
-					};
-
-					if Sink.send(Frame).await.is_err() {
+							payload:Some(Payload::Response(Response)),
+						})
+						.await
+						.is_err()
+					{
 						dev_log!(
 							"grpc",
 							"[Vine::Multiplexer] sink closed before response \
@@ -1212,11 +1219,8 @@ mod Tests {
 
 	#[test]
 	fn AnErrorOnlyResponseKeepsTheRemoteError() {
-		let Decoded =
-			DecodeResponse(ErrorResponse(1, -32601, "no such method"));
-
 		assert_eq!(
-			Decoded,
+			DecodeResponse(ErrorResponse(1, -32601, "no such method")),
 			Err(Delivery::RemoteRefused {
 				Code:-32601,
 				Message:"no such method".to_string(),
@@ -1226,9 +1230,10 @@ mod Tests {
 
 	#[test]
 	fn AnErrorWithAnEmptyResultIsNotADecodeFailure() {
-		let Decoded = DecodeResponse(ErrorResponse(1, 3, "bad arguments"));
-
-		assert!(!matches!(Decoded, Err(Delivery::ProtocolViolation(_))));
+		assert!(!matches!(
+			DecodeResponse(ErrorResponse(1, 3, "bad arguments")),
+			Err(Delivery::ProtocolViolation(_))
+		));
 	}
 
 	#[test]
@@ -1238,29 +1243,29 @@ mod Tests {
 
 	#[test]
 	fn AValidJSONResultDecodes() {
-		let Frame = GenericResponse {
-			error:None,
+		assert_eq!(
+			DecodeResponse(GenericResponse {
+				error:None,
 
-			request_identifier:1,
+				request_identifier:1,
 
-			result:serde_json::to_vec(&serde_json::json!({"ok":true})).unwrap(),
-		};
-
-		assert_eq!(DecodeResponse(Frame), Ok(serde_json::json!({"ok":true})));
+				result:serde_json::to_vec(&serde_json::json!({"ok":true}))
+					.unwrap(),
+			}),
+			Ok(serde_json::json!({"ok":true}))
+		);
 	}
 
 	#[test]
 	fn AnInvalidJSONResultIsAProtocolViolation() {
-		let Frame = GenericResponse {
-			error:None,
-
-			request_identifier:1,
-
-			result:vec![0xFF, 0xFE],
-		};
-
 		assert!(matches!(
-			DecodeResponse(Frame),
+			DecodeResponse(GenericResponse {
+				error:None,
+
+				request_identifier:1,
+
+				result:vec![0xFF, 0xFE],
+			}),
 			Err(Delivery::ProtocolViolation(_))
 		));
 	}
@@ -1352,13 +1357,9 @@ mod Tests {
 	fn IdentifierAllocationNeverReturnsZero() {
 		let Instance = Fixture("ids");
 
-		let First = Instance.AllocateIdentifier().expect("first");
+		assert_eq!(Instance.AllocateIdentifier().expect("first"), 1);
 
-		let Second = Instance.AllocateIdentifier().expect("second");
-
-		assert_eq!(First, 1);
-
-		assert_eq!(Second, 2);
+		assert_eq!(Instance.AllocateIdentifier().expect("second"), 2);
 	}
 
 	#[test]

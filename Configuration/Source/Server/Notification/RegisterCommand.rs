@@ -145,9 +145,7 @@ fn FlushGroups(Groups:&mut Vec<(usize, Arc<dyn RendererEmitter>, Vec<Value>)>) {
 /// `UnregisterCommand` calls this so a queued registration cannot be emitted
 /// after its unregister event.
 pub(crate) fn FlushBarrier() {
-	let Ch = GetOrInitChannel();
-
-	if Ch.Sender.try_send(Channel::Item::Barrier).is_err() {
+	if GetOrInitChannel().Sender.try_send(Channel::Item::Barrier).is_err() {
 		dev_log!(
 			"commands",
 			"warn: [RegisterCommand] barrier dropped: queue full or closed"

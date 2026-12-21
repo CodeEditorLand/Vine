@@ -212,11 +212,13 @@ mod Tests {
 		let mut Full = 0usize;
 
 		for Index in 0..1000 {
-			let Channel = format!("c{}", Index % 4);
-
 			let Text = format!("line {Index}\n");
 
-			match Submit(Emitter.clone(), Channel, Text.clone()) {
+			match Submit(
+				Emitter.clone(),
+				format!("c{}", Index % 4),
+				Text.clone(),
+			) {
 				Outcome::Queued => {
 					Queued += 1;
 
@@ -243,11 +245,13 @@ mod Tests {
 
 		let Emits = Counter.Count.load(Ordering::Relaxed);
 
-		let Bytes = Counter.Bytes.load(Ordering::Relaxed);
-
 		assert!(Emits > 0, "queued text must be flushed");
 
-		assert_eq!(Bytes, Queued_Bytes, "no queued byte may be dropped");
+		assert_eq!(
+			Counter.Bytes.load(Ordering::Relaxed),
+			Queued_Bytes,
+			"no queued byte may be dropped"
+		);
 
 		assert!(
 			Emits < Queued,

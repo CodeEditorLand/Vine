@@ -36,10 +36,10 @@ use crate::{Host::VineHost, dev_log};
 /// Panics when `MethodName` is shorter than the `terminal.` prefix or the
 /// prefix boundary is not a UTF-8 character boundary.
 pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
-	let EventName =
-		format!("sky://terminal/{}", &MethodName["terminal.".len()..]);
-
-	Host.EmitToRenderer(&EventName, Parameter.clone());
+	Host.EmitToRenderer(
+		&format!("sky://terminal/{}", &MethodName["terminal.".len()..]),
+		Parameter.clone(),
+	);
 
 	// Terminal handles from Extension Host may arrive as `"terminal:N"`; strip
 	// the prefix to recover the numeric id the provider expects.

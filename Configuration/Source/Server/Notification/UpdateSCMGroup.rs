@@ -87,22 +87,18 @@ pub fn Resolve(Parameter:&Value) -> Resolved {
 			None => (None, String::new()),
 		};
 
-	let ResolvedSCMHandle = SCMHandle.or(HandleFromString);
-
-	let ResolvedGroupID = if !GroupIDFromHandle.is_empty() {
-		GroupIDFromHandle
-	} else {
-		FlatGroupID
-	};
-
 	Resolved {
-		SCMHandle:ResolvedSCMHandle,
+		SCMHandle:SCMHandle.or(HandleFromString),
 
 		GroupHandle,
 
 		ProviderID,
 
-		GroupID:ResolvedGroupID,
+		GroupID:if !GroupIDFromHandle.is_empty() {
+			GroupIDFromHandle
+		} else {
+			FlatGroupID
+		},
 
 		ResourceStates,
 	}
@@ -247,8 +243,9 @@ mod Tests {
 
 	#[test]
 	fn Missing_Group_Refuses() {
-		let Fields = Resolve(&json!({ "scmHandle": 3 }));
-
-		assert_eq!(Fields.Refusal(), Some("Missing_Group"));
+		assert_eq!(
+			Resolve(&json!({ "scmHandle": 3 })).Refusal(),
+			Some("Missing_Group")
+		);
 	}
 }

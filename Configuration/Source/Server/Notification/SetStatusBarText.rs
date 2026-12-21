@@ -24,14 +24,12 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	let Text = V!(Parameter |> Key("text") |> Texted |> Or(""));
 
-	let Tooltip = V!(Parameter |> Key("tooltip") |> Texted |> Or(""));
-
 	Host.EmitToRenderer(
 		"sky://statusbar/set-entry",
 		json!({
 			"id": ID,
 			"text": Text,
-			"tooltip": Tooltip,
+			"tooltip": V!(Parameter |> Key("tooltip") |> Texted |> Or("")),
 		}),
 	);
 

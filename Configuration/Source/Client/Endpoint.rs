@@ -70,20 +70,23 @@ impl Endpoint {
 
 		let (Scheme, Authority) = match Text.split_once("://") {
 			Some((Prefix, Rest)) => {
-				let Scheme = match Prefix {
-					"http" => Scheme::HTTP,
+				(
+					match Prefix {
+						"http" => Scheme::HTTP,
 
-					"https" => Scheme::HTTPS,
+						"https" => Scheme::HTTPS,
 
-					Other => {
-						return Err(VineError::InvalidMessageFormat(format!(
-							"unsupported endpoint scheme '{}'",
-							Other
-						)));
+						Other => {
+							return Err(VineError::InvalidMessageFormat(
+								format!(
+									"unsupported endpoint scheme '{}'",
+									Other
+								),
+							));
+						},
 					},
-				};
-
-				(Scheme, Rest)
+					Rest,
+				)
 			},
 
 			None => (Scheme::HTTP, Text),
@@ -162,9 +165,9 @@ mod Tests {
 
 	#[test]
 	fn AnOversizeEndpointIsRefused() {
-		let Long = format!("http://{}", "a".repeat(300));
-
-		assert!(Endpoint::Parse(&Long).is_err());
+		assert!(
+			Endpoint::Parse(&format!("http://{}", "a".repeat(300))).is_err()
+		);
 	}
 
 	#[test]

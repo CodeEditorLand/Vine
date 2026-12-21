@@ -75,17 +75,15 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) -> bool {
 		return false;
 	}));
 
-	let Selector = V!(Parameter |> Key("languageSelector") |> Texted)
-		.or_else(|| V!(Parameter |> Key("language_selector") |> Texted))
-		.unwrap_or("*");
-
 	dev_log!(
 		"provider-register",
 		"[ProviderRegister] method={} type={} handle={} lang={}",
 		MethodName,
 		TypeName,
 		Handle,
-		Selector
+		V!(Parameter |> Key("languageSelector") |> Texted)
+			.or_else(|| V!(Parameter |> Key("language_selector") |> Texted))
+			.unwrap_or("*")
 	);
 
 	Host.RegisterLanguageProvider(Handle, TypeName, Parameter)

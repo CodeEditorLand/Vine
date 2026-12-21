@@ -92,14 +92,14 @@ pub async fn FnWithEndpoint(
 			.connect_timeout(Duration::from_secs(5));
 	}
 
-	let Connected =
-		V!(RPC_Error(Channel.connect().await, "Failed to connect"))?;
-
 	// Pin the codec limits to `Message::Const` so the wire bound
 	// matches `ValidateMessageSize` instead of tonic's implicit defaults.
-	let Client = CocoonClient::new(Connected)
-		.max_decoding_message_size(Message::Const)
-		.max_encoding_message_size(Message::Const);
+	let Client = CocoonClient::new(V!(RPC_Error(
+		Channel.connect().await,
+		"Failed to connect"
+	))?)
+	.max_decoding_message_size(Message::Const)
+	.max_encoding_message_size(Message::Const);
 
 	let _ =
 		SIDECAR_CLIENTS.insert(SideCarIdentifier.to_string(), Client.clone());
@@ -107,10 +107,11 @@ pub async fn FnWithEndpoint(
 	#[cfg(feature = "multiplexer")]
 	{
 		if std::env::var("LAND_VINE_STREAMING").as_deref() == Ok("1") {
-			let SideCarForMux = SideCarIdentifier.to_string();
-
-			match crate::Multiplexer::Multiplexer::Open(SideCarForMux, Client)
-				.await
+			match crate::Multiplexer::Multiplexer::Open(
+				SideCarIdentifier.to_string(),
+				Client,
+			)
+			.await
 			{
 				Ok(_) => {
 					dev_log!(

@@ -197,10 +197,8 @@ mod Tests {
 	/// A JSON number above `MaxSafeInteger` is refused with `RequiresString`.
 	#[test]
 	fn NumberAboveSafeIsRefused() {
-		let Encoded = serde_json::json!(9007199254740993u64);
-
 		assert_eq!(
-			FromJSON(&Encoded),
+			FromJSON(&serde_json::json!(9007199254740993u64)),
 			Err(TransferError::RequiresString(9007199254740993))
 		);
 	}
@@ -208,9 +206,10 @@ mod Tests {
 	/// A decimal string above `MaxSafeInteger` is accepted.
 	#[test]
 	fn StringAboveSafeIsAccepted() {
-		let Encoded = Value::String("18446744073709551615".to_string());
-
-		assert_eq!(FromJSON(&Encoded), Ok(u64::MAX));
+		assert_eq!(
+			FromJSON(&Value::String("18446744073709551615".to_string())),
+			Ok(u64::MAX)
+		);
 	}
 
 	/// JSON null and non-integer numbers are refused.

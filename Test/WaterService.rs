@@ -96,15 +96,13 @@ fn Route_Generated_Row_Returns_Provider_Outcome() {
 
 #[test]
 fn Route_Refuses_Surface_Mismatch() {
-	let Mut = Generated::RpcRequest {
-		surface:"ExtHostRPC/OtherShape".to_string(),
-
-		..Default::default()
-	};
-
 	let Result = futures::executor::block_on(WaterService::Route(
 		"ExtHostRPC/ExtHostAiEmbeddingVectorShape",
-		tonic::Request::new(Mut),
+		tonic::Request::new(Generated::RpcRequest {
+			surface:"ExtHostRPC/OtherShape".to_string(),
+
+			..Default::default()
+		}),
 	));
 
 	let Status = Result.expect_err("mismatch refused");
@@ -162,9 +160,10 @@ fn Generated_Trait_Methods_Dispatch_To_Rows() {
 		bbtree::unsync::BBTreeSet::new();
 
 	for Name in RPCs.iter() {
-		let Shape = Name.split("__").next().unwrap_or(Name);
-
-		Surfaces.insert(format!("ExtHostRPC/{}", Shape));
+		Surfaces.insert(format!(
+			"ExtHostRPC/{}",
+			Name.split("__").next().unwrap_or(Name)
+		));
 	}
 
 	assert_eq!(
@@ -177,14 +176,14 @@ fn Generated_Trait_Methods_Dispatch_To_Rows() {
 		let Row = RPC::Find(Surface)
 			.unwrap_or_else(|| panic!("missing row for {Surface}"));
 
-		let Response = futures::executor::block_on(WaterService::Route(
-			Surface,
-			tonic::Request::new(Generated::RpcRequest::default()),
-		))
-		.expect("route");
-
 		assert_eq!(
-			Response.get_ref().error,
+			futures::executor::block_on(WaterService::Route(
+				Surface,
+				tonic::Request::new(Generated::RpcRequest::default()),
+			))
+			.expect("route")
+			.get_ref()
+			.error,
 			Outcome(Row.Provider, Surface),
 			"{Surface}"
 		);

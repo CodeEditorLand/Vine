@@ -68,8 +68,10 @@ pub async fn Fn(SideCarIdentifier:&str, BudgetMilliseconds:u64) -> bool {
 			return IsClientConnected::Fn(SideCarIdentifier);
 		}
 
-		let Slice = Remaining.min(Duration::from_millis(Const));
-
-		let _ = tokio::time::timeout(Slice, Notifier.notified()).await;
+		let _ = tokio::time::timeout(
+			Remaining.min(Duration::from_millis(Const)),
+			Notifier.notified(),
+		)
+		.await;
 	}
 }

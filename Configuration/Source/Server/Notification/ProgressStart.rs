@@ -23,13 +23,10 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	let Title = V!(Parameter |> Key("title") |> Texted |> Or(""));
 
-	let Cancellable =
-		V!(Parameter |> Key("cancellable") |> Flagged |> Or(false));
-
 	Host.EmitToRenderer(
 		"sky://notification/progress-begin",
 		json!({
-			"cancellable": Cancellable,
+			"cancellable": V!(Parameter |> Key("cancellable") |> Flagged |> Or(false)),
 			"id": Handle,
 			"title": Title,
 		}),

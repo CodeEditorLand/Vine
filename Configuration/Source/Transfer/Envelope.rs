@@ -128,9 +128,7 @@ pub fn Validate(
 ) -> Result<(PayloadKind, usize), TransferError> {
 	let PayloadKind = KindOf(Frame)?;
 
-	let Actual = ValidateWholeMessage(Frame, Max)?;
-
-	Ok((PayloadKind, Actual))
+	Ok((PayloadKind, ValidateWholeMessage(Frame, Max)?))
 }
 
 #[cfg(test)]
@@ -168,47 +166,51 @@ mod Tests {
 	/// Each oneof arm maps to its matching `PayloadKind`.
 	#[test]
 	fn EveryArmIsRecognised() {
-		let NotificationFrame = Notification("m", Vec::new());
+		assert_eq!(
+			KindOf(&Notification("m", Vec::new())),
+			Ok(PayloadKind::Notification)
+		);
 
-		assert_eq!(KindOf(&NotificationFrame), Ok(PayloadKind::Notification));
+		assert_eq!(
+			KindOf(&Envelope {
+				channel_id:0,
 
-		let RequestFrame = Envelope {
-			channel_id:0,
+				payload:Some(Payload::Request(GenericRequest {
+					method:"m".into(),
 
-			payload:Some(Payload::Request(GenericRequest {
-				method:"m".into(),
+					parameter:Vec::new(),
 
-				parameter:Vec::new(),
+					request_identifier:1,
+				})),
+			}),
+			Ok(PayloadKind::Request)
+		);
 
-				request_identifier:1,
-			})),
-		};
+		assert_eq!(
+			KindOf(&Envelope {
+				channel_id:0,
 
-		assert_eq!(KindOf(&RequestFrame), Ok(PayloadKind::Request));
+				payload:Some(Payload::Response(GenericResponse {
+					error:None,
 
-		let ResponseFrame = Envelope {
-			channel_id:0,
+					request_identifier:1,
 
-			payload:Some(Payload::Response(GenericResponse {
-				error:None,
+					result:Vec::new(),
+				})),
+			}),
+			Ok(PayloadKind::Response)
+		);
 
-				request_identifier:1,
+		assert_eq!(
+			KindOf(&Envelope {
+				channel_id:0,
 
-				result:Vec::new(),
-			})),
-		};
-
-		assert_eq!(KindOf(&ResponseFrame), Ok(PayloadKind::Response));
-
-		let CancelFrame = Envelope {
-			channel_id:0,
-
-			payload:Some(Payload::Cancel(CancelOperationRequest {
-				request_identifier_to_cancel:1,
-			})),
-		};
-
-		assert_eq!(KindOf(&CancelFrame), Ok(PayloadKind::Cancel));
+				payload:Some(Payload::Cancel(CancelOperationRequest {
+					request_identifier_to_cancel:1,
+				})),
+			}),
+			Ok(PayloadKind::Cancel)
+		);
 	}
 
 	/// Method length is measured in bytes, not characters.

@@ -367,14 +367,15 @@ pub mod Cancellable {
 					return Ok(Value::Null);
 				}
 
-				let ResultValue:Value = from_slice(&InnerResponse.result)
-					.map_err(|Error| {
-						VineError::Delivery(Delivery::ProtocolViolation(
-							format!("result is not JSON: {}", Error),
-						))
-					})?;
-
-				Ok(ResultValue)
+				Ok({
+					let Eliminated:Value = from_slice(&InnerResponse.result)
+						.map_err(|Error| {
+							VineError::Delivery(Delivery::ProtocolViolation(
+								format!("result is not JSON: {}", Error),
+							))
+						})?;
+					Eliminated
+				})
 			},
 
 			Ok(Err(Status)) => {

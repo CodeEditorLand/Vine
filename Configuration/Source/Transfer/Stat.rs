@@ -122,13 +122,23 @@ mod Tests {
 	/// `Size` is measured in bytes and `Mtime` in milliseconds.
 	#[test]
 	fn SizeIsBytesAndMtimeIsMilliseconds() {
-		let Size = Field.iter().find(|Item| Item.Wire == "Size").unwrap();
+		assert!(
+			Field
+				.iter()
+				.find(|Item| Item.Wire == "Size")
+				.unwrap()
+				.Unit
+				.starts_with("bytes")
+		);
 
-		let Mtime = Field.iter().find(|Item| Item.Wire == "Mtime").unwrap();
-
-		assert!(Size.Unit.starts_with("bytes"));
-
-		assert!(Mtime.Unit.starts_with("milliseconds"));
+		assert!(
+			Field
+				.iter()
+				.find(|Item| Item.Wire == "Mtime")
+				.unwrap()
+				.Unit
+				.starts_with("milliseconds")
+		);
 	}
 
 	/// The obligations forbid fabricating absent values and misreporting links.

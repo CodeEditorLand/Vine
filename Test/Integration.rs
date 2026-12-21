@@ -234,29 +234,32 @@ async fn Serve(
 
 	let Cocoon_Task = CocoonStub { Calls:Cocoon_Calls.clone() };
 
-	let Task = tokio::spawn(async move {
-		let mut Builder = Server::builder();
+	Served {
+		Addr,
+		Shutdown,
+		Task:tokio::spawn(async move {
+			let mut Builder = Server::builder();
 
-		if let Some(TLS) = TLS {
-			Builder = Builder.tls_config(TLS).expect("server tls");
-		}
+			if let Some(TLS) = TLS {
+				Builder = Builder.tls_config(TLS).expect("server tls");
+			}
 
-		Builder
-			.add_service(InterceptedService::new(
-				MountainServiceServer::new(MountainStub),
-				Interceptor.clone(),
-			))
-			.add_service(InterceptedService::new(
-				CocoonServiceServer::new(Cocoon_Task),
-				Interceptor,
-			))
-			.serve_with_incoming_shutdown(Incoming, async {
-				let _ = ShutdownRx.await;
-			})
-			.await
-	});
-
-	Served { Addr, Shutdown, Task, Cocoon_Calls }
+			Builder
+				.add_service(InterceptedService::new(
+					MountainServiceServer::new(MountainStub),
+					Interceptor.clone(),
+				))
+				.add_service(InterceptedService::new(
+					CocoonServiceServer::new(Cocoon_Task),
+					Interceptor,
+				))
+				.serve_with_incoming_shutdown(Incoming, async {
+					let _ = ShutdownRx.await;
+				})
+				.await
+		}),
+		Cocoon_Calls,
+	}
 }
 
 fn With_Token<T>(Message:T) -> Request<T> {
@@ -430,12 +433,12 @@ async fn Vine_Client_Pool_Roundtrips_With_Token() {
 
 	let Parameters = json!({ "hello": "world" });
 
-	let Result_ =
+	assert_eq!(
 		SendRequest::Fn(&Identifier, "echo".to_string(), Parameters.clone(), 0)
 			.await
-			.expect("send request");
-
-	assert_eq!(Result_, Parameters);
+			.expect("send request"),
+		Parameters
+	);
 
 	SendNotification::Fn(
 		Identifier.clone(),
@@ -462,19 +465,21 @@ async fn Loopback_Policy_Interceptor_Accepts_Loopback_Peer() {
 			.await
 			.expect("mountain connect");
 
-	let Reply = Mountain
-		.process_cocoon_request(With_Token(GenericRequest {
-			request_identifier:13,
+	assert_eq!(
+		Mountain
+			.process_cocoon_request(With_Token(GenericRequest {
+				request_identifier:13,
 
-			method:"ping".to_string(),
+				method:"ping".to_string(),
 
-			parameter:b"{}".to_vec(),
-		}))
-		.await
-		.expect("loopback authorized call")
-		.into_inner();
-
-	assert_eq!(Reply.request_identifier, 13);
+				parameter:b"{}".to_vec(),
+			}))
+			.await
+			.expect("loopback authorized call")
+			.into_inner()
+			.request_identifier,
+		13
+	);
 
 	assert_eq!(
 		Mountain
@@ -518,9 +523,8 @@ async fn Vine_Client_Pool_Refuses_Oversized_Payload() {
 	.await
 	.expect("connect sidecar");
 
-	let Limit = Vine::Client::Shared::Message::Const;
-
-	let Oversize = json!({ "blob": "x".repeat(Limit) });
+	let Oversize =
+		json!({ "blob": "x".repeat(Vine::Client::Shared::Message::Const) });
 
 	let Request_Error =
 		SendRequest::Fn(&Identifier, "echo".to_string(), Oversize.clone(), 0)
@@ -593,12 +597,15 @@ async fn Vine_Client_Pool_Roundtrips_Over_Tls() {
 		std::env::set_var(TLSCaEnv, Ca_Path.to_string_lossy().as_ref());
 	}
 
-	let Server_TLS =
-		ServerTLSFromEnv().expect("server tls config").expect("tls enabled");
-
-	let Server_ =
-		Serve(Some(Server_TLS), SessionInterceptor::FromPolicy(&Remote_Policy))
-			.await;
+	let Server_ = Serve(
+		Some(
+			ServerTLSFromEnv()
+				.expect("server tls config")
+				.expect("tls enabled"),
+		),
+		SessionInterceptor::FromPolicy(&Remote_Policy),
+	)
+	.await;
 
 	let Identifier = "integration-tls".to_string();
 
@@ -611,12 +618,12 @@ async fn Vine_Client_Pool_Roundtrips_Over_Tls() {
 
 	let Parameters = json!({ "secure": true });
 
-	let Result_ =
+	assert_eq!(
 		SendRequest::Fn(&Identifier, "echo".to_string(), Parameters.clone(), 0)
 			.await
-			.expect("send request over tls");
-
-	assert_eq!(Result_, Parameters);
+			.expect("send request over tls"),
+		Parameters
+	);
 
 	DisconnectFromSideCar::Fn(Identifier.clone()).expect("disconnect");
 
@@ -693,18 +700,18 @@ async fn Tls_Roundtrip_With_Generated_Cert_And_Token() {
 	let Server_ =
 		Serve(Some(Server_TLS), SessionInterceptor::FromSession()).await;
 
-	let Channel = tonic::transport::Endpoint::from_shared(format!(
-		"https://{}",
-		Server_.Addr
-	))
-	.expect("https endpoint")
-	.tls_config(Client_TLS)
-	.expect("channel tls")
-	.connect()
-	.await
-	.expect("tls connect");
-
-	let mut Mountain = MountainServiceClient::new(Channel);
+	let mut Mountain = MountainServiceClient::new(
+		tonic::transport::Endpoint::from_shared(format!(
+			"https://{}",
+			Server_.Addr
+		))
+		.expect("https endpoint")
+		.tls_config(Client_TLS)
+		.expect("channel tls")
+		.connect()
+		.await
+		.expect("tls connect"),
+	);
 
 	let Parameter = b"{\"tls\":true}".to_vec();
 

@@ -62,10 +62,10 @@ pub fn Policy(URI:&str) -> Result<(), String> {
 
 	// The web schemes must carry an authority; the opaque schemes need not.
 	if matches!(Scheme, "http" | "https") {
-		let Parsed =
-			V!(URI.parse::<http::Uri>() |> Context("uri is not parseable"))?;
-
-		if Parsed.authority().is_none() {
+		if V!(URI.parse::<http::Uri>() |> Context("uri is not parseable"))?
+			.authority()
+			.is_none()
+		{
 			return Err("web uri has no authority".to_string());
 		}
 	}
@@ -158,8 +158,12 @@ mod Tests {
 
 	#[test]
 	fn AnOversizeURIIsRefused() {
-		let Long = format!("https://example.test/{}", "a".repeat(MaxURIBytes));
-
-		assert!(Policy(&Long).is_err());
+		assert!(
+			Policy(&format!(
+				"https://example.test/{}",
+				"a".repeat(MaxURIBytes)
+			))
+			.is_err()
+		);
 	}
 }

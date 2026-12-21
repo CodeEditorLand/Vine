@@ -320,15 +320,15 @@ pub fn Report(VineRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 		Summary.Files_Scanned += 1;
 
 		for (Line, Token) in Scan_Text(&Text) {
-			let Relative = Path
-				.strip_prefix(VineRoot)
-				.unwrap_or(Path)
-				.display()
-				.to_string();
-
-			Summary
-				.Forbidden_Refs
-				.push(format!("{}:{}: {}", Relative, Line, Token));
+			Summary.Forbidden_Refs.push(format!(
+				"{}:{}: {}",
+				Path.strip_prefix(VineRoot)
+					.unwrap_or(Path)
+					.display()
+					.to_string(),
+				Line,
+				Token
+			));
 		}
 
 		if Path
@@ -361,24 +361,21 @@ pub fn Report(VineRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 
 	Summary.Research_Files = Research;
 
-	let Manifest = std::fs::read_to_string(VineRoot.join("Cargo.toml"))
-		.map_err(|Error| format!("boundary: Cargo.toml: {Error}"))?;
-
-	Summary.Research_Deps = Deps_Of(&Manifest);
+	Summary.Research_Deps = Deps_Of(
+		&std::fs::read_to_string(VineRoot.join("Cargo.toml"))
+			.map_err(|Error| format!("boundary: Cargo.toml: {Error}"))?,
+	);
 
 	for Name in ["Classification.json", "RouteState.json"] {
-		let Path = Configuration.join(Name);
-
-		if Path.is_file() {
+		if Configuration.join(Name).is_file() {
 			Summary.Local_Ledgers.push(Name.to_string());
 		}
 	}
 
 	let Generated = Configuration.join("Generated");
 
-	let ManifestPath = Generated.join(".Water_Emit.json");
-
-	Summary.Generated_Manifest = Manifest_Files(&ManifestPath)?;
+	Summary.Generated_Manifest =
+		Manifest_Files(&Generated.join(".Water_Emit.json"))?;
 
 	let Listed:BBTreeSet<String> =
 		Summary.Generated_Manifest.iter().cloned().collect();
@@ -403,11 +400,9 @@ pub fn Report(VineRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 
 			On_Disk.insert(Name.clone());
 
-			let Text = std::fs::read_to_string(&Path).map_err(|Error| {
-				format!("boundary: {}: {Error}", Path.display())
-			})?;
-
-			if !Marked_Generated(&Text) {
+			if !Marked_Generated(&std::fs::read_to_string(&Path).map_err(
+				|Error| format!("boundary: {}: {Error}", Path.display()),
+			)?) {
 				Summary.Generated_Unmarked.push(Name);
 			}
 		}
@@ -533,9 +528,7 @@ pub fn Report(VineRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 			continue;
 		}
 
-		let Base = Name.split("__").next().unwrap_or(Name);
-
-		if !Shapes.contains(Base) {
+		if !Shapes.contains(Name.split("__").next().unwrap_or(Name)) {
 			Summary.Proto_Mismatches.push(format!("unexpected rpc {}", Name));
 		}
 	}

@@ -62,11 +62,11 @@ static SESSION_TOKEN:OnceLock<String> = OnceLock::new();
 
 /// Generate a fresh session token from 32 random bytes, hex-encoded.
 pub fn GenerateToken() -> String {
-	let Random = ring::rand::SystemRandom::new();
-
 	let mut Bytes = [0u8; TokenBytes];
 
-	Random.fill(&mut Bytes).expect("system random source is available");
+	ring::rand::SystemRandom::new()
+		.fill(&mut Bytes)
+		.expect("system random source is available");
 
 	Hosted::Hex::Fn(&Bytes)
 }
@@ -198,15 +198,15 @@ pub fn ClientTLSFromEnv()
 
 	if let Ok(CaPath) = std::env::var(TLSCaEnv) {
 		if !CaPath.trim().is_empty() {
-			let Ca = std::fs::read(CaPath.trim()).map_err(|Error| {
-				VineError::RPCError(format!(
-					"failed to read TLS CA certificate {}: {}",
-					CaPath, Error
-				))
-			})?;
-
-			Config = Config
-				.ca_certificate(tonic::transport::Certificate::from_pem(Ca));
+			Config =
+				Config.ca_certificate(tonic::transport::Certificate::from_pem(
+					std::fs::read(CaPath.trim()).map_err(|Error| {
+						VineError::RPCError(format!(
+							"failed to read TLS CA certificate {}: {}",
+							CaPath, Error
+						))
+					})?,
+				));
 		} else {
 			Config = Config.with_native_roots();
 		}
@@ -312,12 +312,9 @@ mod Tests {
 	/// The metadata key is a valid lowercase gRPC header name.
 	#[test]
 	fn TokenMetadataKeyIsValid() {
-		let Key =
-			tonic::metadata::MetadataKey::<tonic::metadata::Ascii>::from_static(
+		assert_eq!(tonic::metadata::MetadataKey::<tonic::metadata::Ascii>::from_static(
 				AuthTokenMetadataKey,
-			);
-
-		assert_eq!(Key.as_str(), "x-vine-auth-token");
+			).as_str(), "x-vine-auth-token");
 	}
 
 	/// Attaching the token inserts the expected metadata value.
@@ -327,14 +324,15 @@ mod Tests {
 
 		AttachToken(&mut Request).expect("token attaches");
 
-		let Value = Request
-			.metadata()
-			.get(AuthTokenMetadataKey)
-			.expect("metadata present")
-			.to_str()
-			.expect("ascii value");
-
-		assert!(TokensMatch(Value, SessionToken()));
+		assert!(TokensMatch(
+			Request
+				.metadata()
+				.get(AuthTokenMetadataKey)
+				.expect("metadata present")
+				.to_str()
+				.expect("ascii value"),
+			SessionToken()
+		));
 	}
 
 	/// Serializes the TLS environment tests: the variables are process-wide.

@@ -57,15 +57,16 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 		return;
 	}
 
-	let Suffix = match RawSuffix {
-		"setHtml" => "set-html",
+	let EventName = format!(
+		"sky://webview/{}",
+		(match RawSuffix {
+			"setHtml" => "set-html",
 
-		"postMessage" => "postMessage",
+			"postMessage" => "postMessage",
 
-		Other => Other,
-	};
-
-	let EventName = format!("sky://webview/{}", Suffix);
+			Other => Other,
+		})
+	);
 
 	// Canonicalise positional [Handle, Value] arrays to named-key objects.
 	let CanonicalPayload:Value = match Parameter.is_object() {
@@ -92,23 +93,22 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 
 							match Parameter.get(1) {
 								Some(Second) => {
-									let Alias = match MethodName {
-										"webview.setHtml" => "html",
-
-										"webview.postMessage" => "message",
-
-										"webview.registerView"
-										| "webview.unregisterView" => "viewId",
-
-										"webview.registerCustomEditor"
-										| "webview.unregisterCustomEditor"
-										| "webview.create" => "viewType",
-
-										_ => "value",
-									};
-
 									Object.insert(
-										Alias.to_string(),
+										(match MethodName {
+											"webview.setHtml" => "html",
+
+											"webview.postMessage" => "message",
+
+											"webview.registerView"
+											| "webview.unregisterView" => "viewId",
+
+											"webview.registerCustomEditor"
+											| "webview.unregisterCustomEditor"
+											| "webview.create" => "viewType",
+
+											_ => "value",
+										})
+										.to_string(),
 										Second.clone(),
 									);
 

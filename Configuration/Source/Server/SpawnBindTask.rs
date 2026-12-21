@@ -98,10 +98,8 @@ mod Tests {
 	#[test]
 	fn BindRefusesNonLoopbackAddress() {
 		for Address in ["0.0.0.0:0", "[::]:0", "192.168.1.10:0"] {
-			let Result_ = Bind(Address.parse().unwrap());
-
 			assert!(
-				Result_.is_err(),
+				Bind(Address.parse().unwrap()).is_err(),
 				"{} must be refused by the loopback bind assertion",
 				Address
 			);
@@ -142,32 +140,33 @@ pub fn Fn(
 		Endpoint
 	);
 
-	let Completion = tokio::spawn(async move {
-		let Result_ = Router.serve_with_incoming(Incoming).await;
+	Ok(ServerHandle {
+		Completion:tokio::spawn(async move {
+			let Result_ = Router.serve_with_incoming(Incoming).await;
 
-		match &Result_ {
-			Ok(()) => {
-				dev_log!(
-					"grpc",
-					"[Vine::Server] {} server shut down gracefully",
-					ServerName
-				);
-			},
+			match &Result_ {
+				Ok(()) => {
+					dev_log!(
+						"grpc",
+						"[Vine::Server] {} server shut down gracefully",
+						ServerName
+					);
+				},
 
-			Err(Error) => {
-				dev_log!(
-					"grpc",
-					"error: [Vine::Server] {} gRPC server error: {}",
-					ServerName,
-					Error
-				);
-			},
-		}
+				Err(Error) => {
+					dev_log!(
+						"grpc",
+						"error: [Vine::Server] {} gRPC server error: {}",
+						ServerName,
+						Error
+					);
+				},
+			}
 
-		Result_.map_err(|Error| Error.to_string())
-	});
-
-	Ok(ServerHandle { Completion, Endpoint })
+			Result_.map_err(|Error| Error.to_string())
+		}),
+		Endpoint,
+	})
 }
 
 #[cfg(test)]
@@ -178,9 +177,9 @@ mod BindTests {
 	/// IP.
 	#[tokio::test]
 	async fn BindingAnEphemeralPortReportsTheAssignedPort() {
-		let Address = "127.0.0.1:0".parse::<SocketAddr>().expect("address");
-
-		let (Bound, _Incoming) = Bind(Address).expect("binds");
+		let (Bound, _Incoming) =
+			Bind("127.0.0.1:0".parse::<SocketAddr>().expect("address"))
+				.expect("binds");
 
 		assert_eq!(Bound.ip().to_string(), "127.0.0.1");
 
@@ -190,9 +189,9 @@ mod BindTests {
 	/// A second bind of the same address fails while the first listener lives.
 	#[tokio::test]
 	async fn ASecondBindOfTheSamePortIsRefused() {
-		let Address = "127.0.0.1:0".parse::<SocketAddr>().expect("address");
-
-		let (Bound, FirstListener) = Bind(Address).expect("binds");
+		let (Bound, FirstListener) =
+			Bind("127.0.0.1:0".parse::<SocketAddr>().expect("address"))
+				.expect("binds");
 
 		// The first listener is still alive, so the port is taken.
 		let Second = Bind(Bound);

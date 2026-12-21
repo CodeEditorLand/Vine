@@ -41,10 +41,10 @@ impl State {
 	/// entry is registered.
 	pub fn Of(SideCarIdentifier:&str) -> Result<State, VineError> {
 		match CONNECTION_METADATA.read(SideCarIdentifier, |_, Connection| {
-			let Exhausted = Connection.FailureCount
-				>= crate::Client::Shared::Attempt::Const;
-
-			if !Connection.IsHealthy || Exhausted {
+			if !Connection.IsHealthy
+				|| (Connection.FailureCount
+					>= crate::Client::Shared::Attempt::Const)
+			{
 				State::Degraded
 			} else {
 				State::Ready

@@ -116,10 +116,12 @@ fn GateScriptIsAllowlisted() {
 		"gate script must be allowlisted, got {Name}"
 	);
 
-	let Text = std::fs::read_to_string(&Path_).expect("read Test/Run.sh");
-
 	assert_eq!(
-		Text.lines().next().unwrap_or(""),
+		std::fs::read_to_string(&Path_)
+			.expect("read Test/Run.sh")
+			.lines()
+			.next()
+			.unwrap_or(""),
 		"#!/usr/bin/env sh",
 		"gate script shebang"
 	);

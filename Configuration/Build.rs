@@ -64,9 +64,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	Directives.Watch("Proto/Vine.proto");
 	Directives.Watch("Configuration/Build.rs");
 
-	let Package = std::env::current_dir()?;
-
-	Identity::Emit::Fn(&mut Directives, &Package)?;
+	Identity::Emit::Fn(&mut Directives, &std::env::current_dir()?)?;
 
 	let WaterProto = "Configuration/Generated/Water.proto";
 
@@ -128,12 +126,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 				if let Some(At) = Rest.find(' ') {
 					let Ident = &Rest[..At];
 
-					let Shape = Ident
-						.split_once('/')
-						.map(|(Shape, _Method)| Shape)
-						.unwrap_or(Ident);
-
-					Surface = format!("ExtHostRPC/{}", Shape);
+					Surface = format!(
+						"ExtHostRPC/{}",
+						Ident
+							.split_once('/')
+							.map(|(Shape, _Method)| Shape)
+							.unwrap_or(Ident)
+					);
 
 					continue;
 				}

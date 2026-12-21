@@ -131,7 +131,7 @@ lazy_static! {
 ///
 /// * `SideCarIdentifier` - identifies the sidecar that experienced a failure.
 pub fn RecordSideCarFailure(SideCarIdentifier:&str, Generation:Option<u64>) {
-	let ShouldEvict = CONNECTION_METADATA
+	if CONNECTION_METADATA
 		.update(SideCarIdentifier, |_, Connection| {
 			// A failure from an older generation is stale evidence.
 			if Generation
@@ -146,9 +146,9 @@ pub fn RecordSideCarFailure(SideCarIdentifier:&str, Generation:Option<u64>) {
 				Connection.FailureCount >= crate::Client::Shared::Attempt::Const
 			}
 		})
-		.unwrap_or(false);
-
-	if ShouldEvict && SIDECAR_CLIENTS.remove(SideCarIdentifier).is_some() {
+		.unwrap_or(false)
+		&& SIDECAR_CLIENTS.remove(SideCarIdentifier).is_some()
+	{
 		dev_log!(
 			"grpc",
 			"warn: [VineClient] evicting pooled client for sidecar '{}' after \
@@ -238,11 +238,9 @@ mod Tests {
 
 		assert_eq!(Limit, crate::Policy::MaxMessageBytes);
 
-		let AtLimit = vec![0u8; Limit];
-
 		let Above = vec![0u8; Limit + 1];
 
-		assert!(ValidateMessageSize(&AtLimit).is_ok());
+		assert!(ValidateMessageSize(&vec![0u8; Limit]).is_ok());
 
 		match ValidateMessageSize(&Above) {
 			Err(VineError::MessageTooLarge { ActualSize, MaxSize }) => {
