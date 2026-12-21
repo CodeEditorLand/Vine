@@ -268,6 +268,27 @@ mod Tests {
 		assert!(!TokensMatch("short", &Token));
 	}
 
+	/// Token comparison requires exact bytes: padding, case change, longer
+	/// value and non-ASCII input are all rejected.
+	#[test]
+	fn TokenComparisonRequiresExactBytes() {
+		let Token = GenerateToken();
+
+		assert!(TokensMatch(&Token, &Token));
+
+		assert!(!TokensMatch(&format!(" {Token}"), &Token));
+
+		assert!(!TokensMatch(&format!("{Token} "), &Token));
+
+		assert!(!TokensMatch(&Token.to_uppercase(), &Token));
+
+		assert!(!TokensMatch(&format!("{Token}0"), &Token));
+
+		assert!(!TokensMatch(&format!("0{Token}"), &Token));
+
+		assert!(!TokensMatch("tökén", &Token));
+	}
+
 	/// Loopback addresses (IPv4 and IPv6) pass the bind assertion; wildcard
 	/// and LAN addresses are refused.
 	#[test]
