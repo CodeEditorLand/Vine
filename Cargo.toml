@@ -95,6 +95,10 @@ name = "Boundary"
 path = "Test/Boundary.rs"
 
 [[test]]
+name = "Gate"
+path = "Test/Gate.rs"
+
+[[test]]
 name = "WaterService"
 path = "Test/WaterService.rs"
 required-features = ["Water_Generated"]

@@ -16,6 +16,7 @@ echo "[Gate] Workspace: $Workspace"
 cargo test -p Vine --offline --no-fail-fast --features Water_Generated \
 	--test Assembly \
 	--test Boundary \
+	--test Gate \
 	--test Integration \
 	--test Route \
 	--test RpcSync \

@@ -349,7 +349,8 @@ graph LR
 | Security Test         | `Test/Security.rs`                                | 6 tests: real tonic `MountainService` loopback server with `SessionInterceptor` - `AttachToken` accepted, missing/wrong token `Unauthenticated`, explicit-token interceptor, missing peer `PermissionDenied`, policy parity across all four policies (`Disabled`/`Loopback`/`Bridge`/`Remote` x loopback/remote peer x token matrix), Cocoon TS env/header literal parity, Mountain/Air consumer helper parity                                                                      |
 | Route Test            | `Test/Route.rs`                                   | 18 tests: `LandRoute*`/`LandProfile` record → policy, R1-R43 + 18 presets + 37 profiles + 13 overlays preserved, Disabled/Loopback/Bridge/Remote selection, bind/peer/TLS rules, policy self-consistency, Remote TLS-env bind rules, generated `Mountain/Generated/Route.rs` + Mountain source-table sync, Mountain route env-name parity, Cocoon `RoutePolicies` parity, Wind `RouteCatalog` R1-R43 parity |
 | Integration Test      | `Test/Integration.rs`                             | 6 tests: `MountainService` + `CocoonService` on one authenticated router (token accept/refuse, notification/cancel/bidi channel), Vine client pool roundtrip (`ConnectToSideCar`/`SendRequest`/`SendNotification`/`DisconnectFromSideCar`), oversized payload refusal (`MessageTooLarge`), loopback-policy interceptor over live loopback peer, TLS roundtrip with rcgen cert + `ServerTLSFromEnv`/`ClientTLSFromEnv` + token, client pool roundtrip over TLS under `Remote` policy |
-| Gate Chain            | `Test/Gate.sh`                                    | Runs all Vine gate targets (`Assembly`, `Boundary`, `Integration`, `Route`, `RpcSync`, `Security`, `WaterService` under `--features Water_Generated`), library tests and `cargo check -p Vine` from the Land workspace root; one receipt line per gate, non-zero on first failure                                                                                                                                                                                                   |
+| Gate Test             | `Test/Gate.rs`                                    | 2 tests: `Test/Run.sh` runs `--test` for every `[[test]]` target in `Cargo.toml` plus `--features Water_Generated`, `--lib` and `cargo check -p Vine --offline`; chain script is named `Run.sh` (ShellAllowlist) with the bash shebang |
+| Gate Chain            | `Test/Run.sh`                                     | Runs all Vine gate targets (`Assembly`, `Boundary`, `Gate`, `Integration`, `Route`, `RpcSync`, `Security`, `WaterService` under `--features Water_Generated`), library tests and `cargo check -p Vine` from the Land workspace root; one receipt line per gate, non-zero on first failure |
 
 ---
 
@@ -421,7 +422,8 @@ Element/Vine/
 │   ├── Security.rs                   # End-to-end gRPC auth test (server interceptor + client token)
 │   ├── Route.rs                      # Route-aware transport/security policy tests
 │   ├── Integration.rs                # End-to-end gRPC tests (Mountain/Cocoon/client pool/TLS)
-│   └── Gate.sh                       # Vine gate chain (all gate targets, lib tests, build)
+│   ├── Gate.rs                       # Gate-chain structure test (target coverage, allowlist, shebang)
+│   └── Run.sh                        # Vine gate chain (all gate targets, lib tests, build)
 ├── Documentation/
 │   └── GitHub/
 │       ├── Architecture.md           # Protocol specification and module structure
