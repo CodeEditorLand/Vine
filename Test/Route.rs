@@ -58,6 +58,11 @@
 //!   `MOUNTAIN_ENABLE_TLS` unset only `Remote` rows fail `Require_TLS` (naming
 //!   the env var) and `Assert_Bind("0.0.0.0:50051")` succeeds only for
 //!   `Remote`; with the env set every row passes both.
+//! - `Mountain_Env_Names_Match_Vine`: reads Mountain's
+//!   `../Mountain/Configuration/Source/Route.rs` `Lookup("...")` names and
+//!   asserts they are exactly Vine's `Env*` constants (`LandRoute`,
+//!   `LandProfile`, `LandShell`, `LandWorkbench`, `LandExtensionHost`,
+//!   `LandTransport`, `LandCompile`).
 //!
 //! ## Limits
 //!
@@ -1089,4 +1094,50 @@ fn Remote_Routes_Require_Tls_Env_And_Others_Do_Not() {
 	unsafe {
 		std::env::remove_var(EnableTLSEnv);
 	}
+}
+
+#[test]
+fn Mountain_Env_Names_Match_Vine() {
+	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+
+	let Path = Root
+		.join("..")
+		.join("Mountain")
+		.join("Configuration")
+		.join("Source")
+		.join("Route.rs");
+
+	let Text = std::fs::read_to_string(&Path).expect("read Mountain Route.rs");
+
+	let mut Mountain:Vec<String> = Vec::new();
+
+	let mut Rest = Text.as_str();
+
+	while let Some(Pos) = Rest.find("Lookup(\"") {
+		let After = &Rest[Pos + "Lookup(\"".len()..];
+
+		if let Some(End) = After.find('"') {
+			Mountain.push(After[..End].to_string());
+
+			Rest = &After[End..];
+		} else {
+			break;
+		}
+	}
+
+	Mountain.sort();
+
+	Mountain.dedup();
+
+	let mut Vine:Vec<String> = [
+		EnvRoute, EnvProfile, EnvShell, EnvWorkbench, EnvExtensionHost,
+		EnvTransport, EnvCompile,
+	]
+	.iter()
+	.map(|Name| Name.to_string())
+	.collect();
+
+	Vine.sort();
+
+	assert_eq!(Mountain, Vine, "Mountain/Vine route env names");
 }
