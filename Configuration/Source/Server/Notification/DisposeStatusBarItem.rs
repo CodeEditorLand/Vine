@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<Host>, <Parameter>)`: reads `id` and emits
-//!   `sky://statusbar/dispose-entry` with `{"id": <Id>}` so the Sky shim
+//!   `sky://statusbar/dispose-entry` with `{"id": <ID>}` so the Sky shim
 //!   removes the DOM node.
 //! - Refuses a missing or empty `id`: logs `dispose skip: missing id` and
 //!   returns without emitting (`if`).

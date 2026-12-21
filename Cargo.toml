@@ -117,8 +117,8 @@ path = "Test/Integration.rs"
 required-features = ["client", "server"]
 
 [[test]]
-name = "RpcSync"
-path = "Test/RpcSync.rs"
+name = "RPCSync"
+path = "Test/RPCSync.rs"
 
 [[test]]
 name = "Route"

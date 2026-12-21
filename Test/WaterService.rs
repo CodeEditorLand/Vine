@@ -145,7 +145,7 @@ fn Generated_Trait_Methods_Dispatch_To_Rows() {
 	)
 	.expect("read Water.proto");
 
-	let Rpcs:Vec<String> = Proto
+	let RPCs:Vec<String> = Proto
 		.lines()
 		.filter_map(|Line| {
 			let Trimmed = Line.trim();
@@ -161,7 +161,7 @@ fn Generated_Trait_Methods_Dispatch_To_Rows() {
 	let mut Surfaces:bbtree::unsync::BBTreeSet<String> =
 		bbtree::unsync::BBTreeSet::new();
 
-	for Name in Rpcs.iter() {
+	for Name in RPCs.iter() {
 		let Shape = Name.split("__").next().unwrap_or(Name);
 
 		Surfaces.insert(format!("ExtHostRPC/{}", Shape));

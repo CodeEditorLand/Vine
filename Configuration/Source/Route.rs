@@ -17,16 +17,16 @@
 //!   multi-window/workspace/host/portable/offline/hot-reload/smoke), `Bridge`
 //!   (generic `ProcessCocoonRequest` envelope hop, R24 NodeBridge), `Remote`
 //!   (non-loopback gRPC, R12/R20/R28/R38).
-//! - `Tls`: `Optional` or `Required`.
-//! - `Policy`: `Transport`, `RequireToken`, `Tls`, `LoopbackOnly`.
+//! - `TLS`: `Optional` or `Required`.
+//! - `Policy`: `Transport`, `RequireToken`, `TLS`, `LoopbackOnly`.
 //! - `ROUTES`: mapping table for every named route in the route matrix
 //!   (R1-R43), the canonical Mountain presets (`Bundled`, `Electron`,
-//!   `Embedded`, `Grove`, `GroveWeb`, `Headless`, `HeadlessWorker`, `Ipc`,
+//!   `Embedded`, `Grove`, `GroveWeb`, `Headless`, `HeadlessWorker`, `IPC`,
 //!   `Minimal`, `Remote`, `Server`, `ServerBrowser`, `ServerNode`, `Sidecar`,
 //!   `Sky`, `Static`, `Worker`, `WorkerBrowser`) and the route profile names
 //!   (`Static`, `IPC`, `NodeBridge`, `RustParent`, `MultiWindow`,
 //!   `MultiWorkspace`, `MultiHost`, `Portable`, `Offline`, `HotReload`,
-//!   `Smoke`, `WebWorker`, `GroveWasm`, `InProcess`); every configuration is
+//!   `Smoke`, `WebWorker`, `GroveWASM`, `InProcess`); every configuration is
 //!   preserved as a row, none deleted.
 //! - `PROFILES` and `OVERLAYS`: the build profile and `.env.Land.*` overlay
 //!   tables mirroring the canonical Route record (37 profiles, 13 overlays);
@@ -34,16 +34,16 @@
 //!   overlays return `None` (route unchanged).
 //! - `Policy_Of(Record) -> Policy`: the named `Route` row first, else dimension
 //!   inference (`Workbench=Server` or `ExtensionHost=None|WebWorker|
-//!   ExtensionHostWorker|GroveWasm` => `Disabled`; `Workbench=RemoteWeb` =>
+//!   ExtensionHostWorker|GroveWASM` => `Disabled`; `Workbench=RemoteWeb` =>
 //!   `Remote`; `Transport=Bridge` => `Bridge`; else `Loopback`).
 //! - `Policy_From_Env() -> Policy`.
 //! - `Allows_Bind(Policy, IpAddr) -> bool` and `Allows_Peer(Policy, IpAddr) ->
 //!   bool`: loopback addresses always; non-loopback only for a `Remote` policy
-//!   with `Tls=Required`.
+//!   with `TLS=Required`.
 //! - `Assert_Bind(Address, ServerName, Policy) -> Result<(), VineError>`:
 //!   refuses a non-loopback bind unless the policy allows remote, and refuses a
 //!   `Remote` policy while TLS is disabled in the environment.
-//! - `Require_TLS(Policy) -> Result<(), VineError>`: refuses a `Tls=Required`
+//! - `Require_TLS(Policy) -> Result<(), VineError>`: refuses a `TLS=Required`
 //!   policy while TLS is disabled (clients call it before a plaintext connect).
 //!
 //! ## Limits
@@ -59,7 +59,7 @@ use std::net::IpAddr;
 
 use crate::Error::VineError;
 
-/// Environment variable naming the route (`Server`, `Sidecar`, `Ipc`, ...).
+/// Environment variable naming the route (`Server`, `Sidecar`, `IPC`, ...).
 pub const EnvRoute:&str = "LandRoute";
 
 /// Environment variable naming a build profile mapped onto a route preset.
@@ -96,7 +96,7 @@ pub struct Record {
 	/// `RemoteWeb`).
 	pub Workbench:String,
 
-	/// Extension-host dimension (`ServerNode`, `CocoonNode`, `GroveWasm`,
+	/// Extension-host dimension (`ServerNode`, `CocoonNode`, `GroveWASM`,
 	/// `WebWorker`, `None`).
 	pub ExtensionHost:String,
 
@@ -126,7 +126,7 @@ pub enum Transport {
 
 /// Whether TLS is optional or mandatory for the route.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Tls {
+pub enum TLS {
 	/// TLS is used when `MOUNTAIN_ENABLE_TLS` enables it.
 	Optional,
 
@@ -144,7 +144,7 @@ pub struct Policy {
 	pub RequireToken:bool,
 
 	/// TLS requirement.
-	pub Tls:Tls,
+	pub TLS:TLS,
 
 	/// Whether binds and peers must be loopback addresses.
 	pub LoopbackOnly:bool,
@@ -156,7 +156,7 @@ pub const Loopback_Policy:Policy = Policy {
 
 	RequireToken:true,
 
-	Tls:Tls::Optional,
+	TLS:TLS::Optional,
 
 	LoopbackOnly:true,
 };
@@ -167,7 +167,7 @@ pub const Bridge_Policy:Policy = Policy {
 
 	RequireToken:true,
 
-	Tls:Tls::Optional,
+	TLS:TLS::Optional,
 
 	LoopbackOnly:true,
 };
@@ -178,7 +178,7 @@ pub const Remote_Policy:Policy = Policy {
 
 	RequireToken:true,
 
-	Tls:Tls::Required,
+	TLS:TLS::Required,
 
 	LoopbackOnly:false,
 };
@@ -189,7 +189,7 @@ pub const Disabled_Policy:Policy = Policy {
 
 	RequireToken:true,
 
-	Tls:Tls::Optional,
+	TLS:TLS::Optional,
 
 	LoopbackOnly:true,
 };
@@ -286,11 +286,10 @@ pub const ROUTES:&[(&str, Policy)] = &[
 	("Electron", Loopback_Policy),
 	("Grove", Disabled_Policy),
 	("GroveWeb", Disabled_Policy),
-	("Ipc", Loopback_Policy),
+	("IPC", Loopback_Policy),
 	("Minimal", Disabled_Policy),
 	("Worker", Disabled_Policy),
 	("WorkerBrowser", Disabled_Policy),
-	("IPC", Loopback_Policy),
 	("Remote", Remote_Policy),
 	("NodeBridge", Bridge_Policy),
 	("RustParent", Loopback_Policy),
@@ -304,7 +303,7 @@ pub const ROUTES:&[(&str, Policy)] = &[
 	("HotReload", Loopback_Policy),
 	("Smoke", Loopback_Policy),
 	("WebWorker", Disabled_Policy),
-	("GroveWasm", Disabled_Policy),
+	("GroveWASM", Disabled_Policy),
 	("InProcess", Loopback_Policy),
 ];
 
@@ -328,7 +327,7 @@ pub const PROFILES:&[(&str, &str)] = &[
 	("debug-bundled", "Bundled"),
 	("debug-embedded", "Embedded"),
 	("debug-headless", "Headless"),
-	("debug-ipc", "Ipc"),
+	("debug-ipc", "IPC"),
 	("debug-minimal", "Minimal"),
 	("debug-remote", "Remote"),
 	("debug-server", "Server"),
@@ -339,7 +338,7 @@ pub const PROFILES:&[(&str, &str)] = &[
 	("production-bundled", "Bundled"),
 	("production-embedded", "Embedded"),
 	("production-headless", "Headless"),
-	("production-ipc", "Ipc"),
+	("production-ipc", "IPC"),
 	("production-minimal", "Minimal"),
 	("production-remote", "Remote"),
 	("production-server", "Server"),
@@ -347,7 +346,7 @@ pub const PROFILES:&[(&str, &str)] = &[
 	("production-sky", "Sky"),
 	("production-worker", "Worker"),
 	("release-embedded", "Embedded"),
-	("release-ipc", "Ipc"),
+	("release-ipc", "IPC"),
 ];
 
 /// `.env.Land.*` overlays -> implied route preset (`None` for tier-only
@@ -454,7 +453,7 @@ pub fn Policy_Of(Record:&Record) -> Policy {
 	if Record.Workbench == "Server"
 		|| matches!(
 			Record.ExtensionHost.as_str(),
-			"None" | "WebWorker" | "ExtensionHostWorker" | "GroveWasm"
+			"None" | "WebWorker" | "ExtensionHostWorker" | "GroveWASM"
 		) {
 		return Disabled_Policy;
 	}
@@ -480,7 +479,7 @@ pub fn Allows_Bind(Policy:&Policy, Address:IpAddr) -> bool {
 	}
 
 	Policy.Transport == Transport::Remote
-		&& Policy.Tls == Tls::Required
+		&& Policy.TLS == TLS::Required
 		&& !Policy.LoopbackOnly
 }
 
@@ -512,14 +511,14 @@ pub fn Assert_Bind(
 	Require_TLS(Policy)
 }
 
-/// Refuses a `Tls=Required` policy while TLS is disabled in the environment.
+/// Refuses a `TLS=Required` policy while TLS is disabled in the environment.
 ///
 /// # Errors
 ///
 /// Returns `VineError::RPCError` naming `MOUNTAIN_ENABLE_TLS` when TLS is
 /// required but not enabled.
 pub fn Require_TLS(Policy:&Policy) -> Result<(), VineError> {
-	if Policy.Tls == Tls::Required && !crate::Security::TLSEnabled() {
+	if Policy.TLS == TLS::Required && !crate::Security::TLSEnabled() {
 		return Err(VineError::RPCError(format!(
 			"route transport {:?} requires TLS; set {} to enable it",
 			Policy.Transport,

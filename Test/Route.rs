@@ -7,11 +7,11 @@
 //! - `Route_Table_Preserves_Every_Route`: every `R1`-`R43` name and every route
 //!   profile name has a row; no duplicate rows; all four transports appear.
 //! - `Server_Routes_Disable_Vine`: `Server`, `Static`, `Worker`, `WebWorker`,
-//!   `GroveWasm`, `R1`, `R2`, `R4`, `R10`, `R11`, `R15`, `R17`, `R18`, `R19`,
+//!   `GroveWASM`, `R1`, `R2`, `R4`, `R10`, `R11`, `R15`, `R17`, `R18`, `R19`,
 //!   `R34`, `R43` disable Vine gRPC; `Workbench=Server` and
-//!   `ExtensionHost=None|WebWorker|GroveWasm` infer `Disabled`.
+//!   `ExtensionHost=None|WebWorker|GroveWASM` infer `Disabled`.
 //! - `Remote_Routes_Require_Tls_NonLoopback`: `Remote`, `R12`, `R20`, `R28`,
-//!   `R38` are `Remote` with `Tls=Required`, `LoopbackOnly=false`;
+//!   `R38` are `Remote` with `TLS=Required`, `LoopbackOnly=false`;
 //!   `Workbench=RemoteWeb` infers `Remote`.
 //! - `Bridge_Routes_Use_Generic_Envelope`: `R24`, `R24-NodeBridge`,
 //!   `NodeBridge` are `Bridge`; `R24-RustParent`/`RustParent` stay loopback;
@@ -35,20 +35,20 @@
 //!   Combination, 37 Profile, 13 Overlay) and asserts every generated preset,
 //!   profile mapping, overlay mapping and valid combination resolves to the
 //!   same Vine policy (`Disabled` for `Workbench=Server` or
-//!   `ExtensionHost=None|WebWorker|ExtensionHostWorker|GroveWasm`, `Remote` for
+//!   `ExtensionHost=None|WebWorker|ExtensionHostWorker|GroveWASM`, `Remote` for
 //!   `Workbench=RemoteWeb`, else `Loopback`).
 //! - `Mountain_Route_Source_Tables_Match_Vine`: reads
 //!   `../Mountain/Configuration/Source/Route.rs` `PRESETS` (18), `PROFILES`
-//!   (37) and `OVERLAYS` (13) and asserts Vine's `ROUTES` (76), `PROFILES` and
+//!   (37) and `OVERLAYS` (13) and asserts Vine's `ROUTES` (75), `PROFILES` and
 //!   `OVERLAYS` carry the same names and mappings, with each preset resolving
 //!   to the same policy.
 //! - `Policies_Are_Self_Consistent`: for every row in `ROUTES` the policy
-//!   requires a token, `Remote` iff `Tls=Required` and not loopback-only, the
+//!   requires a token, `Remote` iff `TLS=Required` and not loopback-only, the
 //!   other transports are loopback-only with optional TLS, and
 //!   `Allows_Bind`/`Allows_Peer` accept loopback always and non-loopback only
 //!   for `Remote`.
 //! - `Cocoon_RoutePolicies_Match_Vine`: reads Cocoon's
-//!   `../Cocoon/Source/Configuration/Route.ts` `RoutePolicies` table (76 rows)
+//!   `../Cocoon/Source/Configuration/Route.ts` `RoutePolicies` table (75 rows)
 //!   and asserts every route name maps to the same Vine policy constant
 //!   (`Disabled`/`Loopback`/`Bridge`/`Remote`), with no extra or missing rows.
 //! - `Wind_RouteCatalog_Matches_Vine`: reads Wind's
@@ -119,7 +119,7 @@ use Vine::{
 		Record,
 		Remote_Policy,
 		Require_TLS,
-		Tls,
+		TLS,
 		Transport,
 	},
 	Security::EnableTLSEnv,
@@ -198,7 +198,7 @@ fn Route_Table_Preserves_Every_Route() {
 		"Smoke",
 		"Worker",
 		"WebWorker",
-		"GroveWasm",
+		"GroveWASM",
 		"InProcess",
 	] {
 		assert!(Policy_By_Name(Name).is_some(), "missing profile {Name}");
@@ -234,7 +234,7 @@ fn Server_Routes_Disable_Vine() {
 		"Static",
 		"Worker",
 		"WebWorker",
-		"GroveWasm",
+		"GroveWASM",
 		"R1",
 		"R2",
 		"R4",
@@ -266,7 +266,7 @@ fn Server_Routes_Disable_Vine() {
 
 	assert_eq!(Policy_Of(&Server_Workbench), Disabled_Policy);
 
-	for Host in ["None", "WebWorker", "GroveWasm"] {
+	for Host in ["None", "WebWorker", "GroveWASM"] {
 		let No_Host = Record {
 			Route:"Custom".to_string(),
 
@@ -293,7 +293,7 @@ fn Remote_Routes_Require_Tls_NonLoopback() {
 
 	assert_eq!(Remote_Policy.Transport, Transport::Remote);
 
-	assert_eq!(Remote_Policy.Tls, Tls::Required);
+	assert_eq!(Remote_Policy.TLS, TLS::Required);
 
 	assert!(!Remote_Policy.LoopbackOnly);
 
@@ -363,7 +363,7 @@ fn Headless_And_Multi_Routes_Stay_Loopback() {
 
 		assert!(Policy.LoopbackOnly, "{Name}");
 
-		assert_eq!(Policy.Tls, Tls::Optional, "{Name}");
+		assert_eq!(Policy.TLS, TLS::Optional, "{Name}");
 	}
 }
 
@@ -486,7 +486,7 @@ fn Presets_Profiles_And_Overlays_Are_Preserved() {
 		("GroveWeb", Disabled_Policy),
 		("Headless", Loopback_Policy),
 		("HeadlessWorker", Disabled_Policy),
-		("Ipc", Loopback_Policy),
+		("IPC", Loopback_Policy),
 		("Minimal", Disabled_Policy),
 		("Remote", Remote_Policy),
 		("Server", Disabled_Policy),
@@ -595,7 +595,7 @@ fn Expected_From_Dims(Workbench:&str, ExtensionHost:&str) -> Policy {
 	if Workbench == "Server"
 		|| matches!(
 			ExtensionHost,
-			"None" | "WebWorker" | "ExtensionHostWorker" | "GroveWasm"
+			"None" | "WebWorker" | "ExtensionHostWorker" | "GroveWASM"
 		) {
 		return Disabled_Policy;
 	}
@@ -870,7 +870,7 @@ fn Mountain_Route_Source_Tables_Match_Vine() {
 
 	assert_eq!(Presets, 18, "Mountain presets");
 
-	assert_eq!(ROUTES.len(), 76, "Vine ROUTES rows");
+	assert_eq!(ROUTES.len(), 75, "Vine ROUTES rows");
 }
 
 #[test]
@@ -884,12 +884,12 @@ fn Policies_Are_Self_Consistent() {
 
 		let Is_Remote = Policy.Transport == Transport::Remote;
 
-		assert_eq!(Is_Remote, Policy.Tls == Tls::Required, "{Name}: TLS rule");
+		assert_eq!(Is_Remote, Policy.TLS == TLS::Required, "{Name}: TLS rule");
 
 		assert_eq!(Is_Remote, !Policy.LoopbackOnly, "{Name}: loopback rule");
 
 		if !Is_Remote {
-			assert_eq!(Policy.Tls, Tls::Optional, "{Name}: optional TLS");
+			assert_eq!(Policy.TLS, TLS::Optional, "{Name}: optional TLS");
 		}
 
 		assert!(Allows_Bind(Policy, Loopback), "{Name}: loopback bind");
@@ -975,7 +975,7 @@ fn Cocoon_RoutePolicies_Match_Vine() {
 
 	Vine.sort();
 
-	assert_eq!(Cocoon.len(), 76, "Cocoon RoutePolicies rows");
+	assert_eq!(Cocoon.len(), 75, "Cocoon RoutePolicies rows");
 
 	assert_eq!(Vine, Cocoon, "Cocoon/Vine route policy table");
 }
@@ -1014,7 +1014,7 @@ fn Wind_RouteCatalog_Matches_Vine() {
 
 	let Body = Section.split("\n};").next().unwrap_or(Section);
 
-	let mut Ids:Vec<String> = Vec::new();
+	let mut IDs:Vec<String> = Vec::new();
 
 	for Line in Body.lines() {
 		let Trim = Line.trim();
@@ -1025,25 +1025,25 @@ fn Wind_RouteCatalog_Matches_Vine() {
 
 		if Key.starts_with('R') && Key[1..].chars().all(|C| C.is_ascii_digit())
 		{
-			Ids.push(Key.to_string());
+			IDs.push(Key.to_string());
 		}
 	}
 
-	Ids.sort();
+	IDs.sort();
 
-	Ids.dedup();
+	IDs.dedup();
 
 	let mut Expected:Vec<String> =
 		(1..=43).map(|Index| format!("R{Index}")).collect();
 
 	Expected.sort();
 
-	assert_eq!(Ids, Expected, "Wind RouteCatalog R1-R43");
+	assert_eq!(IDs, Expected, "Wind RouteCatalog R1-R43");
 
-	for Id in &Ids {
+	for ID in &IDs {
 		assert!(
-			Policy_By_Name(Id).is_some(),
-			"Wind route {Id} missing from Vine ROUTES"
+			Policy_By_Name(ID).is_some(),
+			"Wind route {ID} missing from Vine ROUTES"
 		);
 	}
 }
@@ -1171,7 +1171,7 @@ fn R19_And_R23_Are_Disabled_Static_Routes() {
 
 		assert!(Policy.RequireToken, "{Name} token");
 
-		assert_eq!(Policy.Tls, Tls::Optional, "{Name} tls");
+		assert_eq!(Policy.TLS, TLS::Optional, "{Name} tls");
 
 		assert!(Policy.LoopbackOnly, "{Name} loopback only");
 

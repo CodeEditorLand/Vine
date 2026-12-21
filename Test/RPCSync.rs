@@ -1,4 +1,4 @@
-//! # Vine::Test::RpcSync: Mountain/Vine shared RPC handler rows stay in sync
+//! # Vine::Test::RPCSync: Mountain/Vine shared RPC handler rows stay in sync
 //!
 //! ## Contract
 //!

@@ -431,12 +431,12 @@ pub fn Report(VineRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 	Summary.Plane_Declared =
 		Readme.contains("Product plane") && Readme.contains("owner `Vine`");
 
-	let RpcPath = Generated.join("RPC.rs");
+	let RPCPath = Generated.join("RPC.rs");
 
-	let RpcText = std::fs::read_to_string(&RpcPath)
-		.map_err(|Error| format!("boundary: {}: {Error}", RpcPath.display()))?;
+	let RPCText = std::fs::read_to_string(&RPCPath)
+		.map_err(|Error| format!("boundary: {}: {Error}", RPCPath.display()))?;
 
-	let Rows = Row_Surfaces(&RpcText);
+	let Rows = Row_Surfaces(&RPCText);
 
 	Summary.Generated_Rows = Rows.len();
 
@@ -511,9 +511,9 @@ pub fn Report(VineRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 		format!("boundary: {}: {Error}", ProtoPath.display())
 	})?;
 
-	let Rpcs = Proto_Rpcs(&ProtoText);
+	let RPCs = Proto_Rpcs(&ProtoText);
 
-	Summary.Proto_Rpcs = Rpcs.len();
+	Summary.Proto_Rpcs = RPCs.len();
 
 	let Shapes:BBTreeSet<&str> = Rows
 		.iter()
@@ -524,7 +524,7 @@ pub fn Report(VineRoot:&Path, WaterDir:&Path) -> Result<Summary, String> {
 
 	let mut Seen:BBTreeSet<&str> = BBTreeSet::new();
 
-	for Name in Rpcs.iter() {
+	for Name in RPCs.iter() {
 		let Name = Name.as_str();
 
 		if !Seen.insert(Name) {
