@@ -35,6 +35,7 @@ path = "Configuration/Source/Bin/DescriptorMain.rs"
 Lexeme = { workspace = true }
 Compositional = { workspace = true }
 Composite = { workspace = true }
+Common = { workspace = true }
 Hosted = { workspace = true }
 
 bbtree = { workspace = true }
