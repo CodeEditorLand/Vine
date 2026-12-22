@@ -84,6 +84,13 @@ The components that speak `Vine`: `Mountain` (the `Rust` backend), `Cocoon` (the
 `Node.js` extension host), `Air` (the background daemon), and `Grove` (the
 `Rust`/`WASM` extension host).
 
+Vine is what keeps the editor's parts in sync. The UI, the native backend and
+the extension host exchange commands, state updates and notifications over one
+typed channel. Streaming carries progress and events without extra connections.
+
+Because every service is generated from one contract, a change on one side of
+the editor cannot silently break the other.
+
 ```mermaid
 graph TB
     PROTO["Proto/Vine.proto<br/>single contract source"]
@@ -126,87 +133,109 @@ graph TB
 
 ## Key Features 🔐
 
-**Single-Source Protocol** - Every `gRPC` contract lives in `Proto/Vine.proto`,
-the canonical specification for `MountainService` (4 RPCs, hosted by `Mountain`)
-and `CocoonService` (4 generic envelope RPCs, hosted by the `Cocoon` sidecar): 8
-RPC methods, 182 messages and 3 enums. `Configuration/Build.rs` feeds this file
-to `tonic-prost-build`.
+- **Single-Source Protocol.**
 
-**Build-Time Bindings** - The build script writes `vine.rs` and
-`VineDescriptor.bin` into `OUT_DIR` and refuses to write into the source tree.
-`Configuration/Source/Generated.rs` includes `OUT_DIR/vine.rs` under the stable
-`Vine::Generated` path, so there is no tracked generated directory and consumers
-never name a build directory.
+    Every `gRPC` contract lives in `Proto/Vine.proto`, the canonical
+    specification for `MountainService` (4 RPCs, hosted by `Mountain`) and
+    `CocoonService` (4 generic envelope RPCs, hosted by the `Cocoon` sidecar): 8
+    RPC methods, 182 messages and 3 enums. `Configuration/Build.rs` feeds this
+    file to `tonic-prost-build`.
 
-**Descriptor Witness** - `Configuration/Source/Protocol.rs` decodes the
-`FileDescriptorSet` directly instead of depending on the same generator that
-produced it, so the inventory it reports (services, methods, streaming
-directions, resolved type references) is an independent witness: if `prost`
-changed how it names or lays out a method, the tests would fail.
-`Configuration/Source/Bin/DescriptorMain.rs` writes that descriptor as a
-dependency-free JSON document
-(`cargo run -p Vine --bin DescriptorMain -- Export --Out <OutPath>`).
+- **Build-Time Bindings.**
 
-**Feature-Gated Runtime** - The crate is split into optional features so
-consumers compile only what they need: `client` (connection pool, request
-dispatch, health checks), `server` (bind helpers, notification handler tree),
-and `multiplexer` (bidirectional streaming over a single HTTP/2 connection).
-`default` enables `server` and `client`; `multiplexer = ["client"]` because the
-multiplexer calls the client paths unconditionally. `Water_Generated` (off by
-default) gates `WaterGenerated` (`Configuration/Generated/Module.rs`) and
-`WaterService` so a missing or stale generated tree never breaks a plain build.
-Audited matrix: `--no-default-features`, `server`, `client`, `multiplexer`,
-`Water_Generated`, and default + `Water_Generated` all `cargo check` clean; test
-binaries declare `required-features` (`WaterService` -> `Water_Generated`,
-`Security` -> `server`, `Integration` -> `client` + `server`), so a narrowed
-build skips rather than fails on unavailable targets. No runtime source path
-reaches into sibling Elements; cross-Element reads live only in parity tests.
+    The build script writes `vine.rs` and `VineDescriptor.bin` into `OUT_DIR`
+    and refuses to write into the source tree.
+    `Configuration/Source/Generated.rs` includes `OUT_DIR/vine.rs` under the
+    stable `Vine::Generated` path, so there is no tracked generated directory
+    and consumers never name a build directory.
 
-**Embedder-Agnostic Handler Tree** - `Configuration/Source/Host.rs` holds the
-`VineHost` trait plus `ApplicationStateAccess`, `RendererEmitter` and
-`IPCProvider` as one contract. Notification handlers operate on `&dyn VineHost`,
-so the same handler tree works in `Mountain` (`Tauri` renderer dispatch), `Air`
-(daemon-only, no renderer), or any future embedder. Every handler file lives
-under `Configuration/Source/Server/Notification/`.
+- **Descriptor Witness.**
 
-**Client Connection Pool** - `SIDECAR_CLIENTS` and `CONNECTION_METADATA` are
-`bbtree::BBTreeMap` statics in `Configuration/Source/Client/Shared.rs`, so
-parallel LSP `SendRequest` lookups do not serialize on a single global lock.
-`ConnectToSideCar` retries three times with exponential backoff,
-`TryConnectSingle` tunes h2, `Endpoint` parses scheme and authority once, a
-generation counter keeps stale completions from updating a live connection, and
-`MarkShutdown` refuses post-shutdown sends.
+    `Configuration/Source/Protocol.rs` decodes the `FileDescriptorSet` directly
+    instead of depending on the same generator that produced it. The inventory
+    it reports (services, methods, streaming directions, resolved type
+    references) is an independent witness: if `prost` changed how it names or
+    lays out a method, the tests would fail.
+    `Configuration/Source/Bin/DescriptorMain.rs` writes that descriptor as a
+    dependency-free JSON document
+    (`cargo run -p Vine --bin DescriptorMain -- Export --Out <OutPath>`).
 
-**Structured Error Types** - `VineError` enumerates every failure mode with
-recoverability predicates and `tonic::Status` mapping; `Delivery` names whether
-a frame was admitted or provably not sent; `Error::Classification` decides from
-the gRPC code whether a status is evidence about the transport or about the
-call.
+- **Feature-Gated Runtime.**
 
-**One Declaration of Transport Values** - `Configuration/Source/Policy.rs` is
-the single home for the request timeout (`5_000` ms), the message ceiling (4
-MB), the connect budget (30 s), the multiplexer sink capacity (1024),
-pending-request and reverse-task ceilings (4096 / 64), the connection ceiling
-(100) and the loopback ports (50051 / 50052 / 50053). `Library.rs` constants and
-`Server::Constants` are views of it.
+    The crate is split into optional features so consumers compile only what
+    they need: `client` (connection pool, request dispatch, health checks),
+    `server` (bind helpers, notification handler tree), and `multiplexer`
+    (bidirectional streaming over a single HTTP/2 connection). `default` enables
+    `server` and `client`; `multiplexer = ["client"]` because the multiplexer
+    calls the client paths unconditionally. `Water_Generated` (off by default)
+    gates `WaterGenerated` (`Configuration/Generated/Module.rs`) and
+    `WaterService` so a missing or stale generated tree never breaks a plain
+    build. Audited matrix: `--no-default-features`, `server`, `client`,
+    `multiplexer`, `Water_Generated`, and default + `Water_Generated` all
+    `cargo check` clean. Test binaries declare `required-features`
+    (`WaterService` -> `Water_Generated`, `Security` -> `server`, `Integration`
+    -> `client` + `server`), so a narrowed build skips rather than fails on
+    unavailable targets. No runtime source path reaches into sibling Elements;
+    cross-Element reads live only in parity tests.
 
-**Bidirectional Multiplexer** - `Configuration/Source/Multiplexer.rs` runs one
-bidirectional h2 stream per sidecar: inbound notifications fan out to the
-process-wide broadcast, responses route to pending `oneshot` senders,
-reverse-RPC requests dispatch to the installed handler, and `Cancel` settles the
-matching pending request. It activates only when `LAND_VINE_STREAMING=1` and the
-`multiplexer` feature are both on; `SendRequest` and `SendNotification` fall
-through to unary when the stream attempt was provably not sent.
+- **Embedder-Agnostic Handler Tree.**
 
-**Representation Transfers** - `Configuration/Source/Transfer.rs` declares the
-wire-to-value transfers Vine carries: `Uint64` canonical decimal strings,
-`Envelope` payload/length/size, `Stat` field/unit/loss records and `Bytes`
-round-trips, with `TransferError` naming what a transfer refused.
+    `Configuration/Source/Host.rs` holds the `VineHost` trait plus
+    `ApplicationStateAccess`, `RendererEmitter` and `IPCProvider` as one
+    contract. Notification handlers operate on `&dyn VineHost`, so the same
+    handler tree works in `Mountain` (`Tauri` renderer dispatch), `Air`
+    (daemon-only, no renderer), or any future embedder. Every handler file lives
+    under `Configuration/Source/Server/Notification/`.
 
-**Alias Lexicon** - `Configuration/Source/Template.rs` is Vine's `V!` lexicon:
-the notification alias shapes (handle casts, the resource-state array fallback
-and the three-way `Alias3_*` forms) that let camelCase and legacy snake_case
-spellings name the same field once.
+- **Client Connection Pool.**
+
+    `SIDECAR_CLIENTS` and `CONNECTION_METADATA` are `bbtree::BBTreeMap` statics
+    in `Configuration/Source/Client/Shared.rs`, so parallel LSP `SendRequest`
+    lookups do not serialize on a single global lock. `ConnectToSideCar` retries
+    three times with exponential backoff, `TryConnectSingle` tunes h2,
+    `Endpoint` parses scheme and authority once, a generation counter keeps
+    stale completions from updating a live connection, and `MarkShutdown`
+    refuses post-shutdown sends.
+
+- **Structured Error Types.**
+
+    `VineError` enumerates every failure mode with recoverability predicates and
+    `tonic::Status` mapping. `Delivery` names whether a frame was admitted or
+    provably not sent. `Error::Classification` decides from the gRPC code
+    whether a status is evidence about the transport or about the call.
+
+- **One Declaration of Transport Values.**
+
+    `Configuration/Source/Policy.rs` is the single home for the request timeout
+    (`5_000` ms), the message ceiling (4 MB), the connect budget (30 s), the
+    multiplexer sink capacity (1024), pending-request and reverse-task ceilings
+    (4096 / 64), the connection ceiling (100) and the loopback ports (50051 /
+    50052 / 50053). `Library.rs` constants and `Server::Constants` are views of
+    it.
+
+- **Bidirectional Multiplexer.**
+
+    `Configuration/Source/Multiplexer.rs` runs one bidirectional h2 stream per
+    sidecar. Inbound notifications fan out to the process-wide broadcast.
+    Responses route to pending `oneshot` senders. Reverse-RPC requests dispatch
+    to the installed handler. `Cancel` settles the matching pending request. It
+    activates only when `LAND_VINE_STREAMING=1` and the `multiplexer` feature
+    are both on. `SendRequest` and `SendNotification` fall through to unary when
+    the stream attempt was provably not sent.
+
+- **Representation Transfers.**
+
+    `Configuration/Source/Transfer.rs` declares the wire-to-value transfers Vine
+    carries: `Uint64` canonical decimal strings, `Envelope` payload/length/size,
+    `Stat` field/unit/loss records and `Bytes` round-trips, with `TransferError`
+    naming what a transfer refused.
+
+- **Alias Lexicon.**
+
+    `Configuration/Source/Template.rs` is Vine's `V!` lexicon: the notification
+    alias shapes (handle casts, the resource-state array fallback and the
+    three-way `Alias3_*` forms) that let camelCase and legacy snake_case
+    spellings name the same field once.
 
 ```mermaid
 graph LR
@@ -349,8 +378,8 @@ graph LR
 | Security Test         | `Test/Security.rs`                                | 6 tests: real tonic `MountainService` loopback server with `SessionInterceptor` - `AttachToken` accepted, missing/wrong token `Unauthenticated`, explicit-token interceptor, missing peer `PermissionDenied`, policy parity across all four policies (`Disabled`/`Loopback`/`Bridge`/`Remote` x loopback/remote peer x token matrix), Cocoon TS env/header literal parity, Mountain/Air consumer helper parity                                                                                                                        |
 | Route Test            | `Test/Route.rs`                                   | 20 tests: `LandRoute*`/`LandProfile` record → policy, R1-R43 + 18 presets + 37 profiles + 13 overlays preserved, Disabled/Loopback/Bridge/Remote selection, R19/R23 static disabled-route pins (Vine policy + Wind catalog shapes), every profile resolved through `LandProfile` env, bind/peer/TLS rules, policy self-consistency, Remote TLS-env bind rules, generated `Mountain/Generated/Route.rs` + Mountain source-table sync, Mountain route env-name parity, Cocoon `RoutePolicies` parity, Wind `RouteCatalog` R1-R43 parity |
 | Integration Test      | `Test/Integration.rs`                             | 6 tests: `MountainService` + `CocoonService` on one authenticated router (token accept/refuse, notification/cancel/bidi channel), Vine client pool roundtrip (`ConnectToSideCar`/`SendRequest`/`SendNotification`/`DisconnectFromSideCar`), oversized payload refusal (`MessageTooLarge`), loopback-policy interceptor over live loopback peer, TLS roundtrip with rcgen cert + `ServerTLSFromEnv`/`ClientTLSFromEnv` + token, client pool roundtrip over TLS under `Remote` policy                                                   |
-| Gate Test             | `Test/Gate.rs`                                    | 2 tests: `Test/Run.sh` runs `--test` for every `[[test]]` target in `Cargo.toml`, the multiplexer feature library tests, `--features Water_Generated`, `--lib`, `cargo check -p Vine --offline` and `--all-features`; chain script is named `Run.sh` (ShellAllowlist) with the bash shebang                                                                                                                                                                                                                                           |
-| Gate Chain            | `Test/Run.sh`                                     | Runs all Vine gate targets (`Assembly`, `Boundary`, `Gate`, `Integration`, `Route`, `RpcSync`, `Security`, `WaterService` under `--features Water_Generated`), multiplexer library tests (`--no-default-features --features multiplexer`), library tests, default-feature build and all-features build from the Land workspace root; one receipt line per gate, non-zero on first failure                                                                                                                                             |
+| Gate Test             | `Test/Gate.rs`                                    | 2 tests: `Test/Run.sh` runs `--test` for every `[[test]]` target in `Cargo.toml`, the multiplexer feature library tests, `--features Water_Generated`, `--lib`, `cargo check -p Vine --offline` and `--all-features`; chain script is named `Run.sh` (ShellAllowlist) with the POSIX sh shebang                                                                                                                                                                                                                                       |
+| Gate Chain            | `Test/Run.sh`                                     | Runs all Vine gate targets (`Assembly`, `Boundary`, `Gate`, `Integration`, `Route`, `RPCSync`, `Security`, `WaterService` under `--features Water_Generated`), multiplexer library tests (`--no-default-features --features multiplexer`), library tests, default-feature build and all-features build from the Land workspace root; one receipt line per gate, non-zero on first failure                                                                                                                                             |
 
 ---
 

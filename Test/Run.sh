@@ -19,7 +19,7 @@ cargo test -p Vine --offline --no-fail-fast --features Water_Generated \
 	--test Gate \
 	--test Integration \
 	--test Route \
-	--test RpcSync \
+	--test RPCSync \
 	--test Security \
 	--test WaterService
 
