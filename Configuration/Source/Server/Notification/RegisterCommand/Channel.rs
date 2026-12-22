@@ -14,12 +14,14 @@
 use std::sync::Arc;
 
 use serde_json::Value;
+
 use tokio::sync::mpsc::Sender;
 
 use crate::Host::RendererEmitter;
 
 /// One queued item.
 pub enum Item {
+
 	/// A registration descriptor from one owner.
 	Registration {
 		/// The renderer emitter that receives this owner's batch.
@@ -35,6 +37,7 @@ pub enum Item {
 
 /// The queue handle.
 pub struct Struct {
+
 	/// Bounded queue into the registration coalescer
 	/// (`Support::Queue::Capacity`).
 	pub(crate) Sender:Sender<Item>,

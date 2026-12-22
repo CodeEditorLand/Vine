@@ -16,6 +16,7 @@ use crate::Host::RendererEmitter;
 
 /// One queued progress event.
 pub struct Struct {
+
 	/// The renderer emitter that receives the merged update.
 	pub(crate) Emitter:Arc<dyn RendererEmitter>,
 

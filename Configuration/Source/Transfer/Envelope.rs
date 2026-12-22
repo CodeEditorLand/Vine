@@ -40,6 +40,7 @@
 use prost::Message;
 
 use super::TransferError;
+
 use crate::Generated::{Envelope, envelope::Payload};
 
 /// The longest method name accepted on the wire, in bytes.
@@ -48,6 +49,7 @@ pub const MaxMethodBytes:usize = 128;
 /// Which arm an envelope carries.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PayloadKind {
+
 	/// A notification payload.
 	Notification,
 
@@ -67,6 +69,7 @@ pub enum PayloadKind {
 ///
 /// Returns `TransferError::UnsetPayload` when `payload` is `None`.
 pub fn KindOf(Frame:&Envelope) -> Result<PayloadKind, TransferError> {
+
 	match &Frame.payload {
 		Some(Payload::Notification(_)) => Ok(PayloadKind::Notification),
 
@@ -87,6 +90,7 @@ pub fn KindOf(Frame:&Envelope) -> Result<PayloadKind, TransferError> {
 /// Returns `TransferError::MethodLength` when the length is `0` or above
 /// `MaxMethodBytes`.
 pub fn ValidateMethod(Method:&str) -> Result<(), TransferError> {
+
 	let Length = Method.len();
 
 	if Length == 0 || Length > MaxMethodBytes {
@@ -107,6 +111,7 @@ pub fn ValidateWholeMessage(
 
 	Max:usize,
 ) -> Result<usize, TransferError> {
+
 	let Actual = Frame.encoded_len();
 
 	if Actual > Max {
@@ -126,6 +131,7 @@ pub fn Validate(
 
 	Max:usize,
 ) -> Result<(PayloadKind, usize), TransferError> {
+
 	let PayloadKind = KindOf(Frame)?;
 
 	Ok((PayloadKind, ValidateWholeMessage(Frame, Max)?))
@@ -134,6 +140,7 @@ pub fn Validate(
 #[cfg(test)]
 mod Tests {
 	use super::*;
+
 	use crate::Generated::{
 		CancelOperationRequest,
 		GenericNotification,
@@ -168,6 +175,7 @@ mod Tests {
 	fn EveryArmIsRecognised() {
 		assert_eq!(
 			KindOf(&Notification("m", Vec::new())),
+
 			Ok(PayloadKind::Notification)
 		);
 
@@ -183,6 +191,7 @@ mod Tests {
 					request_identifier:1,
 				})),
 			}),
+
 			Ok(PayloadKind::Request)
 		);
 
@@ -198,6 +207,7 @@ mod Tests {
 					result:Vec::new(),
 				})),
 			}),
+
 			Ok(PayloadKind::Response)
 		);
 
@@ -209,6 +219,7 @@ mod Tests {
 					request_identifier_to_cancel:1,
 				})),
 			}),
+
 			Ok(PayloadKind::Cancel)
 		);
 	}
@@ -225,6 +236,7 @@ mod Tests {
 
 		assert_eq!(
 			ValidateMethod(&Multibyte),
+
 			Err(TransferError::MethodLength(130))
 		);
 
@@ -259,6 +271,7 @@ mod Tests {
 		// ...but the encoded envelope does not.
 		assert_eq!(
 			ValidateWholeMessage(&Frame, 64),
+
 			Err(TransferError::WholeMessageTooLarge {
 				Actual:Frame.encoded_len(),
 				Max:64,
@@ -268,6 +281,7 @@ mod Tests {
 		// At its actual size it passes, so the check is a ceiling, not a ban.
 		assert_eq!(
 			ValidateWholeMessage(&Frame, Frame.encoded_len()),
+
 			Ok(Frame.encoded_len())
 		);
 	}

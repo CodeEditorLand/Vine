@@ -26,6 +26,7 @@ use std::{collections::HashMap, sync::Arc};
 use tokio::sync::mpsc::channel;
 
 use crate::Host::RendererEmitter;
+
 use super::{
 	super::Support::Batch,
 	Channel,
@@ -39,6 +40,7 @@ use super::{
 /// Returns the process-wide coalescing queue, starting the flusher on first
 /// call.
 pub(crate) fn Fn() -> &'static Channel::Struct {
+
 	State::Const.get_or_init(|| {
 		let (Tx, mut Rx) =
 			channel::<(Arc<dyn RendererEmitter>, Item::Struct)>(Limit::Queue);
@@ -62,7 +64,9 @@ pub(crate) fn Fn() -> &'static Channel::Struct {
 			loop {
 				let Some((Batch_, _Reason)) = Batch::Collect(
 					&mut Rx,
+
 					&Policy,
+
 					|(_, Item):&(Arc<dyn RendererEmitter>, Item::Struct)| {
 						Item.Value.len()
 					},

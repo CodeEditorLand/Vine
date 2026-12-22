@@ -24,10 +24,12 @@ use crate::{Host::VineHost, dev_log};
 /// Emits `sky://statusbar/set-message` with `text` (default empty) and
 /// `hideAfter` (null when absent).
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
+
 	let Text = V!(Parameter |> Key("text") |> Texted |> Or(""));
 
 	Host.EmitToRenderer(
 		"sky://statusbar/set-message",
+
 		json!({
 			"hideAfter": V!(Parameter |> Key("hideAfter") |> Numbered),
 			"text": Text,

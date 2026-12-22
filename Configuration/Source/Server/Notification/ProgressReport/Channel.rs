@@ -15,6 +15,7 @@ use super::Item;
 
 /// Sending half of the progress queue.
 pub struct Struct {
+
 	/// Bounded queue into the progress flusher task
 	/// (`Support::Queue::Capacity`).
 	pub(crate) Sender:Sender<Item::Struct>,

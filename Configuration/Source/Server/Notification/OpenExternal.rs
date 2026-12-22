@@ -40,6 +40,7 @@ pub const MaxURIBytes:usize = 4096;
 /// lacks a scheme or a body, uses a scheme outside [`AllowedSchemes`], or is an
 /// `http`/`https` URI without an authority.
 pub fn Policy(URI:&str) -> Result<(), String> {
+
 	if URI.is_empty() {
 		return Err("uri is empty".to_string());
 	}
@@ -57,6 +58,7 @@ pub fn Policy(URI:&str) -> Result<(), String> {
 
 	V!(Guard(
 		AllowedSchemes.contains(&Scheme),
+
 		format!("scheme '{}' is not allowed", Scheme)
 	));
 
@@ -65,6 +67,7 @@ pub fn Policy(URI:&str) -> Result<(), String> {
 		if V!(URI.parse::<http::Uri>() |> Context("uri is not parseable"))?
 			.authority()
 			.is_none()
+
 		{
 			return Err("web uri has no authority".to_string());
 		}
@@ -75,14 +78,18 @@ pub fn Policy(URI:&str) -> Result<(), String> {
 
 /// Handles `openExternal`: validate, authorize, then launch off the runtime.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
+
 	let URI = V!(Parameter |> Key("uri") |> Texted |> Or(""));
 
 	match Policy(URI) {
 		Err(Reason) => {
 			dev_log!(
 				"grpc",
+
 				"warn: [OpenExternal] refused uri={} reason={}",
+
 				URI,
+
 				Reason
 			);
 
@@ -95,6 +102,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	if !Host.AuthorizeExternalURI(URI) {
 		dev_log!(
 			"grpc",
+
 			"warn: [OpenExternal] refused uri={} reason=host did not \
 			 authorize it",
 			URI
@@ -115,8 +123,11 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		Err(JoinError) => {
 			dev_log!(
 				"grpc",
+
 				"[OpenExternal] uri={} join err={}",
+
 				URI,
+
 				JoinError
 			)
 		},
@@ -131,8 +142,11 @@ mod Tests {
 	fn AllowedSchemesPass() {
 		for URI in [
 			"https://example.test/a",
+
 			"http://example.test",
+
 			"mailto:someone@example.test",
+
 			"vscode:extension/foo.bar",
 		] {
 			assert!(Policy(URI).is_ok(), "{}", URI);
@@ -161,6 +175,7 @@ mod Tests {
 		assert!(
 			Policy(&format!(
 				"https://example.test/{}",
+
 				"a".repeat(MaxURIBytes)
 			))
 			.is_err()

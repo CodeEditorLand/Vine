@@ -151,6 +151,7 @@ fn Clear_Env() {
 
 #[test]
 fn Default_Record_Is_Sidecar_Loopback() {
+
 	let _Guard = ENV_LOCK.lock().unwrap_or_else(|Error| Error.into_inner());
 
 	Clear_Env();
@@ -174,6 +175,7 @@ fn Default_Record_Is_Sidecar_Loopback() {
 
 #[test]
 fn Route_Table_Preserves_Every_Route() {
+
 	for Index in 1..=43 {
 		let Name = format!("R{Index}");
 
@@ -182,25 +184,45 @@ fn Route_Table_Preserves_Every_Route() {
 
 	for Name in [
 		"Server",
+
 		"Static",
+
 		"Sidecar",
+
 		"IPC",
+
 		"Remote",
+
 		"NodeBridge",
+
 		"RustParent",
+
 		"Headless",
+
 		"MultiWindow",
+
 		"MultiWorkspace",
+
 		"MultiHost",
+
 		"Embedded",
+
 		"Minimal",
+
 		"Portable",
+
 		"Offline",
+
 		"HotReload",
+
 		"Smoke",
+
 		"Worker",
+
 		"WebWorker",
+
 		"GroveWASM",
+
 		"InProcess",
 	] {
 		assert!(Policy_By_Name(Name).is_some(), "missing profile {Name}");
@@ -218,12 +240,16 @@ fn Route_Table_Preserves_Every_Route() {
 
 	for Mode in [
 		Transport::Disabled,
+
 		Transport::Loopback,
+
 		Transport::Bridge,
+
 		Transport::Remote,
 	] {
 		assert!(
 			ROUTES.iter().any(|(_, Policy)| Policy.Transport == Mode),
+
 			"no row for {Mode:?}"
 		);
 	}
@@ -231,22 +257,38 @@ fn Route_Table_Preserves_Every_Route() {
 
 #[test]
 fn Server_Routes_Disable_Vine() {
+
 	for Name in [
 		"Server",
+
 		"Static",
+
 		"Worker",
+
 		"WebWorker",
+
 		"GroveWASM",
+
 		"R1",
+
 		"R2",
+
 		"R4",
+
 		"R10",
+
 		"R11",
+
 		"R15",
+
 		"R17",
+
 		"R18",
+
 		"R19",
+
 		"R34",
+
 		"R43",
 	] {
 		assert_eq!(Policy_By_Name(Name), Some(Disabled_Policy), "route {Name}");
@@ -266,6 +308,7 @@ fn Server_Routes_Disable_Vine() {
 
 			Compile:vec!["Server".to_string()],
 		}),
+
 		Disabled_Policy
 	);
 
@@ -284,7 +327,9 @@ fn Server_Routes_Disable_Vine() {
 
 				Compile:vec!["Static".to_string()],
 			}),
+
 			Disabled_Policy,
+
 			"host {Host}"
 		);
 	}
@@ -292,6 +337,7 @@ fn Server_Routes_Disable_Vine() {
 
 #[test]
 fn Remote_Routes_Require_Tls_NonLoopback() {
+
 	for Name in ["Remote", "R12", "R20", "R28", "R38"] {
 		assert_eq!(Policy_By_Name(Name), Some(Remote_Policy), "route {Name}");
 	}
@@ -318,12 +364,14 @@ fn Remote_Routes_Require_Tls_NonLoopback() {
 
 			Compile:vec!["Static".to_string()],
 		}),
+
 		Remote_Policy
 	);
 }
 
 #[test]
 fn Bridge_Routes_Use_Generic_Envelope() {
+
 	for Name in ["R24", "R24-NodeBridge", "NodeBridge"] {
 		assert_eq!(Policy_By_Name(Name), Some(Bridge_Policy), "route {Name}");
 	}
@@ -346,20 +394,29 @@ fn Bridge_Routes_Use_Generic_Envelope() {
 
 			Compile:vec!["Static".to_string()],
 		}),
+
 		Bridge_Policy
 	);
 }
 
 #[test]
 fn Headless_And_Multi_Routes_Stay_Loopback() {
+
 	for Name in [
 		"R33",
+
 		"R35",
+
 		"R36",
+
 		"R37",
+
 		"Headless",
+
 		"MultiWindow",
+
 		"MultiWorkspace",
+
 		"MultiHost",
 	] {
 		let Policy = Policy_By_Name(Name).unwrap_or_else(|| panic!("{Name}"));
@@ -376,6 +433,7 @@ fn Headless_And_Multi_Routes_Stay_Loopback() {
 
 #[test]
 fn Allows_Bind_And_Peer_Follow_Policy() {
+
 	assert!(Allows_Bind(&Loopback_Policy, "127.0.0.1".parse().unwrap()));
 
 	assert!(Allows_Bind(&Loopback_Policy, "::1".parse().unwrap()));
@@ -399,6 +457,7 @@ fn Allows_Bind_And_Peer_Follow_Policy() {
 
 #[test]
 fn Assert_Bind_Refuses_NonLoopback_And_Requires_Tls_For_Remote() {
+
 	let _Guard = ENV_LOCK.lock().unwrap_or_else(|Error| Error.into_inner());
 
 	Clear_Env();
@@ -406,7 +465,9 @@ fn Assert_Bind_Refuses_NonLoopback_And_Requires_Tls_For_Remote() {
 	assert!(
 		Assert_Bind(
 			"127.0.0.1:50051".parse().unwrap(),
+
 			"Test",
+
 			&Loopback_Policy
 		)
 		.is_ok()
@@ -427,6 +488,7 @@ fn Assert_Bind_Refuses_NonLoopback_And_Requires_Tls_For_Remote() {
 
 	assert!(
 		format!("{Error}").contains(EnableTLSEnv),
+
 		"error names the TLS env: {Error}"
 	);
 
@@ -450,6 +512,7 @@ fn Assert_Bind_Refuses_NonLoopback_And_Requires_Tls_For_Remote() {
 
 #[test]
 fn Policy_From_Env_Reads_Route_Record() {
+
 	let _Guard = ENV_LOCK.lock().unwrap_or_else(|Error| Error.into_inner());
 
 	Clear_Env();
@@ -484,25 +547,43 @@ fn Policy_From_Env_Reads_Route_Record() {
 
 #[test]
 fn Presets_Profiles_And_Overlays_Are_Preserved() {
+
 	// The 18 canonical Mountain presets.
 	for (Name, Policy) in [
 		("Bundled", Loopback_Policy),
+
 		("Electron", Loopback_Policy),
+
 		("Embedded", Loopback_Policy),
+
 		("Grove", Disabled_Policy),
+
 		("GroveWeb", Disabled_Policy),
+
 		("Headless", Loopback_Policy),
+
 		("HeadlessWorker", Disabled_Policy),
+
 		("IPC", Loopback_Policy),
+
 		("Minimal", Disabled_Policy),
+
 		("Remote", Remote_Policy),
+
 		("Server", Disabled_Policy),
+
 		("ServerBrowser", Disabled_Policy),
+
 		("ServerNode", Disabled_Policy),
+
 		("Sidecar", Loopback_Policy),
+
 		("Sky", Loopback_Policy),
+
 		("Static", Disabled_Policy),
+
 		("Worker", Disabled_Policy),
+
 		("WorkerBrowser", Disabled_Policy),
 	] {
 		assert_eq!(Policy_By_Name(Name), Some(Policy), "preset {Name}");
@@ -513,12 +594,15 @@ fn Presets_Profiles_And_Overlays_Are_Preserved() {
 	for (Profile, Preset) in PROFILES {
 		assert!(
 			Policy_By_Name(Preset).is_some(),
+
 			"profile {Profile} preset {Preset}"
 		);
 
 		assert_eq!(
 			Profile_Policy(Profile),
+
 			Policy_By_Name(Preset),
+
 			"profile {Profile}"
 		);
 	}
@@ -535,6 +619,7 @@ fn Presets_Profiles_And_Overlays_Are_Preserved() {
 
 	assert_eq!(
 		OVERLAYS.iter().find(|(Name, _)| *Name == "Bundled"),
+
 		Some(&("Bundled", Some("Bundled")))
 	);
 
@@ -547,6 +632,7 @@ fn Presets_Profiles_And_Overlays_Are_Preserved() {
 
 #[test]
 fn LandProfile_Selects_Policy_When_LandRoute_Is_Absent() {
+
 	let _Guard = ENV_LOCK.lock().unwrap_or_else(|Error| Error.into_inner());
 
 	Clear_Env();
@@ -587,6 +673,7 @@ fn LandProfile_Selects_Policy_When_LandRoute_Is_Absent() {
 
 /// Extracts `Name: "Value"` from one generated `Row { ... }` block.
 fn Field(Block:&str, Name:&str) -> String {
+
 	let Needle = format!("{Name}: \"");
 
 	let Some(Rest) = Block.split_once(&Needle).map(|(_, Rest)| Rest) else {
@@ -598,9 +685,11 @@ fn Field(Block:&str, Name:&str) -> String {
 
 /// The policy the generated route dimensions resolve to in Vine.
 fn Expected_From_Dims(Workbench:&str, ExtensionHost:&str) -> Policy {
+
 	if Workbench == "Server"
 		|| matches!(
 			ExtensionHost,
+
 			"None" | "WebWorker" | "ExtensionHostWorker" | "GroveWASM"
 		) {
 		return Disabled_Policy;
@@ -615,6 +704,7 @@ fn Expected_From_Dims(Workbench:&str, ExtensionHost:&str) -> Policy {
 
 #[test]
 fn Generated_Route_Table_Matches_Vine_Mirror() {
+
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Path = Root
@@ -660,7 +750,9 @@ fn Generated_Route_Table_Matches_Vine_Mirror() {
 
 				assert_eq!(
 					Policy_By_Name(&ID),
+
 					Some(Expected_From_Dims(&Workbench, &ExtensionHost)),
+
 					"generated route {ID}"
 				);
 			},
@@ -682,7 +774,9 @@ fn Generated_Route_Table_Matches_Vine_Mirror() {
 
 						Compile:Vec::new(),
 					}),
+
 					Expected_From_Dims(&Workbench, &ExtensionHost),
+
 					"combination {ID}"
 				);
 			},
@@ -697,7 +791,9 @@ fn Generated_Route_Table_Matches_Vine_Mirror() {
 						.iter()
 						.find(|(Each, _)| *Each == Name)
 						.map(|(_, Mapped)| *Mapped),
+
 					Some(Preset.as_str()),
+
 					"profile {Name}"
 				);
 			},
@@ -717,7 +813,9 @@ fn Generated_Route_Table_Matches_Vine_Mirror() {
 				} else {
 					assert_eq!(
 						Mapped,
+
 						Some(Some(Preset.as_str())),
+
 						"overlay {Name}"
 					);
 				}
@@ -738,6 +836,7 @@ fn Generated_Route_Table_Matches_Vine_Mirror() {
 
 /// The text of one `pub const <Name>... = [...];` table in a Rust source.
 fn Section(Text:&str, Name:&str) -> String {
+
 	let Needle = format!("pub const {Name}");
 
 	let Some((_, Rest)) = Text.split_once(&Needle) else {
@@ -751,6 +850,7 @@ fn Section(Text:&str, Name:&str) -> String {
 
 /// All double-quoted strings in one chunk, in order.
 fn Quotes(Chunk:&str) -> Vec<String> {
+
 	let mut Out = Vec::new();
 
 	let mut Rest = Chunk;
@@ -770,6 +870,7 @@ fn Quotes(Chunk:&str) -> Vec<String> {
 
 #[test]
 fn Mountain_Route_Source_Tables_Match_Vine() {
+
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Path = Root
@@ -861,7 +962,9 @@ fn Mountain_Route_Source_Tables_Match_Vine() {
 
 		assert_eq!(
 			Policy_By_Name(Name),
+
 			Some(Expected_From_Dims((&Values[2]), (&Values[3]))),
+
 			"preset {Name}"
 		);
 
@@ -875,6 +978,7 @@ fn Mountain_Route_Source_Tables_Match_Vine() {
 
 #[test]
 fn Policies_Are_Self_Consistent() {
+
 	let Loopback:std::net::IpAddr = "127.0.0.1".parse().unwrap();
 
 	let Non_Loopback:std::net::IpAddr = "10.0.0.5".parse().unwrap();
@@ -896,13 +1000,17 @@ fn Policies_Are_Self_Consistent() {
 
 		assert_eq!(
 			Allows_Bind(Policy, Non_Loopback),
+
 			Is_Remote,
+
 			"{Name}: non-loopback bind"
 		);
 
 		assert_eq!(
 			Allows_Peer(Policy, Non_Loopback),
+
 			Is_Remote,
+
 			"{Name}: non-loopback peer"
 		);
 	}
@@ -910,6 +1018,7 @@ fn Policies_Are_Self_Consistent() {
 
 #[test]
 fn Cocoon_RoutePolicies_Match_Vine() {
+
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Path = Root
@@ -947,6 +1056,7 @@ fn Cocoon_RoutePolicies_Match_Vine() {
 
 		Cocoon.push((
 			Name.to_string(),
+
 			Policy_Label(
 				&(match Rest
 					.trim_start_matches(|C:char| C == ',' || C.is_whitespace())
@@ -983,6 +1093,7 @@ fn Cocoon_RoutePolicies_Match_Vine() {
 
 /// Stable label for one policy transport, matching Cocoon's constant names.
 fn Policy_Label(Policy:&Policy) -> &'static str {
+
 	match Policy.Transport {
 		Transport::Disabled => "DisabledPolicy",
 
@@ -996,6 +1107,7 @@ fn Policy_Label(Policy:&Policy) -> &'static str {
 
 #[test]
 fn Wind_RouteCatalog_Matches_Vine() {
+
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Path = Root
@@ -1025,6 +1137,7 @@ fn Wind_RouteCatalog_Matches_Vine() {
 		};
 
 		if Key.starts_with('R') && Key[1..].chars().all(|C| C.is_ascii_digit())
+
 		{
 			IDs.push(Key.to_string());
 		}
@@ -1044,6 +1157,7 @@ fn Wind_RouteCatalog_Matches_Vine() {
 	for ID in &IDs {
 		assert!(
 			Policy_By_Name(ID).is_some(),
+
 			"Wind route {ID} missing from Vine ROUTES"
 		);
 	}
@@ -1051,6 +1165,7 @@ fn Wind_RouteCatalog_Matches_Vine() {
 
 #[test]
 fn Remote_Routes_Require_Tls_Env_And_Others_Do_Not() {
+
 	let _Guard = ENV_LOCK.lock().unwrap_or_else(|Error| Error.into_inner());
 
 	Clear_Env();
@@ -1065,11 +1180,13 @@ fn Remote_Routes_Require_Tls_Env_And_Others_Do_Not() {
 
 			assert!(
 				format!("{Error}").contains(EnableTLSEnv),
+
 				"{Name}: error names the env: {Error}"
 			);
 
 			assert!(
 				Assert_Bind(Bind, Name, Policy).is_err(),
+
 				"{Name}: non-loopback bind refused without tls"
 			);
 		} else {
@@ -1077,6 +1194,7 @@ fn Remote_Routes_Require_Tls_Env_And_Others_Do_Not() {
 
 			assert!(
 				Assert_Bind(Bind, Name, Policy).is_err(),
+
 				"{Name}: non-loopback bind refused"
 			);
 		}
@@ -1094,7 +1212,9 @@ fn Remote_Routes_Require_Tls_Env_And_Others_Do_Not() {
 
 		assert_eq!(
 			Assert_Bind(Bind, Name, Policy).is_ok(),
+
 			Is_Remote,
+
 			"{Name}: non-loopback bind with tls"
 		);
 	}
@@ -1107,6 +1227,7 @@ fn Remote_Routes_Require_Tls_Env_And_Others_Do_Not() {
 
 #[test]
 fn Mountain_Env_Names_Match_Vine() {
+
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Path = Root
@@ -1140,11 +1261,17 @@ fn Mountain_Env_Names_Match_Vine() {
 
 	let mut Vine:Vec<String> = [
 		EnvRoute,
+
 		EnvProfile,
+
 		EnvShell,
+
 		EnvWorkbench,
+
 		EnvExtensionHost,
+
 		EnvTransport,
+
 		EnvCompile,
 	]
 	.iter()
@@ -1158,6 +1285,7 @@ fn Mountain_Env_Names_Match_Vine() {
 
 #[test]
 fn R19_And_R23_Are_Disabled_Static_Routes() {
+
 	let Loopback:std::net::IpAddr = "127.0.0.1".parse().unwrap();
 
 	let Non_Loopback:std::net::IpAddr = "0.0.0.0".parse().unwrap();
@@ -1180,6 +1308,7 @@ fn R19_And_R23_Are_Disabled_Static_Routes() {
 
 		assert!(
 			Expected_From_Dims(Workbench, ExtensionHost) == Disabled_Policy,
+
 			"{Name} dims rule"
 		);
 
@@ -1187,6 +1316,7 @@ fn R19_And_R23_Are_Disabled_Static_Routes() {
 
 		assert!(
 			!Allows_Bind(&Policy, Non_Loopback),
+
 			"{Name} non-loopback bind"
 		);
 
@@ -1194,6 +1324,7 @@ fn R19_And_R23_Are_Disabled_Static_Routes() {
 
 		assert!(
 			!Allows_Peer(&Policy, Non_Loopback),
+
 			"{Name} non-loopback peer"
 		);
 
@@ -1215,18 +1346,26 @@ fn R19_And_R23_Are_Disabled_Static_Routes() {
 	for (Name, Expected) in [
 		(
 			"R19",
+
 			&[
 				"ExtensionHost: \"None\"",
+
 				"Compile: [\"Static\"]",
+
 				"Workbench: \"Static\"",
 			][..],
 		),
+
 		(
 			"R23",
+
 			&[
 				"ExtensionHost: \"WebWorker\"",
+
 				"Compile: [\"Static\", \"ExtensionHostWorker\"]",
+
 				"Workbench: \"Bundled\"",
+
 				"Transport: \"None\"",
 			][..],
 		),
@@ -1244,6 +1383,7 @@ fn R19_And_R23_Are_Disabled_Static_Routes() {
 		for Needle in Expected {
 			assert!(
 				Block.contains(Needle),
+
 				"{Name} catalog must keep `{Needle}`"
 			);
 		}
@@ -1252,6 +1392,7 @@ fn R19_And_R23_Are_Disabled_Static_Routes() {
 
 #[test]
 fn Every_Profile_Resolves_Through_Env() {
+
 	let _Guard = ENV_LOCK.lock().unwrap_or_else(|Error| Error.into_inner());
 
 	Clear_Env();
@@ -1271,7 +1412,9 @@ fn Every_Profile_Resolves_Through_Env() {
 
 		assert_eq!(
 			Policy_From_Env(),
+
 			Profile_Policy(Profile).expect("profile policy"),
+
 			"profile {Profile} policy"
 		);
 	}

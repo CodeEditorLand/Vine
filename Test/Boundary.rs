@@ -74,19 +74,25 @@ fn Current_Tree_Reports_Boundary_State() {
 
 	assert!(
 		Summary.Generated_Missing.is_empty(),
+
 		"{:?}",
+
 		Summary.Generated_Missing
 	);
 
 	assert!(
 		Summary.Generated_Untracked.is_empty(),
+
 		"{:?}",
+
 		Summary.Generated_Untracked
 	);
 
 	assert!(
 		Summary.Generated_Unmarked.is_empty(),
+
 		"{:?}",
+
 		Summary.Generated_Unmarked
 	);
 
@@ -96,7 +102,9 @@ fn Current_Tree_Reports_Boundary_State() {
 
 	assert!(
 		Summary.Unpromoted_Rows.is_empty(),
+
 		"{:?}",
+
 		Summary.Unpromoted_Rows
 	);
 
@@ -104,7 +112,9 @@ fn Current_Tree_Reports_Boundary_State() {
 
 	assert!(
 		Summary.Unemitted_ProductTiles.is_empty(),
+
 		"{:?}",
+
 		Summary.Unemitted_ProductTiles
 	);
 
@@ -112,7 +122,9 @@ fn Current_Tree_Reports_Boundary_State() {
 
 	assert!(
 		Summary.Proto_Mismatches.is_empty(),
+
 		"{:?}",
+
 		Summary.Proto_Mismatches
 	);
 
@@ -125,6 +137,7 @@ fn Current_Tree_Reports_Boundary_State() {
 	assert!(
 		Detail
 			.contains("generated manifest 3 missing 0 untracked 0 unmarked 0"),
+
 		"{Detail}"
 	);
 
@@ -132,6 +145,7 @@ fn Current_Tree_Reports_Boundary_State() {
 		Detail.contains(
 			"generated rows 172 unpromoted 0; productTiles 402 unemitted 0"
 		),
+
 		"{Detail}"
 	);
 

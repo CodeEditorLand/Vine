@@ -26,6 +26,7 @@
 use std::{sync::Arc, time::Duration};
 
 use serde_json::{Value, json};
+
 use tokio::sync::mpsc::channel;
 
 use crate::{
@@ -44,6 +45,7 @@ const Window:Duration = Duration::from_millis(16);
 /// Returns the process-wide decoration-range queue, starting the flusher on
 /// first call.
 fn GetOrInitChannel() -> &'static Channel::Struct {
+
 	State::Const.get_or_init(|| {
 		let (Tx, mut Rx) = channel::<(Arc<dyn RendererEmitter>, Value)>(
 			crate::Server::Notification::Support::Queue::Capacity,
@@ -61,7 +63,9 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 			loop {
 				let Collected = Batch::Collect(
 					&mut Rx,
+
 					&Policy,
+
 					|(_, Value):&(Arc<dyn RendererEmitter>, Value)| {
 						Batch::Estimate(Value)
 					},
@@ -74,7 +78,9 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 
 				let mut Groups:Vec<(
 					usize,
+
 					Arc<dyn RendererEmitter>,
+
 					Vec<Value>,
 				)> = Vec::new();
 
@@ -93,6 +99,7 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 
 					Emitter.Emit(
 						"sky://decoration/set-ranges",
+
 						json!({ "batch": Values }),
 					);
 
@@ -108,6 +115,7 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 /// Handles `window.setTextEditorDecorations`: hand the payload to the drain
 /// task, or emit it inline when the bounded queue is full or closed.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
+
 	let Ch = GetOrInitChannel();
 
 	let Emitter = Host.RendererEmitter();
@@ -115,11 +123,13 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	if Ch.Sender.try_send((Emitter.clone(), Parameter.clone())).is_err() {
 		Emitter.Emit(
 			"sky://decoration/set-ranges",
+
 			json!({ "batch": [Parameter] }),
 		);
 
 		dev_log!(
 			"sky-emit",
+
 			"warn: [DecoSet] queue full/closed; emitted inline"
 		);
 	}
