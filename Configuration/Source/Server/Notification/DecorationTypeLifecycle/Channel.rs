@@ -15,7 +15,6 @@ use super::Item;
 
 /// Sending half of the decoration queue.
 pub struct Struct {
-
 	/// Bounded queue into the decoration flusher task
 	/// (`Support::Queue::Capacity`).
 	pub(crate) Sender:Sender<Item::Struct>,
