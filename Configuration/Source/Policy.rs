@@ -80,19 +80,16 @@ mod Tests {
 	fn TheAddressStringsCarryTheDeclaredPorts() {
 		assert_eq!(
 			MountainAddress.parse::<std::net::SocketAddr>().unwrap().port(),
-
 			MountainPort
 		);
 
 		assert_eq!(
 			CocoonAddress.parse::<std::net::SocketAddr>().unwrap().port(),
-
 			CocoonPort
 		);
 
 		assert_eq!(
 			AirAddress.parse::<std::net::SocketAddr>().unwrap().port(),
-
 			AirPort
 		);
 	}
@@ -106,9 +103,7 @@ mod Tests {
 					.unwrap()
 					.ip()
 					.is_loopback(),
-
 				"{} is not loopback",
-
 				Address
 			);
 		}

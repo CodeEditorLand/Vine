@@ -33,17 +33,11 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use lazy_static::lazy_static;
-
 use parking_lot::Mutex;
-
 use serde_json::Value;
-
 use tokio::sync::{Semaphore, mpsc, oneshot, watch};
-
 use tokio_stream::wrappers::ReceiverStream;
-
 use tonic::Streaming;
 
 use crate::{
@@ -93,7 +87,6 @@ pub mod Pending {
 	};
 
 	use bbtree::BBTreeMap;
-
 	use tokio::sync::oneshot;
 
 	use crate::Generated::GenericResponse;
@@ -304,7 +297,6 @@ pub mod Pending {
 					.error
 					.as_ref()
 					.map(|Error| Error.code),
-
 				Some(-32099)
 			);
 
@@ -315,7 +307,6 @@ pub mod Pending {
 					.error
 					.as_ref()
 					.map(|Error| Error.code),
-
 				Some(-32099)
 			);
 
@@ -398,14 +389,12 @@ pub type RequestHandlerFn = Arc<
 		) -> futures::future::BoxFuture<'static, GenericResponse>
 		+ Send
 		+ Sync,
-
 >;
 
 /// One multiplexer per sidecar connection. Holds the outbound sink,
 /// the pending-request correlation map, and a shared-state shutdown
 /// flag.
 pub struct Multiplexer {
-
 	/// Which sidecar this stream is paired with.
 	SideCarIdentifier:String,
 
@@ -445,7 +434,6 @@ lazy_static! {
 }
 
 impl Multiplexer {
-
 	/// Open a bidirectional streaming channel against an existing
 	/// `CocoonServiceClient`. Spawns the read pump as a detached
 	/// tokio task and registers the multiplexer in the global
@@ -464,7 +452,6 @@ impl Multiplexer {
 
 		let Response = V!(RPC_Error(
 			Client.open_channel_from_mountain(Request).await,
-
 			"OpenChannelFromMountain failed"
 		))?;
 
@@ -553,7 +540,6 @@ impl Multiplexer {
 		if self.Closed.load(Ordering::Acquire) {
 			return Err(Delivery::StreamClosed(format!(
 				"multiplexer for '{}' is closed",
-
 				self.SideCarIdentifier
 			)));
 		}
@@ -577,7 +563,6 @@ impl Multiplexer {
 		V!(Delivery_NotAdmitted(
 			crate::Transfer::Envelope::ValidateWholeMessage(
 				&Frame,
-
 				MaxFrameBytes
 			)
 		))?;
@@ -637,7 +622,6 @@ impl Multiplexer {
 		if self.Closed.load(Ordering::Acquire) {
 			return Err(Delivery::StreamClosed(format!(
 				"multiplexer for '{}' is closed",
-
 				self.SideCarIdentifier
 			)));
 		}
@@ -651,7 +635,6 @@ impl Multiplexer {
 
 		let Identifier = V!(Delivery_Required(
 			self.AllocateIdentifier(),
-
 			"request identifier space exhausted without a free slot"
 		))?;
 
@@ -662,7 +645,6 @@ impl Multiplexer {
 			self.Pending.TryInsert(Identifier, Tx).ok_or_else(|| {
 				Delivery::NotAdmitted(format!(
 					"pending-request budget of {} is exhausted",
-
 					MaxPending
 				))
 			})?;
@@ -682,7 +664,6 @@ impl Multiplexer {
 		V!(Delivery_NotAdmitted(
 			crate::Transfer::Envelope::ValidateWholeMessage(
 				&Frame,
-
 				MaxFrameBytes
 			)
 		))?;
@@ -743,7 +724,6 @@ impl Multiplexer {
 				if Response.request_identifier != Identifier {
 					return Err(Delivery::ProtocolViolation(format!(
 						"response id {} does not match pending id {}",
-
 						Response.request_identifier, Identifier
 					)));
 				}
@@ -788,7 +768,6 @@ impl Multiplexer {
 
 		match tokio::time::timeout(
 			CancelBudget,
-
 			self.Sink.send(Envelope {
 				channel_id:0,
 
@@ -835,9 +814,7 @@ impl Multiplexer {
 
 		dev_log!(
 			"grpc",
-
 			"[Vine::Multiplexer] closed locally sidecar={}",
-
 			self.SideCarIdentifier
 		);
 	}
@@ -883,11 +860,8 @@ impl Multiplexer {
 
 			match self.NextRequestIdentifier.compare_exchange_weak(
 				Current,
-
 				Current + 1,
-
 				Ordering::AcqRel,
-
 				Ordering::Acquire,
 			) {
 				Ok(_) => return Some(Current),
@@ -900,7 +874,6 @@ impl Multiplexer {
 
 /// Which branch of the response wait won in `Request`.
 enum Outcome {
-
 	/// A response arrived, or the pending sender was dropped.
 	Response(Result<GenericResponse, oneshot::error::RecvError>),
 
@@ -916,7 +889,6 @@ enum Outcome {
 /// The error arm is read first: an error-only response with empty result must
 /// not become a JSON decode failure that loses the structured remote error.
 fn DecodeResponse(Response:GenericResponse) -> Result<Value, Delivery> {
-
 	match Response.error {
 		Some(Error) => {
 			return Err(match Error.code {
@@ -947,7 +919,6 @@ fn DecodeResponse(Response:GenericResponse) -> Result<Value, Delivery> {
 /// A dropped sender parks the future forever instead of returning, so a closed
 /// cancel channel is not mistaken for a cancellation.
 async fn WaitForCancel(Signal:&mut watch::Receiver<bool>) {
-
 	loop {
 		if *Signal.borrow_and_update() {
 			return;
@@ -967,18 +938,14 @@ async fn WaitForCancel(Signal:&mut watch::Receiver<bool>) {
 /// bounded task. A malformed frame is logged and skipped, never mapped to a
 /// null value.
 async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
-
 	use futures_util::StreamExt;
 
 	while let Some(FrameResult) = Stream.next().await {
 		let Frame = V!(Take_Ok(FrameResult, Frame, Status, {
 			dev_log!(
 				"grpc",
-
 				"[Vine::Multiplexer] read err on {}: {}",
-
 				State.SideCarIdentifier,
-
 				Status
 			);
 
@@ -988,7 +955,6 @@ async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 		let Payload = V!(Take_Some_Or(Frame.payload, Payload, {
 			dev_log!(
 				"grpc",
-
 				"warn: [Vine::Multiplexer] dropping envelope with no payload \
 				 sidecar={}",
 				State.SideCarIdentifier
@@ -1004,21 +970,15 @@ async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 				} else {
 					V!(Take_Ok(
 						serde_json::from_slice(&Notification.parameter),
-
 						Value,
-
 						Error,
-
 						{
 							dev_log!(
 								"grpc",
-
 								"warn: [Vine::Multiplexer] malformed \
 								 notification method={} sidecar={}: {}",
 								Notification.method,
-
 								State.SideCarIdentifier,
-
 								Error
 							);
 
@@ -1029,11 +989,8 @@ async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 
 				crate::Client::PublishNotification::Fn(
 					&State.SideCarIdentifier,
-
 					&Notification.method,
-
 					&Parameters,
-
 					crate::Client::NotificationFrame::Direction::Inbound,
 				);
 			},
@@ -1047,11 +1004,9 @@ async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 					None => {
 						dev_log!(
 							"grpc",
-
 							"warn: [Vine::Multiplexer] response id={} has no \
 							 pending entry sidecar={}",
 							Response.request_identifier,
-
 							State.SideCarIdentifier
 						);
 					},
@@ -1070,11 +1025,8 @@ async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 				let Handler = V!(Let_Some(Handler, Handler, {
 					SendErrorResponse(
 						&State,
-
 						RequestIdentifier,
-
 						CodeUnimplemented,
-
 						"no reverse request handler is installed",
 					);
 
@@ -1083,19 +1035,13 @@ async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 
 				let Permit = V!(Take_Ok_Or(
 					State.Reverse.clone().try_acquire_owned(),
-
 					Permit,
-
 					_,
-
 					{
 						SendErrorResponse(
 							&State,
-
 							RequestIdentifier,
-
 							CodeOverloaded,
-
 							"reverse request budget is exhausted",
 						);
 
@@ -1118,12 +1064,10 @@ async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 					if Response.request_identifier != RequestIdentifier {
 						dev_log!(
 							"grpc",
-
 							"warn: [Vine::Multiplexer] handler returned id={} \
 							 for request id={}; refusing the mismatched \
 							 correlation",
 							Response.request_identifier,
-
 							RequestIdentifier
 						);
 
@@ -1138,15 +1082,12 @@ async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 						})
 						.await
 						.is_err()
-
 					{
 						dev_log!(
 							"grpc",
-
 							"[Vine::Multiplexer] sink closed before response \
 							 id={} sidecar={}",
 							RequestIdentifier,
-
 							SideCarIdentifier
 						);
 					}
@@ -1155,7 +1096,6 @@ async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 
 			Payload::Cancel(Cancel) => {
 				match State.Pending.Remove(Cancel.request_identifier_to_cancel)
-
 				{
 					Some(Sender) => {
 						let _ = Sender.send(GenericResponse {
@@ -1177,11 +1117,9 @@ async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 					None => {
 						dev_log!(
 							"grpc",
-
 							"warn: [Vine::Multiplexer] cancel id={} has no \
 							 pending entry sidecar={}",
 							Cancel.request_identifier_to_cancel,
-
 							State.SideCarIdentifier
 						);
 					},
@@ -1199,9 +1137,7 @@ async fn ReadPump(mut Stream:Streaming<Envelope>, State:Arc<Multiplexer>) {
 
 	dev_log!(
 		"grpc",
-
 		"[Vine::Multiplexer] closed sidecar={}",
-
 		State.SideCarIdentifier
 	);
 }
@@ -1220,7 +1156,6 @@ fn SendErrorResponse(
 
 	Message:&str,
 ) {
-
 	let Frame = Envelope {
 		channel_id:0,
 
@@ -1286,7 +1221,6 @@ mod Tests {
 	fn AnErrorOnlyResponseKeepsTheRemoteError() {
 		assert_eq!(
 			DecodeResponse(ErrorResponse(1, -32601, "no such method")),
-
 			Err(Delivery::RemoteRefused {
 				Code:-32601,
 				Message:"no such method".to_string(),
@@ -1298,7 +1232,6 @@ mod Tests {
 	fn AnErrorWithAnEmptyResultIsNotADecodeFailure() {
 		assert!(!matches!(
 			DecodeResponse(ErrorResponse(1, 3, "bad arguments")),
-
 			Err(Delivery::ProtocolViolation(_))
 		));
 	}
@@ -1319,7 +1252,6 @@ mod Tests {
 				result:serde_json::to_vec(&serde_json::json!({"ok":true}))
 					.unwrap(),
 			}),
-
 			Ok(serde_json::json!({"ok":true}))
 		);
 	}
@@ -1334,7 +1266,6 @@ mod Tests {
 
 				result:vec![0xFF, 0xFE],
 			}),
-
 			Err(Delivery::ProtocolViolation(_))
 		));
 	}
@@ -1343,7 +1274,6 @@ mod Tests {
 	fn APeerCancellationIsTyped() {
 		assert_eq!(
 			DecodeResponse(ErrorResponse(1, CodeCanceled, "cancelled by peer")),
-
 			Err(Delivery::RemoteCancelled)
 		);
 	}
@@ -1352,13 +1282,11 @@ mod Tests {
 	fn AStreamClosureIsNotARemoteRefusal() {
 		assert_eq!(
 			DecodeResponse(ErrorResponse(1, CodeStreamClosed, "stream closed")),
-
 			Err(Delivery::StreamClosed("stream closed".to_string()))
 		);
 
 		assert_eq!(
 			DecodeResponse(ErrorResponse(1, CodeLocalClose, "closed locally")),
-
 			Err(Delivery::StreamClosed("closed locally".to_string()))
 		);
 	}
@@ -1417,7 +1345,6 @@ mod Tests {
 			MULTIPLEXERS
 				.read("cocoon-main", |_, Entry| Arc::ptr_eq(Entry, &New))
 				.unwrap_or(false),
-
 			"the old instance removed the new generation"
 		);
 

@@ -34,7 +34,6 @@ use crate::{
 /// the payload has no `value` field. Channel-aware dev-log tagging routes the
 /// git family to `grpc`, everything else to `output-verbose`.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-
 	let ChannelName = V!(Alias_Text(Parameter, "channel", "name", "?"));
 
 	match V!(
@@ -64,20 +63,14 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	// boundaries instead.
 
 	match ChannelName.eq_ignore_ascii_case("git")
-
 		|| ChannelName.eq_ignore_ascii_case("source control")
-
 		|| ChannelName.eq_ignore_ascii_case("scm")
-
 	{
 		true => {
 			dev_log!(
 				"grpc",
-
 				"[OutputChannel:{}] {}",
-
 				ChannelName,
-
 				V!(
 					Parameter
 						|> Key("value")
@@ -105,9 +98,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		false => {
 			dev_log!(
 				"output-verbose",
-
 				"[OutputChannel] append channel={}",
-
 				ChannelName
 			);
 		},

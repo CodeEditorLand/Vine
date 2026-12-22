@@ -603,7 +603,6 @@ async fn Vine_Client_Pool_Roundtrips_Over_Tls() {
 				.expect("server tls config")
 				.expect("tls enabled"),
 		),
-
 		SessionInterceptor::FromPolicy(&Remote_Policy),
 	)
 	.await;
@@ -612,7 +611,6 @@ async fn Vine_Client_Pool_Roundtrips_Over_Tls() {
 
 	ConnectToSideCar::Fn(
 		Identifier.clone(),
-
 		format!("https://{}", Server_.Addr),
 	)
 	.await
@@ -624,7 +622,6 @@ async fn Vine_Client_Pool_Roundtrips_Over_Tls() {
 		SendRequest::Fn(&Identifier, "echo".to_string(), Parameters.clone(), 0)
 			.await
 			.expect("send request over tls"),
-
 		Parameters
 	);
 
@@ -650,7 +647,6 @@ async fn Vine_Client_Pool_Roundtrips_Over_Tls() {
 
 #[tokio::test]
 async fn Tls_Roundtrip_With_Generated_Cert_And_Token() {
-
 	let _Guard = ENV_LOCK.lock().unwrap_or_else(|Error| Error.into_inner());
 
 	// rustls has no process-wide default provider when both crypto backends
@@ -659,7 +655,6 @@ async fn Tls_Roundtrip_With_Generated_Cert_And_Token() {
 
 	let Certified = rcgen::generate_simple_self_signed(vec![
 		"localhost".to_string(),
-
 		"127.0.0.1".to_string(),
 	])
 	.expect("generate cert");
@@ -708,7 +703,6 @@ async fn Tls_Roundtrip_With_Generated_Cert_And_Token() {
 	let mut Mountain = MountainServiceClient::new(
 		tonic::transport::Endpoint::from_shared(format!(
 			"https://{}",
-
 			Server_.Addr
 		))
 		.expect("https endpoint")
@@ -743,7 +737,6 @@ async fn Tls_Roundtrip_With_Generated_Cert_And_Token() {
 			.await
 			.expect_err("tls missing token")
 			.code(),
-
 		tonic::Code::Unauthenticated
 	);
 
@@ -759,7 +752,6 @@ async fn Tls_Roundtrip_With_Generated_Cert_And_Token() {
 			.await
 			.expect_err("tls wrong token")
 			.code(),
-
 		tonic::Code::Unauthenticated
 	);
 

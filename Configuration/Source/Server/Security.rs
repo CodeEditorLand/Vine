@@ -30,14 +30,12 @@ use crate::Security;
 /// Rejects unauthenticated and (by policy) non-loopback gRPC requests.
 #[derive(Clone, Debug)]
 pub struct SessionInterceptor {
-
 	Token:String,
 
 	Allow_Remote:bool,
 }
 
 impl SessionInterceptor {
-
 	/// Build an interceptor for an explicit session token (loopback only).
 	pub fn New(Token:String) -> Self { Self { Token, Allow_Remote:false } }
 
@@ -59,7 +57,6 @@ impl SessionInterceptor {
 }
 
 impl Interceptor for SessionInterceptor {
-
 	fn call(&mut self, Request_:Request<()>) -> Result<Request<()>, Status> {
 		let Some(Remote) = Request_.remote_addr() else {
 			return Err(Status::permission_denied(
@@ -155,7 +152,6 @@ mod Tests {
 				.call(RequestWithPeer(Loopback(), None))
 				.expect_err("missing token must be refused")
 				.code(),
-
 			tonic::Code::Unauthenticated
 		);
 	}
@@ -171,7 +167,6 @@ mod Tests {
 				.call(RequestWithPeer(Loopback(), Some("wrong-secret")))
 				.expect_err("wrong token must be refused")
 				.code(),
-
 			tonic::Code::Unauthenticated
 		);
 	}
@@ -191,12 +186,10 @@ mod Tests {
 
 						Eliminated
 					},
-
 					Some("session-secret")
 				))
 				.expect_err("remote peer must be refused")
 				.code(),
-
 			tonic::Code::PermissionDenied
 		);
 	}
@@ -212,7 +205,6 @@ mod Tests {
 				.call(RequestWithPeer(None, Some("session-secret")))
 				.expect_err("unknown peer must be refused")
 				.code(),
-
 			tonic::Code::PermissionDenied
 		);
 	}

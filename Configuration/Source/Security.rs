@@ -62,7 +62,6 @@ static SESSION_TOKEN:OnceLock<String> = OnceLock::new();
 
 /// Generate a fresh session token from 32 random bytes, hex-encoded.
 pub fn GenerateToken() -> String {
-
 	let mut Bytes = [0u8; TokenBytes];
 
 	ring::rand::SystemRandom::new()
@@ -77,7 +76,6 @@ pub fn GenerateToken() -> String {
 /// Reads `VINE_AUTH_TOKEN` when it is set and non-empty; otherwise generates
 /// and caches a token. The value is never logged.
 pub fn SessionToken() -> &'static str {
-
 	SESSION_TOKEN.get_or_init(|| {
 		match std::env::var(AuthTokenEnv) {
 			Ok(Value) if !Value.trim().is_empty() => Value.trim().to_string(),
@@ -89,7 +87,6 @@ pub fn SessionToken() -> &'static str {
 
 /// Constant-time comparison of a provided token and the expected token.
 pub fn TokensMatch(Provided:&str, Expected:&str) -> bool {
-
 	if Provided.is_empty() || Expected.is_empty() {
 		return false;
 	}
@@ -101,7 +98,6 @@ pub fn TokensMatch(Provided:&str, Expected:&str) -> bool {
 
 /// Attach the session token to an outbound gRPC request.
 pub fn AttachToken<T>(Request:&mut tonic::Request<T>) -> Result<(), VineError> {
-
 	let Value = tonic::metadata::MetadataValue::try_from(SessionToken())
 		.map_err(|_| {
 			VineError::RPCError(
@@ -120,11 +116,9 @@ pub fn AssertLoopback(
 
 	ServerName:&str,
 ) -> Result<(), VineError> {
-
 	if !Address.ip().is_loopback() {
 		return Err(VineError::InvalidMessageFormat(format!(
 			"{} may only bind a loopback address, got {}",
-
 			ServerName, Address
 		)));
 	}
@@ -134,12 +128,10 @@ pub fn AssertLoopback(
 
 /// Whether optional TLS is enabled through `MOUNTAIN_ENABLE_TLS`.
 pub fn TLSEnabled() -> bool {
-
 	match std::env::var(EnableTLSEnv) {
 		Ok(Value) => {
 			matches!(
 				Value.trim().to_ascii_lowercase().as_str(),
-
 				"1" | "true" | "yes" | "on"
 			)
 		},
@@ -153,9 +145,7 @@ pub fn TLSEnabled() -> bool {
 /// Returns `Ok(None)` when TLS is disabled. When enabled, both
 /// `MOUNTAIN_TLS_CERT` and `MOUNTAIN_TLS_KEY` must name readable PEM files.
 pub fn ServerTLSFromEnv()
-
 -> Result<Option<tonic::transport::ServerTlsConfig>, VineError> {
-
 	if !TLSEnabled() {
 		return Ok(None);
 	}
@@ -163,7 +153,6 @@ pub fn ServerTLSFromEnv()
 	let CertPath = std::env::var(TLSCertEnv).map_err(|_| {
 		VineError::RPCError(format!(
 			"{} is enabled but {} is not set",
-
 			EnableTLSEnv, TLSCertEnv
 		))
 	})?;
@@ -171,7 +160,6 @@ pub fn ServerTLSFromEnv()
 	let KeyPath = std::env::var(TLSKeyEnv).map_err(|_| {
 		VineError::RPCError(format!(
 			"{} is enabled but {} is not set",
-
 			EnableTLSEnv, TLSKeyEnv
 		))
 	})?;
@@ -179,7 +167,6 @@ pub fn ServerTLSFromEnv()
 	let Cert = std::fs::read(&CertPath).map_err(|Error| {
 		VineError::RPCError(format!(
 			"failed to read TLS certificate {}: {}",
-
 			CertPath, Error
 		))
 	})?;
@@ -187,7 +174,6 @@ pub fn ServerTLSFromEnv()
 	let Key = std::fs::read(&KeyPath).map_err(|Error| {
 		VineError::RPCError(format!(
 			"failed to read TLS private key {}: {}",
-
 			KeyPath, Error
 		))
 	})?;
@@ -203,9 +189,7 @@ pub fn ServerTLSFromEnv()
 /// Returns `Ok(None)` when TLS is disabled. When enabled, uses the PEM CA at
 /// `MOUNTAIN_TLS_CA` when set; otherwise relies on native trust roots.
 pub fn ClientTLSFromEnv()
-
 -> Result<Option<tonic::transport::ClientTlsConfig>, VineError> {
-
 	if !TLSEnabled() {
 		return Ok(None);
 	}
@@ -219,7 +203,6 @@ pub fn ClientTLSFromEnv()
 					std::fs::read(CaPath.trim()).map_err(|Error| {
 						VineError::RPCError(format!(
 							"failed to read TLS CA certificate {}: {}",
-
 							CaPath, Error
 						))
 					})?,
@@ -348,7 +331,6 @@ mod Tests {
 				.expect("metadata present")
 				.to_str()
 				.expect("ascii value"),
-
 			SessionToken()
 		));
 	}
@@ -404,13 +386,11 @@ mod Tests {
 
 		assert!(
 			matches!(Error, VineError::RPCError(_)),
-
 			"unexpected error: {Error}"
 		);
 
 		assert!(
 			!format!("{Error}").contains(SessionToken()),
-
 			"error must not leak the session token"
 		);
 
@@ -444,13 +424,11 @@ mod Tests {
 
 		assert!(
 			matches!(Error, VineError::RPCError(_)),
-
 			"unexpected error: {Error}"
 		);
 
 		assert!(
 			format!("{Error}").contains("/nonexistent/vine-cert.pem"),
-
 			"{Error}"
 		);
 
@@ -482,19 +460,16 @@ mod Tests {
 
 		assert!(
 			matches!(Error, VineError::RPCError(_)),
-
 			"unexpected error: {Error}"
 		);
 
 		assert!(
 			format!("{Error}").contains("/nonexistent/vine-ca.pem"),
-
 			"{Error}"
 		);
 
 		assert!(
 			!format!("{Error}").contains(SessionToken()),
-
 			"error must not leak the session token"
 		);
 

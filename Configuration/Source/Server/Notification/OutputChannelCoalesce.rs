@@ -30,7 +30,6 @@ use std::{
 };
 
 use serde_json::{Value, json};
-
 use tokio::sync::mpsc::{Sender, error::TrySendError};
 
 use crate::{Host::RendererEmitter, dev_log};
@@ -54,7 +53,6 @@ pub mod Window;
 /// What happened to a submitted append.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Outcome {
-
 	/// The coalescer owns the item and will flush it within `Window::Const`.
 	Queued,
 
@@ -78,7 +76,6 @@ pub(crate) fn Send_To(
 
 	Value:String,
 ) -> Outcome {
-
 	match Sender.try_send((Emitter, Item::Struct { Channel, Value })) {
 		Ok(()) => Outcome::Queued,
 
@@ -96,7 +93,6 @@ pub fn Submit(
 
 	Value:String,
 ) -> Outcome {
-
 	if Disabled::Fn() {
 		return Outcome::Disabled;
 	}
@@ -116,7 +112,6 @@ pub fn Fn(
 
 	Value:String,
 ) -> bool {
-
 	Submit(Emitter, Channel, Value) == Outcome::Queued
 }
 
@@ -142,14 +137,12 @@ mod Tests {
 
 		assert_eq!(
 			Send_To(&Tx, Emitter.clone(), "c".to_string(), "a".to_string()),
-
 			Outcome::Queued
 		);
 
 		// The bounded queue is full: the caller falls back to inline emit.
 		assert_eq!(
 			Send_To(&Tx, Emitter.clone(), "c".to_string(), "b".to_string()),
-
 			Outcome::Full
 		);
 
@@ -158,7 +151,6 @@ mod Tests {
 
 		assert_eq!(
 			Send_To(&Tx, Emitter.clone(), "c".to_string(), "c".to_string()),
-
 			Outcome::Queued
 		);
 
@@ -166,7 +158,6 @@ mod Tests {
 
 		assert_eq!(
 			Send_To(&Tx, Emitter, "c".to_string(), "d".to_string()),
-
 			Outcome::Closed
 		);
 	}
@@ -176,7 +167,6 @@ mod Tests {
 	fn QueueCapacityIsShared() {
 		assert_eq!(
 			super::Limit::Queue,
-
 			crate::Server::Notification::Support::Queue::Capacity
 		);
 
@@ -201,7 +191,6 @@ mod Tests {
 				self.Count.fetch_add(1, Ordering::Relaxed);
 
 				if let Some(Text) = Payload.get("value").and_then(Value::as_str)
-
 				{
 					self.Bytes.fetch_add(Text.len(), Ordering::Relaxed);
 				}
@@ -227,9 +216,7 @@ mod Tests {
 
 			match Submit(
 				Emitter.clone(),
-
 				format!("c{}", Index % 4),
-
 				Text.clone(),
 			) {
 				Outcome::Queued => {
@@ -250,9 +237,7 @@ mod Tests {
 
 		assert_eq!(
 			Queued + Full,
-
 			1000,
-
 			"every append is either queued or reported full"
 		);
 
@@ -264,15 +249,12 @@ mod Tests {
 
 		assert_eq!(
 			Counter.Bytes.load(Ordering::Relaxed),
-
 			Queued_Bytes,
-
 			"no queued byte may be dropped"
 		);
 
 		assert!(
 			Emits < Queued,
-
 			"burst must coalesce ({Emits} emits for {Queued} appends)"
 		);
 	}

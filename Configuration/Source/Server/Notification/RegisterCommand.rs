@@ -37,7 +37,6 @@
 use std::{sync::Arc, time::Duration};
 
 use serde_json::{Value, json};
-
 use tokio::sync::mpsc::channel;
 
 use crate::{
@@ -56,7 +55,6 @@ const Window:Duration = Duration::from_millis(16);
 /// Returns the process-wide registration queue, starting the coalescer on
 /// first call.
 fn GetOrInitChannel() -> &'static Channel::Struct {
-
 	State::Const.get_or_init(|| {
 		let (Tx, mut Rx) = channel::<Channel::Item>(
 			crate::Server::Notification::Support::Queue::Capacity,
@@ -104,7 +102,6 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 							match Groups
 								.iter_mut()
 								.find(|(Key, ..)| *Key == Owner)
-
 							{
 								Some((_, _, Descriptors)) => {
 									Descriptors.push(Descriptor);
@@ -113,9 +110,7 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 								None => {
 									Groups.push((
 										Owner,
-
 										Emitter,
-
 										vec![Descriptor],
 									))
 								},
@@ -135,7 +130,6 @@ fn GetOrInitChannel() -> &'static Channel::Struct {
 /// Emits and drains every owner's queued descriptors as one
 /// `sky://command/register` batch per owner.
 fn FlushGroups(Groups:&mut Vec<(usize, Arc<dyn RendererEmitter>, Vec<Value>)>) {
-
 	for (_, Emitter, Descriptors) in Groups.drain(..) {
 		let Count = Descriptors.len();
 
@@ -151,11 +145,9 @@ fn FlushGroups(Groups:&mut Vec<(usize, Arc<dyn RendererEmitter>, Vec<Value>)>) {
 /// `UnregisterCommand` calls this so a queued registration cannot be emitted
 /// after its unregister event.
 pub(crate) fn FlushBarrier() {
-
 	if GetOrInitChannel().Sender.try_send(Channel::Item::Barrier).is_err() {
 		dev_log!(
 			"commands",
-
 			"warn: [RegisterCommand] barrier dropped: queue full or closed"
 		);
 	}
@@ -164,7 +156,6 @@ pub(crate) fn FlushBarrier() {
 /// Handles `registerCommand`: register synchronously, then queue for the
 /// batched Sky emit.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-
 	let CommandID = V!(Parameter |> Key("commandId") |> Texted |> Or(""));
 
 	dev_log!("command-register", "[RegisterCommand] id={}", CommandID);
@@ -194,19 +185,15 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 			Emitter:Emitter.clone(),
 		})
 		.is_err()
-
 	{
 		Emitter.Emit(
 			"sky://command/register",
-
 			json!({ "commands": [Descriptor] }),
 		);
 
 		dev_log!(
 			"commands",
-
 			"warn: [RegisterCommand] queue full/closed; emitted inline id={}",
-
 			CommandID
 		);
 	}

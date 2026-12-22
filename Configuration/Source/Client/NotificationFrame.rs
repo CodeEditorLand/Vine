@@ -21,7 +21,6 @@ use serde_json::Value;
 /// Which direction a frame crossed the boundary.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Direction {
-
 	/// Received from the peer.
 	Inbound,
 
@@ -34,7 +33,6 @@ pub enum Direction {
 /// Monotonic per process; a subscriber can detect a gap even when the frame
 /// itself carries no identifier.
 pub fn NextSequence() -> u64 {
-
 	static Next:AtomicU64 = AtomicU64::new(1);
 
 	Next.fetch_add(1, Ordering::Relaxed)
@@ -43,7 +41,6 @@ pub fn NextSequence() -> u64 {
 /// A single notification frame observed by a broadcast subscriber.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Which direction the frame crossed the boundary.
 	pub Direction:Direction,
 

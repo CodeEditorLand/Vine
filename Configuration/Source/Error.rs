@@ -29,7 +29,6 @@ use std::{
 };
 
 use http::uri::InvalidUri;
-
 use thiserror::Error;
 
 pub mod Classification {
@@ -86,7 +85,6 @@ pub mod Classification {
 		fn UnavailableIsTheTransport() {
 			assert_eq!(
 				Class::Transport,
-
 				Of(&tonic::Status::unavailable("down"))
 			);
 		}
@@ -95,28 +93,18 @@ pub mod Classification {
 		fn AnApplicationRefusalIsNotAConnectionFailure() {
 			for Status in [
 				tonic::Status::invalid_argument("bad"),
-
 				tonic::Status::permission_denied("no"),
-
 				tonic::Status::not_found("missing"),
-
 				tonic::Status::cancelled("stopped"),
-
 				tonic::Status::deadline_exceeded("late"),
-
 				tonic::Status::internal("bug"),
-
 				tonic::Status::resource_exhausted("full"),
-
 				tonic::Status::unknown("?"),
 			] {
 				assert_eq!(
 					Class::Application,
-
 					Of(&Status),
-
 					"{:?}",
-
 					Status.code()
 				);
 
@@ -133,7 +121,6 @@ pub mod Classification {
 /// path fall back to unary after a request that had already executed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Delivery {
-
 	/// Refused before the frame reached the queue: nothing was sent.
 	NotAdmitted(String),
 
@@ -163,7 +150,6 @@ pub enum Delivery {
 }
 
 impl Delivery {
-
 	/// True only when no frame could have reached the peer.
 	///
 	/// A caller may retry on another transport in exactly this case. Every
@@ -175,7 +161,6 @@ impl Delivery {
 }
 
 impl std::fmt::Display for Delivery {
-
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		match self {
 			Delivery::NotAdmitted(Reason) => {
@@ -189,9 +174,7 @@ impl std::fmt::Display for Delivery {
 			Delivery::RemoteRefused { Code, Message } => {
 				write!(
 					Formatter,
-
 					"remote error: code={} message={}",
-
 					Code, Message
 				)
 			},
@@ -201,9 +184,7 @@ impl std::fmt::Display for Delivery {
 			Delivery::Timeout { Milliseconds } => {
 				write!(
 					Formatter,
-
 					"deadline of {}ms elapsed with the outcome unknown",
-
 					Milliseconds
 				)
 			},
@@ -233,7 +214,6 @@ impl std::fmt::Display for Delivery {
 /// fallback, and surface-to-user strategies.
 #[derive(Debug, Error)]
 pub enum VineError {
-
 	/// A gRPC client channel for the specified sidecar could not be found or
 	/// is not ready in the connection pool.
 	#[error("SideCar '{0}' not found or its gRPC client channel is not ready.")]

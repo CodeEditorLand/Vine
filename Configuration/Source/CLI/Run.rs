@@ -29,7 +29,6 @@ use crate::CLI::Verb::Enum;
 
 /// Write one descriptor document under schema `Vine.Protocol.Descriptor/v1`.
 fn Export(Out:&Path) -> Result<(), String> {
-
 	let Files = crate::Protocol::Files();
 
 	let Service:Vec<Value> = Files
@@ -125,11 +124,8 @@ fn Export(Out:&Path) -> Result<(), String> {
 
 	println!(
 		"{}: {} services, {} methods, {} messages",
-
 		Out.display(),
-
 		Document["Service"].as_array().map(|Each| Each.len()).unwrap_or(0),
-
 		Document["Service"]
 			.as_array()
 			.map(|Each| {
@@ -143,7 +139,6 @@ fn Export(Out:&Path) -> Result<(), String> {
 					.sum::<usize>()
 			})
 			.unwrap_or(0),
-
 		Document["Message"].as_array().map(|Each| Each.len()).unwrap_or(0)
 	);
 
@@ -156,7 +151,6 @@ fn Export(Out:&Path) -> Result<(), String> {
 ///
 /// Returns a message when the verb is absent or the export fails.
 pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
-
 	match Verb {
 		Some(Enum::Export { Out }) => Export(&Out),
 

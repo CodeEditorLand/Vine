@@ -28,7 +28,6 @@ use serde_json::Value;
 /// Embedders downcast or call sub-trait methods declared in their own crate.
 /// Vine itself never reaches into the state; handlers do.
 pub trait ApplicationStateAccess: Send + Sync {
-
 	/// Returns the embedder name (e.g. "Mountain", "Air"). Useful for
 	/// diagnostic logs that fan in from multiple hosts.
 	fn EmbedderName(&self) -> &'static str;
@@ -40,7 +39,6 @@ pub trait ApplicationStateAccess: Send + Sync {
 /// swap between the two with a single `use` change. Kept local to Vine to
 /// avoid pulling `Common` into the dependency graph.
 pub trait IPCProvider: Send + Sync {
-
 	/// Sends a request on the named channel and waits for a JSON response.
 	fn SendRequest(
 		&self,
@@ -65,7 +63,6 @@ pub trait IPCProvider: Send + Sync {
 /// transport handle is needed (e.g. `tauri::AppHandle`), independent of
 /// the full [`VineHost`] surface.
 pub trait RendererEmitter: Send + Sync + 'static {
-
 	/// Emits `Payload` on the renderer's `Channel`. Embedders without a
 	/// renderer leave this a no-op.
 	fn Emit(&self, Channel:&str, Payload:Value);
@@ -76,7 +73,6 @@ pub trait RendererEmitter: Send + Sync + 'static {
 /// Implementations belong in the embedder crate (Mountain, Air, ...), not in
 /// Vine.
 pub trait VineHost: Send + Sync {
-
 	/// Returns the embedder's application state for handler use.
 	fn ApplicationState(&self) -> &dyn ApplicationStateAccess;
 
