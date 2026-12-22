@@ -3,55 +3,63 @@
 //! ## Contract
 //!
 //! - `SessionInterceptor`: a tonic `Interceptor` that rejects every request
-//!   whose peer address is missing (`PermissionDenied`) or non-loopback under a
-//!   loopback-only policy (`PermissionDenied`) and every request whose
+//!   whose peer address is missing (`PermissionDenied`) or is not admitted by
+//!   the route policy (`PermissionDenied`) and every request whose
 //!   `x-vine-auth-token` metadata is missing or does not match the session
 //!   token (`Unauthenticated`).
 //! - `SessionInterceptor::FromSession()`: builds the interceptor from
 //!   `Security::SessionToken()` with the loopback-only policy; `New(<Token>)`
 //!   accepts an explicit token; `FromPolicy(<Policy>)` uses the session token
-//!   and allows non-loopback peers only for a `Route::Transport::Remote` policy
-//!   (`!Policy.LoopbackOnly`).
+//!   and decides peer admission through `Route::Allows_Peer` (non-loopback
+//!   peers only for a `Remote` policy with `TLS=Required` and
+//!   `!LoopbackOnly`).
 //! - `MUST NOT` log or echo the token in a status message.
 //!
 //! ## Limits
 //!
 //! - Does not authorize per-method capabilities; every authenticated caller may
 //!   call every service on the server.
-//! - Relies on tonic populating `TcpConnectInfo`; a transport without peer
-//!   address information is rejected fail-closed.
+//! - Relies on tonic populating `TcpConnectInfo` (or
+//!   `TlsConnectInfo<TcpConnectInfo>`); a transport without peer address
+//!   information is rejected fail-closed.
 //! - TLS is configured by the caller (`Security::ServerTLSFromEnv`), not here;
 //!   a `Remote` policy's TLS requirement is checked by `Route::Assert_Bind`.
 
 use tonic::{Request, Status, service::Interceptor};
 
-use crate::Security;
+use crate::{Route, Security};
 
 /// Rejects unauthenticated and (by policy) non-loopback gRPC requests.
 #[derive(Clone, Debug)]
 pub struct SessionInterceptor {
 	Token:String,
 
-	Allow_Remote:bool,
+	Policy:Route::Policy,
 }
 
 impl SessionInterceptor {
 	/// Build an interceptor for an explicit session token (loopback only).
-	pub fn New(Token:String) -> Self { Self { Token, Allow_Remote:false } }
+	pub fn New(Token:String) -> Self {
+		Self { Token, Policy:Route::Loopback_Policy }
+	}
 
 	/// Build an interceptor from the process-wide session token (loopback
 	/// only).
 	pub fn FromSession() -> Self {
-		Self { Token:Security::SessionToken().to_string(), Allow_Remote:false }
-	}
-
-	/// Build an interceptor for a route policy: non-loopback peers are allowed
-	/// only when the policy is not loopback-only (`Route::Transport::Remote`).
-	pub fn FromPolicy(Policy:&crate::Route::Policy) -> Self {
 		Self {
 			Token:Security::SessionToken().to_string(),
 
-			Allow_Remote:!Policy.LoopbackOnly,
+			Policy:Route::Loopback_Policy,
+		}
+	}
+
+	/// Build an interceptor for a route policy: peer admission is decided by
+	/// `Route::Allows_Peer`.
+	pub fn FromPolicy(Policy:&Route::Policy) -> Self {
+		Self {
+			Token:Security::SessionToken().to_string(),
+
+			Policy:*Policy,
 		}
 	}
 }
@@ -64,9 +72,10 @@ impl Interceptor for SessionInterceptor {
 			));
 		};
 
-		if !Remote.ip().is_loopback() && !self.Allow_Remote {
+		if !Route::Allows_Peer(&self.Policy, Remote.ip()) {
 			return Err(Status::permission_denied(
-				"Vine gRPC request rejected: caller is not on loopback",
+				"Vine gRPC request rejected: caller is not allowed by the route \
+				 policy",
 			));
 		}
 

@@ -4,8 +4,9 @@
 //!
 //! - Declares the server-side gRPC scaffolding every embedder hosting a Vine
 //!   service shares (Mountain, Air, extension-host services): `Constants`,
-//!   `ValidateSocketAddress`, `SpawnBindTask`, `SpawnBindTaskWithShutdown` and
-//!   the `Notification` handlers; concrete services stay in their owning crate.
+//!   `ConnectionLimit`, `ValidateSocketAddress`, `SpawnBindTask`,
+//!   `SpawnBindTaskWithShutdown` and the `Notification` handlers; concrete
+//!   services stay in their owning crate.
 //!
 //! ## Limits
 //!
@@ -16,6 +17,8 @@
 //! own.
 
 pub mod Constants;
+
+pub mod ConnectionLimit;
 
 pub mod Notification;
 

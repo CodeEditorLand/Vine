@@ -6,13 +6,23 @@
 //!   VineError>`: binds `Address` before spawning, logs, spawns
 //!   `Router.serve_with_incoming`, and returns the bound `Endpoint` with the
 //!   task `Completion`.
-//! - `Bind(<Address>) -> Result<(SocketAddr, TcpListenerStream), VineError>`:
-//!   binds a non-blocking TCP listener, reads the OS-assigned address, and
-//!   registers it with tokio without spawning.
+//! - `Bind(<Address>) -> Result<(SocketAddr, ConnectionLimit::Incoming),
+//!   VineError>`: validates `Address` against the resolved route policy
+//!   (`Route::Assert_Bind`), binds a non-blocking TCP listener, wraps the
+//!   accept stream with `ConnectionLimit::Limit`
+//!   (`Server::Constants::MaxConnections` and
+//!   `Server::Constants::ConnectionTimeout`, views of `Policy`), reads the
+//!   OS-assigned address, and registers it with tokio without spawning.
 //! - `MUST` report the OS-bound address in `ServerHandle::Endpoint`; with port
 //!   `0`, this is the assigned ephemeral port.
+//! - `MUST` cap concurrently admitted connections at `Policy::MaxConnections`
+//!   and drop an accepted connection that waits longer than
+//!   `Policy::ConnectionTimeout` for a free slot.
 //! - Refuses a bind, non-blocking, address-read, or listener-registration
-//!   failure: returns `VineError::RPCError` (mechanism: `Result`).
+//!   failure with `VineError::RPCError`, and an address the route policy
+//!   refuses with `VineError::InvalidMessageFormat` (or `VineError::RPCError`
+//!   when a `Remote` policy requires TLS that is disabled); mechanism:
+//!   `Result`.
 //!
 //! ## Limits
 //!
@@ -20,6 +30,10 @@
 //!   not that the first request has been served.
 //! - Does not implement graceful shutdown; `SpawnBindTaskWithShutdown` does.
 //! - Does not retry a failed bind.
+//! - Does not apply the auth interceptor or message-size limits; those are
+//!   configured on the services before they are added to `Router`.
+//! - Does not inspect `Router` for TLS configuration: on a `Remote` route the
+//!   caller must configure TLS (for example from `Security::ServerTLSFromEnv`).
 //!
 //! Because: binding before spawning makes readiness a value, so a bind conflict
 //! is returned instead of logged inside a detached task and port `0` is
@@ -44,18 +58,26 @@ pub struct ServerHandle {
 
 /// Bind `Address` without spawning anything.
 ///
-/// Returns the OS-assigned address and a `TcpListenerStream` ready to serve.
+/// Returns the OS-assigned address and a `ConnectionLimit::Incoming` ready to
+/// serve; at most `Policy::MaxConnections` connections are admitted, each
+/// waiting at most `Policy::ConnectionTimeout` for a slot.
 ///
 /// # Errors
 ///
-/// Returns `VineError::RPCError` when binding, setting non-blocking mode,
-/// reading the bound address, or registering the listener with tokio fails.
+/// Returns `VineError::InvalidMessageFormat` when the route policy refuses the
+/// address, `VineError::RPCError` when a `Remote` policy requires TLS that is
+/// disabled or when binding, setting non-blocking mode, reading the bound
+/// address, or registering the listener with tokio fails.
 pub(crate) fn Bind(
 	Address:SocketAddr,
-) -> Result<(SocketAddr, TcpListenerStream), VineError> {
-	// Loopback-only bind assertion: a non-loopback address is refused before
-	// any socket is created.
-	crate::Security::AssertLoopback(Address, "Vine gRPC server")?;
+) -> Result<(SocketAddr, crate::Server::ConnectionLimit::Incoming), VineError>
+{
+	let Policy = crate::Route::Policy_From_Env();
+
+	// Route-aware bind assertion: a non-loopback address is refused unless the
+	// resolved policy is Remote with TLS required and enabled; a Remote policy
+	// refuses a plaintext bind.
+	crate::Route::Assert_Bind(Address, "Vine gRPC server", &Policy)?;
 
 	let Listener = V!(RPC_Formatted(
 		std::net::TcpListener::bind(Address),
@@ -84,10 +106,17 @@ pub(crate) fn Bind(
 		},
 	)?;
 
-	// The OS-bound address must itself be loopback.
-	crate::Security::AssertLoopback(Bound, "Vine gRPC server")?;
+	// The OS-bound address must satisfy the same policy as the requested one.
+	crate::Route::Assert_Bind(Bound, "Vine gRPC server", &Policy)?;
 
-	Ok((Bound, TcpListenerStream::new(Listener)))
+	Ok((
+		Bound,
+		crate::Server::ConnectionLimit::Limit(
+			TcpListenerStream::new(Listener),
+			crate::Server::Constants::MaxConnections,
+			crate::Server::Constants::ConnectionTimeout,
+		),
+	))
 }
 
 #[cfg(test)]
@@ -122,8 +151,9 @@ mod Tests {
 ///
 /// # Errors
 ///
-/// Returns `VineError::RPCError` when `Bind` fails; the error is returned
-/// before any task is spawned.
+/// Returns the `Bind` error (`VineError::InvalidMessageFormat` for an address
+/// the route policy refuses, `VineError::RPCError` for a TLS or bind failure);
+/// the error is returned before any task is spawned.
 pub fn Fn(
 	ServerName:String,
 

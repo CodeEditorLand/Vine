@@ -39,10 +39,12 @@
 //! - `Policy_From_Env() -> Policy`.
 //! - `Allows_Bind(Policy, IpAddr) -> bool` and `Allows_Peer(Policy, IpAddr) ->
 //!   bool`: loopback addresses always; non-loopback only for a `Remote` policy
-//!   with `TLS=Required`.
+//!   with `TLS=Required`. `Allows_Peer` gates
+//!   `Server::Security::SessionInterceptor` peer admission.
 //! - `Assert_Bind(Address, ServerName, Policy) -> Result<(), VineError>`:
 //!   refuses a non-loopback bind unless the policy allows remote, and refuses a
-//!   `Remote` policy while TLS is disabled in the environment.
+//!   `Remote` policy while TLS is disabled in the environment; used by
+//!   `Server::SpawnBindTask::Bind`.
 //! - `Require_TLS(Policy) -> Result<(), VineError>`: refuses a `TLS=Required`
 //!   policy while TLS is disabled (clients call it before a plaintext connect).
 //!

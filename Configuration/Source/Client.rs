@@ -11,8 +11,9 @@
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; `ConnectToSideCar` retries within
-//!   a budget, `SendRequest` bounds unary calls by a timeout, and
-//!   `MarkShutdown` makes post-shutdown sends fail.
+//!   a budget (each attempt bounded by what remains), `SendRequest` bounds
+//!   unary calls by a timeout, and `MarkShutdown` makes post-shutdown sends
+//!   fail.
 
 pub mod CheckSideCarHealth;
 

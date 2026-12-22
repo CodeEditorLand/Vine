@@ -4,12 +4,16 @@
 //!
 //! - `Fn<<S>>(<ServerName>, <Address>, <Router>, <ShutdownSignal>) ->
 //!   Result<ServerHandle, VineError>`: binds `Address` through
-//!   `SpawnBindTask::Bind`, spawns `Router.serve_with_incoming_shutdown`, and
-//!   returns the bound `Endpoint` with the task `Completion`.
+//!   `SpawnBindTask::Bind` (so the same `Policy::MaxConnections` ceiling and
+//!   `Policy::ConnectionTimeout` admission timeout apply), spawns
+//!   `Router.serve_with_incoming_shutdown`, and returns the bound `Endpoint`
+//!   with the task `Completion`.
 //! - `MUST` stop the serve future when `ShutdownSignal` resolves, yielding the
 //!   transport result as `String` in `Completion`.
-//! - Refuses a bind failure: returns `VineError::RPCError` before spawning
-//!   (mechanism: `Result`).
+//! - Refuses a bind failure: returns the `Bind` error before spawning
+//!   (`VineError::InvalidMessageFormat` for an address the route policy
+//!   refuses, `VineError::RPCError` for a TLS or bind failure; mechanism:
+//!   `Result`).
 //!
 //! ## Limits
 //!
@@ -28,8 +32,9 @@ use crate::{Error::VineError, Server::SpawnBindTask::ServerHandle, dev_log};
 ///
 /// # Errors
 ///
-/// Returns `VineError::RPCError` when `SpawnBindTask::Bind` fails; the error
-/// is returned before any task is spawned.
+/// Returns the `SpawnBindTask::Bind` error (`VineError::InvalidMessageFormat`
+/// for an address the route policy refuses, `VineError::RPCError` for a TLS
+/// or bind failure); the error is returned before any task is spawned.
 pub fn Fn<S>(
 	ServerName:String,
 

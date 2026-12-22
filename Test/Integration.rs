@@ -13,6 +13,11 @@
 //!   `DisconnectFromSideCar`) against that server, proving the client path
 //!   attaches the session token (`x-vine-auth-token`) that the interceptor
 //!   accepts and parses the echoed JSON result.
+//! - `SpawnBindTask_Serves_Through_ConnectionLimit_And_Preserves_Peer_Info`:
+//!   serves `MountainService` through `Server::SpawnBindTaskWithShutdown` (the
+//!   `ConnectionLimit`-wrapped listener) and proves a token-authenticated call
+//!   still sees the loopback peer address through the wrapper and a missing
+//!   token is rejected `Unauthenticated`.
 //! - `Tls_Roundtrip_With_Generated_Cert_And_Token`: generates a self-signed
 //!   certificate for `localhost`/`127.0.0.1` with `rcgen`, configures the
 //!   server/client through `ServerTLSFromEnv`/`ClientTLSFromEnv` with the
@@ -453,6 +458,65 @@ async fn Vine_Client_Pool_Roundtrips_With_Token() {
 	let _ = Server_.Shutdown.send(());
 
 	let _ = Server_.Task.await;
+}
+
+#[tokio::test]
+async fn SpawnBindTask_Serves_Through_ConnectionLimit_And_Preserves_Peer_Info() {
+	let (Shutdown, ShutdownRx) = tokio::sync::oneshot::channel::<()>();
+
+	let Router = Server::builder().add_service(InterceptedService::new(
+		MountainServiceServer::new(MountainStub),
+		SessionInterceptor::FromSession(),
+	));
+
+	let Handle = Vine::Server::SpawnBindTaskWithShutdown::Fn(
+		"Integration".to_string(),
+
+		"127.0.0.1:0".parse().expect("loopback address"),
+
+		Router,
+
+		async move {
+			let _ = ShutdownRx.await;
+		},
+	)
+	.expect("bind loopback");
+
+	let mut Mountain =
+		MountainServiceClient::connect(format!("http://{}", Handle.Endpoint))
+			.await
+			.expect("connect");
+
+	let Reply = Mountain
+		.process_cocoon_request(With_Token(GenericRequest {
+			request_identifier:21,
+
+			method:"ping".to_string(),
+
+			parameter:b"{}".to_vec(),
+		}))
+		.await
+		.expect("authorized call through the bounded listener")
+		.into_inner();
+
+	assert_eq!(Reply.request_identifier, 21);
+
+	assert_eq!(
+		Mountain
+			.process_cocoon_request(GenericRequest::default())
+			.await
+			.expect_err("missing token through the bounded listener")
+			.code(),
+		tonic::Code::Unauthenticated
+	);
+
+	drop(Mountain);
+
+	let _ = Shutdown.send(());
+
+	let Completion = Handle.Completion.await.expect("serve task joins");
+
+	assert!(Completion.is_ok(), "server stops cleanly: {:?}", Completion);
 }
 
 #[tokio::test]

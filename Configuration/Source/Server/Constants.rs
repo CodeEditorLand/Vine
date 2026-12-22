@@ -9,10 +9,10 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: it is a constant table; bind sites apply the values
-//!   through tonic's service-wrapper limits.
-//! - No constant here is read inside the tree today; they exist for bind sites
-//!   to adopt.
+//! - Nothing at this level: it is a constant table. `SpawnBindTask::Bind`
+//!   applies these `MaxConnections` and `ConnectionTimeout` views through
+//!   `ConnectionLimit::Limit`; `MaxMessageSize` is applied by the bind site on
+//!   every service wrapper (tonic has no router-wide message-size setting).
 //!
 //! Because: six constants share this file as the documented exception to
 //! one-definition-per-file for a table of defaults.
@@ -34,13 +34,16 @@ pub const DefaultCocoonPort:u16 = crate::Policy::CocoonPort;
 /// Air binds this port; Mountain (and external clients) connect as clients.
 pub const DefaultAirPort:u16 = crate::Policy::AirPort;
 
-/// Maximum concurrent connections per server. Tonic does not directly enforce
-/// this today; the constant is exposed so the embedder can apply it via
-/// `tower::limit::ConcurrencyLimitLayer` if needed.
+/// Maximum concurrent connections per server.
+///
+/// Enforced by `Server::ConnectionLimit::Limit`, which
+/// `SpawnBindTask::Bind` applies with this value. An embedder that binds its
+/// own listener can wrap it with `ConnectionLimit::Limit` using this value.
 pub const MaxConnections:usize = crate::Policy::MaxConnections;
 
-/// Default connection timeout used by the bind helper when configuring the
-/// underlying tonic Server.
+/// How long an accepted connection may wait for a free connection slot before
+/// it is refused. Applied by `SpawnBindTask::Bind` through
+/// `ConnectionLimit::Limit`.
 pub const ConnectionTimeout:Duration = crate::Policy::ConnectionTimeout;
 
 /// Default message size limit (4 MB).

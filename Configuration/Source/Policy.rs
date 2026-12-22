@@ -8,13 +8,14 @@
 //!   connection timeout.
 //! - `MUST` be the only declaration: `Library`, `Server::Constants` and
 //!   `Multiplexer` re-export views of these values rather than restating them.
+//! - `MaxConnections` and `ConnectionTimeout` are enforced by
+//!   `Server::SpawnBindTask::Bind` through `Server::ConnectionLimit::Limit`
+//!   (the values reach it through the `Server::Constants` views).
 //!
 //! ## Limits
 //!
 //! - Declarations only: nothing here enforces a value; the consumer named in
 //!   each doc applies it.
-//! - `MaxConnections` and `ConnectionTimeout` have no reader in this tree
-//!   today.
 //!
 //! Because: the same facts were declared in three places with different values
 //! (`Rest::DefaultRequestTimeoutMs` said 15 000 ms while the client used
@@ -44,14 +45,16 @@ pub const MaxReverseTasks:usize = 64;
 
 /// The largest number of concurrent connections a server should admit.
 ///
-/// Not enforced in this tree; `Server::Constants` exposes it for an embedder to
-/// apply through a concurrency limit layer.
+/// Enforced by `Server::ConnectionLimit::Limit`, which
+/// `Server::SpawnBindTask::Bind` applies to every listener it binds. An
+/// embedder that binds its own listener applies it through the same helper.
 pub const MaxConnections:usize = 100;
 
-/// The connection timeout a bind helper should configure.
+/// How long an accepted connection may wait for a free connection slot before
+/// it is refused.
 ///
-/// Not enforced in this tree; `Server::Constants` exposes it for an embedder's
-/// bind helper.
+/// Enforced by `Server::ConnectionLimit::Limit`, which
+/// `Server::SpawnBindTask::Bind` applies to every listener it binds.
 pub const ConnectionTimeout:Duration = Duration::from_secs(30);
 
 /// Default port for the MountainService gRPC server.
