@@ -494,9 +494,10 @@ that all implementations conform to:
 The `VineHost` trait abstracts the embedder runtime so a single notification
 handler tree works across all consumers. `Mountain` wires `EmitToRenderer` to
 the shared `Transport::RendererAdapter::Emit_On` seam (Tauri emit by default,
-gRPC `RendererService` streams when attached); `Air` leaves it as a no-op. The `client` feature
-gives every consumer a connection pool, health checks, and exponential-backoff
-reconnect - all driven by the same `Proto/Vine.proto` contract.
+gRPC `RendererService` streams when attached); `Air` leaves it as a no-op. The
+`client` feature gives every consumer a connection pool, health checks, and
+exponential-backoff reconnect - all driven by the same `Proto/Vine.proto`
+contract.
 
 ### Integration 🔗
 
