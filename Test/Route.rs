@@ -31,10 +31,10 @@
 //! - `Presets_Profiles_And_Overlays_Are_Preserved`: all 18 canonical presets,
 //!   37 profiles and 13 overlays are mapped; tier-only overlays return `None`.
 //! - `Generated_Route_Table_Matches_Vine_Mirror`: reads Water Emit's
-//!   `../Mountain/Configuration/Generated/Route.rs` (138 rows: 4 Route, 84
-//!   Combination, 37 Profile, 13 Overlay) and asserts every generated preset,
-//!   profile mapping, overlay mapping and valid combination resolves to the
-//!   same Vine policy (`Disabled` for `Workbench=Server` or
+//!   `../Mountain/Configuration/Generated/Water/Route.rs` (138 rows: 4 Route,
+//!   84 Combination, 37 Profile, 13 Overlay) and asserts every generated
+//!   preset, profile mapping, overlay mapping and valid combination resolves to
+//!   the same Vine policy (`Disabled` for `Workbench=Server` or
 //!   `ExtensionHost=None|WebWorker|ExtensionHostWorker|GroveWASM`, `Remote` for
 //!   `Workbench=RemoteWeb`, else `Loopback`).
 //! - `Mountain_Route_Source_Tables_Match_Vine`: reads
@@ -622,10 +622,11 @@ fn Generated_Route_Table_Matches_Vine_Mirror() {
 		.join("Mountain")
 		.join("Configuration")
 		.join("Generated")
+		.join("Water")
 		.join("Route.rs");
 
 	let Text = std::fs::read_to_string(&Path)
-		.expect("read Mountain Generated/Route.rs");
+		.expect("read Mountain Generated/Water/Route.rs");
 
 	let Blocks:Vec<&str> = Text
 		.split("\n    Row {")
