@@ -18,6 +18,9 @@
 //!   the generated rows, the generated contract agrees (`RPC.rs` shape rows ↔
 //!   `Water.proto` `rpc` entries, 0 mismatches), and `Passed()`/`Check()` are
 //!   true.
+//! - `Wave14_DebugLifecycle_Strips_Debug_Prefix`: `Server/Notification/
+//!   DebugLifecycle.rs` validates the `debug.` prefix with `strip_prefix` and
+//!   returns without emitting or fanning back when the prefix is absent.
 //!
 //! ## Limits
 //!
@@ -142,4 +145,34 @@ fn Current_Tree_Reports_Boundary_State() {
 	assert!(Summary.Passed(), "{Detail}");
 
 	assert_eq!(Check(Root, &Water).expect("vine boundary gate"), Detail);
+}
+
+#[test]
+fn Wave14_DebugLifecycle_Strips_Debug_Prefix() {
+	let Source = std::fs::read_to_string(concat!(
+		env!("CARGO_MANIFEST_DIR"),
+		"/Configuration/Source/Server/Notification/DebugLifecycle.rs"
+	))
+	.expect("read DebugLifecycle.rs");
+
+	for Marker in [
+		"let Some(Suffix) = MethodName.strip_prefix(\"debug.\") else {",
+		"return;",
+		"Host.EmitToRenderer(",
+		"&format!(\"sky://debug/{}\", Suffix),",
+		"\"$onDidChangeBreakpoints\"",
+		"\"added\": Added",
+		"\"changed\": []",
+		"\"removed\": Removed",
+	] {
+		assert!(
+			Source.contains(Marker),
+			"DebugLifecycle.rs: missing source marker {Marker:?}"
+		);
+	}
+
+	assert!(
+		!Source.contains("MethodName[6..]"),
+		"DebugLifecycle.rs must not slice at a fixed prefix offset"
+	);
 }

@@ -4,6 +4,8 @@
 //!
 //! - `Fn(<Host>, <MethodName>, <Parameter>)`: emits `sky://debug/<suffix>` with
 //!   `Parameter` unchanged, where `<suffix>` is `MethodName` after `debug.`.
+//!   A `MethodName` without the `debug.` prefix is ignored (no emit, no
+//!   fan-back) instead of slicing at a fixed offset.
 //! - For `debug.addBreakpoints` / `debug.removeBreakpoints` it also sends
 //!   `$onDidChangeBreakpoints` on the `cocoon-main` channel with the added or
 //!   removed breakpoints, so other extensions' subscribers observe the change.
@@ -11,9 +13,9 @@
 //!
 //! ## Limits
 //!
-//! - Does not validate `MethodName`: the suffix is sliced at `"debug.".len()`
-//!   without a prefix check, so a shorter or non-boundary name panics (recorded
-//!   defect, not changed here).
+//! - Only the `debug.` prefix is validated: a non-`debug.` name is dropped
+//!   silently, and suffixes are not checked against the fixed debug set (the
+//!   Mountain dispatcher already allowlists them).
 //!
 //! Because: without the fan-back, only the extension that called
 //! `addBreakpoints`/`removeBreakpoints` knows about its own write.
@@ -30,8 +32,12 @@ use crate::{Host::VineHost, dev_log};
 /// `vscode.debug.onDidChangeBreakpoints` subscribers in other extensions
 /// observe the change.
 pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
+	let Some(Suffix) = MethodName.strip_prefix("debug.") else {
+		return;
+	};
+
 	Host.EmitToRenderer(
-		&format!("sky://debug/{}", &MethodName["debug.".len()..]),
+		&format!("sky://debug/{}", Suffix),
 		Parameter.clone(),
 	);
 
