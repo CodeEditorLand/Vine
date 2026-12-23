@@ -31,8 +31,8 @@
 //! - `Presets_Profiles_And_Overlays_Are_Preserved`: all 18 canonical presets,
 //!   37 profiles and 13 overlays are mapped; tier-only overlays return `None`.
 //! - `Generated_Route_Table_Matches_Vine_Mirror`: reads Water Emit's
-//!   `../Mountain/Configuration/Generated/Water/Route.rs` (138 rows: 4 Route,
-//!   84 Combination, 37 Profile, 13 Overlay) and asserts every generated
+//!   `../Mountain/Configuration/Generated/Water/Route.rs` (150 rows: 4 Route,
+//!   96 Combination, 37 Profile, 13 Overlay) and asserts every generated
 //!   preset, profile mapping, overlay mapping and valid combination resolves to
 //!   the same Vine policy (`Disabled` for `Workbench=Server` or
 //!   `ExtensionHost=None|WebWorker|ExtensionHostWorker|GroveWASM`, `Remote` for
@@ -730,7 +730,7 @@ fn Generated_Route_Table_Matches_Vine_Mirror() {
 
 	assert_eq!(Routes, 4, "generated Route rows");
 
-	assert_eq!(Combinations, 84, "generated valid combinations");
+	assert_eq!(Combinations, 96, "generated valid combinations");
 
 	assert_eq!(Profiles, 37, "generated Profile rows");
 
