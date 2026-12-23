@@ -69,11 +69,12 @@ every component talks to every other component - what messages they can send,
 what responses they expect, and how data streams between them.
 
 All IPC in `Land` is defined in a single file: `Proto/Vine.proto`. It declares
-**8 RPC methods** (4 on `MountainService`, 4 generic envelope RPCs on
-`CocoonService`; the 116 per-method typed RPCs were retired once the generated
-`MainContext` table covered every `MainThread*` surface), **182 messages** and
-**3 enums**. `Configuration/Build.rs` compiles it with `tonic-prost-build` into
-`OUT_DIR`: `vine.rs` (messages, clients and server traits), which
+**13 RPC methods** (4 on `MountainService`, 4 generic envelope RPCs on
+`CocoonService`, 5 generic renderer RPCs on `RendererService`; the 116
+per-method typed RPCs were retired once the generated `MainContext` table
+covered every `MainThread*` surface), **182 messages** and **3 enums**.
+`Configuration/Build.rs` compiles it with `tonic-prost-build` into `OUT_DIR`:
+`vine.rs` (messages, clients and server traits), which
 `Configuration/Source/Generated.rs` includes, and `VineDescriptor.bin` (the
 `FileDescriptorSet`), which `Configuration/Source/Protocol.rs` decodes. The
 `DescriptorMain` binary publishes that descriptor as a plain JSON document, so
@@ -82,7 +83,8 @@ another Element can consume the protocol without parsing `.proto` text. The
 
 The components that speak `Vine`: `Mountain` (the `Rust` backend), `Cocoon` (the
 `Node.js` extension host), `Air` (the background daemon), and `Grove` (the
-`Rust`/`WASM` extension host).
+`Rust`/`WASM` extension host), plus the `Wind`/`Sky` renderer through
+`RendererService`.
 
 Vine is what keeps the editor's parts in sync. The UI, the native backend and
 the extension host exchange commands, state updates and notifications over one
@@ -136,8 +138,9 @@ graph TB
 - **Single-Source Protocol.**
 
     Every `gRPC` contract lives in `Proto/Vine.proto`, the canonical
-    specification for `MountainService` (4 RPCs, hosted by `Mountain`) and
-    `CocoonService` (4 generic envelope RPCs, hosted by the `Cocoon` sidecar): 8
+    specification for `MountainService` (4 RPCs, hosted by `Mountain`),
+    `CocoonService` (4 generic envelope RPCs, hosted by the `Cocoon` sidecar)
+    and `RendererService` (5 generic renderer RPCs, hosted by `Mountain`): 13
     RPC methods, 182 messages and 3 enums. `Configuration/Build.rs` feeds this
     file to `tonic-prost-build`.
 
@@ -260,7 +263,7 @@ graph LR
 
 | Principle                     | Description                                                                                                                                                  | Key Components                                                                             |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| **Single Authority**          | One `.proto` file defines every contract: 8 RPC methods, 182 messages, 3 enums. No duplication, no drift.                                                    | `Proto/Vine.proto`, `Configuration/Source/Generated.rs`, `Configuration/Build.rs`          |
+| **Single Authority**          | One `.proto` file defines every contract: 13 RPC methods, 182 messages, 3 enums. No duplication, no drift.                                                   | `Proto/Vine.proto`, `Configuration/Source/Generated.rs`, `Configuration/Build.rs`          |
 | **Type Safety**               | `prost`-built code ensures every message, RPC, and streaming frame matches the proto schema at compile time.                                                 | `Configuration/Source/Generated.rs`, `tonic-prost-build`                                   |
 | **Independent Witness**       | `Protocol` decodes the compiled `FileDescriptorSet` itself and `DescriptorMain` publishes it as JSON, so a generator change becomes a disagreement.          | `Configuration/Source/Protocol.rs`, `Configuration/Source/Bin/DescriptorMain.rs`           |
 | **Transport Agnosticism**     | The `VineHost` trait and `tonic`'s transport layer abstract the network substrate. Local `[::1]` or remote - same handler tree.                              | `VineHost` trait, `tonic` `Server`/`Channel`                                               |
@@ -284,6 +287,7 @@ graph LR
         direction TB
         MountainSvc["MountainService<br/>ProcessCocoonRequest<br/>SendCocoonNotification<br/>CancelOperation<br/>OpenChannelFromCocoon (streaming)"]:::proto
         CocoonSvc["CocoonService<br/>4 generic RPCs - ProcessMountainRequest<br/>SendMountainNotification<br/>CancelOperation<br/>OpenChannelFromMountain (streaming)"]:::proto
+        RendererSvc["RendererService<br/>5 generic RPCs - Call<br/>Notify<br/>Cancel<br/>OpenStream<br/>Watch"]:::proto
     end
 
     subgraph VINE["Vine - Crate"]
@@ -309,12 +313,12 @@ graph LR
     end
 
     subgraph MOUNTAIN["Mountain"]
-        VineServer["Vine gRPC Server (tonic)<br/>hosts MountainService on 50051"]:::mountain
+        VineServer["Vine gRPC Server (tonic)<br/>hosts MountainService + RendererService on 50051"]:::mountain
     end
 
     subgraph COCOON["Cocoon"]
-        GRPCClient["Services/Mountain/gRPC/Client.ts"]:::cocoon
-        GRPCServer["Services/gRPC/Server/ - CocoonService impl on 50052"]:::cocoon
+        GRPCClient["Protocol/Relay.ts - Mountain client over shared Wind Codec"]:::cocoon
+        GRPCServer["Protocol/Server.ts - CocoonService impl on 50052"]:::cocoon
     end
 
     subgraph GROVE_S["Grove"]
@@ -323,22 +327,24 @@ graph LR
 
     MountainSvc -.defines.-> VineServer
     CocoonSvc -.defines.-> GRPCServer
-    VineServer <-- bidirectional gRPC :50052 --> GRPCClient
-    VineServer --> GRPCServer
+    RendererSvc -.defines.-> VineServer
+    VineServer <-- bidirectional gRPC :50051 --> GRPCClient
+    VineServer -- gRPC :50052 --> GRPCServer
     VineServer <-- gRPC :50051 --> GroveClient
     VineServer -- cargo dep --> VINE
 ```
 
 **Connection paths:**
 
-| Path                  | Protocol                       | Use Case                                                          |
-| --------------------- | ------------------------------ | ----------------------------------------------------------------- |
-| `Mountain` → `Cocoon` | `gRPC` on port 50052           | Backend-to-extension-host dispatch (`CocoonService`)              |
-| `Cocoon` → `Mountain` | `gRPC` on port 50051           | Extension invocation of editor operations (`MountainService`)     |
-| `Air` → `Mountain`    | `gRPC` on port 50051           | Daemon queries for indexing/update/download tasks                 |
-| `Mountain` → `Air`    | `gRPC` on port 50053           | Editor-to-daemon service calls (`AirService`)                     |
-| `Grove` → `Mountain`  | `gRPC` on port 50051           | Native `WASM` extension host communication                        |
-| Multiplexer stream    | HTTP/2 bidirectional streaming | Concurrent dispatch over one connection (`LAND_VINE_STREAMING=1`) |
+| Path                    | Protocol                       | Use Case                                                                  |
+| ----------------------- | ------------------------------ | ------------------------------------------------------------------------- |
+| `Mountain` → `Cocoon`   | `gRPC` on port 50052           | Backend-to-extension-host dispatch (`CocoonService`)                      |
+| `Cocoon` → `Mountain`   | `gRPC` on port 50051           | Extension invocation of editor operations (`MountainService`)             |
+| `Renderer` → `Mountain` | `gRPC` on port 50051           | Renderer traffic (`RendererService`: Call/Notify/Cancel/OpenStream/Watch) |
+| `Air` → `Mountain`      | `gRPC` on port 50051           | Daemon queries for indexing/update/download tasks                         |
+| `Mountain` → `Air`      | `gRPC` on port 50053           | Editor-to-daemon service calls (`AirService`)                             |
+| `Grove` → `Mountain`    | `gRPC` on port 50051           | Native `WASM` extension host communication                                |
+| Multiplexer stream      | HTTP/2 bidirectional streaming | Concurrent dispatch over one connection (`LAND_VINE_STREAMING=1`)         |
 
 ---
 
@@ -346,10 +352,10 @@ graph LR
 
 | Component             | Path                                              | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | --------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Proto Definition      | `Proto/Vine.proto`                                | Canonical `gRPC` contract: `MountainService` (4 RPCs) + `CocoonService` (4 generic envelope RPCs), 182 messages, 3 enums                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Proto Definition      | `Proto/Vine.proto`                                | Canonical `gRPC` contract: `MountainService` (4 RPCs) + `CocoonService` (4 generic envelope RPCs) + `RendererService` (5 generic renderer RPCs), 182 messages, 3 enums                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | Build Script          | `Configuration/Build.rs`                          | `tonic-prost-build` into `OUT_DIR`: `vine.rs`, `VineDescriptor.bin`; under `Water_Generated` also `vine.water.rs` + `vine.water.service.rs` (generated trait dispatch); never writes into the source tree                                                                                                                                                                                                                                                                                                                                                                                                    |
 | Derived Bindings      | `Configuration/Source/Generated.rs`               | `include!(concat!(env!("OUT_DIR"), "/vine.rs"))` under the stable `Vine::Generated` path                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| Generated Contract    | `Configuration/Generated/`                        | Water Emit output: `Water.proto` (1209 `ExtHostRPC` `rpc` entries = 172 shapes + 1037 per-method), `RPC.rs` (172 `ExtHostRPC/*` handler rows), `Module.rs`, `.Water_Emit.json`                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Generated Contract    | `Configuration/Generated/`                        | Water Emit output: `Water.proto` (172 shape-level `ExtHostRPC` `rpc` entries; per-method `<Shape>__<method>` rpcs pruned), `RPC.rs` (172 `ExtHostRPC/*` handler rows), `Module.rs`, `.Water_Emit.json`                                                                                                                                                                                                                                                                                                                                                                                                       |
 | Water Service         | `Configuration/Source/WaterService.rs`            | `WaterService::Route` resolves `WaterGenerated::RPC::Find(Surface)` and answers `Outcome(Provider, Surface)`; generated trait impl dispatches every rpc                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | Boundary Gate         | `Configuration/Source/Boundary.rs`                | `Vine::Boundary::{Report, Check}`: product-plane scan, generated manifest/tree, `RouteState.json` ProductTile consumption, proto↔rows parity                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | Route Policy          | `Configuration/Source/Route.rs`                   | Single `LandRoute*`/`LandProfile` record → `Policy` (`Transport` Disabled/Loopback/Bridge/Remote, `TLS` Optional/Required, token, loopback rule); `ROUTES` maps R1-R43 + 23 presets, `PROFILES` 39 + `OVERLAYS` 13                                                                                                                                                                                                                                                                                                                                                                                           |
@@ -376,12 +382,12 @@ graph LR
 | DevLog                | `Configuration/Source/DevLog.rs`                  | Development logging (`Enabled`, `Now`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | Element Card          | `Source/Template.rs`                              | The `Land/Element/README.md` index card: emoji `🌿` plus repository link                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | Assembly Test         | `Test/Assembly.rs`                                | `Connective::Element_Assembly_Test!(Vine, "Vine")` - the assembly graph must fold and validate                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| Boundary Test         | `Test/Boundary.rs`                                | 4 tests: product-plane scan, generated tree == `.Water_Emit.json`, `RouteState` ProductTile rows, `Water.proto` ↔ `RPC.rs` parity                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Boundary Test         | `Test/Boundary.rs`                                | 2 tests: product-plane scan (generated tree == `.Water_Emit.json`, `RouteState` ProductTile rows, `Water.proto` ↔ `RPC.rs` parity) and `DebugLifecycle` debug-prefix stripping                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | Water Service Test    | `Test/WaterService.rs`                            | 6 tests (`Water_Generated`): `Outcome` model, unknown surface `not_found`, surface-mismatch `invalid_argument`, row provider outcome, trait dispatch (2 shapes), distinct rpc surfaces == `RPC::COUNT`                                                                                                                                                                                                                                                                                                                                                                                                       |
 | RPC Sync Test         | `Test/RPCSync.rs`                                 | Shared `DIGEST` + `COUNT` of `Configuration/Generated/RPC.rs` equal Mountain's `Configuration/Generated/Water/RPC.rs` (172 rows)                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | Security Test         | `Test/Security.rs`                                | 6 tests: real tonic `MountainService` loopback server with `SessionInterceptor` - `AttachToken` accepted, missing/wrong token `Unauthenticated`, explicit-token interceptor, missing peer `PermissionDenied`, policy parity across all four policies (`Disabled`/`Loopback`/`Bridge`/`Remote` x loopback/remote peer x token matrix), Cocoon TS env/header literal parity, Mountain/Air consumer helper parity                                                                                                                                                                                               |
 | Route Test            | `Test/Route.rs`                                   | 22 tests: `LandRoute*`/`LandProfile` record → policy, R1-R43 + 23 presets + 39 profiles + 13 overlays preserved, Disabled/Loopback/Bridge/Remote selection, R19/R23 static disabled-route pins (Vine policy + Wind catalog shapes), every profile resolved through `LandProfile` env, bind/peer/TLS rules, policy self-consistency, Remote TLS-env bind rules, generated `Mountain/Configuration/Generated/Water/Route.rs` + Mountain source-table sync, Mountain route env-name parity, Cocoon `RoutePolicies` parity, Wind `RouteCatalog` R1-R43 parity, VineGRPCWeb policy mapping, four-way route parity |
-| Integration Test      | `Test/Integration.rs`                             | 7 tests: `MountainService` + `CocoonService` on one authenticated router (token accept/refuse, notification/cancel/bidi channel), Vine client pool roundtrip (`ConnectToSideCar`/`SendRequest`/`SendNotification`/`DisconnectFromSideCar`), oversized payload refusal (`MessageTooLarge`), loopback-policy interceptor over live loopback peer, TLS roundtrip with rcgen cert + `ServerTLSFromEnv`/`ClientTLSFromEnv` + token, client pool roundtrip over TLS under `Remote` policy, `SpawnBindTaskWithShutdown` serving through the `ConnectionLimit`-wrapped listener with peer info preserved             |
+| Integration Test      | `Test/Integration.rs`                             | 8 tests: `MountainService` + `CocoonService` on one authenticated router (token accept/refuse, notification/cancel/bidi channel), Vine client pool roundtrip (`ConnectToSideCar`/`SendRequest`/`SendNotification`/`DisconnectFromSideCar`), oversized payload refusal (`MessageTooLarge`), loopback-policy interceptor over live loopback peer, TLS roundtrip with rcgen cert + `ServerTLSFromEnv`/`ClientTLSFromEnv` + token, client pool roundtrip over TLS under `Remote` policy, `SpawnBindTaskWithShutdown` serving through the `ConnectionLimit`-wrapped listener with peer info preserved             |
 | Gate Test             | `Test/Gate.rs`                                    | 2 tests: `Test/Run.sh` runs `--test` for every `[[test]]` target in `Cargo.toml`, the multiplexer feature library tests, `--features Water_Generated`, `--lib`, `cargo check -p Vine --offline` and `--all-features`; chain script is named `Run.sh` (ShellAllowlist) with the POSIX sh shebang                                                                                                                                                                                                                                                                                                              |
 | Gate Chain            | `Test/Run.sh`                                     | Runs all Vine gate targets (`Assembly`, `Boundary`, `Gate`, `Integration`, `Route`, `RPCSync`, `Security`, `WaterService` under `--features Water_Generated`), multiplexer library tests (`--no-default-features --features multiplexer`), library tests, default-feature build and all-features build from the Land workspace root; one receipt line per gate, non-zero on first failure                                                                                                                                                                                                                    |
 
@@ -392,7 +398,7 @@ graph LR
 ```text
 Element/Vine/
 ├── Proto/
-│   └── Vine.proto                    # Canonical gRPC contract: MountainService (4 RPCs) + CocoonService (4 generic RPCs)
+│   └── Vine.proto                    # Canonical gRPC contract: MountainService (4 RPCs) + CocoonService (4 generic RPCs) + RendererService (5 generic RPCs)
 ├── Configuration/
 │   ├── Build.rs                      # tonic-prost-build into OUT_DIR: vine.rs + VineDescriptor.bin (+ Water_Generated dispatch)
 │   ├── Generated/                    # Water Emit output: Water.proto, RPC.rs, Module.rs, .Water_Emit.json
@@ -474,12 +480,12 @@ Element/Vine/
 It is not the implementation - it is the specification and the shared runtime
 that all implementations conform to:
 
-| Component  | Role                                                             | Port  | Consumes `Vine`                      |
-| ---------- | ---------------------------------------------------------------- | ----- | ------------------------------------ |
-| `Mountain` | Desktop shell, hosts `MountainService` (4 RPCs)                  | 50051 | `server` feature                     |
-| `Cocoon`   | `Node.js` extension host, hosts `CocoonService` (4 generic RPCs) | 50052 | `TypeScript` mirror of the proto     |
-| `Air`      | Background daemon, hosts `AirService`                            | 50053 | `client` feature                     |
-| `Grove`    | `Rust`/`WASM` extension host                                     | -     | `client` feature via `gRPCTransport` |
+| Component  | Role                                                                                 | Port  | Consumes `Vine`                      |
+| ---------- | ------------------------------------------------------------------------------------ | ----- | ------------------------------------ |
+| `Mountain` | Desktop shell, hosts `MountainService` (4 RPCs) + `RendererService` (5 generic RPCs) | 50051 | `server` feature                     |
+| `Cocoon`   | `Node.js` extension host, hosts `CocoonService` (4 generic RPCs)                     | 50052 | shared Wind Codec (`node:http2`)     |
+| `Air`      | Background daemon, hosts `AirService`                                                | 50053 | `client` feature                     |
+| `Grove`    | `Rust`/`WASM` extension host                                                         | -     | `client` feature via `gRPCTransport` |
 
 `Vine` is part of the `Land` networking/IPC connectivity stack alongside `Air`
 (background daemon, uses `Vine`/`gRPC` on port 50053 for `AirService`) and
@@ -487,21 +493,22 @@ that all implementations conform to:
 
 The `VineHost` trait abstracts the embedder runtime so a single notification
 handler tree works across all consumers. `Mountain` wires `EmitToRenderer` to
-`tauri::WebviewWindow::emit`; `Air` leaves it as a no-op. The `client` feature
+the shared `Transport::RendererAdapter::Emit_On` seam (Tauri emit by default,
+gRPC `RendererService` streams when attached); `Air` leaves it as a no-op. The `client` feature
 gives every consumer a connection pool, health checks, and exponential-backoff
 reconnect - all driven by the same `Proto/Vine.proto` contract.
 
 ### Integration 🔗
 
-| Consumer        | How Vine is Used                                                                                                                                              |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Mountain** ⛰️ | Hosts `MountainService` on 50051 and consumes the `server` feature; implements `VineHost` with `Tauri` renderer dispatch; compiles `Generated` from `OUT_DIR` |
-| **Cocoon** 🦋   | `Node.js` extension host; hosts `CocoonService` on 50052; `TypeScript` `@grpc/grpc-js` clients mirror the proto definitions                                   |
-| **Air** 🪁      | Consumes the `client` feature for daemon-side `gRPC` calls to `Mountain`; `AirService` on 50053; `VineHost` renderer emit is a no-op                          |
-| **Grove** 🌳    | Consumes the `client` feature via `gRPCTransport` for native `WASM` extension host communication                                                              |
-| **Common** 🧩   | Shared workspace types; `IPCProvider` in `Host.rs` mirrors `Common::IPC::IPCProvider` so consumers can swap with one `use` change                             |
-| **Mist** 🌫️     | DNS isolation for the private network, used by `Air`'s HTTP client                                                                                            |
-| **Maintain** 📚 | Consumes the `DescriptorMain` JSON descriptor to derive bindings; collects `Source/Template.rs` for the Element index card                                    |
+| Consumer        | How Vine is Used                                                                                                                                                                    |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Mountain** ⛰️ | Hosts `MountainService` and `RendererService` on 50051 and consumes the `server` feature; implements `VineHost` with `Tauri` renderer dispatch; compiles `Generated` from `OUT_DIR` |
+| **Cocoon** 🦋   | `Node.js` extension host; hosts `CocoonService` on 50052; its client/server use the shared `@codeeditorland/wind` `Transport/Codec.ts` over `node:http2`                            |
+| **Air** 🪁      | Consumes the `client` feature for daemon-side `gRPC` calls to `Mountain`; `AirService` on 50053; `VineHost` renderer emit is a no-op                                                |
+| **Grove** 🌳    | Consumes the `client` feature via `gRPCTransport` for native `WASM` extension host communication                                                                                    |
+| **Common** 🧩   | Shared workspace types; `IPCProvider` in `Host.rs` mirrors `Common::IPC::IPCProvider` so consumers can swap with one `use` change                                                   |
+| **Mist** 🌫️     | DNS isolation for the private network, used by `Air`'s HTTP client                                                                                                                  |
+| **Maintain** 📚 | Consumes the `DescriptorMain` JSON descriptor to derive bindings; collects `Source/Template.rs` for the Element index card                                                          |
 
 ---
 
@@ -641,14 +648,14 @@ For renderer isolation, see `Mountain` (process-per-window via `Tauri`).
 
 `Vine` is designed to be compatible with:
 
-| Target     | Integration                                                                                         |
-| ---------- | --------------------------------------------------------------------------------------------------- |
-| `Mountain` | Hosts `MountainService`; implements `VineHost` with `Tauri` renderer dispatch                       |
-| `Cocoon`   | `TypeScript` `@grpc/grpc-js` clients mirror `MountainService` and `CocoonService` proto definitions |
-| `Air`      | Consumes the `client` feature for daemon-side `gRPC` calls to `Mountain`                            |
-| `Grove`    | Consumes the `client` feature via `gRPCTransport` for native `WASM` extension host communication    |
-| `Common`   | `IPCProvider` mirrors `Common::IPC::IPCProvider` so a consumer can swap with a single `use` change  |
-| `tonic`    | Built on `tonic` 0.x / `prost` - any `tonic`-compatible `gRPC` client can speak `Vine`              |
+| Target     | Integration                                                                                           |
+| ---------- | ----------------------------------------------------------------------------------------------------- |
+| `Mountain` | Hosts `MountainService` and `RendererService`; implements `VineHost` with `Tauri` renderer dispatch   |
+| `Cocoon`   | Shared Wind `Transport/Codec.ts` over `node:http2` speaks `MountainService` and hosts `CocoonService` |
+| `Air`      | Consumes the `client` feature for daemon-side `gRPC` calls to `Mountain`                              |
+| `Grove`    | Consumes the `client` feature via `gRPCTransport` for native `WASM` extension host communication      |
+| `Common`   | `IPCProvider` mirrors `Common::IPC::IPCProvider` so a consumer can swap with a single `use` change    |
+| `tonic`    | Built on `tonic` 0.x / `prost` - any `tonic`-compatible `gRPC` client can speak `Vine`                |
 
 ### Shim Compatibility 🔌
 

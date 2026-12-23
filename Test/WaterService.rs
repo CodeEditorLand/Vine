@@ -17,10 +17,11 @@
 //!   second generated trait method (the last added shape) dispatches through
 //!   `Route` to its row outcome.
 //! - `Generated_Trait_Methods_Dispatch_To_Rows`: proves the distinct
-//!   `Water.proto` rpc surfaces (a per-method `<Shape>__<method>` keys to
-//!   `ExtHostRPC/<Shape>`) equal the generated `RPC.rs` rows and each routes to
-//!   that row's provider outcome, and that a trait method compiled from the
-//!   generated dispatch impl answers through `Route`.
+//!   `Water.proto` shape-level rpc surfaces (a `<Shape>` rpc keys to
+//!   `ExtHostRPC/<Shape>`; per-method rpcs are pruned) equal the generated
+//!   `RPC.rs` rows and each routes to that row's provider outcome, and that a
+//!   trait method compiled from the generated dispatch impl answers through
+//!   `Route`.
 //!
 //! ## Limits
 //!

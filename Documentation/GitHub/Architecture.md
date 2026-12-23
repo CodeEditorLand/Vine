@@ -28,19 +28,17 @@ communication between:
 ```mermaid
 graph TB
     subgraph Vine["Vine gRPC Protocol Layer"]
-        VINEPROTO["Vine.proto<br/>ExtensionHost service<br/>lifecycle / commands<br/>language / webview"]
-        SPINEPROTO["Spine.proto<br/>action/response pattern<br/>PerformAction / Stream"]
+        VINEPROTO["Vine.proto<br/>generic Mountain/Cocoon/Renderer services"]
         AIRPROTO["Air.proto<br/>background services"]
+        GROVEPROTO["Grove.proto<br/>WASM hosting extensions"]
     end
 
     VINEPROTO -->|"prost-build"| RUST["produced Rust types<br/>(tonic + prost)"]
-    VINEPROTO -->|"protoc-gen-ts"| TS["produced TS types<br/>(@grpc/grpc-js)"]
-    SPINEPROTO --> RUST
+    VINEPROTO -.->|"shared Wind Transport/Codec.ts"| TS["generic TS codec<br/>(node:http2 + fetch)"]
     GROVEPROTO --> RUST
     AIRPROTO --> RUST
 
     MOUNTAIN_SRV["Mountain<br/>gRPC Server<br/>port 50051"] -->|"serves"| VINEPROTO
-    MOUNTAIN_SRV -->|"serves"| SPINEPROTO
     COCOON_CLI["Cocoon<br/>gRPC Client"] -->|"consumes"| TS
     AIR_SRV["Air<br/>gRPC Client"] -->|"consumes"| RUST
 ```
@@ -51,13 +49,15 @@ graph TB
 
 - These are the source of truth for inter-component communication
 - `Rust` code is produced via `prost`/`tonic-build` at compile time
-- `TypeScript` code is produced via `protoc-gen-ts`
+- `TypeScript` uses the shared hand-written generic proto3 codec and gRPC
+  framing module `Element/Wind/Source/Transport/Codec.ts`; there is no generated
+  TypeScript proto tree
 
 | Attribute       | Value                                                            |
 | --------------- | ---------------------------------------------------------------- |
 | Language        | `protobuf` (`.proto`)                                            |
 | Rust impl       | `tonic` (server) + built `prost` types                           |
-| TypeScript impl | `@grpc/grpc-js` + `protoc-gen-ts`                                |
+| TypeScript impl | shared Wind `Transport/Codec.ts` over `node:http2` / `fetch`     |
 | Transport       | TCP loopback (`127.0.0.1` only)                                  |
 | Security        | Session token auth + optional TLS (`Security` env configuration) |
 
@@ -79,7 +79,7 @@ graph TB
      +------------------+                +------------------+  +-----+
      | Mountain (Rust)  |                | Cocoon (Node.js) |  | Air |
      | gRPC Server      |<---gRPC------>| gRPC Client      |  |     |
-     | (tonic)          |                | (@grpc/grpc-js)  |  |     |
+     | (tonic)          |                | (shared Codec)   |  |     |
      +------------------+                +------------------+  +-----+
               |
               v
@@ -90,8 +90,7 @@ graph TB
 
 | File          | Location                                           | Defines                                                    |
 | ------------- | -------------------------------------------------- | ---------------------------------------------------------- |
-| `Vine.proto`  | `Element/Vine/Proto/Vine.proto`                    | Core `Mountain`<->`Cocoon` gRPC services                   |
-| `Spine.proto` | `Element/Mountain/Proto/Spine.proto`               | Extension host coordination protocol                       |
+| `Vine.proto`  | `Element/Vine/Proto/Vine.proto`                    | Core `Mountain`<->`Cocoon` and renderer gRPC services      |
 | `Water.proto` | `Element/Vine/Configuration/Generated/Water.proto` | Generated `ExtHostRPC` service/method entries (Water Emit) |
 | `Air.proto`   | (in-source in `Air` Element)                       | `Mountain`<->`Air` background services                     |
 
@@ -117,27 +116,14 @@ service CocoonService {
     rpc SendMountainNotification(GenericNotification) returns (Empty);
     rpc CancelOperation(CancelOperationRequest) returns (Empty);
     rpc OpenChannelFromMountain(stream Envelope) returns (stream Envelope);
-    rpc InitialHandshake(Empty) returns (Empty);
-    rpc InitExtensionHost(InitExtensionHostRequest) returns (Empty);
-    rpc RegisterCommand(RegisterCommandRequest) returns (Empty);
-    rpc ExecuteContributedCommand(ExecuteCommandRequest) returns (ExecuteCommandResponse);
-    rpc UnregisterCommand(UnregisterCommandRequest) returns (Empty);
-    rpc RegisterHoverProvider(RegisterProviderRequest) returns (Empty);
-    rpc ProvideHover(ProvideHoverRequest) returns (ProvideHoverResponse);
-    rpc RegisterCompletionItemProvider(RegisterProviderRequest) returns (Empty);
-    rpc ProvideCompletionItems(ProvideCompletionItemsRequest) returns (ProvideCompletionItemsResponse);
-    rpc RegisterDefinitionProvider(RegisterProviderRequest) returns (Empty);
-    rpc ProvideDefinition(ProvideDefinitionRequest) returns (ProvideDefinitionResponse);
-    rpc RegisterReferenceProvider(RegisterProviderRequest) returns (Empty);
-    rpc ProvideReferences(ProvideReferencesRequest) returns (ProvideReferencesResponse);
-    rpc RegisterCodeActionsProvider(RegisterProviderRequest) returns (Empty);
-    rpc ProvideCodeActions(ProvideCodeActionsRequest) returns (ProvideCodeActionsResponse);
-    rpc RegisterDocumentHighlightProvider(RegisterProviderRequest) returns (Empty);
-    rpc ProvideDocumentHighlights(ProvideDocumentHighlightsRequest) returns (ProvideDocumentHighlightsResponse);
-    rpc RegisterDocumentSymbolProvider(RegisterProviderRequest) returns (Empty);
-    rpc ProvideDocumentSymbols(ProvideDocumentSymbolsRequest) returns (ProvideDocumentSymbolsResponse);
-    rpc RegisterWorkspaceSymbolProvider(RegisterProviderRequest) returns (Empty);
-    rpc ProvideWorkspaceSymbols(ProvideWorkspaceSymbolsRequest) returns (ProvideWorkspaceSymbolsResponse);
+}
+
+service RendererService {
+    rpc Call(GenericRequest) returns (GenericResponse);
+    rpc Notify(GenericNotification) returns (Empty);
+    rpc Cancel(CancelOperationRequest) returns (Empty);
+    rpc OpenStream(stream Envelope) returns (stream Envelope);
+    rpc Watch(GenericNotification) returns (stream Envelope);
 }
 
 message Empty {}
@@ -147,12 +133,6 @@ message GenericResponse { ... }
 message GenericNotification { ... }
 message RPCError { ... }
 message CancelOperationRequest { ... }
-message Position { ... }
-message Range { ... }
-message Uri { ... }
-message WorkspaceFolder { ... }
-message CompletionItem { ... }
-message Location { ... }
 ```
 
 ---
@@ -170,22 +150,29 @@ message Location { ... }
 
 ### `CocoonService` (`Mountain` -> `Cocoon`) 🌐
 
-| RPC                         | Direction              | Purpose                              |
-| --------------------------- | ---------------------- | ------------------------------------ |
-| `ProcessMountainRequest`    | `Mountain` -> `Cocoon` | Generic request-response             |
-| `SendMountainNotification`  | `Mountain` -> `Cocoon` | Fire-and-forget notification         |
-| `CancelOperation`           | `Mountain` -> `Cocoon` | Cancel an in-flight request          |
-| `OpenChannelFromMountain`   | `Mountain` -> `Cocoon` | Multiplexed stream                   |
-| `InitExtensionHost`         | `Mountain` -> `Cocoon` | Send workspace / extensions / config |
-| `ExecuteContributedCommand` | `Mountain` -> `Cocoon` | Execute an extension command         |
-| `ProvideHover`              | `Mountain` -> `Cocoon` | Request hover from provider          |
-| `ProvideCompletionItems`    | `Mountain` -> `Cocoon` | Request completion items             |
-| `ProvideDefinition`         | `Mountain` -> `Cocoon` | Request definition location          |
-| `ProvideReferences`         | `Mountain` -> `Cocoon` | Request reference locations          |
-| `ProvideCodeActions`        | `Mountain` -> `Cocoon` | Request code actions                 |
-| `ProvideDocumentHighlights` | `Mountain` -> `Cocoon` | Request document highlights          |
-| `ProvideDocumentSymbols`    | `Mountain` -> `Cocoon` | Request document symbols             |
-| `ProvideWorkspaceSymbols`   | `Mountain` -> `Cocoon` | Request workspace symbols            |
+| RPC                        | Direction              | Purpose                      |
+| -------------------------- | ---------------------- | ---------------------------- |
+| `ProcessMountainRequest`   | `Mountain` -> `Cocoon` | Generic request-response     |
+| `SendMountainNotification` | `Mountain` -> `Cocoon` | Fire-and-forget notification |
+| `CancelOperation`          | `Mountain` -> `Cocoon` | Cancel an in-flight request  |
+| `OpenChannelFromMountain`  | `Mountain` -> `Cocoon` | Multiplexed stream           |
+
+### `RendererService` (`Renderer` -> `Mountain`) 🌐
+
+| RPC          | Direction                 | Purpose                                                        |
+| ------------ | ------------------------- | -------------------------------------------------------------- |
+| `Call`       | `Renderer` -> `Mountain`  | Generic request-response                                       |
+| `Notify`     | `Renderer` -> `Mountain`  | Fire-and-forget notification                                   |
+| `Cancel`     | `Renderer` -> `Mountain`  | Cancel an in-flight request by `RequestIdentifier`             |
+| `OpenStream` | `Renderer` <-> `Mountain` | Bidirectional multiplexed `Envelope` channel                   |
+| `Watch`      | `Mountain` -> `Renderer`  | Server-streaming event subscription; `Method` filters channels |
+
+The typed per-method RPCs that earlier revisions listed were pruned:
+`MountainService` and `CocoonService` expose four generic RPCs each, and
+`RendererService` exposes five. `MainContext` methods travel through
+`ProcessMountainRequest`/`OpenChannelFromMountain`; Wind's `GrpcChannelClient`
+selects `RendererService` only for `Transport=VineGRPC|VineGRPCWeb`, while the
+Tauri invoke transport stays the default.
 
 `Air` speaks `Vine` via its own `AirService` (see `Element/Air/Proto/Air.proto`)
 on port `50053`.
@@ -280,61 +267,52 @@ message HoverResponse {
 
 ## Client Implementation 💻
 
-`Cocoon`'s `gRPC` client (`Cocoon/Source/Services/Mountain/gRPC/Client.ts`) uses
-`@grpc/grpc-js`:
+`Cocoon`'s `gRPC` client is `Protocol/Relay.ts` and its server is
+`Protocol/Server.ts`; both use `node:http2` and the shared generic codec
+`@codeeditorland/wind/Target/Transport/Codec.js` (source:
+`Element/Wind/Source/Transport/Codec.ts`). There is no `@grpc/grpc-js` client or
+generated TypeScript proto tree:
 
 ```typescript
-import * as grpc from "@grpc/grpc-js";
+import {
+	DecodeGenericResponse,
+	EncodeGenericRequest,
+	Frame,
+	Unframe,
+} from "@codeeditorland/wind/Target/Transport/Codec.js";
 
-import { ExtensionHostClient } from "./generated/vine";
-
-const client = new ExtensionHostClient(
-	`127.0.0.1:${config.networkMountainPort}`,
-	grpc.credentials.createInsecure(),
+const Request = Frame(
+	EncodeGenericRequest({
+		Method: "extensionHostMessage",
+		Parameter,
+		RequestIdentifier,
+	}),
 );
-
-// Execute command via gRPC
-const response = await new Promise<CommandResponse>((resolve, reject) => {
-	client.executeCommand(
-		{ commandId, args: serializedArgs, callerId },
-		(error, response) => {
-			if (error) reject(error);
-			else resolve(response);
-		},
-	);
-});
+// write Request on the node:http2 stream, then Unframe/DecodeGenericResponse
 ```
+
+Wind's renderer client `Service/GrpcChannelClient.ts` speaks
+`Vine.RendererService` over the same codec (`NativeH2` for Node, `ConnectWeb`
+for Browser/Tauri webviews).
 
 ---
 
 ## Server Implementation 💻
 
-`Mountain`'s `gRPC` server (`Mountain/Source/Vine/Server/`) uses `tonic`:
+`Mountain`'s `gRPC` server
+(`Element/Mountain/Configuration/Source/Vine/Server/`) uses `tonic` and mounts
+`MountainService`, `CocoonService` and `RendererService` on the same
+authenticated router (`Server/Initialize.rs`). `RendererService` dispatches
+every generic request through the one
+`Transport/RendererAdapter::dispatch_renderer_method` seam:
 
 ```rust
-use tonic::{Request, Response, Status};
-use editor::land::vine::{
-    extension_host_server::{ExtensionHost, ExtensionHostServer},
-    CommandRequest, CommandResponse,
-};
-
 #[tonic::async_trait]
-impl ExtensionHost for VineServiceImpl {
-    async fn execute_command(
-        &self,
-        request: Request<CommandRequest>,
-    ) -> Result<Response<CommandResponse>, Status> {
-        let cmd = request.into_inner();
-        let result = self.command_executor
-            .execute(&cmd.command_id, cmd.args)
-            .await
-            .map_err(|e| Status::internal(e.to_string()))?;
-        Ok(Response::new(CommandResponse {
-            result: result.into(),
-            success: true,
-            error: String::new(),
-        }))
+impl renderer_service_server::RendererService for RendererService {
+    async fn call(&self, request: Request<GenericRequest>) -> Result<Response<GenericResponse>, Status> {
+        // decode GenericRequest, validate, dispatch through the shared seam
     }
+    // notify, cancel, open_stream and watch are the other four generic RPCs
 }
 ```
 
@@ -369,8 +347,9 @@ graph TB
 graph LR
     PROTO["Proto/Vine.proto"] --> BS["Configuration/Build.rs via tonic-prost-build"]
     BS --> RS["Configuration/Source/Generated.rs<br/>Rust types and stubs"]
-    PROTO --> TS["protoc-gen-ts"]
-    TS --> COCOON["Cocoon/Source/Generated/<br/>TypeScript types"]
+    PROTO -.-> TS["Wind/Source/Transport/Codec.ts<br/>shared generic TS codec"]
+    TS --> COCOON["Cocoon Protocol/Relay.ts + Server.ts"]
+    TS --> WIND["Wind Service/GrpcChannelClient.ts"]
     WATER["Configuration/Generated/Water.proto"] --> WBS["Configuration/Build.rs<br/>Water_Generated"]
     WBS --> WRS["OUT_DIR/vine.water.rs +<br/>vine.water.service.rs"]
 ```
@@ -391,17 +370,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-### `TypeScript` (pre-built via `protoc-gen-ts`) ⚙️
+### `TypeScript` (shared generic codec) ⚙️
 
-```sh
-protoc \
-	--ts_out=Element/Cocoon/Source/Generated/ \
-	--ts_opt=target=node \
-	--proto_path=Element/Mountain/Proto/ \
-	Element/Mountain/Proto/Vine.proto
-```
-
-- Built `TypeScript` types are committed to the `Cocoon` source tree
+There is no TypeScript proto codegen step.
+`Element/Wind/Source/Transport/Codec.ts` is the one hand-written proto3 codec
+and gRPC framing module for the generic `Vine.proto` messages; it compiles to
+`Element/Wind/Target/Transport/Codec.js` and is imported by Cocoon's
+`Protocol/Relay.ts` and `Protocol/Server.ts` and by Wind's
+`Service/GrpcChannelClient.ts`. The generated
+`Configuration/Generated/Water.proto` carries 172 shape-level `ExtHostRPC` RPCs
+(per-method `<Shape>__<method>` RPCs are pruned).
 
 ---
 

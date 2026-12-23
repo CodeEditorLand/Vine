@@ -2,13 +2,6 @@
 //!
 //! ## Contract
 //!
-//! - `Facades_Of_Reports_Pub_Use_Lines`: proves `pub use` lines are reported
-//!   line-numbered.
-//! - `Scan_Text_Ignores_Comments_And_Names_Code_Hits`: proves `//` comments are
-//!   not facts and code hits are line-numbered.
-//! - `Deps_Of_Reports_Only_Forbidden_Product_Dependencies`: proves the manifest
-//!   scan reports forbidden crates in the three dependency sections and ignores
-//!   product crates.
 //! - `Current_Tree_Reports_Boundary_State`: proves the live Vine tree has no
 //!   forbidden references, research files, forbidden dependencies, local
 //!   ledgers or facades, the generated tree equals its `.Water_Emit.json`
@@ -18,6 +11,9 @@
 //!   the generated rows, the generated contract agrees (`RPC.rs` shape rows ↔
 //!   `Water.proto` `rpc` entries, 0 mismatches), and `Passed()`/`Check()` are
 //!   true.
+//! - `DebugLifecycle_Strips_Debug_Prefix`: proves the debug lifecycle handler
+//!   strips the `debug.` prefix with `strip_prefix` (not a fixed offset) and
+//!   emits `sky://debug/<suffix>` with `$onDidChangeBreakpoints` payloads.
 //! - `DebugLifecycle_Strips_Debug_Prefix`: `Server/Notification/
 //!   DebugLifecycle.rs` validates the `debug.` prefix with `strip_prefix` and
 //!   returns without emitting or fanning back when the prefix is absent.
