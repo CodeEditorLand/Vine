@@ -644,6 +644,20 @@ For renderer isolation, see `Mountain` (process-per-window via `Tauri`).
 
 ---
 
+## Limits 🚧
+
+- `Vine` owns the proto contract, generated Rust bindings and route policy; the
+  server-side gRPC-Web/CORS adapter and renderer endpoint/token injection live
+  in `Mountain` (`Vine/Server/GrpcWeb.rs`, `Binary/Build/WindowBuild.rs`).
+- `ConnectWeb` is binary gRPC-Web only (`application/grpc-web-text` is refused
+  with 415); its `OpenStream` fallback uses unary `Call` plus `Watch`.
+- A browser-shell route without Mountain's Tauri window needs an external
+  preload/host config to supply `LAND_MOUNTAIN_GRPC` / `VINE_AUTH_TOKEN`.
+- The tests are static/source gates and fake-transport unit tests; no live
+  WebView-to-Mountain gRPC round trip is exercised here.
+
+---
+
 ## Compatibility 🔌
 
 `Vine` is designed to be compatible with:
