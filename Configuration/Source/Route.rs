@@ -26,10 +26,11 @@
 //!   `Sky`, `Static`, `Worker`, `WorkerBrowser`) and the route profile names
 //!   (`Static`, `IPC`, `NodeBridge`, `RustParent`, `MultiWindow`,
 //!   `MultiWorkspace`, `MultiHost`, `Portable`, `Offline`, `HotReload`,
-//!   `Smoke`, `WebWorker`, `GroveWASM`, `InProcess`); every configuration is
-//!   preserved as a row, none deleted.
+//!   `Smoke`, `WebWorker`, `GroveWASM`, `InProcess`, `VineGRPC`, `VineGRPCWeb`,
+//!   `SkyVineGRPCWeb`, `BundledVineGRPCWeb`, `WorkerVineGRPCWeb`); every
+//!   configuration is preserved as a row, none deleted.
 //! - `PROFILES` and `OVERLAYS`: the build profile and `.env.Land.*` overlay
-//!   tables mirroring the canonical Route record (37 profiles, 13 overlays);
+//!   tables mirroring the canonical Route record (39 profiles, 13 overlays);
 //!   `Profile_Policy`/`Overlay_Policy` map them onto Vine policies, tier-only
 //!   overlays return `None` (route unchanged).
 //! - `Policy_Of(Record) -> Policy`: the named `Route` row first, else dimension
@@ -292,6 +293,11 @@ pub const ROUTES:&[(&str, Policy)] = &[
 	("Minimal", Disabled_Policy),
 	("Worker", Disabled_Policy),
 	("WorkerBrowser", Disabled_Policy),
+	("VineGRPC", Loopback_Policy),
+	("VineGRPCWeb", Loopback_Policy),
+	("SkyVineGRPCWeb", Loopback_Policy),
+	("BundledVineGRPCWeb", Loopback_Policy),
+	("WorkerVineGRPCWeb", Disabled_Policy),
 	("Remote", Remote_Policy),
 	("NodeBridge", Bridge_Policy),
 	("RustParent", Loopback_Policy),
@@ -336,6 +342,8 @@ pub const PROFILES:&[(&str, &str)] = &[
 	("debug-sidecar", "Sidecar"),
 	("debug-sky", "Sky"),
 	("debug-static", "Static"),
+	("debug-vine-grpc", "VineGRPC"),
+	("debug-vine-grpc-web", "VineGRPCWeb"),
 	("debug-worker", "Worker"),
 	("production-bundled", "Bundled"),
 	("production-embedded", "Embedded"),

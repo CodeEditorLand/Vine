@@ -28,18 +28,18 @@
 //!   record and select the policy; `LandProfile` maps a profile onto its preset
 //!   (`debug-remote` -> Remote, `debug-server` -> Disabled, `debug-mountain` ->
 //!   Loopback).
-//! - `Presets_Profiles_And_Overlays_Are_Preserved`: all 18 canonical presets,
-//!   37 profiles and 13 overlays are mapped; tier-only overlays return `None`.
+//! - `Presets_Profiles_And_Overlays_Are_Preserved`: all 23 canonical presets,
+//!   39 profiles and 13 overlays are mapped; tier-only overlays return `None`.
 //! - `Generated_Route_Table_Matches_Vine_Mirror`: reads Water Emit's
-//!   `../Mountain/Configuration/Generated/Water/Route.rs` (150 rows: 4 Route,
-//!   96 Combination, 37 Profile, 13 Overlay) and asserts every generated
+//!   `../Mountain/Configuration/Generated/Water/Route.rs` (176 rows: 4 Route,
+//!   120 Combination, 39 Profile, 13 Overlay) and asserts every generated
 //!   preset, profile mapping, overlay mapping and valid combination resolves to
 //!   the same Vine policy (`Disabled` for `Workbench=Server` or
 //!   `ExtensionHost=None|WebWorker|ExtensionHostWorker|GroveWASM`, `Remote` for
 //!   `Workbench=RemoteWeb`, else `Loopback`).
 //! - `Mountain_Route_Source_Tables_Match_Vine`: reads
-//!   `../Mountain/Configuration/Source/Route.rs` `PRESETS` (18), `PROFILES`
-//!   (37) and `OVERLAYS` (13) and asserts Vine's `ROUTES` (75), `PROFILES` and
+//!   `../Mountain/Configuration/Source/Route.rs` `PRESETS` (23), `PROFILES`
+//!   (39) and `OVERLAYS` (13) and asserts Vine's `ROUTES` (80), `PROFILES` and
 //!   `OVERLAYS` carry the same names and mappings, with each preset resolving
 //!   to the same policy.
 //! - `Policies_Are_Self_Consistent`: for every row in `ROUTES` the policy
@@ -48,7 +48,7 @@
 //!   `Allows_Bind`/`Allows_Peer` accept loopback always and non-loopback only
 //!   for `Remote`.
 //! - `Cocoon_RoutePolicies_Match_Vine`: reads Cocoon's
-//!   `../Cocoon/Source/Configuration/Route.ts` `RoutePolicies` table (75 rows)
+//!   `../Cocoon/Source/Configuration/Route.ts` `RoutePolicies` table (80 rows)
 //!   and asserts every route name maps to the same Vine policy constant
 //!   (`Disabled`/`Loopback`/`Bridge`/`Remote`), with no extra or missing rows.
 //! - `Wind_RouteCatalog_Matches_Vine`: reads Wind's
@@ -68,9 +68,16 @@
 //!   extension host) to `Disabled_Policy` (loopback-only bind/peer, token
 //!   required, TLS optional) and asserts Wind's `RouteCatalog` shapes still
 //!   declare those dimensions.
-//! - `Every_Profile_Resolves_Through_Env`: sets `LandProfile` to each of the 37
+//! - `Every_Profile_Resolves_Through_Env`: sets `LandProfile` to each of the 39
 //!   profiles in turn (no `LandRoute`) and asserts `From_Env().Route` is the
 //!   mapped preset and `Policy_From_Env()` equals `Profile_Policy(Profile)`.
+//! - `VineGRPCWeb_Maps_To_Loopback_Unless_Remote`: `VineGRPCWeb` maps to
+//!   `Loopback` for Tauri/Browser Static/Bundled/Sky routes, `Disabled` when
+//!   the extension host disables Vine, and `Remote` only for `RemoteWeb`; the
+//!   Vine policy enum keeps its four variants.
+//! - `Four_Way_Route_Parity_On_Generated_Combinations`: every generated
+//!   combination maps to the same policy in Vine/Cocoon and carries the
+//!   `VineGRPCWeb` vocabulary/validation in Mountain and Wind.
 //!
 //! ## Limits
 //!
@@ -484,9 +491,10 @@ fn Policy_From_Env_Reads_Route_Record() {
 
 #[test]
 fn Presets_Profiles_And_Overlays_Are_Preserved() {
-	// The 18 canonical Mountain presets.
+	// The 23 canonical Mountain presets.
 	for (Name, Policy) in [
 		("Bundled", Loopback_Policy),
+		("BundledVineGRPCWeb", Loopback_Policy),
 		("Electron", Loopback_Policy),
 		("Embedded", Loopback_Policy),
 		("Grove", Disabled_Policy),
@@ -501,14 +509,18 @@ fn Presets_Profiles_And_Overlays_Are_Preserved() {
 		("ServerNode", Disabled_Policy),
 		("Sidecar", Loopback_Policy),
 		("Sky", Loopback_Policy),
+		("SkyVineGRPCWeb", Loopback_Policy),
 		("Static", Disabled_Policy),
+		("VineGRPC", Loopback_Policy),
+		("VineGRPCWeb", Loopback_Policy),
 		("Worker", Disabled_Policy),
 		("WorkerBrowser", Disabled_Policy),
+		("WorkerVineGRPCWeb", Disabled_Policy),
 	] {
 		assert_eq!(Policy_By_Name(Name), Some(Policy), "preset {Name}");
 	}
 
-	assert_eq!(PROFILES.len(), 37);
+	assert_eq!(PROFILES.len(), 39);
 
 	for (Profile, Preset) in PROFILES {
 		assert!(
@@ -730,9 +742,9 @@ fn Generated_Route_Table_Matches_Vine_Mirror() {
 
 	assert_eq!(Routes, 4, "generated Route rows");
 
-	assert_eq!(Combinations, 96, "generated valid combinations");
+	assert_eq!(Combinations, 120, "generated valid combinations");
 
-	assert_eq!(Profiles, 37, "generated Profile rows");
+	assert_eq!(Profiles, 39, "generated Profile rows");
 
 	assert_eq!(Overlays, 13, "generated Overlay rows");
 }
@@ -805,7 +817,7 @@ fn Mountain_Route_Source_Tables_Match_Vine() {
 
 	Vine_Profiles.sort();
 
-	assert_eq!(Mountain_Profiles.len(), 37);
+	assert_eq!(Mountain_Profiles.len(), 39);
 
 	assert_eq!(Vine_Profiles, Mountain_Profiles, "profile mappings");
 
@@ -869,9 +881,9 @@ fn Mountain_Route_Source_Tables_Match_Vine() {
 		Presets += 1;
 	}
 
-	assert_eq!(Presets, 18, "Mountain presets");
+	assert_eq!(Presets, 23, "Mountain presets");
 
-	assert_eq!(ROUTES.len(), 75, "Vine ROUTES rows");
+	assert_eq!(ROUTES.len(), 80, "Vine ROUTES rows");
 }
 
 #[test]
@@ -977,7 +989,7 @@ fn Cocoon_RoutePolicies_Match_Vine() {
 
 	Vine.sort();
 
-	assert_eq!(Cocoon.len(), 75, "Cocoon RoutePolicies rows");
+	assert_eq!(Cocoon.len(), 80, "Cocoon RoutePolicies rows");
 
 	assert_eq!(Vine, Cocoon, "Cocoon/Vine route policy table");
 }
@@ -1278,4 +1290,259 @@ fn Every_Profile_Resolves_Through_Env() {
 	}
 
 	Clear_Env();
+}
+
+#[test]
+fn VineGRPCWeb_Maps_To_Loopback_Unless_Remote() {
+	let Case = |Shell:&str,
+
+	            Workbench:&str,
+
+	            ExtensionHost:&str,
+
+	            Transport:&str|
+	 -> Policy {
+		Policy_Of(&Record {
+			Route:"Custom".to_string(),
+
+			Shell:Shell.to_string(),
+
+			Workbench:Workbench.to_string(),
+
+			ExtensionHost:ExtensionHost.to_string(),
+
+			Transport:Transport.to_string(),
+
+			Compile:Vec::new(),
+		})
+	};
+
+	for (Shell, Workbench) in [
+		("Tauri", "Static"),
+		("Tauri", "Bundled"),
+		("Tauri", "Sky"),
+		("Browser", "Static"),
+		("Browser", "Bundled"),
+		("Browser", "Sky"),
+	] {
+		assert_eq!(
+			Case(Shell, Workbench, "CocoonNode", "VineGRPCWeb"),
+			Loopback_Policy,
+			"{Shell}/{Workbench} VineGRPCWeb must map to Loopback"
+		);
+	}
+
+	for Host in ["None", "WebWorker", "GroveWASM"] {
+		assert_eq!(
+			Case("Tauri", "Static", Host, "VineGRPCWeb"),
+			Disabled_Policy,
+			"VineGRPCWeb with ExtensionHost={Host} must map to Disabled"
+		);
+	}
+
+	assert_eq!(
+		Case("Tauri", "RemoteWeb", "ServerNode", "VineGRPCWeb"),
+		Remote_Policy,
+		"VineGRPCWeb under RemoteWeb must map to Remote"
+	);
+
+	assert_eq!(
+		Case("Tauri", "Server", "ServerNode", "VineGRPCWeb"),
+		Disabled_Policy,
+		"VineGRPCWeb under Server must map to Disabled"
+	);
+
+	assert_eq!(Policy_By_Name("VineGRPCWeb"), Some(Loopback_Policy));
+
+	assert_eq!(Policy_By_Name("SkyVineGRPCWeb"), Some(Loopback_Policy));
+
+	assert_eq!(Policy_By_Name("BundledVineGRPCWeb"), Some(Loopback_Policy));
+
+	assert_eq!(Policy_By_Name("VineGRPC"), Some(Loopback_Policy));
+
+	assert_eq!(Policy_By_Name("WorkerVineGRPCWeb"), Some(Disabled_Policy));
+
+	// The Vine policy enum keeps its four variants; VineGRPCWeb is a record
+	// transport value, not a policy transport.
+	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+
+	let Source =
+		std::fs::read_to_string(Root.join("Configuration/Source/Route.rs"))
+			.expect("read Vine Route.rs");
+
+	let Policy_Enum = Source
+		.split("pub enum Transport")
+		.nth(1)
+		.and_then(|Rest| Rest.split('}').next())
+		.unwrap_or("");
+
+	assert!(
+		!Policy_Enum.contains("VineGRPCWeb"),
+		"Vine policy enum must not add VineGRPCWeb"
+	);
+}
+
+#[test]
+fn Four_Way_Route_Parity_On_Generated_Combinations() {
+	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+
+	let Generated =
+		Root.join("../Mountain/Configuration/Generated/Water/Route.rs");
+
+	let Text = std::fs::read_to_string(&Generated)
+		.expect("read Mountain Generated/Water/Route.rs");
+
+	let Blocks:Vec<&str> = Text
+		.split("\n    Row {")
+		.skip(1)
+		.map(|Block| Block.split("},").next().unwrap_or(Block))
+		.collect();
+
+	let mut Combinations = 0usize;
+
+	let mut Web = 0usize;
+
+	for Block in Blocks {
+		if Field(Block, "Kind") != "Combination" {
+			continue;
+		}
+
+		Combinations += 1;
+
+		let Shell = Field(Block, "Shell");
+
+		let Workbench = Field(Block, "Workbench");
+
+		let ExtensionHost = Field(Block, "ExtensionHost");
+
+		let Transport = Field(Block, "Transport");
+
+		let Record = Record {
+			Route:"Combination".to_string(),
+
+			Shell:Shell.clone(),
+
+			Workbench:Workbench.clone(),
+
+			ExtensionHost:ExtensionHost.clone(),
+
+			Transport:Transport.clone(),
+
+			Compile:Vec::new(),
+		};
+
+		assert_eq!(
+			Policy_Of(&Record),
+			Expected_From_Dims(&Workbench, &ExtensionHost),
+			"Vine policy for generated combination {}",
+			Field(Block, "ID")
+		);
+
+		if Transport == "VineGRPCWeb" {
+			Web += 1;
+		}
+	}
+
+	assert_eq!(Combinations, 120, "generated valid combinations");
+
+	assert_eq!(Web, 24, "generated VineGRPCWeb combinations");
+
+	// Mountain: transport enum/validation and presets carry VineGRPCWeb.
+	let Mountain = std::fs::read_to_string(
+		Root.join("../Mountain/Configuration/Source/Route.rs"),
+	)
+	.expect("read Mountain Route.rs");
+
+	assert!(
+		Mountain.contains("VineGRPCWeb => \"VineGRPCWeb\"")
+			&& Mountain.contains("Transport::Enum::VineGRPCWeb"),
+		"Mountain Transport enum must carry VineGRPCWeb"
+	);
+
+	let Mountain_Presets = Section(&Mountain, "PRESETS");
+
+	for Name in [
+		"VineGRPC",
+		"VineGRPCWeb",
+		"SkyVineGRPCWeb",
+		"BundledVineGRPCWeb",
+		"WorkerVineGRPCWeb",
+	] {
+		assert!(
+			Mountain_Presets.contains(&format!("\"{Name}\"")),
+			"Mountain PRESETS must carry {Name}"
+		);
+	}
+
+	// Wind: TransportValue, ValidateRoute and SelectTransport carry both
+	// Vine gRPC values.
+	let Wind = std::fs::read_to_string(
+		Root.join("../Wind/Source/Configuration/Route.ts"),
+	)
+	.expect("read Wind Route.ts");
+
+	let Transport_Type = Wind
+		.split("export type TransportValue")
+		.nth(1)
+		.and_then(|Rest| Rest.split(';').next())
+		.unwrap_or("");
+
+	assert!(
+		Transport_Type.contains("\"VineGRPC\"")
+			&& Transport_Type.contains("\"VineGRPCWeb\""),
+		"Wind TransportValue must carry VineGRPC and VineGRPCWeb"
+	);
+
+	let Validate = Wind
+		.split("export function ValidateRoute")
+		.nth(1)
+		.and_then(|Rest| Rest.split("\nexport function ").next())
+		.unwrap_or("");
+
+	assert!(
+		Validate.contains("VineGRPCWeb") && Validate.contains("VineGRPC"),
+		"Wind ValidateRoute must validate VineGRPC and VineGRPCWeb"
+	);
+
+	let Select = Wind
+		.split("export function SelectTransport")
+		.nth(1)
+		.and_then(|Rest| Rest.split("\n}").next())
+		.unwrap_or("");
+
+	assert!(
+		Select.contains("VineGRPCWeb") && Select.contains("\"VineGRPC\""),
+		"Wind SelectTransport must select VineGRPC and VineGRPCWeb"
+	);
+
+	// Cocoon: record parsing stays transport-generic, PolicyOf stays
+	// transport-neutral and the preset/policy tables carry the new rows.
+	let Cocoon = std::fs::read_to_string(
+		Root.join("../Cocoon/Source/Configuration/Route.ts"),
+	)
+	.expect("read Cocoon Route.ts");
+
+	assert!(
+		Cocoon.contains("EnvValue(\"LandTransport\"")
+			&& Cocoon.contains("Record.Transport === \"Bridge\""),
+		"Cocoon RouteFromEnv/PolicyOf must stay transport-generic"
+	);
+
+	for Name in [
+		"VineGRPC",
+		"VineGRPCWeb",
+		"SkyVineGRPCWeb",
+		"BundledVineGRPCWeb",
+		"WorkerVineGRPCWeb",
+	] {
+		assert!(
+			Cocoon.contains(&format!("[\"{Name}\", ")),
+			"Cocoon RoutePolicies must carry {Name}"
+		);
+
+		assert!(
+			Cocoon.contains(&format!("Name: \"{Name}\"")),
+			"Cocoon MountainPresets must carry {Name}"
+		);
+	}
 }

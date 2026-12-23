@@ -698,13 +698,16 @@ mod Tests {
 	}
 
 	#[test]
-	fn ServicesAreTheTwoDeclared() {
+	fn ServicesAreTheThreeDeclared() {
 		let Files = Set();
 
 		let Names:Vec<String> =
 			Files[0].Services.iter().map(|S| S.Name.clone()).collect();
 
-		assert_eq!(Names, vec!["MountainService", "CocoonService"]);
+		assert_eq!(
+			Names,
+			vec!["MountainService", "CocoonService", "RendererService"]
+		);
 	}
 
 	#[test]
@@ -727,13 +730,21 @@ mod Tests {
 			.map(|S| S.Methods.len())
 			.unwrap_or(0);
 
+		let Renderer = Files[0]
+			.Services
+			.iter()
+			.find(|S| S.Name == "RendererService")
+			.map(|S| S.Methods.len())
+			.unwrap_or(0);
+
 		println!(
 			"descriptor: files={} methods={} mountain={} cocoon={} \
-			 messages={} enums={}",
+			 renderer={} messages={} enums={}",
 			Files.len(),
 			Methods.len(),
 			Mountain,
 			Cocoon,
+			Renderer,
 			Messages(&Files).len(),
 			Files[0].Enums.len()
 		);
@@ -742,7 +753,9 @@ mod Tests {
 
 		assert_eq!(Cocoon, 4);
 
-		assert_eq!(Methods.len(), 8);
+		assert_eq!(Renderer, 5);
+
+		assert_eq!(Methods.len(), 13);
 	}
 
 	#[test]
@@ -772,7 +785,7 @@ mod Tests {
 	}
 
 	#[test]
-	fn TheTwoStreamingMethodsAreDeclaredInBothDirections() {
+	fn StreamingMethodsAreDeclaredWithExpectedDirection() {
 		let Files = Set();
 
 		let Streams:Vec<(String, String, bool, bool)> = Methods(&Files)
@@ -781,7 +794,7 @@ mod Tests {
 			.map(|(S, M)| (S, M.Name, M.ClientStreaming, M.ServerStreaming))
 			.collect();
 
-		assert_eq!(Streams.len(), 2);
+		assert_eq!(Streams.len(), 4);
 
 		for (Service, Name, Client, Server) in &Streams {
 			println!(
@@ -789,12 +802,21 @@ mod Tests {
 				Service, Name, Client, Server
 			);
 
-			assert!(
-				*Client && *Server,
-				"{}::{} is not bidirectional",
-				Service,
-				Name
-			);
+			if Service == "RendererService" && Name == "Watch" {
+				assert!(
+					!*Client && *Server,
+					"{}::{} must be server-streaming only",
+					Service,
+					Name
+				);
+			} else {
+				assert!(
+					*Client && *Server,
+					"{}::{} is not bidirectional",
+					Service,
+					Name
+				);
+			}
 		}
 
 		assert!(Streams.iter().any(|(S, M, ..)| {
@@ -804,6 +826,56 @@ mod Tests {
 		assert!(Streams.iter().any(|(S, M, ..)| {
 			S == "CocoonService" && M == "OpenChannelFromMountain"
 		}));
+
+		assert!(
+			Streams.iter().any(|(S, M, ..)| {
+				S == "RendererService" && M == "OpenStream"
+			})
+		);
+
+		assert!(
+			Streams
+				.iter()
+				.any(|(S, M, ..)| { S == "RendererService" && M == "Watch" })
+		);
+	}
+
+	/// The renderer surface is generic only: every RPC reuses an existing
+	/// message, so no new typed message joins the protocol.
+	#[test]
+	fn RendererServiceReusesTheGenericMessages() {
+		let Files = Set();
+
+		let Renderer = Files[0]
+			.Services
+			.iter()
+			.find(|S| S.Name == "RendererService")
+			.expect("RendererService is declared");
+
+		let Rows:Vec<(&str, &str, &str)> = Renderer
+			.Methods
+			.iter()
+			.map(|M| {
+				(M.Name.as_str(), M.InputType.as_str(), M.OutputType.as_str())
+			})
+			.collect();
+
+		assert_eq!(
+			Rows,
+			vec![
+				("Call", "Vine.GenericRequest", "Vine.GenericResponse"),
+				("Notify", "Vine.GenericNotification", "Vine.Empty"),
+				("Cancel", "Vine.CancelOperationRequest", "Vine.Empty"),
+				("OpenStream", "Vine.Envelope", "Vine.Envelope"),
+				("Watch", "Vine.GenericNotification", "Vine.Envelope"),
+			]
+		);
+
+		assert_eq!(
+			Files[0].Messages.len(),
+			182,
+			"no new typed message was added for the renderer surface"
+		);
 	}
 
 	#[test]
