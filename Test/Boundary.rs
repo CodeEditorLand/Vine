@@ -18,7 +18,7 @@
 //!   the generated rows, the generated contract agrees (`RPC.rs` shape rows ↔
 //!   `Water.proto` `rpc` entries, 0 mismatches), and `Passed()`/`Check()` are
 //!   true.
-//! - `Wave14_DebugLifecycle_Strips_Debug_Prefix`: `Server/Notification/
+//! - `DebugLifecycle_Strips_Debug_Prefix`: `Server/Notification/
 //!   DebugLifecycle.rs` validates the `debug.` prefix with `strip_prefix` and
 //!   returns without emitting or fanning back when the prefix is absent.
 //!
@@ -148,7 +148,7 @@ fn Current_Tree_Reports_Boundary_State() {
 }
 
 #[test]
-fn Wave14_DebugLifecycle_Strips_Debug_Prefix() {
+fn DebugLifecycle_Strips_Debug_Prefix() {
 	let Source = std::fs::read_to_string(concat!(
 		env!("CARGO_MANIFEST_DIR"),
 		"/Configuration/Source/Server/Notification/DebugLifecycle.rs"

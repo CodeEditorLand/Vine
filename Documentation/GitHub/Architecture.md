@@ -161,31 +161,31 @@ message Location { ... }
 
 ### `MountainService` (`Cocoon` -> `Mountain`) 🌐
 
-| RPC                      | Direction              | Purpose                                |
-| ------------------------ | ---------------------- | -------------------------------------- |
-| `ProcessCocoonRequest`   | `Cocoon` -> `Mountain` | Generic request-response               |
-| `SendCocoonNotification` | `Cocoon` -> `Mountain` | Fire-and-forget event                  |
-| `CancelOperation`        | `Cocoon` -> `Mountain` | Cancel an in-flight request            |
-| `OpenChannelFromCocoon`  | `Cocoon` -> `Mountain` | LAND-PATCH B7-S6 P2 multiplexed stream |
+| RPC                      | Direction              | Purpose                     |
+| ------------------------ | ---------------------- | --------------------------- |
+| `ProcessCocoonRequest`   | `Cocoon` -> `Mountain` | Generic request-response    |
+| `SendCocoonNotification` | `Cocoon` -> `Mountain` | Fire-and-forget event       |
+| `CancelOperation`        | `Cocoon` -> `Mountain` | Cancel an in-flight request |
+| `OpenChannelFromCocoon`  | `Cocoon` -> `Mountain` | Multiplexed stream          |
 
 ### `CocoonService` (`Mountain` -> `Cocoon`) 🌐
 
-| RPC                         | Direction              | Purpose                                |
-| --------------------------- | ---------------------- | -------------------------------------- |
-| `ProcessMountainRequest`    | `Mountain` -> `Cocoon` | Generic request-response               |
-| `SendMountainNotification`  | `Mountain` -> `Cocoon` | Fire-and-forget notification           |
-| `CancelOperation`           | `Mountain` -> `Cocoon` | Cancel an in-flight request            |
-| `OpenChannelFromMountain`   | `Mountain` -> `Cocoon` | LAND-PATCH B7-S6 P2 multiplexed stream |
-| `InitExtensionHost`         | `Mountain` -> `Cocoon` | Send workspace / extensions / config   |
-| `ExecuteContributedCommand` | `Mountain` -> `Cocoon` | Execute an extension command           |
-| `ProvideHover`              | `Mountain` -> `Cocoon` | Request hover from provider            |
-| `ProvideCompletionItems`    | `Mountain` -> `Cocoon` | Request completion items               |
-| `ProvideDefinition`         | `Mountain` -> `Cocoon` | Request definition location            |
-| `ProvideReferences`         | `Mountain` -> `Cocoon` | Request reference locations            |
-| `ProvideCodeActions`        | `Mountain` -> `Cocoon` | Request code actions                   |
-| `ProvideDocumentHighlights` | `Mountain` -> `Cocoon` | Request document highlights            |
-| `ProvideDocumentSymbols`    | `Mountain` -> `Cocoon` | Request document symbols               |
-| `ProvideWorkspaceSymbols`   | `Mountain` -> `Cocoon` | Request workspace symbols              |
+| RPC                         | Direction              | Purpose                              |
+| --------------------------- | ---------------------- | ------------------------------------ |
+| `ProcessMountainRequest`    | `Mountain` -> `Cocoon` | Generic request-response             |
+| `SendMountainNotification`  | `Mountain` -> `Cocoon` | Fire-and-forget notification         |
+| `CancelOperation`           | `Mountain` -> `Cocoon` | Cancel an in-flight request          |
+| `OpenChannelFromMountain`   | `Mountain` -> `Cocoon` | Multiplexed stream                   |
+| `InitExtensionHost`         | `Mountain` -> `Cocoon` | Send workspace / extensions / config |
+| `ExecuteContributedCommand` | `Mountain` -> `Cocoon` | Execute an extension command         |
+| `ProvideHover`              | `Mountain` -> `Cocoon` | Request hover from provider          |
+| `ProvideCompletionItems`    | `Mountain` -> `Cocoon` | Request completion items             |
+| `ProvideDefinition`         | `Mountain` -> `Cocoon` | Request definition location          |
+| `ProvideReferences`         | `Mountain` -> `Cocoon` | Request reference locations          |
+| `ProvideCodeActions`        | `Mountain` -> `Cocoon` | Request code actions                 |
+| `ProvideDocumentHighlights` | `Mountain` -> `Cocoon` | Request document highlights          |
+| `ProvideDocumentSymbols`    | `Mountain` -> `Cocoon` | Request document symbols             |
+| `ProvideWorkspaceSymbols`   | `Mountain` -> `Cocoon` | Request workspace symbols            |
 
 `Air` speaks `Vine` via its own `AirService` (see `Element/Air/Proto/Air.proto`)
 on port `50053`.

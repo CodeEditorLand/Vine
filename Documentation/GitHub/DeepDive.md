@@ -51,7 +51,7 @@ graph TB
 | `Configuration/Source/Boundary.rs`     | Product-plane boundary gate (`Report`, `Check`): generated tree == manifest, `RouteState` ProductTile consumption, proto↔rows parity                                                                       |
 | `Configuration/Source/Route.rs`        | Route-aware transport/security policy: `LandRoute*` record → `Policy` (`Transport` Disabled/Loopback/Bridge/Remote, `TLS` Optional/Required, token, loopback); `ROUTES` maps R1-R43 and every profile name |
 | `Configuration/Source/Client/`         | Connection helpers, request/notification dispatch, sidecar health checks                                                                                                                                   |
-| `Configuration/Source/Server/`         | Bind helpers (route bind policy, `MaxConnections` ceiling, `ConnectionTimeout` admission timeout) + notification handler tree                                                                               |
+| `Configuration/Source/Server/`         | Bind helpers (route bind policy, `MaxConnections` ceiling, `ConnectionTimeout` admission timeout) + notification handler tree                                                                              |
 | `Configuration/Source/Multiplexer.rs`  | Bidirectional streaming envelope multiplexer (`LAND_VINE_STREAMING=1`)                                                                                                                                     |
 | `Configuration/Source/Error.rs`        | Canonical `VineError` variants                                                                                                                                                                             |
 | `Configuration/Source/Policy.rs`       | One home for ports, addresses, timeouts and ceilings                                                                                                                                                       |
@@ -115,10 +115,10 @@ sequenceDiagram
 
 ## Configuration
 
-| Parameter | Value              | Description                                                                                                                                                                                                 |
-| :-------- | :----------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Transport | TCP loopback       | `[::1]` only; no external exposure                                                                                                                                                                          |
-| Security  | Session token auth | Optional TLS (`Security` env configuration); token required for transport; route policy (`Route.rs`) selects Disabled/Loopback/Bridge/Remote, requiring TLS and allowing non-loopback only on Remote routes |
+| Parameter | Value              | Description                                                                                                                                                                                                                                                             |
+| :-------- | :----------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Transport | TCP loopback       | `[::1]` only; no external exposure                                                                                                                                                                                                                                      |
+| Security  | Session token auth | Optional TLS (`Security` env configuration); token required for transport; route policy (`Route.rs`) selects Disabled/Loopback/Bridge/Remote, requiring TLS and allowing non-loopback only on Remote routes                                                             |
 | Limits    | `Policy` ceilings  | `SpawnBindTask::Bind` enforces `MaxConnections` (100) and `ConnectionTimeout` (30 s) through `Server::ConnectionLimit::Limit`; the multiplexer enforces the sink/pending/reverse-task ceilings; `ConnectToSideCar` bounds each attempt by the remaining `ConnectBudget` |
 
 Addresses are listed in [Integration Points](#integration-points).

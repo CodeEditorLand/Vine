@@ -9,9 +9,9 @@ our voice, version by version. Format adapted from
 
 ## [v2.1] - Full Workbench Lift (April 2026)
 
-We brought Vine's documentation surface in line with the rest of the v2.1 wave -
-the protocol stayed binary-stable through this window; the changes here are all
-in the docs.
+We brought Vine's documentation surface in line with the rest of the v2.1
+release - the protocol stayed binary-stable through this window; the changes
+here are all in the docs.
 
 ### Added
 

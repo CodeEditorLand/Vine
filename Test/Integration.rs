@@ -461,7 +461,8 @@ async fn Vine_Client_Pool_Roundtrips_With_Token() {
 }
 
 #[tokio::test]
-async fn SpawnBindTask_Serves_Through_ConnectionLimit_And_Preserves_Peer_Info() {
+async fn SpawnBindTask_Serves_Through_ConnectionLimit_And_Preserves_Peer_Info()
+{
 	let (Shutdown, ShutdownRx) = tokio::sync::oneshot::channel::<()>();
 
 	let Router = Server::builder().add_service(InterceptedService::new(
@@ -471,11 +472,8 @@ async fn SpawnBindTask_Serves_Through_ConnectionLimit_And_Preserves_Peer_Info() 
 
 	let Handle = Vine::Server::SpawnBindTaskWithShutdown::Fn(
 		"Integration".to_string(),
-
 		"127.0.0.1:0".parse().expect("loopback address"),
-
 		Router,
-
 		async move {
 			let _ = ShutdownRx.await;
 		},

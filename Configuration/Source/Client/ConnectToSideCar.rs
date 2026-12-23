@@ -116,7 +116,6 @@ pub async fn Fn(
 		// connect that hangs cannot outlive `Policy::ConnectBudget`.
 		let Result = match tokio::time::timeout(
 			Remaining,
-
 			TryConnectSingle::FnWithEndpoint(&SideCarIdentifier, &Endpoint),
 		)
 		.await

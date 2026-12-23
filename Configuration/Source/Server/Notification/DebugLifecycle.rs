@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<Host>, <MethodName>, <Parameter>)`: emits `sky://debug/<suffix>` with
-//!   `Parameter` unchanged, where `<suffix>` is `MethodName` after `debug.`.
-//!   A `MethodName` without the `debug.` prefix is ignored (no emit, no
-//!   fan-back) instead of slicing at a fixed offset.
+//!   `Parameter` unchanged, where `<suffix>` is `MethodName` after `debug.`. A
+//!   `MethodName` without the `debug.` prefix is ignored (no emit, no fan-back)
+//!   instead of slicing at a fixed offset.
 //! - For `debug.addBreakpoints` / `debug.removeBreakpoints` it also sends
 //!   `$onDidChangeBreakpoints` on the `cocoon-main` channel with the added or
 //!   removed breakpoints, so other extensions' subscribers observe the change.
@@ -36,10 +36,7 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 		return;
 	};
 
-	Host.EmitToRenderer(
-		&format!("sky://debug/{}", Suffix),
-		Parameter.clone(),
-	);
+	Host.EmitToRenderer(&format!("sky://debug/{}", Suffix), Parameter.clone());
 
 	if MethodName == "debug.addBreakpoints"
 		|| MethodName == "debug.removeBreakpoints"

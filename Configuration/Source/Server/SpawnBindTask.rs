@@ -70,8 +70,7 @@ pub struct ServerHandle {
 /// address, or registering the listener with tokio fails.
 pub(crate) fn Bind(
 	Address:SocketAddr,
-) -> Result<(SocketAddr, crate::Server::ConnectionLimit::Incoming), VineError>
-{
+) -> Result<(SocketAddr, crate::Server::ConnectionLimit::Incoming), VineError> {
 	let Policy = crate::Route::Policy_From_Env();
 
 	// Route-aware bind assertion: a non-loopback address is refused unless the

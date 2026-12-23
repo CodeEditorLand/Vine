@@ -11,8 +11,7 @@
 //!   `Security::SessionToken()` with the loopback-only policy; `New(<Token>)`
 //!   accepts an explicit token; `FromPolicy(<Policy>)` uses the session token
 //!   and decides peer admission through `Route::Allows_Peer` (non-loopback
-//!   peers only for a `Remote` policy with `TLS=Required` and
-//!   `!LoopbackOnly`).
+//!   peers only for a `Remote` policy with `TLS=Required` and `!LoopbackOnly`).
 //! - `MUST NOT` log or echo the token in a status message.
 //!
 //! ## Limits
@@ -56,11 +55,7 @@ impl SessionInterceptor {
 	/// Build an interceptor for a route policy: peer admission is decided by
 	/// `Route::Allows_Peer`.
 	pub fn FromPolicy(Policy:&Route::Policy) -> Self {
-		Self {
-			Token:Security::SessionToken().to_string(),
-
-			Policy:*Policy,
-		}
+		Self { Token:Security::SessionToken().to_string(), Policy:*Policy }
 	}
 }
 

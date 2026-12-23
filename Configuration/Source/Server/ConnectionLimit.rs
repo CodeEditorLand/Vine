@@ -24,9 +24,9 @@
 //!
 //! - Counts live TCP connections, not concurrent requests; per-connection
 //!   request concurrency stays tonic's `concurrency_limit_per_connection`.
-//! - Holds at most one connection waiting for a slot at a time: the next
-//!   accept is not polled until the pending one is admitted or refused, and
-//!   the kernel backlog holds the rest.
+//! - Holds at most one connection waiting for a slot at a time: the next accept
+//!   is not polled until the pending one is admitted or refused, and the kernel
+//!   backlog holds the rest.
 //! - `MaxConnections = 0` refuses every connection after `ConnectionTimeout`.
 //!
 //! Because: `Policy::MaxConnections` and `Policy::ConnectionTimeout` were
@@ -46,16 +46,13 @@ use tokio::{
 	net::TcpStream,
 	sync::{OwnedSemaphorePermit, Semaphore},
 };
-
 use tokio_stream::{Stream, StreamExt, wrappers::TcpListenerStream};
-
 use tonic::transport::server::{Connected, TcpConnectInfo};
 
 use crate::dev_log;
 
 /// One admitted TCP connection that owns a connection slot until dropped.
 pub struct LimitedConnection {
-
 	/// The accepted stream.
 	Inner:TcpStream,
 
@@ -64,9 +61,8 @@ pub struct LimitedConnection {
 }
 
 impl AsyncRead for LimitedConnection {
-
 	fn poll_read(
-		self:Pin<&mut Self>,
+		self: Pin<&mut Self>,
 
 		Cx:&mut Context<'_>,
 
@@ -77,9 +73,8 @@ impl AsyncRead for LimitedConnection {
 }
 
 impl AsyncWrite for LimitedConnection {
-
 	fn poll_write(
-		self:Pin<&mut Self>,
+		self: Pin<&mut Self>,
 
 		Cx:&mut Context<'_>,
 
@@ -89,7 +84,7 @@ impl AsyncWrite for LimitedConnection {
 	}
 
 	fn poll_flush(
-		self:Pin<&mut Self>,
+		self: Pin<&mut Self>,
 
 		Cx:&mut Context<'_>,
 	) -> Poll<io::Result<()>> {
@@ -97,7 +92,7 @@ impl AsyncWrite for LimitedConnection {
 	}
 
 	fn poll_shutdown(
-		self:Pin<&mut Self>,
+		self: Pin<&mut Self>,
 
 		Cx:&mut Context<'_>,
 	) -> Poll<io::Result<()>> {
@@ -106,7 +101,6 @@ impl AsyncWrite for LimitedConnection {
 }
 
 impl Connected for LimitedConnection {
-
 	type ConnectInfo = TcpConnectInfo;
 
 	fn connect_info(&self) -> Self::ConnectInfo {
@@ -116,17 +110,17 @@ impl Connected for LimitedConnection {
 
 /// The connection-limited stream handed to a tonic `Router`.
 pub struct Incoming {
-
 	/// The bounded accept stream.
-	Inner:Pin<Box<dyn Stream<Item = Result<LimitedConnection, io::Error>> + Send>>,
+	Inner: Pin<
+		Box<dyn Stream<Item = Result<LimitedConnection, io::Error>> + Send>,
+	>,
 }
 
 impl Stream for Incoming {
-
 	type Item = Result<LimitedConnection, io::Error>;
 
 	fn poll_next(
-		self:Pin<&mut Self>,
+		self: Pin<&mut Self>,
 
 		Cx:&mut Context<'_>,
 	) -> Poll<Option<Self::Item>> {
@@ -142,7 +136,6 @@ pub fn Limit(
 
 	ConnectionTimeout:Duration,
 ) -> Incoming {
-
 	let Permits = Arc::new(Semaphore::new(MaxConnections));
 
 	let Limited = Source
@@ -154,7 +147,6 @@ pub fn Limit(
 					Ok(Stream_) => {
 						match tokio::time::timeout(
 							ConnectionTimeout,
-
 							Permits.acquire_owned(),
 						)
 						.await
@@ -175,12 +167,10 @@ pub fn Limit(
 							Err(_) => {
 								dev_log!(
 									"grpc",
-
 									"warn: [Vine::Server] refusing a connection: \
 									 {} connection(s) are active and no slot freed \
 									 within {:?}",
 									MaxConnections,
-
 									ConnectionTimeout
 								);
 
@@ -207,7 +197,6 @@ mod Tests {
 		net::{TcpListener, TcpStream},
 		time::timeout,
 	};
-
 	use tokio_stream::StreamExt;
 
 	use super::*;
@@ -217,7 +206,6 @@ mod Tests {
 
 		ConnectionTimeout:Duration,
 	) -> (std::net::SocketAddr, Incoming) {
-
 		let Listener =
 			TcpListener::bind("127.0.0.1:0").await.expect("bind loopback");
 
@@ -225,19 +213,15 @@ mod Tests {
 
 		(
 			Address,
-
 			Limit(
 				TcpListenerStream::new(Listener),
-
 				MaxConnections,
-
 				ConnectionTimeout,
 			),
 		)
 	}
 
 	async fn Admit(Source:&mut Incoming) -> LimitedConnection {
-
 		timeout(Duration::from_secs(2), Source.next())
 			.await
 			.expect("a connection is admitted in time")
@@ -249,9 +233,7 @@ mod Tests {
 	/// dropped connection admits the next one.
 	#[tokio::test]
 	async fn TheLimitAdmitsOnlyMaxConnections() {
-
-		let (Address, mut Incoming) =
-			Fixture(1, Duration::from_secs(2)).await;
+		let (Address, mut Incoming) = Fixture(1, Duration::from_secs(2)).await;
 
 		let _Client = TcpStream::connect(Address).await.expect("first client");
 
@@ -259,18 +241,13 @@ mod Tests {
 
 		assert!(
 			First.connect_info().remote_addr.is_some(),
-
 			"the wrapped stream preserves the peer address"
 		);
 
-		let _Second =
-			TcpStream::connect(Address).await.expect("second client");
+		let _Second = TcpStream::connect(Address).await.expect("second client");
 
 		assert!(
-			timeout(Duration::from_millis(100), Incoming.next())
-				.await
-				.is_err(),
-
+			timeout(Duration::from_millis(100), Incoming.next()).await.is_err(),
 			"a second connection must not be admitted while the first is live"
 		);
 
@@ -285,7 +262,6 @@ mod Tests {
 	/// closed, not queued forever.
 	#[tokio::test]
 	async fn AConnectionPastTheTimeoutIsRefused() {
-
 		let (Address, mut Incoming) =
 			Fixture(1, Duration::from_millis(50)).await;
 
