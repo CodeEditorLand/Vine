@@ -4,8 +4,8 @@
 //!
 //! - `Fn(<AddressString>, <ServerName>) -> Result<SocketAddr, VineError>`:
 //!   validates and parses `AddressString` for a loopback-only listener
-//!   (`BindScope::Loopback`).
-//! - `FnScoped(<AddressString>, <ServerName>, <Scope>) -> Result<SocketAddr,
+//!   (`BindScope::Enum::Loopback`).
+//! - `FnScoped::Fn(<AddressString>, <ServerName>, <Scope>) -> Result<SocketAddr,
 //!   VineError>`: validates and parses against `Scope`, logging a note for port
 //!   `0` and a warning for privileged ports below 1024.
 //! - `BindScope`: selects `Loopback` (only `127.0.0.0/8` and `::1`) or `Any`.
@@ -15,7 +15,7 @@
 //!   `VineError::InvalidMessageFormat` (mechanism: `Result`).
 //! - Refuses an unparseable address: returns the parse error converted into
 //!   `VineError` (mechanism: `Result` and `?`).
-//! - Refuses a non-loopback address under `BindScope::Loopback`: returns
+//! - Refuses a non-loopback address under `BindScope::Enum::Loopback`: returns
 //!   `VineError::InvalidMessageFormat` (mechanism: `if` guard).
 //!
 //! ## Limits
@@ -23,24 +23,18 @@
 //! - Does not bind or reserve the address; a later bind can still fail.
 //! - Does not resolve host names; only numeric `SocketAddr` syntax parses.
 //! - Does not treat privileged ports as errors; it only logs a warning.
-//! - `Fn` cannot opt into `Any`; callers use `FnScoped`.
+//! - `Fn` cannot opt into `Any`; callers use `FnScoped::Fn`.
 //!
 //! Because: parsing and a length cap are not an authorization decision, so
 //! `Fn` defaults to loopback and `FnScoped` makes a wider bind explicit.
 
 use std::net::SocketAddr;
 
-use crate::{Error::VineError, dev_log};
+use crate::{Error::VineError::Enum as VineError, dev_log};
 
-/// Which addresses a listener may bind.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum BindScope {
-	/// Only a loopback address (`127.0.0.0/8`, `::1`).
-	Loopback,
+pub mod BindScope;
 
-	/// Any address the operator selected.
-	Any,
-}
+pub mod FnScoped;
 
 /// Parse and validate `AddressString` for a loopback-only listener.
 ///
@@ -53,63 +47,7 @@ pub fn Fn(
 
 	ServerName:&str,
 ) -> Result<SocketAddr, VineError> {
-	FnScoped(AddressString, ServerName, BindScope::Loopback)
-}
-
-/// Parse and validate `AddressString` against `Scope`.
-///
-/// # Errors
-///
-/// Returns `VineError` when the address is empty, longer than 256 bytes,
-/// unparseable, or non-loopback under `BindScope::Loopback`.
-pub fn FnScoped(
-	AddressString:&str,
-
-	ServerName:&str,
-
-	Scope:BindScope,
-) -> Result<SocketAddr, VineError> {
-	if AddressString.is_empty() {
-		return Err(VineError::InvalidMessageFormat(format!(
-			"{} address cannot be empty",
-			ServerName
-		)));
-	}
-
-	if AddressString.len() > 256 {
-		return Err(VineError::InvalidMessageFormat(format!(
-			"{} address exceeds maximum length (256 characters)",
-			ServerName
-		)));
-	}
-
-	let Address = AddressString.parse::<SocketAddr>()?;
-
-	if Scope == BindScope::Loopback && !Address.ip().is_loopback() {
-		return Err(VineError::InvalidMessageFormat(format!(
-			"{} may only bind a loopback address, got {}",
-			ServerName, Address
-		)));
-	}
-
-	if Address.port() == 0 {
-		dev_log!(
-			"grpc",
-			"[Vine::Server] {} requested an ephemeral port; the bound address \
-			 is published after bind",
-			ServerName
-		);
-	} else if Address.port() < 1024 {
-		dev_log!(
-			"grpc",
-			"warn: [Vine::Server] {} using privileged port {}, this may \
-			 require elevated privileges",
-			ServerName,
-			Address.port()
-		);
-	}
-
-	Ok(Address)
+	FnScoped::Fn(AddressString, ServerName, BindScope::Enum::Loopback)
 }
 
 #[cfg(test)]
@@ -142,7 +80,8 @@ mod Tests {
 	#[test]
 	fn AnExplicitAnyScopeAllowsIt() {
 		assert!(
-			FnScoped("0.0.0.0:50051", "AirService", BindScope::Any).is_ok()
+			FnScoped::Fn("0.0.0.0:50051", "AirService", BindScope::Enum::Any)
+				.is_ok()
 		);
 	}
 

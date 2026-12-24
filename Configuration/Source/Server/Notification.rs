@@ -2,9 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - Declares the module map for extension host -> Mountain notification
+//! - Declares the category map for extension host -> Mountain notification
 //!   handlers with non-trivial logic (payload reshape, coalescers, multiple
-//!   side effects, non-obvious sky-event mapping).
+//!   side effects, non-obvious sky-event mapping): `Support`, `Output`,
+//!   `Progress`, `Webview`, `StatusBar`, `Decoration`, `Command`, `SCM`,
+//!   `Language`, `Terminal` and `Misc`.
+//! - Declares the `UI` category (`Decoration`, `Output`, `Progress`,
+//!   `StatusBar`, `Webview`) and the `Actions` category (`Command`,
+//!   `Language`, `Misc`, `SCM`, `Support`, `Terminal`); each category router
+//!   declares its children from `Notification/<Child>.rs`.
+//! - Public re-export contract: `pub use UI::*;`, `pub use Actions::*;`
+//!   preserve every old path `Notification::<Child>`.
 //!
 //! ## Limits
 //!
@@ -13,105 +21,13 @@
 //! - Pure relay atoms are not here; they live inline in the Mountain
 //!   dispatcher.
 //!
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! Schema index: this file declares its category routers and holds no
+//! definition of its own.
 
-pub mod Support;
+pub mod UI;
 
-// --- Output: coalescer + payload-reshape ---
+pub mod Actions;
 
-pub mod OutputAppendLine;
+pub use UI::*;
 
-pub mod OutputChannelAppend;
-
-pub mod OutputChannelCoalesce;
-
-pub mod OutputChannelHide;
-
-pub mod OutputChannelReplace;
-
-pub mod OutputReplace;
-
-// --- Progress: channel-drain coalescer + payload reshape ---
-
-pub mod ProgressEnd;
-
-pub mod ProgressReport;
-
-pub mod ProgressStart;
-
-// --- Webview ---
-
-pub mod WebviewDispose;
-
-pub mod WebviewPostMessage;
-
-pub mod WebviewLifecycle;
-
-// --- Window / Workspace ---
-
-pub mod WindowShowMessage;
-
-// --- Decoration batching ---
-
-pub mod DecorationTypeLifecycle;
-
-// --- Misc with logic ---
-
-pub mod OpenExternal;
-
-pub mod SecurityIncident;
-
-// --- StatusBar ---
-
-pub mod StatusBarLifecycle;
-
-pub mod StatusBarMessage;
-
-pub mod SetStatusBarText;
-
-pub mod DisposeStatusBarItem;
-
-// --- Debug ---
-
-pub mod DebugLifecycle;
-
-// --- Editor text mutations ---
-
-pub mod ApplyTextEdits;
-
-pub mod SetTextEditorDecorations;
-
-// --- Language configuration ---
-
-pub mod SetLanguageConfiguration;
-
-// --- Command registry ---
-
-pub mod RegisterCommand;
-
-pub mod UnregisterCommand;
-
-// --- Provider unregistration (multi-step logic only) ---
-
-pub mod UnregisterSCMProvider;
-
-// --- Terminal ---
-
-pub mod TerminalLifecycle;
-
-pub mod WindowCreateTerminal;
-
-// --- SCM registration ---
-
-pub mod RegisterSCMProvider;
-
-pub mod RegisterSCMResourceGroup;
-
-// --- Language-feature provider registration ---
-
-pub mod RegisterLanguageProvider;
-
-// --- SCM group update ---
-
-pub mod UpdateSCMGroup;
+pub use Actions::*;

@@ -4,8 +4,8 @@
 //!
 //! - `Fn<<S>>(<ServerName>, <Address>, <Router>, <ShutdownSignal>) ->
 //!   Result<ServerHandle, VineError>`: binds `Address` through
-//!   `SpawnBindTask::Bind` (so the same `Policy::MaxConnections` ceiling and
-//!   `Policy::ConnectionTimeout` admission timeout apply), spawns
+//!   `SpawnBindTask::Bind` (so the same `Policy::Capacity::MaxConnections::Const` ceiling and
+//!   `Policy::Transport::ConnectionTimeout::Const` admission timeout apply), spawns
 //!   `Router.serve_with_incoming_shutdown`, and returns the bound `Endpoint`
 //!   with the task `Completion`.
 //! - `MUST` stop the serve future when `ShutdownSignal` resolves, yielding the
@@ -26,7 +26,11 @@ use std::{future::Future, net::SocketAddr};
 
 use tonic::transport::server::Router;
 
-use crate::{Error::VineError, Server::SpawnBindTask::ServerHandle, dev_log};
+use crate::{
+	Error::VineError::Enum as VineError,
+	Server::SpawnBindTask::ServerHandle,
+	dev_log,
+};
 
 /// Bind and serve `Router` on `Address` until `ShutdownSignal` resolves.
 ///
@@ -43,10 +47,10 @@ pub fn Fn<S>(
 	Router:Router,
 
 	ShutdownSignal:S,
-) -> Result<ServerHandle, VineError>
+) -> Result<ServerHandle::Struct, VineError>
 where
 	S: Future<Output = ()> + Send + 'static, {
-	let (Endpoint, Incoming) = crate::Server::SpawnBindTask::Bind(Address)?;
+	let (Endpoint, Incoming) = crate::Server::SpawnBindTask::Bind::Fn(Address)?;
 
 	dev_log!(
 		"grpc",
@@ -55,7 +59,7 @@ where
 		Endpoint
 	);
 
-	Ok(ServerHandle {
+	Ok(ServerHandle::Struct {
 		Completion:tokio::spawn(async move {
 			let Result_ = Router
 				.serve_with_incoming_shutdown(Incoming, ShutdownSignal)
