@@ -1,0 +1,29 @@
+//! # Vine::Multiplexer::Multiplexer::Lifecycle::CloseAll: close every instance
+//!
+//! ## Contract
+//!
+//! - `Fn()`: closes every registered multiplexer; used on process shutdown.
+//!
+//! ## Limits
+//!
+//! - Snapshots the registry before closing, so each instance is closed once.
+
+use std::sync::Arc;
+
+use crate::Multiplexer::Registry;
+
+use super::super::Struct;
+
+impl Struct {
+	/// Close every registered multiplexer. Used on process shutdown.
+	pub fn CloseAll() {
+		let Instances:Vec<Arc<Self>> = Registry::Multiplexers::Const
+			.range_cloned::<String, _>(..)
+			.map(|(_, Instance)| Instance)
+			.collect();
+
+		for Instance in Instances {
+			Instance.Close();
+		}
+	}
+}

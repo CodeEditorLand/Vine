@@ -1,0 +1,31 @@
+//! # Vine::Multiplexer::Multiplexer::Lifecycle::DeregisterIf: drop one instance
+//!
+//! ## Contract
+//!
+//! - `Fn(<SideCarIdentifier>, <Instance>)`: drops the registry entry only if it
+//!   is still `Instance` (`Arc::ptr_eq`).
+//!
+//! ## Limits
+//!
+//! - A stale instance cannot remove a newer generation.
+
+use std::sync::Arc;
+
+use super::super::Struct;
+
+use crate::Multiplexer::Registry;
+
+impl Struct {
+	/// Drop the registry entry only if it is still `Instance`.
+	pub fn DeregisterIf(SideCarIdentifier:&str, Instance:&Arc<Self>) {
+		let IsSameInstance = Registry::Multiplexers::Const
+			.read(SideCarIdentifier, |_, Existing| {
+				Arc::ptr_eq(Existing, Instance)
+			})
+			.unwrap_or(false);
+
+		if IsSameInstance {
+			Registry::Multiplexers::Const.remove(SideCarIdentifier);
+		}
+	}
+}
