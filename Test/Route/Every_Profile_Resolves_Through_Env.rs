@@ -1,0 +1,44 @@
+//! # Route::Every_Profile_Resolves_Through_Env: every profile resolves via LandProfile
+
+use super::Clear_Env::Fn as Clear_Env;
+use super::EnvLock::ENV_LOCK;
+use Vine::{
+	Route::{
+		Env::{EnvProfile::Const as EnvProfile, EnvRoute::Const as EnvRoute},
+		EnvRead::From_Env::Fn as From_Env,
+		PolicyResolve::{
+			Policy_From_Env::Fn as Policy_From_Env,
+			Profile_Policy::Fn as Profile_Policy,
+		},
+		Table::Profiles::Const as PROFILES,
+	},
+};
+
+#[test]
+fn Fn() {
+	let _Guard = ENV_LOCK.lock().unwrap_or_else(|Error| Error.into_inner());
+
+	Clear_Env();
+
+	// SAFETY: serialized by ENV_LOCK.
+	unsafe {
+		std::env::remove_var(EnvRoute);
+	}
+
+	for (Profile, Preset) in PROFILES {
+		// SAFETY: serialized by ENV_LOCK.
+		unsafe {
+			std::env::set_var(EnvProfile, Profile);
+		}
+
+		assert_eq!(From_Env().Route, *Preset, "profile {Profile} route");
+
+		assert_eq!(
+			Policy_From_Env(),
+			Profile_Policy(Profile).expect("profile policy"),
+			"profile {Profile} policy"
+		);
+	}
+
+	Clear_Env();
+}
