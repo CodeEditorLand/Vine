@@ -16,7 +16,7 @@
 
 use serde_json::Value;
 
-use crate::{Host::VineHost, dev_log};
+use crate::{Host::VineHost::Trait as VineHost, dev_log};
 
 /// Emit `Parameter` on `SkyEvent` and log `LogLine` under `LogTag` when it is
 /// non-empty.
