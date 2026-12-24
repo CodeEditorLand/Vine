@@ -2,9 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - Declares the client modules: shutdown flag, notification broadcast, pool
-//!   connect/disconnect with backoff, boot readiness checks, health summary,
-//!   request/notification dispatch and `Shared` state.
+//! - Declares the client categories: `Connection` (pool connect/disconnect with
+//!   backoff, boot readiness checks, health summary), `Lifecycle` (shutdown
+//!   flag and subscriber count), `Dispatch` (request/notification dispatch and
+//!   the notification broadcast), `Contract` (endpoint and notification frame
+//!   types) and `State` (shared client state).
 //! - `MUST NOT` hold a definition of its own; every item lives in a child
 //!   module.
 //!
@@ -15,34 +17,12 @@
 //!   unary calls by a timeout, and `MarkShutdown` makes post-shutdown sends
 //!   fail.
 
-pub mod CheckSideCarHealth;
+pub mod Connection;
 
-pub mod ConnectToSideCar;
+pub mod Contract;
 
-pub mod DisconnectFromSideCar;
+pub mod Dispatch;
 
-pub mod Endpoint;
+pub mod Lifecycle;
 
-pub mod IsClientConnected;
-
-pub mod IsShuttingDown;
-
-pub mod MarkShutdown;
-
-pub mod NotificationFrame;
-
-pub mod SendNotification;
-
-pub mod SendRequest;
-
-pub mod SubscribeNotifications;
-
-pub mod SubscriberCount;
-
-pub mod TryConnectSingle;
-
-pub mod WaitForClientConnection;
-
-pub(crate) mod PublishNotification;
-
-pub mod Shared;
+pub mod State;
