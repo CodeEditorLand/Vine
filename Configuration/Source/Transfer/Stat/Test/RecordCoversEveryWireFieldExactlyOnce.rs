@@ -1,0 +1,17 @@
+//! # Vine::Transfer::Stat::Test::RecordCoversEveryWireFieldExactlyOnce: the record lists each `StatResponse` wire field exactly once in order
+
+use super::super::Field;
+
+use super::Support::StatField::Fn as StatField;
+
+/// The record lists each `StatResponse` wire field exactly once in order.
+#[test]
+fn Fn() {
+	let Wire:Vec<String> =
+		StatField().iter().map(|Item| Item.Name.clone()).collect();
+
+	let Recorded:Vec<String> =
+		Field::Const.iter().map(|Item| Item.Wire.to_string()).collect();
+
+	assert_eq!(Wire, Recorded);
+}

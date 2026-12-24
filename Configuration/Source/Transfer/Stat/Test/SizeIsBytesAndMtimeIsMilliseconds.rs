@@ -1,0 +1,25 @@
+//! # Vine::Transfer::Stat::Test::SizeIsBytesAndMtimeIsMilliseconds: `Size` is measured in bytes and `Mtime` in milliseconds
+
+use super::super::Field;
+
+/// `Size` is measured in bytes and `Mtime` in milliseconds.
+#[test]
+fn Fn() {
+	assert!(
+		Field::Const
+			.iter()
+			.find(|Item| Item.Wire == "Size")
+			.unwrap()
+			.Unit
+			.starts_with("bytes")
+	);
+
+	assert!(
+		Field::Const
+			.iter()
+			.find(|Item| Item.Wire == "Mtime")
+			.unwrap()
+			.Unit
+			.starts_with("milliseconds")
+	);
+}
