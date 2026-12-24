@@ -10,10 +10,14 @@
 //! - Nothing at this level: declaration file; each handler owns its skip
 //!   conditions.
 
+#[path = "Misc/DebugLifecycle.rs"]
 pub mod DebugLifecycle;
 
+#[path = "Misc/OpenExternal.rs"]
 pub mod OpenExternal;
 
+#[path = "Misc/SecurityIncident.rs"]
 pub mod SecurityIncident;
 
+#[path = "Misc/WindowShowMessage.rs"]
 pub mod WindowShowMessage;

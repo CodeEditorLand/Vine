@@ -34,6 +34,7 @@ use serde_json::{Value, json};
 
 use crate::{Host::VineHost::Trait as VineHost, dev_log};
 
+#[path = "RegisterSCMProvider/BuildURLFromComponents.rs"]
 pub mod BuildURLFromComponents;
 
 /// Handles `register_scm_provider` with three best-effort, independent side

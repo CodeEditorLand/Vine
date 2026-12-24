@@ -6,7 +6,7 @@ use super::super::Field;
 #[test]
 fn Fn() {
 	assert!(
-		Field::Const
+		Field::Const::Const
 			.iter()
 			.find(|Item| Item.Wire == "Size")
 			.unwrap()
@@ -15,7 +15,7 @@ fn Fn() {
 	);
 
 	assert!(
-		Field::Const
+		Field::Const::Const
 			.iter()
 			.find(|Item| Item.Wire == "Mtime")
 			.unwrap()

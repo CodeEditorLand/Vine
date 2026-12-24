@@ -12,10 +12,14 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "Support/Batch.rs"]
 pub mod Batch;
 
+#[path = "Support/Queue.rs"]
 pub mod Queue;
 
+#[path = "Support/RelayToSky.rs"]
 pub mod RelayToSky;
 
+#[path = "Support/UnregisterByHandle.rs"]
 pub mod UnregisterByHandle;

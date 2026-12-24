@@ -41,16 +41,22 @@ use crate::{
 	dev_log,
 };
 
+#[path = "RegisterCommand/Channel.rs"]
 pub mod Channel;
 
+#[path = "RegisterCommand/FlushBarrier.rs"]
 pub mod FlushBarrier;
 
+#[path = "RegisterCommand/FlushGroups.rs"]
 pub mod FlushGroups;
 
+#[path = "RegisterCommand/GetOrInitChannel.rs"]
 pub mod GetOrInitChannel;
 
+#[path = "RegisterCommand/State.rs"]
 pub mod State;
 
+#[path = "RegisterCommand/Window.rs"]
 pub mod Window;
 
 /// Handles `registerCommand`: register synchronously, then queue for the

@@ -55,10 +55,14 @@ pub struct Struct {
 	pub(in crate::Multiplexer) ReadTask:Mutex<Option<tokio::task::JoinHandle<()>>>,
 }
 
+#[path = "Multiplexer/Access.rs"]
 pub mod Access;
 
+#[path = "Multiplexer/Lifecycle.rs"]
 pub mod Lifecycle;
 
+#[path = "Multiplexer/Registry.rs"]
 pub mod Registry;
 
+#[path = "Multiplexer/Send.rs"]
 pub mod Send;

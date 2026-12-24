@@ -45,19 +45,27 @@ pub struct Struct {
 	Used:AtomicUsize,
 }
 
+#[path = "Pending/FailAll.rs"]
 pub mod FailAll;
 
+#[path = "Pending/IsEmpty.rs"]
 pub mod IsEmpty;
 
+#[path = "Pending/Lease.rs"]
 pub mod Lease;
 
+#[path = "Pending/Len.rs"]
 pub mod Len;
 
+#[path = "Pending/New.rs"]
 pub mod New;
 
+#[path = "Pending/Remove.rs"]
 pub mod Remove;
 
+#[path = "Pending/TryInsert.rs"]
 pub mod TryInsert;
 
 #[cfg(test)]
+#[path = "Pending/Test.rs"]
 mod Test;

@@ -31,8 +31,10 @@ use serde_json::{Value, json};
 
 use crate::{Host::VineHost::Trait as VineHost, dev_log};
 
+#[path = "UpdateSCMGroup/Resolve.rs"]
 pub mod Resolve;
 
+#[path = "UpdateSCMGroup/Resolved.rs"]
 pub mod Resolved;
 
 /// Handle `update_scm_group`, a fire-and-forget resource-state update for an

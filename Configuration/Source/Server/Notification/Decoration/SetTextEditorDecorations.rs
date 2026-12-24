@@ -30,12 +30,16 @@ use crate::{
 	dev_log,
 };
 
+#[path = "SetTextEditorDecorations/Channel.rs"]
 pub mod Channel;
 
+#[path = "SetTextEditorDecorations/GetOrInitChannel.rs"]
 pub mod GetOrInitChannel;
 
+#[path = "SetTextEditorDecorations/State.rs"]
 pub mod State;
 
+#[path = "SetTextEditorDecorations/Window.rs"]
 pub mod Window;
 
 /// Handles `window.setTextEditorDecorations`: hand the payload to the drain

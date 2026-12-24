@@ -33,4 +33,5 @@ pub struct Struct {
 	pub ResourceStates:Value,
 }
 
+#[path = "Resolved/Refusal.rs"]
 pub mod Refusal;

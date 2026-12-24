@@ -8,10 +8,14 @@
 //!
 //! - Nothing at this level: declaration file; each child owns one method.
 
+#[path = "Send/Cancel.rs"]
 pub mod Cancel;
 
+#[path = "Send/Notify.rs"]
 pub mod Notify;
 
+#[path = "Send/Request.rs"]
 pub mod Request;
 
+#[path = "Send/SendCancel.rs"]
 pub mod SendCancel;

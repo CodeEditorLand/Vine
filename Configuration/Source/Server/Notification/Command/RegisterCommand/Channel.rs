@@ -20,4 +20,5 @@ pub struct Struct {
 	pub(crate) Sender:Sender<Item::Enum>,
 }
 
+#[path = "Channel/Item.rs"]
 pub mod Item;

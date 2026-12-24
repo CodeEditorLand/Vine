@@ -27,10 +27,13 @@ use serde_json::Value;
 
 use crate::{Host::VineHost::Trait as VineHost, dev_log};
 
+#[path = "OpenExternal/AllowedSchemes.rs"]
 pub mod AllowedSchemes;
 
+#[path = "OpenExternal/MaxURIBytes.rs"]
 pub mod MaxURIBytes;
 
+#[path = "OpenExternal/Policy.rs"]
 pub mod Policy;
 
 /// Handles `openExternal`: validate, authorize, then launch off the runtime.

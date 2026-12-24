@@ -14,12 +14,16 @@ use super::TLS;
 
 use super::Transport;
 
+#[path = "Policy/BridgePolicy.rs"]
 pub mod BridgePolicy;
 
+#[path = "Policy/DisabledPolicy.rs"]
 pub mod DisabledPolicy;
 
+#[path = "Policy/LoopbackPolicy.rs"]
 pub mod LoopbackPolicy;
 
+#[path = "Policy/RemotePolicy.rs"]
 pub mod RemotePolicy;
 
 /// Resolved Vine transport and security policy for one route.

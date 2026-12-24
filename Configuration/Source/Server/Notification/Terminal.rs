@@ -10,6 +10,8 @@
 //! - Nothing at this level: declaration file; each handler owns its skip
 //!   conditions.
 
+#[path = "Terminal/TerminalLifecycle.rs"]
 pub mod TerminalLifecycle;
 
+#[path = "Terminal/WindowCreateTerminal.rs"]
 pub mod WindowCreateTerminal;

@@ -16,6 +16,8 @@
 //! Because: caps memory for any channel emitting unbounded text - a build
 //! extension piping `cargo build` stdout - before the timer would fire.
 
+#[path = "Limit/Const.rs"]
 pub mod Const;
 
+#[path = "Limit/Queue.rs"]
 pub mod Queue;

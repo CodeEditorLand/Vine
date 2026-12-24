@@ -9,6 +9,8 @@
 //!
 //! - Nothing at this level: declaration file; each child owns one static.
 
+#[path = "Registry/Multiplexers.rs"]
 pub mod Multiplexers;
 
+#[path = "Registry/RequestHandler.rs"]
 pub mod RequestHandler;

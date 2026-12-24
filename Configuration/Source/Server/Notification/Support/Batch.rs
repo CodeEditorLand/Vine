@@ -33,14 +33,20 @@
 //! Because: `recv_many` waits when the queue is empty, so the drain step
 //! blocked until a second item arrived; `try_recv` drains only what is queued.
 
+#[path = "Batch/Collect.rs"]
 pub mod Collect;
 
+#[path = "Batch/Estimate.rs"]
 pub mod Estimate;
 
+#[path = "Batch/OwnerKey.rs"]
 pub mod OwnerKey;
 
+#[path = "Batch/Policy.rs"]
 pub mod Policy;
 
+#[path = "Batch/Reason.rs"]
 pub mod Reason;
 
+#[path = "Batch/Source.rs"]
 pub mod Source;

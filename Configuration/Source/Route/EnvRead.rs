@@ -11,8 +11,11 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "EnvRead/Env_Value.rs"]
 pub mod Env_Value;
 
+#[path = "EnvRead/From_Env.rs"]
 pub mod From_Env;
 
+#[path = "EnvRead/Preset_Of_Profile.rs"]
 pub mod Preset_Of_Profile;

@@ -33,14 +33,19 @@ use crate::{
 	dev_log,
 };
 
+#[path = "ProgressReport/Channel.rs"]
 pub mod Channel;
 
+#[path = "ProgressReport/GetOrInitChannel.rs"]
 pub mod GetOrInitChannel;
 
+#[path = "ProgressReport/Item.rs"]
 pub mod Item;
 
+#[path = "ProgressReport/State.rs"]
 pub mod State;
 
+#[path = "ProgressReport/Window.rs"]
 pub mod Window;
 
 /// Handles `progress.report`: enqueue one item per call.

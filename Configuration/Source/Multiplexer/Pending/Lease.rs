@@ -16,10 +16,11 @@ use super::Struct as Pending;
 /// One live pending entry. Dropping it removes the entry and frees its slot.
 pub struct Struct {
 	/// The map the entry was inserted into.
-	Pending:Arc<Pending>,
+	pub(super) Pending:Arc<Pending>,
 
 	/// The identifier to remove on drop.
-	Identifier:u64,
+	pub(super) Identifier:u64,
 }
 
+#[path = "Lease/ImplDrop.rs"]
 pub mod ImplDrop;

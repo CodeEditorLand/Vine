@@ -29,26 +29,37 @@ use std::sync::Arc;
 
 use crate::Host::RendererEmitter::Trait as RendererEmitter;
 
+#[path = "OutputChannelCoalesce/Channel.rs"]
 pub mod Channel;
 
+#[path = "OutputChannelCoalesce/Disabled.rs"]
 pub mod Disabled;
 
+#[path = "OutputChannelCoalesce/Drain.rs"]
 pub mod Drain;
 
+#[path = "OutputChannelCoalesce/Flush.rs"]
 pub mod Flush;
 
+#[path = "OutputChannelCoalesce/Item.rs"]
 pub mod Item;
 
+#[path = "OutputChannelCoalesce/Limit.rs"]
 pub mod Limit;
 
+#[path = "OutputChannelCoalesce/Outcome.rs"]
 pub mod Outcome;
 
+#[path = "OutputChannelCoalesce/Send_To.rs"]
 pub mod Send_To;
 
+#[path = "OutputChannelCoalesce/State.rs"]
 pub mod State;
 
+#[path = "OutputChannelCoalesce/Submit.rs"]
 pub mod Submit;
 
+#[path = "OutputChannelCoalesce/Window.rs"]
 pub mod Window;
 
 /// Submit a pending append for coalescing. Returns `true` when the item was

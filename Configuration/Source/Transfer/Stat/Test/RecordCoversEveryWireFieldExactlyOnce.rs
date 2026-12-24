@@ -11,7 +11,10 @@ fn Fn() {
 		StatField().iter().map(|Item| Item.Name.clone()).collect();
 
 	let Recorded:Vec<String> =
-		Field::Const.iter().map(|Item| Item.Wire.to_string()).collect();
+		Field::Const::Const
+			.iter()
+			.map(|Item| Item.Wire.to_string())
+			.collect();
 
 	assert_eq!(Wire, Recorded);
 }

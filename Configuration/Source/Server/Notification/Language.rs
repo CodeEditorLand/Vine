@@ -10,6 +10,8 @@
 //! - Nothing at this level: declaration file; each handler owns its skip
 //!   conditions.
 
+#[path = "Language/RegisterLanguageProvider.rs"]
 pub mod RegisterLanguageProvider;
 
+#[path = "Language/SetLanguageConfiguration.rs"]
 pub mod SetLanguageConfiguration;

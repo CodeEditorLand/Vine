@@ -30,10 +30,7 @@
 
 use serde_json::Value;
 
-use crate::{
-	Client::Dispatch::Cancellable,
-	Error::VineError::Enum as VineError,
-};
+use crate::Error::VineError::Enum as VineError;
 
 pub mod Cancellable;
 

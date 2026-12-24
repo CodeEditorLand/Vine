@@ -10,6 +10,8 @@
 //! - Nothing at this level: declaration file; each handler owns its skip
 //!   conditions.
 
+#[path = "Command/RegisterCommand.rs"]
 pub mod RegisterCommand;
 
+#[path = "Command/UnregisterCommand.rs"]
 pub mod UnregisterCommand;

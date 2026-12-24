@@ -36,14 +36,19 @@ use crate::{
 	dev_log,
 };
 
+#[path = "DecorationTypeLifecycle/Channel.rs"]
 pub mod Channel;
 
+#[path = "DecorationTypeLifecycle/GetOrInitChannel.rs"]
 pub mod GetOrInitChannel;
 
+#[path = "DecorationTypeLifecycle/Item.rs"]
 pub mod Item;
 
+#[path = "DecorationTypeLifecycle/State.rs"]
 pub mod State;
 
+#[path = "DecorationTypeLifecycle/Window.rs"]
 pub mod Window;
 
 /// Handles the decoration-type notifications: enqueue one item per call.

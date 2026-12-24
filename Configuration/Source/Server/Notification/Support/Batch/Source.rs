@@ -28,6 +28,8 @@ pub trait Trait<Item> {
 	fn Try_Recv(&mut self) -> Result<Item, TryRecvError>;
 }
 
+#[path = "Source/ImplReceiver.rs"]
 pub mod ImplReceiver;
 
+#[path = "Source/ImplUnboundedReceiver.rs"]
 pub mod ImplUnboundedReceiver;
