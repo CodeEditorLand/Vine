@@ -1,0 +1,21 @@
+//! # Vine::Route::Guard::Allows_Peer: may this peer connect?
+//!
+//! ## Contract
+//!
+//! - `Fn(Policy::Struct, IpAddr) -> bool`: loopback addresses always;
+//!   non-loopback only for a `Remote` policy with `TLS=Required`.
+//!
+//! ## Limits
+//!
+//! - Same rule as `Allows_Bind::Fn`.
+
+use std::net::IpAddr;
+
+use super::super::Policy;
+
+use super::Allows_Bind;
+
+/// Whether `Address` may connect under `Policy`.
+pub fn Fn(Policy:&Policy::Struct, Address:IpAddr) -> bool {
+	Allows_Bind::Fn(Policy, Address)
+}
