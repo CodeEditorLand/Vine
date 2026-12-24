@@ -1,0 +1,57 @@
+//! # Vine::Multiplexer::Support::SendErrorResponse: queue an error response
+//!
+//! ## Contract
+//!
+//! - `Fn(<State>, <RequestIdentifier>, <Code>, <Message>)`: queues an error
+//!   `Response` frame for `RequestIdentifier` on a detached task; used when an
+//!   inbound reverse-RPC request is refused before a handler runs.
+//!
+//! ## Limits
+//!
+//! - The send result is discarded.
+
+use std::sync::Arc;
+
+use crate::{
+	Generated::{Envelope, GenericResponse, RpcError, envelope::Payload},
+	Multiplexer::Multiplexer::Struct as Multiplexer,
+};
+
+/// Queue an error `Response` frame for `RequestIdentifier` on a detached task.
+///
+/// Used when an inbound reverse-RPC request is refused before a handler runs
+/// (no handler installed, or the reverse-task budget is exhausted); the send
+/// result is discarded.
+pub(in crate::Multiplexer) fn Fn(
+	State:&Arc<Multiplexer>,
+
+	RequestIdentifier:u64,
+
+	Code:i32,
+
+	Message:&str,
+) {
+	let Frame = Envelope {
+		channel_id:0,
+
+		payload:Some(Payload::Response(GenericResponse {
+			error:Some(RpcError {
+				code:Code,
+
+				data:Vec::new(),
+
+				message:Message.to_string(),
+			}),
+
+			request_identifier:RequestIdentifier,
+
+			result:Vec::new(),
+		})),
+	};
+
+	let Sink = State.Sink.clone();
+
+	tokio::spawn(async move {
+		let _ = Sink.send(Frame).await;
+	});
+}
