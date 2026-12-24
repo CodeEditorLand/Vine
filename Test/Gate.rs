@@ -2,6 +2,9 @@
 //!
 //! ## Contract
 //!
+//! Each test is one leaf under `Test/Gate/` with `Fn` as the test function;
+//! `Manifest_Test_Names` is the shared manifest parser leaf.
+//!
 //! - `GateChainCoversEveryTestTarget`: reads `Cargo.toml` `[[test]]` entries
 //!   and asserts `Test/Run.sh` runs `--test <Name>` for every one of them (plus
 //!   `--features Water_Generated`, the multiplexer feature library tests,
@@ -28,101 +31,6 @@
 	unused_mut
 )]
 
-use std::path::Path;
-
-fn Manifest_Test_Names(Manifest:&str) -> Vec<String> {
-	let mut Names = Vec::new();
-
-	let mut In_Test = false;
-
-	for Line in Manifest.lines() {
-		let Trim = Line.trim();
-
-		if Trim.starts_with('[') {
-			In_Test = Trim == "[[test]]";
-
-			continue;
-		}
-
-		if !In_Test {
-			continue;
-		}
-
-		if let Some(Rest) = Trim.strip_prefix("name") {
-			if let Some((_, Value)) = Rest.split_once('=') {
-				let Name = Value.trim().trim_matches('"').to_string();
-
-				if !Name.is_empty() {
-					Names.push(Name);
-				}
-			}
-		}
-	}
-
-	Names
-}
-
-#[test]
-fn GateChainCoversEveryTestTarget() {
-	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
-
-	let Manifest = std::fs::read_to_string(Root.join("Cargo.toml"))
-		.expect("read Cargo.toml");
-
-	let Script = std::fs::read_to_string(Root.join("Test").join("Run.sh"))
-		.expect("read Test/Run.sh");
-
-	let Names = Manifest_Test_Names(&Manifest);
-
-	assert!(
-		Names.len() >= 8,
-		"expected the gate and feature test targets, got {Names:?}"
-	);
-
-	for Name in &Names {
-		assert!(
-			Script.contains(&format!("--test {Name}")),
-			"Test/Run.sh must run --test {Name}"
-		);
-	}
-
-	assert!(Script.contains("--features Water_Generated"));
-
-	assert!(Script.contains("--lib"));
-
-	assert!(
-		Script.contains("--no-default-features --features multiplexer --lib"),
-		"Test/Run.sh must run the multiplexer feature library tests"
-	);
-
-	assert!(Script.contains("cargo check -p Vine --offline"));
-
-	assert!(
-		Script.contains("--all-features"),
-		"Test/Run.sh must check the all-features build"
-	);
-}
-
-#[test]
-fn GateScriptIsAllowlisted() {
-	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
-
-	let Path_ = Root.join("Test").join("Run.sh");
-
-	let Name = Path_.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
-
-	assert!(
-		matches!(Name, "Run.sh" | "prepublishOnly.sh"),
-		"gate script must be allowlisted, got {Name}"
-	);
-
-	assert_eq!(
-		std::fs::read_to_string(&Path_)
-			.expect("read Test/Run.sh")
-			.lines()
-			.next()
-			.unwrap_or(""),
-		"#!/usr/bin/env sh",
-		"gate script shebang"
-	);
-}
+mod GateChainCoversEveryTestTarget;
+mod GateScriptIsAllowlisted;
+mod Manifest_Test_Names;
