@@ -1,0 +1,22 @@
+//! # Client::Contract::Endpoint::Scheme: the transport scheme
+//!
+//! ## Contract
+//!
+//! - `Enum`: `HTTP` (plaintext) or `HTTPS` (TLS).
+//! - `AsStr::Fn(self) -> &'static str`: the scheme as it appears in a URL.
+//!
+//! ## Limits
+//!
+//! - A classification only.
+
+/// The transport scheme of an endpoint.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Enum {
+	/// Plaintext HTTP.
+	HTTP,
+
+	/// TLS HTTPS.
+	HTTPS,
+}
+
+pub mod AsStr;
