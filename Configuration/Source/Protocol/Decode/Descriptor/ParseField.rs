@@ -1,0 +1,48 @@
+//! # Vine::Protocol::Decode::Descriptor::ParseField: decode one field
+//!
+//! ## Contract
+//!
+//! - `Fn(<Bytes>) -> Option<Field::Struct>`: decodes one
+//!   `FieldDescriptorProto`, trimming the leading dot from `type_name`.
+//!
+//! ## Limits
+//!
+//! - Stops at the first malformed field.
+
+use crate::Protocol::Contract::Field;
+
+use super::super::super::Reader;
+use super::super::super::Text::Text;
+use super::super::super::Text::TrimDot;
+
+/// Decode one `FieldDescriptorProto`, trimming the leading dot from
+/// `type_name`.
+pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<Field::Struct> {
+	let mut Reader = Reader::Struct::New(Bytes);
+
+	let mut Field = Field::Struct::default();
+
+	while let Some((Tag, Wire)) = Reader.Tag() {
+		match (Tag, Wire) {
+			(1, 2) => Field.Name = Text::Fn(Reader.BytesField()?),
+
+			(3, 0) => Field.Number = Reader.Varint()? as u32,
+
+			(4, 0) => Field.Label = Reader.Varint()? as u32,
+
+			(5, 0) => Field.Type = Reader.Varint()? as u32,
+
+			(6, 2) => Field.TypeName = TrimDot::Fn(Reader.BytesField()?),
+
+			(9, 0) => Field.OneofIndex = Some(Reader.Varint()? as u32),
+
+			(10, 2) => Field.JSONName = Text::Fn(Reader.BytesField()?),
+
+			(17, 0) => Field.Proto3Optional = Reader.Varint()? != 0,
+
+			_ => Reader.Skip(Wire)?,
+		}
+	}
+
+	Some(Field)
+}
