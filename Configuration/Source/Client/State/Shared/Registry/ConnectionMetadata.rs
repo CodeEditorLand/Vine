@@ -1,0 +1,27 @@
+//! # Client::State::Shared::Registry::ConnectionMetadata: per-sidecar metadata
+//!
+//! ## Contract
+//!
+//! - `Struct`: tracks health and last activity for one sidecar connection.
+//!
+//! ## Limits
+//!
+//! - A row shape only; the operations live in `Shared::Operations`.
+
+use std::time::Instant;
+
+/// Per-sidecar connection metadata tracking health and last activity.
+pub struct Struct {
+	/// The connection generation that owns this entry. A completion from an
+	/// older generation must not update it.
+	pub Generation:u64,
+
+	/// Instant of the most recent successful RPC activity.
+	pub LastActivity:Instant,
+
+	/// Consecutive failure count since last success.
+	pub FailureCount:usize,
+
+	/// Whether the connection is currently considered healthy.
+	pub IsHealthy:bool,
+}
