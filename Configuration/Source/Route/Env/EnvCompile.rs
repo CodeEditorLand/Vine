@@ -1,0 +1,13 @@
+//! # Vine::Route::Env::EnvCompile: compile-flavour environment variable
+//!
+//! ## Contract
+//!
+//! - `Const: &str = "LandCompile"`: environment variable naming the compile
+//!   flavours (comma-separated).
+//!
+//! ## Limits
+//!
+//! - A name only.
+
+/// Environment variable naming the compile flavours (comma-separated).
+pub const Const:&str = "LandCompile";
