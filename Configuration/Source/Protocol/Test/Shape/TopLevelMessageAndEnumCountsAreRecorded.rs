@@ -1,0 +1,18 @@
+//! # Vine::Protocol::Test::Shape::TopLevelMessageAndEnumCountsAreRecorded: the top-level message and enum counts are recorded
+
+use super::super::Support::Set::Fn as Set;
+
+#[test]
+fn Fn() {
+	let Files = Set();
+
+	println!(
+		"top-level: messages={} enums={}",
+		Files[0].Messages.len(),
+		Files[0].Enums.len()
+	);
+
+	assert_eq!(Files[0].Messages.len(), 182);
+
+	assert_eq!(Files[0].Enums.len(), 3);
+}
