@@ -1,0 +1,32 @@
+//! # Vine::Server::Notification::Output::OutputChannelHide: `outputChannel.hide`
+//!
+//! ## Contract
+//!
+//! - `Fn(<Host>, <Parameter>)`: emits `sky://output/show` with `{ "channel":
+//!   <Channel>, "visible": false }`, reading `<Channel>` from `channel`, else
+//!   `name`, else `handle`, defaulting to `""`, and logs the channel.
+//!
+//! ## Limits
+//!
+//! - Does not check that the channel exists: an absent name becomes `""` and is
+//!   still emitted.
+
+use serde_json::{Value, json};
+
+use crate::{Host::VineHost::Trait as VineHost, dev_log};
+
+/// Handles `outputChannel.hide` by emitting `sky://output/show` with
+/// `visible: false` for the channel named by `channel`, `name` or `handle`.
+pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
+	let Channel = V!(Alias3_Text(Parameter, "channel", "name", "handle", ""));
+
+	Host.EmitToRenderer(
+		"sky://output/show",
+		json!({
+			"channel": Channel,
+			"visible": false,
+		}),
+	);
+
+	dev_log!("grpc", "[OutputChannel] hide channel={}", Channel);
+}
