@@ -1,0 +1,27 @@
+//! # Vine::Host::RendererEmitter: cheap-to-clone renderer event sink
+//!
+//! ## Contract
+//!
+//! - `Trait`: emits `Payload` on the renderer's `Channel`; embedders without a
+//!   renderer leave this a no-op.
+//!
+//! ## Limits
+//!
+//! - Cheap to clone; handlers capture an `Arc<dyn RendererEmitter::Trait>` once
+//!   and reuse it across awaits.
+
+use serde_json::Value;
+
+/// Cheap-to-clone renderer event sink.
+///
+/// Handlers with long-lived flushers (the channel-drain coalescers used by
+/// `ProgressReport`, `DecorationTypeLifecycle`, `OutputChannelCoalesce`)
+/// capture an `Arc<dyn RendererEmitter::Trait>` once and reuse it across
+/// awaits. Embedders implement this trait on a tiny struct that holds whatever
+/// transport handle is needed (e.g. `tauri::AppHandle`), independent of the
+/// full [`super::VineHost::Trait`] surface.
+pub trait Trait: Send + Sync + 'static {
+	/// Emits `Payload` on the renderer's `Channel`. Embedders without a
+	/// renderer leave this a no-op.
+	fn Emit(&self, Channel:&str, Payload:Value);
+}
