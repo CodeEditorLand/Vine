@@ -1,0 +1,21 @@
+//! # Vine::Server::Security::SessionInterceptor::New: explicit-token constructor
+//!
+//! ## Contract
+//!
+//! - `Fn(<Token>) -> Struct`: builds an interceptor for an explicit session
+//!   token with the loopback-only policy.
+//!
+//! ## Limits
+//!
+//! - The caller owns the token string; no validation is performed here.
+
+use super::Struct;
+
+use crate::Route;
+
+impl Struct {
+	/// Build an interceptor for an explicit session token (loopback only).
+	pub fn New(Token:String) -> Self {
+		Self { Token, Policy:Route::Policy::LoopbackPolicy::Const }
+	}
+}
