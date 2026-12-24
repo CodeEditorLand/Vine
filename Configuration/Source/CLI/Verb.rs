@@ -31,7 +31,7 @@ pub enum Enum {
 	#[command(name = "Export")]
 	Export {
 		/// The path the descriptor document is written to
-		#[arg(long = "Out")]
+		#[arg(long = "Out", alias = "out")]
 		Out:PathBuf,
 	},
 }
