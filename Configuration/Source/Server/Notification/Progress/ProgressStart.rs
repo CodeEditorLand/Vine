@@ -12,10 +12,6 @@
 //! - Does not track handles: a missing field defaults to empty/false and is
 //!   still emitted.
 
-use serde_json::{Value, json};
-
-use crate::Host::VineHost::Trait as VineHost;
-
 /// Handles `progress.start` by emitting `sky://notification/progress-begin`
 /// with the handle, title and cancellable flag.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
@@ -32,3 +28,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		}),
 	);
 }
+
+use serde_json::{Value, json};
+
+use crate::Host::VineHost::Trait as VineHost;

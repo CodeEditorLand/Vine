@@ -10,8 +10,6 @@
 //!
 //! - Does not percent-encode any component.
 
-use serde_json::Value;
-
 /// Rebuilds a full URL string from a VS Code `URIComponents` JSON object
 /// (`{ scheme, authority, path, query, fragment }`). Returns `None` when
 /// the scheme field is absent or empty.
@@ -46,3 +44,5 @@ pub(super) fn Fn(O:&serde_json::Map<String, Value>) -> Option<String> {
 
 	Some(URL)
 }
+
+use serde_json::Value;

@@ -10,10 +10,6 @@
 //! - Does not validate the configuration payload; whatever arrives is
 //!   forwarded.
 
-use serde_json::Value;
-
-use crate::{Host::VineHost::Trait as VineHost, dev_log};
-
 /// Handles `set_language_configuration` by re-emitting the payload on
 /// `sky://language/configure` and logging the language id.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
@@ -25,3 +21,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		V!(Parameter |> Key("languageId") |> Texted |> Or("?"))
 	);
 }
+
+use serde_json::Value;
+
+use crate::{Host::VineHost::Trait as VineHost, dev_log};

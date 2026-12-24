@@ -9,9 +9,6 @@
 //!
 //! - Stops at the first malformed field.
 
-use super::super::super::Reader;
-use super::super::super::Text::Text;
-
 /// Decode one `EnumValueDescriptorProto` into its name and number.
 pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<(String, i32)> {
 	let mut Reader = Reader::Struct::New(Bytes);
@@ -32,3 +29,6 @@ pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<(String, i32)> {
 
 	Some((Name, Number))
 }
+
+use super::super::super::Reader;
+use super::super::super::Text::Text;

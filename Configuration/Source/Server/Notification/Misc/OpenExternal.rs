@@ -23,10 +23,6 @@
 //! hook gives the embedder a consent point; before it, any non-empty string was
 //! handed to the opener.
 
-use serde_json::Value;
-
-use crate::{Host::VineHost::Trait as VineHost, dev_log};
-
 #[path = "OpenExternal/AllowedSchemes.rs"]
 pub mod AllowedSchemes;
 
@@ -88,11 +84,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 #[cfg(test)]
 mod Tests {
-	use super::*;
-
-	use super::MaxURIBytes::Const as MaxURIBytes;
-
-	use super::Policy::Fn as Policy;
 
 	#[test]
 	fn AllowedSchemesPass() {
@@ -133,4 +124,14 @@ mod Tests {
 			.is_err()
 		);
 	}
+
+	use super::*;
+
+	use super::MaxURIBytes::Const as MaxURIBytes;
+
+	use super::Policy::Fn as Policy;
 }
+
+use serde_json::Value;
+
+use crate::{Host::VineHost::Trait as VineHost, dev_log};

@@ -11,17 +11,6 @@
 //!
 //! - Does not schedule a reconnect; the next caller triggers it.
 
-use crate::{
-	Client::State::Shared::{
-		Limits::Attempt,
-		Registry::{
-			ConnectionMetadataMap::Const as CONNECTION_METADATA,
-			SideCarClients::Const as SIDECAR_CLIENTS,
-		},
-	},
-	dev_log,
-};
-
 /// Records a sidecar failure and evicts the pooled client after
 /// `crate::Client::State::Shared::Limits::Attempt::Const` consecutive failures.
 ///
@@ -62,3 +51,14 @@ pub fn Fn(SideCarIdentifier:&str, Generation:Option<u64>) {
 		);
 	}
 }
+
+use crate::{
+	Client::State::Shared::{
+		Limits::Attempt,
+		Registry::{
+			ConnectionMetadataMap::Const as CONNECTION_METADATA,
+			SideCarClients::Const as SIDECAR_CLIENTS,
+		},
+	},
+	dev_log,
+};

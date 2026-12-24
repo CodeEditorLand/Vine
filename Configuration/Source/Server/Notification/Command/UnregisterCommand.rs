@@ -18,10 +18,6 @@
 //! - Does not remove extension-side handlers; the embedder registry and Sky
 //!   state are the only targets.
 
-use serde_json::{Value, json};
-
-use crate::{Host::VineHost::Trait as VineHost, dev_log};
-
 /// Handle `unregisterCommand`, removing a proxied `CommandHandler` from the
 /// embedder's dispatch registry and notifying Sky on
 /// `sky://command/unregister`.
@@ -48,3 +44,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		json!({ "commandId": CommandID, "id": CommandID }),
 	);
 }
+
+use serde_json::{Value, json};
+
+use crate::{Host::VineHost::Trait as VineHost, dev_log};

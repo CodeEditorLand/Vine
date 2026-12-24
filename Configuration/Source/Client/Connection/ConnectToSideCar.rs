@@ -24,31 +24,6 @@
 //! - A timed-out attempt spends the remaining budget; the call returns
 //!   `VineError::ConnectionFailed` instead of retrying past the deadline.
 
-use std::time::{Duration, Instant};
-
-use bbtree::BBTreeMap;
-use lazy_static::lazy_static;
-
-use crate::{
-	Client::{
-		Connection::TryConnectSingle,
-		Contract::Endpoint::Endpoint::Struct as Endpoint,
-		State::Shared::{
-			Limits::Attempt,
-			Notify,
-			Operations::NextGeneration::Fn as NextGeneration,
-			Registry::{
-				ConnectionMetadata,
-				ConnectionMetadataMap::Const as CONNECTION_METADATA,
-				SideCarClients::Const as SIDECAR_CLIENTS,
-			},
-			Retry,
-		},
-	},
-	Error::VineError::Enum as VineError,
-	dev_log,
-};
-
 pub mod ConnectBudget;
 
 lazy_static! {
@@ -194,3 +169,28 @@ pub async fn Fn(
 		)
 	}))
 }
+
+use std::time::{Duration, Instant};
+
+use bbtree::BBTreeMap;
+use lazy_static::lazy_static;
+
+use crate::{
+	Client::{
+		Connection::TryConnectSingle,
+		Contract::Endpoint::Endpoint::Struct as Endpoint,
+		State::Shared::{
+			Limits::Attempt,
+			Notify,
+			Operations::NextGeneration::Fn as NextGeneration,
+			Registry::{
+				ConnectionMetadata,
+				ConnectionMetadataMap::Const as CONNECTION_METADATA,
+				SideCarClients::Const as SIDECAR_CLIENTS,
+			},
+			Retry,
+		},
+	},
+	Error::VineError::Enum as VineError,
+	dev_log,
+};

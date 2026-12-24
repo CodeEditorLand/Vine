@@ -1,7 +1,5 @@
 //! # Vine::Multiplexer::Test::Support::ErrorResponse: an error generic response
 
-use crate::Generated::{GenericResponse, RpcError};
-
 pub(crate) fn Fn(
 	Identifier:u64,
 
@@ -23,3 +21,5 @@ pub(crate) fn Fn(
 		result:Vec::new(),
 	}
 }
+
+use crate::Generated::{GenericResponse, RpcError};

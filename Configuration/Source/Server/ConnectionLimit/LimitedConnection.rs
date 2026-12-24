@@ -12,8 +12,6 @@
 //!
 //! - Holds one permit for its lifetime; dropping it frees the slot.
 
-use tokio::{net::TcpStream, sync::OwnedSemaphorePermit};
-
 /// One admitted TCP connection that owns a connection slot until dropped.
 pub struct Struct {
 	/// The accepted stream.
@@ -28,3 +26,5 @@ pub mod ImplAsyncRead;
 pub mod ImplAsyncWrite;
 
 pub mod ImplConnected;
+
+use tokio::{net::TcpStream, sync::OwnedSemaphorePermit};

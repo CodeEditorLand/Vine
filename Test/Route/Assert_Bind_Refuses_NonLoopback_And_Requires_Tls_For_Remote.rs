@@ -1,21 +1,5 @@
 //! # Route::Assert_Bind_Refuses_NonLoopback_And_Requires_Tls_For_Remote: bind guard
 
-use super::Clear_Env::Fn as Clear_Env;
-use super::EnvLock::ENV_LOCK;
-use Vine::{
-	Route::{
-		Guard::{
-			Assert_Bind::Fn as Assert_Bind,
-			Require_TLS::Fn as Require_TLS,
-		},
-		Policy::{
-			LoopbackPolicy::Const as Loopback_Policy,
-			RemotePolicy::Const as Remote_Policy,
-		},
-	},
-	Security::Env::EnableTLSEnv::Const as EnableTLSEnv,
-};
-
 #[test]
 fn Fn() {
 	let _Guard = ENV_LOCK.lock().unwrap_or_else(|Error| Error.into_inner());
@@ -66,3 +50,19 @@ fn Fn() {
 		std::env::remove_var(EnableTLSEnv);
 	}
 }
+
+use super::Clear_Env::Fn as Clear_Env;
+use super::EnvLock::ENV_LOCK;
+use Vine::{
+	Route::{
+		Guard::{
+			Assert_Bind::Fn as Assert_Bind,
+			Require_TLS::Fn as Require_TLS,
+		},
+		Policy::{
+			LoopbackPolicy::Const as Loopback_Policy,
+			RemotePolicy::Const as Remote_Policy,
+		},
+	},
+	Security::Env::EnableTLSEnv::Const as EnableTLSEnv,
+};

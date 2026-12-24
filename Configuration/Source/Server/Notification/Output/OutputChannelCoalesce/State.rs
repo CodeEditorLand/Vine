@@ -11,9 +11,9 @@
 //! - Does not initialise itself: the first `Drain::Fn` call does, inside a
 //!   Tokio runtime.
 
+/// Process-wide coalescing queue handle; initialised on first use.
+pub(crate) static Const:OnceLock<Channel::Struct> = OnceLock::new();
+
 use std::sync::OnceLock;
 
 use super::Channel;
-
-/// Process-wide coalescing queue handle; initialised on first use.
-pub(crate) static Const:OnceLock<Channel::Struct> = OnceLock::new();

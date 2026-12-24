@@ -25,10 +25,6 @@
 //!   Parameter, method: MethodName }`.
 //! - Does not validate payload contents.
 
-use serde_json::{Map, Value, json};
-
-use crate::{Host::VineHost::Trait as VineHost, dev_log};
-
 /// Handle `webview.setTitle`, `webview.setIconPath`, `webview.setHtml`,
 /// `webview.postMessage`, `webview.updateView`, `webview.viewState`, and
 /// `webview.dispose`.
@@ -154,3 +150,7 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 
 	Host.EmitToRenderer(&EventName, CanonicalPayload);
 }
+
+use serde_json::{Map, Value, json};
+
+use crate::{Host::VineHost::Trait as VineHost, dev_log};

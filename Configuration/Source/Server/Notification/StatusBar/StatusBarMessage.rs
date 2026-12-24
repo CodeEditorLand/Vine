@@ -14,10 +14,6 @@
 //! - Does not validate `text` or `hideAfter`; the payload is normalised and
 //!   forwarded.
 
-use serde_json::{Value, json};
-
-use crate::{Host::VineHost::Trait as VineHost, dev_log};
-
 /// Handle `statusBar.message`, emitted when an extension calls
 /// `vscode.window.setStatusBarMessage` (one-shot text, optional auto-hide).
 ///
@@ -36,3 +32,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	dev_log!("grpc", "[StatusBar] message len={}", Text.len());
 }
+
+use serde_json::{Value, json};
+
+use crate::{Host::VineHost::Trait as VineHost, dev_log};

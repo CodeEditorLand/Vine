@@ -1,9 +1,5 @@
 //! # Vine::Transfer::Envelope::Test::MethodLengthIsMeasuredInBytes: method length is measured in bytes, not characters
 
-use super::super::ValidateMethod;
-
-use crate::Transfer::TransferError;
-
 /// Method length is measured in bytes, not characters.
 #[test]
 fn Fn() {
@@ -23,3 +19,7 @@ fn Fn() {
 	// the multibyte name above.
 	assert!(ValidateMethod::Fn(&Method).is_ok());
 }
+
+use super::super::ValidateMethod;
+
+use crate::Transfer::TransferError;

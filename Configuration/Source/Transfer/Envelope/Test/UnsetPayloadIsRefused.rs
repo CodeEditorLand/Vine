@@ -1,13 +1,5 @@
 //! # Vine::Transfer::Envelope::Test::UnsetPayloadIsRefused: an envelope with no payload is refused by both `KindOf::Fn` and `Validate::Fn`
 
-use super::super::KindOf;
-
-use super::super::Validate;
-
-use crate::Generated::Envelope;
-
-use crate::Transfer::TransferError;
-
 /// An envelope with no payload is refused by both `KindOf::Fn` and
 /// `Validate::Fn`.
 #[test]
@@ -24,3 +16,11 @@ fn Fn() {
 		Err(TransferError::Enum::UnsetPayload)
 	);
 }
+
+use super::super::KindOf;
+
+use super::super::Validate;
+
+use crate::Generated::Envelope;
+
+use crate::Transfer::TransferError;

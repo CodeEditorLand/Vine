@@ -9,8 +9,6 @@
 //!
 //! - Does not copy; borrows the buffer.
 
-use super::Struct;
-
 impl<'a> Struct<'a> {
 	/// Read a length-delimited slice; `None` when the length runs past the
 	/// buffer.
@@ -26,3 +24,5 @@ impl<'a> Struct<'a> {
 		Some(Slice)
 	}
 }
+
+use super::Struct;

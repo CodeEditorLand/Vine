@@ -1,19 +1,5 @@
 //! # Route::VineGRPCWeb_Maps_To_Loopback_Unless_Remote: VineGRPCWeb policy mapping
 
-use Vine::Route::{
-	Policy::{
-		DisabledPolicy::Const as Disabled_Policy,
-		LoopbackPolicy::Const as Loopback_Policy,
-		RemotePolicy::Const as Remote_Policy,
-		Struct as Policy,
-	},
-	PolicyResolve::{
-		Policy_By_Name::Fn as Policy_By_Name,
-		Policy_Of::Fn as Policy_Of,
-	},
-	Record::Struct as Record,
-};
-
 #[test]
 fn Fn() {
 	let Case = |Shell:&str,
@@ -103,3 +89,17 @@ fn Fn() {
 		"Vine policy enum must not add VineGRPCWeb"
 	);
 }
+
+use Vine::Route::{
+	Policy::{
+		DisabledPolicy::Const as Disabled_Policy,
+		LoopbackPolicy::Const as Loopback_Policy,
+		RemotePolicy::Const as Remote_Policy,
+		Struct as Policy,
+	},
+	PolicyResolve::{
+		Policy_By_Name::Fn as Policy_By_Name,
+		Policy_Of::Fn as Policy_Of,
+	},
+	Record::Struct as Record,
+};

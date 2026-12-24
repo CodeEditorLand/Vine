@@ -9,8 +9,6 @@
 //!
 //! - Test-only helper; does not validate the type number beyond the table.
 
-use super::Struct;
-
 impl Struct {
 	/// The protobuf scalar type name for this field, or `"message"` /
 	/// `"enum"` for a resolved reference.
@@ -56,3 +54,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::Struct;

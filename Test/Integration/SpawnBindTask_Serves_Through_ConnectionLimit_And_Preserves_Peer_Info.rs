@@ -1,17 +1,5 @@
 //! # Integration::SpawnBindTask_Serves_Through_ConnectionLimit_And_Preserves_Peer_Info
 
-use tonic::service::interceptor::InterceptedService;
-use tonic::transport::Server;
-use Vine::Generated::{
-	GenericRequest,
-	mountain_service_client::MountainServiceClient,
-	mountain_service_server::MountainServiceServer,
-};
-use Vine::Server::Security::SessionInterceptor::Struct as SessionInterceptor;
-
-use super::MountainStub::MountainStub;
-use super::With_Token::Fn as With_Token;
-
 #[tokio::test]
 async fn Fn() {
 	let (Shutdown, ShutdownRx) = tokio::sync::oneshot::channel::<()>();
@@ -67,3 +55,15 @@ async fn Fn() {
 
 	assert!(Completion.is_ok(), "server stops cleanly: {:?}", Completion);
 }
+
+use tonic::service::interceptor::InterceptedService;
+use tonic::transport::Server;
+use Vine::Generated::{
+	GenericRequest,
+	mountain_service_client::MountainServiceClient,
+	mountain_service_server::MountainServiceServer,
+};
+use Vine::Server::Security::SessionInterceptor::Struct as SessionInterceptor;
+
+use super::MountainStub::MountainStub;
+use super::With_Token::Fn as With_Token;

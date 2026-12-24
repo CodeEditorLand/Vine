@@ -9,8 +9,6 @@
 //! - A caller may retry on another transport in exactly this case; every other
 //!   outcome is terminal or ambiguous.
 
-use super::Enum;
-
 impl Enum {
 	/// True only when no frame could have reached the peer.
 	///
@@ -21,3 +19,5 @@ impl Enum {
 		matches!(self, Enum::NotAdmitted(_) | Enum::NotSent(_))
 	}
 }
+
+use super::Enum;

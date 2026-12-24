@@ -10,14 +10,6 @@
 //!
 //! - Returns `Value::Null` for an empty successful result.
 
-use serde_json::Value;
-
-use crate::{
-	Error::Delivery::Enum as Delivery,
-	Generated::GenericResponse,
-	Multiplexer::Codes,
-};
-
 /// Classify one response envelope.
 ///
 /// The error arm is read first: an error-only response with empty result must
@@ -49,3 +41,11 @@ pub(in crate::Multiplexer) fn Fn(
 		Delivery::ProtocolViolation(format!("result is not JSON: {}", Error))
 	})
 }
+
+use serde_json::Value;
+
+use crate::{
+	Error::Delivery::Enum as Delivery,
+	Generated::GenericResponse,
+	Multiplexer::Codes,
+};

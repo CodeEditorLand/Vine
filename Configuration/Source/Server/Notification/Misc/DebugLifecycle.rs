@@ -20,10 +20,6 @@
 //! Because: without the fan-back, only the extension that called
 //! `addBreakpoints`/`removeBreakpoints` knows about its own write.
 
-use serde_json::{Value, json};
-
-use crate::{Host::VineHost::Trait as VineHost, dev_log};
-
 /// Handle `debug.addBreakpoints` / `debug.removeBreakpoints` /
 /// `debug.consoleAppend`, fanning on `sky://debug/<suffix>` so the Sky-side
 /// debug view picks up breakpoint changes and console output.
@@ -72,3 +68,7 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 		);
 	}
 }
+
+use serde_json::{Value, json};
+
+use crate::{Host::VineHost::Trait as VineHost, dev_log};

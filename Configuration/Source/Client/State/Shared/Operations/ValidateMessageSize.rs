@@ -10,11 +10,6 @@
 //! - Mirrors tonic's own check; does not guarantee the peer accepts the same
 //!   limit.
 
-use crate::{
-	Client::State::Shared::Limits::Message,
-	Error::VineError::Enum as VineError,
-};
-
 /// Validates that a byte payload does not exceed the maximum message size.
 ///
 /// Rejects messages above `crate::Client::State::Shared::Limits::Message::Const`
@@ -39,3 +34,8 @@ pub fn Fn(Data:&[u8]) -> Result<(), VineError> {
 		Ok(())
 	}
 }
+
+use crate::{
+	Client::State::Shared::Limits::Message,
+	Error::VineError::Enum as VineError,
+};

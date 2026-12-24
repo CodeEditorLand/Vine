@@ -13,10 +13,6 @@
 //! - Does not validate the edits or their ranges; the payload is forwarded as
 //!   received.
 
-use serde_json::Value;
-
-use crate::{Host::VineHost::Trait as VineHost, dev_log};
-
 /// Handle `window.applyTextEdits`, emitted when an extension calls
 /// `editor.edit(editBuilder => {...})`.
 ///
@@ -41,3 +37,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	Host.EmitToRenderer("sky://editor/apply-text-edits", Parameter.clone());
 }
+
+use serde_json::Value;
+
+use crate::{Host::VineHost::Trait as VineHost, dev_log};

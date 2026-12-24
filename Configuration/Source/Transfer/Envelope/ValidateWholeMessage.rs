@@ -10,12 +10,6 @@
 //!
 //! - Measures the encoded envelope only; it does not validate the payload.
 
-use prost::Message;
-
-use super::super::TransferError;
-
-use crate::Generated::Envelope;
-
 /// Measure the encoded envelope and refuse one above `Max`.
 ///
 /// # Errors
@@ -35,3 +29,9 @@ pub fn Fn(
 		Ok(Actual)
 	}
 }
+
+use prost::Message;
+
+use super::super::TransferError;
+
+use crate::Generated::Envelope;

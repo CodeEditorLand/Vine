@@ -1,12 +1,5 @@
 //! # Integration::Vine_Client_Pool_Roundtrips_With_Token
 
-use serde_json::json;
-use Vine::Client::Connection::{ConnectToSideCar, DisconnectFromSideCar};
-use Vine::Client::Dispatch::{SendNotification, SendRequest};
-use Vine::Server::Security::SessionInterceptor::Struct as SessionInterceptor;
-
-use super::Serve::Fn as Serve;
-
 #[tokio::test]
 async fn Fn() {
 	let Server_ = Serve(None, SessionInterceptor::FromSession()).await;
@@ -43,3 +36,10 @@ async fn Fn() {
 
 	let _ = Server_.Task.await;
 }
+
+use serde_json::json;
+use Vine::Client::Connection::{ConnectToSideCar, DisconnectFromSideCar};
+use Vine::Client::Dispatch::{SendNotification, SendRequest};
+use Vine::Server::Security::SessionInterceptor::Struct as SessionInterceptor;
+
+use super::Serve::Fn as Serve;

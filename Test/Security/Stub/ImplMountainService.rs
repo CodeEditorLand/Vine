@@ -1,20 +1,5 @@
 //! # Security::Stub::ImplMountainService: tonic service impl
 
-use futures::Stream;
-use tonic::{Request, Response, Status, Streaming};
-use Vine::Generated::{
-	CancelOperationRequest,
-	Empty,
-	Envelope,
-	GenericNotification,
-	GenericRequest,
-	GenericResponse,
-	mountain_service_server::MountainService,
-};
-
-use super::Stub;
-use super::super::EnvelopeStream::EnvelopeStream;
-
 #[tonic::async_trait]
 impl MountainService for Stub {
 	async fn process_cocoon_request(
@@ -47,3 +32,18 @@ impl MountainService for Stub {
 		Ok(Response::new(Box::pin(futures::stream::empty())))
 	}
 }
+
+use futures::Stream;
+use tonic::{Request, Response, Status, Streaming};
+use Vine::Generated::{
+	CancelOperationRequest,
+	Empty,
+	Envelope,
+	GenericNotification,
+	GenericRequest,
+	GenericResponse,
+	mountain_service_server::MountainService,
+};
+
+use super::Stub;
+use super::super::EnvelopeStream::EnvelopeStream;

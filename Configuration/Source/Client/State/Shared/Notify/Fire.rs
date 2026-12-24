@@ -12,8 +12,6 @@
 //! - Does not wake a waiter that registers after the call, and does not report
 //!   whether any waiter was present.
 
-use super::Const;
-
 /// Wake every waiter currently registered for `SideCarIdentifier`.
 pub fn Fn(SideCarIdentifier:&str) {
 	match Const.get() {
@@ -26,3 +24,5 @@ pub fn Fn(SideCarIdentifier:&str) {
 		None => {},
 	}
 }
+
+use super::Const;

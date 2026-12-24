@@ -1,19 +1,5 @@
 //! # Vine::Security::Test::TLS::TLSEnabledRefusesUnreadablePEM: enabling TLS with unreadable PEM paths refuses the server config with a path-naming error
 
-use super::super::super::Env::EnableTLSEnv::Const as EnableTLSEnv;
-
-use super::super::super::Env::TLSCaEnv::Const as TLSCaEnv;
-
-use super::super::super::Env::TLSCertEnv::Const as TLSCertEnv;
-
-use super::super::super::Env::TLSKeyEnv::Const as TLSKeyEnv;
-
-use super::super::super::TLS::ServerTLSFromEnv::Fn as ServerTLSFromEnv;
-
-use super::super::Support::TLSEnvLock::TLS_ENV_LOCK;
-
-use crate::Error::VineError::Enum as VineError;
-
 /// Enabling TLS with unreadable PEM paths refuses the server config with a
 /// path-naming error.
 #[test]
@@ -53,3 +39,17 @@ fn Fn() {
 		std::env::remove_var(TLSKeyEnv);
 	}
 }
+
+use super::super::super::Env::EnableTLSEnv::Const as EnableTLSEnv;
+
+use super::super::super::Env::TLSCaEnv::Const as TLSCaEnv;
+
+use super::super::super::Env::TLSCertEnv::Const as TLSCertEnv;
+
+use super::super::super::Env::TLSKeyEnv::Const as TLSKeyEnv;
+
+use super::super::super::TLS::ServerTLSFromEnv::Fn as ServerTLSFromEnv;
+
+use super::super::Support::TLSEnvLock::TLS_ENV_LOCK;
+
+use crate::Error::VineError::Enum as VineError;

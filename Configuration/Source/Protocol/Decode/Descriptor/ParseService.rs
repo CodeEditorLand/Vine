@@ -9,12 +9,6 @@
 //!
 //! - Stops at the first malformed field.
 
-use crate::Protocol::Contract::Service;
-
-use super::super::super::Reader;
-use super::super::super::Text::Text;
-use super::ParseMethod;
-
 /// Decode one `ServiceDescriptorProto` and its methods.
 pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<Service::Struct> {
 	let mut Reader = Reader::Struct::New(Bytes);
@@ -33,3 +27,9 @@ pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<Service::Struct> {
 
 	Some(Service)
 }
+
+use crate::Protocol::Contract::Service;
+
+use super::super::super::Reader;
+use super::super::super::Text::Text;
+use super::ParseMethod;

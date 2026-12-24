@@ -15,12 +15,6 @@
 //!
 //! - Does not bind or reserve the address; does not resolve host names.
 
-use std::net::SocketAddr;
-
-use crate::{Error::VineError::Enum as VineError, dev_log};
-
-use super::BindScope;
-
 /// Parse and validate `AddressString` against `Scope`.
 ///
 /// # Errors
@@ -76,3 +70,9 @@ pub fn Fn(
 
 	Ok(Address)
 }
+
+use std::net::SocketAddr;
+
+use crate::{Error::VineError::Enum as VineError, dev_log};
+
+use super::BindScope;

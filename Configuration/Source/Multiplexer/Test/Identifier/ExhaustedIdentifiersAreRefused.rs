@@ -1,9 +1,5 @@
 //! # Vine::Multiplexer::Test::Identifier::ExhaustedIdentifiersAreRefused: exhausted identifiers are refused
 
-use std::sync::atomic::Ordering;
-
-use super::super::Support::Fixture::Fn as Fixture;
-
 #[test]
 fn Fn() {
 	let Instance = Fixture("ids");
@@ -12,3 +8,7 @@ fn Fn() {
 
 	assert!(Instance.AllocateIdentifier().is_none());
 }
+
+use std::sync::atomic::Ordering;
+
+use super::super::Support::Fixture::Fn as Fixture;

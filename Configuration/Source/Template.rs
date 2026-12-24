@@ -21,8 +21,6 @@
 //!   or mistyped fields fall back to the shape's `unwrap_or` or `None`.
 //! - `Alias_Value` defaults a missing field to an empty JSON array, not null.
 
-use Lexeme::L;
-
 L! {
 	local V
 
@@ -94,3 +92,5 @@ L! {
 		(#Value).map_err(|Each| crate::Error::VineError::Enum::RPCError(format!(#Format, #Address, Each)))
 	};
 }
+
+use Lexeme::L;

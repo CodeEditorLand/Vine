@@ -1,13 +1,5 @@
 //! # Vine::Transfer::Envelope::Test::WholeMessageCountsTheEnvelopeOverhead: the whole encoded envelope, not just the payload, is measured against the ceiling
 
-use prost::Message;
-
-use super::super::ValidateWholeMessage;
-
-use super::Support::Notification::Fn as Notification;
-
-use crate::Transfer::TransferError;
-
 /// The whole encoded envelope, not just the payload, is measured against
 /// the ceiling.
 #[test]
@@ -34,3 +26,11 @@ fn Fn() {
 		Ok(Frame.encoded_len())
 	);
 }
+
+use prost::Message;
+
+use super::super::ValidateWholeMessage;
+
+use super::Support::Notification::Fn as Notification;
+
+use crate::Transfer::TransferError;

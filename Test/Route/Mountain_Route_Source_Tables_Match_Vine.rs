@@ -1,17 +1,5 @@
 //! # Route::Mountain_Route_Source_Tables_Match_Vine: Mountain's source route tables
 
-use super::Expected_From_Dims::Fn as Expected_From_Dims;
-use super::Quotes::Fn as Quotes;
-use super::Section::Fn as Section;
-use Vine::Route::{
-	PolicyResolve::Policy_By_Name::Fn as Policy_By_Name,
-	Table::{
-		Overlays::Const as OVERLAYS,
-		Profiles::Const as PROFILES,
-		Routes::Const as ROUTES,
-	},
-};
-
 #[test]
 fn Fn() {
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -123,3 +111,15 @@ fn Fn() {
 
 	assert_eq!(ROUTES.len(), 80, "Vine ROUTES rows");
 }
+
+use super::Expected_From_Dims::Fn as Expected_From_Dims;
+use super::Quotes::Fn as Quotes;
+use super::Section::Fn as Section;
+use Vine::Route::{
+	PolicyResolve::Policy_By_Name::Fn as Policy_By_Name,
+	Table::{
+		Overlays::Const as OVERLAYS,
+		Profiles::Const as PROFILES,
+		Routes::Const as ROUTES,
+	},
+};

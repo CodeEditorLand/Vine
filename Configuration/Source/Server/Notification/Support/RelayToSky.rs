@@ -14,10 +14,6 @@
 //!   fire-and-forget.
 //! - Does not format the log line; the caller passes a preformatted string.
 
-use serde_json::Value;
-
-use crate::{Host::VineHost::Trait as VineHost, dev_log};
-
 /// Emit `Parameter` on `SkyEvent` and log `LogLine` under `LogTag` when it is
 /// non-empty.
 ///
@@ -41,3 +37,7 @@ pub fn Fn(
 		dev_log!(LogTag, "{}", LogLine);
 	}
 }
+
+use serde_json::Value;
+
+use crate::{Host::VineHost::Trait as VineHost, dev_log};

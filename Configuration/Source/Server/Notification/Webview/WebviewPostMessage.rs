@@ -14,10 +14,6 @@
 //! - Uses `sky://webview/post-message`; `WebviewLifecycle` maps the same method
 //!   name to `sky://webview/postMessage`.
 
-use serde_json::Value;
-
-use crate::{Host::VineHost::Trait as VineHost, dev_log};
-
 /// Handle `webview.postMessage`, emitted when an extension calls
 /// `WebviewPanel.webview.postMessage(...)`.
 ///
@@ -34,3 +30,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		V!(Parameter |> Key("handle") |> Texted |> Or("?"))
 	);
 }
+
+use serde_json::Value;
+
+use crate::{Host::VineHost::Trait as VineHost, dev_log};

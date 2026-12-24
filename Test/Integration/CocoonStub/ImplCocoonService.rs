@@ -1,22 +1,5 @@
 //! # Integration::CocoonStub::ImplCocoonService: tonic service impl
 
-use std::sync::atomic::Ordering;
-
-use futures::Stream;
-use tonic::{Request, Response, Status, Streaming};
-use Vine::Generated::{
-	CancelOperationRequest,
-	Empty,
-	Envelope,
-	GenericNotification,
-	GenericRequest,
-	GenericResponse,
-	cocoon_service_server::CocoonService,
-};
-
-use super::CocoonStub;
-use super::super::EnvelopeStream::EnvelopeStream;
-
 #[tonic::async_trait]
 impl CocoonService for CocoonStub {
 	async fn process_mountain_request(
@@ -61,3 +44,20 @@ impl CocoonService for CocoonStub {
 		Ok(Response::new(Box::pin(futures::stream::empty())))
 	}
 }
+
+use std::sync::atomic::Ordering;
+
+use futures::Stream;
+use tonic::{Request, Response, Status, Streaming};
+use Vine::Generated::{
+	CancelOperationRequest,
+	Empty,
+	Envelope,
+	GenericNotification,
+	GenericRequest,
+	GenericResponse,
+	cocoon_service_server::CocoonService,
+};
+
+use super::CocoonStub;
+use super::super::EnvelopeStream::EnvelopeStream;

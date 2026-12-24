@@ -1,9 +1,5 @@
 //! # Boundary::Current_Tree_Reports_Boundary_State
 
-use std::path::Path;
-
-use Vine::Boundary::{Check, Report};
-
 #[test]
 fn Fn() {
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -102,3 +98,7 @@ fn Fn() {
 
 	assert_eq!(Check::Fn(Root, &Water).expect("vine boundary gate"), Detail);
 }
+
+use std::path::Path;
+
+use Vine::Boundary::{Check, Report};

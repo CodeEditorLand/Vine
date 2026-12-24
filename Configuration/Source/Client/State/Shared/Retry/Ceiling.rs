@@ -10,7 +10,7 @@
 //!
 //! - Does not cap the total connect time; `Policy::Transport::ConnectBudget::Const` owns that.
 
-use std::time::Duration;
-
 /// Backoff ceiling in milliseconds.
 pub const Const:u64 = 5000;
+
+use std::time::Duration;

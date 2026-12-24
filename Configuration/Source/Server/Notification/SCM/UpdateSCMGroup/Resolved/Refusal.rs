@@ -10,8 +10,6 @@
 //!
 //! - Does not validate `resourceStates`.
 
-use super::Struct;
-
 impl Struct {
 	/// The refusal reason, or `None` when the payload is actionable.
 	pub fn Refusal(&self) -> Option<&'static str> {
@@ -26,3 +24,5 @@ impl Struct {
 		None
 	}
 }
+
+use super::Struct;

@@ -1,9 +1,5 @@
 //! # Vine::Transfer::Uint64::Test::JSON::StringAboveSafeIsAccepted: a decimal string above `MaxSafeInteger::Const` is accepted
 
-use serde_json::Value;
-
-use super::super::super::FromJSON;
-
 /// A decimal string above `MaxSafeInteger::Const` is accepted.
 #[test]
 fn Fn() {
@@ -12,3 +8,7 @@ fn Fn() {
 		Ok(u64::MAX)
 	);
 }
+
+use serde_json::Value;
+
+use super::super::super::FromJSON;

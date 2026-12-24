@@ -12,24 +12,6 @@
 //!
 //! - Does not retry; a frame that may have reached the peer is never replayed.
 
-use std::sync::atomic::Ordering;
-use std::time::Duration;
-
-use serde_json::Value;
-use tokio::sync::{oneshot, watch};
-
-use crate::{
-	Error::Delivery::Enum as Delivery,
-	Generated::{Envelope, GenericRequest, envelope::Payload},
-	Multiplexer::{
-		Limits,
-		Outcome,
-		Support::{DecodeResponse, WaitForCancel},
-	},
-};
-
-use super::super::Struct;
-
 impl Struct {
 	/// Send a request and await the matching response.
 	///
@@ -181,3 +163,21 @@ impl Struct {
 		}
 	}
 }
+
+use std::sync::atomic::Ordering;
+use std::time::Duration;
+
+use serde_json::Value;
+use tokio::sync::{oneshot, watch};
+
+use crate::{
+	Error::Delivery::Enum as Delivery,
+	Generated::{Envelope, GenericRequest, envelope::Payload},
+	Multiplexer::{
+		Limits,
+		Outcome,
+		Support::{DecodeResponse, WaitForCancel},
+	},
+};
+
+use super::super::Struct;

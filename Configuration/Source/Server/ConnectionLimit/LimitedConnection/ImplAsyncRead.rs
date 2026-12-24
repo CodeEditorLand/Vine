@@ -8,16 +8,6 @@
 //!
 //! - Delegates only; no buffering of its own.
 
-use std::{
-	io,
-	pin::Pin,
-	task::{Context, Poll},
-};
-
-use tokio::io::{AsyncRead, ReadBuf};
-
-use super::Struct;
-
 impl AsyncRead for Struct {
 	fn poll_read(
 		self: Pin<&mut Self>,
@@ -29,3 +19,13 @@ impl AsyncRead for Struct {
 		Pin::new(&mut self.get_mut().Inner).poll_read(Cx, Buf)
 	}
 }
+
+use std::{
+	io,
+	pin::Pin,
+	task::{Context, Poll},
+};
+
+use tokio::io::{AsyncRead, ReadBuf};
+
+use super::Struct;

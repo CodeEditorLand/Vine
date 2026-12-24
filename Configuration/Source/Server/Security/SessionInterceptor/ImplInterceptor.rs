@@ -13,12 +13,6 @@
 //!
 //! - Does not log or echo the token.
 
-use tonic::{Request, Status, service::Interceptor};
-
-use super::Struct;
-
-use crate::{Route, Security};
-
 impl Interceptor for Struct {
 	fn call(&mut self, Request_:Request<()>) -> Result<Request<()>, Status> {
 		let Some(Remote) = Request_.remote_addr() else {
@@ -54,3 +48,9 @@ impl Interceptor for Struct {
 		Ok(Request_)
 	}
 }
+
+use tonic::{Request, Status, service::Interceptor};
+
+use super::Struct;
+
+use crate::{Route, Security};

@@ -13,12 +13,6 @@
 //!
 //! - Does not resolve or validate the host or port.
 
-use super::Struct;
-
-use super::super::Scheme;
-
-use crate::Error::VineError::Enum as VineError;
-
 impl Struct {
 	/// Parse `Text` as an endpoint, accepting `host:port`, `http://host:port`
 	/// and `https://host:port`.
@@ -80,3 +74,9 @@ impl Struct {
 		Ok(Self { Authority:Authority.to_string(), Scheme })
 	}
 }
+
+use super::Struct;
+
+use super::super::Scheme;
+
+use crate::Error::VineError::Enum as VineError;

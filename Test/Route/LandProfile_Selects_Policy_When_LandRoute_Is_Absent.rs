@@ -1,20 +1,5 @@
 //! # Route::LandProfile_Selects_Policy_When_LandRoute_Is_Absent: profile fallback
 
-use super::Clear_Env::Fn as Clear_Env;
-use super::EnvLock::ENV_LOCK;
-use Vine::{
-	Route::{
-		Env::{EnvProfile::Const as EnvProfile, EnvRoute::Const as EnvRoute},
-		EnvRead::From_Env::Fn as From_Env,
-		Policy::{
-			DisabledPolicy::Const as Disabled_Policy,
-			LoopbackPolicy::Const as Loopback_Policy,
-			RemotePolicy::Const as Remote_Policy,
-		},
-		PolicyResolve::Policy_From_Env::Fn as Policy_From_Env,
-	},
-};
-
 #[test]
 fn Fn() {
 	let _Guard = ENV_LOCK.lock().unwrap_or_else(|Error| Error.into_inner());
@@ -54,3 +39,18 @@ fn Fn() {
 
 	Clear_Env();
 }
+
+use super::Clear_Env::Fn as Clear_Env;
+use super::EnvLock::ENV_LOCK;
+use Vine::{
+	Route::{
+		Env::{EnvProfile::Const as EnvProfile, EnvRoute::Const as EnvRoute},
+		EnvRead::From_Env::Fn as From_Env,
+		Policy::{
+			DisabledPolicy::Const as Disabled_Policy,
+			LoopbackPolicy::Const as Loopback_Policy,
+			RemotePolicy::Const as Remote_Policy,
+		},
+		PolicyResolve::Policy_From_Env::Fn as Policy_From_Env,
+	},
+};

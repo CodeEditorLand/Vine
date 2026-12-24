@@ -9,12 +9,6 @@
 //!
 //! - Stops at the first malformed field.
 
-use crate::Protocol::Contract::Field;
-
-use super::super::super::Reader;
-use super::super::super::Text::Text;
-use super::super::super::Text::TrimDot;
-
 /// Decode one `FieldDescriptorProto`, trimming the leading dot from
 /// `type_name`.
 pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<Field::Struct> {
@@ -46,3 +40,9 @@ pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<Field::Struct> {
 
 	Some(Field)
 }
+
+use crate::Protocol::Contract::Field;
+
+use super::super::super::Reader;
+use super::super::super::Text::Text;
+use super::super::super::Text::TrimDot;

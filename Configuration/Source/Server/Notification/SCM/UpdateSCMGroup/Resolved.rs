@@ -12,8 +12,6 @@
 //!
 //! - A row shape plus its refusal predicate; resolution lives in `Resolve`.
 
-use serde_json::Value;
-
 /// The resolved `update_scm_group` fields, independent of the host.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Struct {
@@ -35,3 +33,5 @@ pub struct Struct {
 
 #[path = "Resolved/Refusal.rs"]
 pub mod Refusal;
+
+use serde_json::Value;

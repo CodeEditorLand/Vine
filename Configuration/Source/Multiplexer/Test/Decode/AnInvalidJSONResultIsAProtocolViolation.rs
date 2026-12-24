@@ -1,11 +1,5 @@
 //! # Vine::Multiplexer::Test::Decode::AnInvalidJSONResultIsAProtocolViolation: an invalid JSON result is a protocol violation
 
-use super::super::super::Support::DecodeResponse::Fn as DecodeResponse;
-
-use crate::Error::Delivery::Enum as Delivery;
-
-use crate::Generated::GenericResponse;
-
 #[test]
 fn Fn() {
 	assert!(matches!(
@@ -19,3 +13,9 @@ fn Fn() {
 		Err(Delivery::ProtocolViolation(_))
 	));
 }
+
+use super::super::super::Support::DecodeResponse::Fn as DecodeResponse;
+
+use crate::Error::Delivery::Enum as Delivery;
+
+use crate::Generated::GenericResponse;

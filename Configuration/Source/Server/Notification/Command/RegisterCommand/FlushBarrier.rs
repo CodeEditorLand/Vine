@@ -10,10 +10,6 @@
 //! - Returns immediately; the barrier is asynchronous. A full or closed queue
 //!   drops the barrier with a logged warning.
 
-use crate::dev_log;
-
-use super::{Channel, GetOrInitChannel};
-
 /// Flush everything queued before this point.
 ///
 /// `UnregisterCommand` calls this so a queued registration cannot be emitted
@@ -27,3 +23,7 @@ pub(crate) fn Fn() {
 		);
 	}
 }
+
+use crate::dev_log;
+
+use super::{Channel, GetOrInitChannel};

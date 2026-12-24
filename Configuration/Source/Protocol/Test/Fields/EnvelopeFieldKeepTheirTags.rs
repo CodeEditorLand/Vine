@@ -1,9 +1,5 @@
 //! # Vine::Protocol::Test::Fields::EnvelopeFieldKeepTheirTags: the Envelope fields keep their tags
 
-use super::super::super::Query::Messages::Fn as Messages;
-
-use super::super::Support::Set::Fn as Set;
-
 #[test]
 fn Fn() {
 	let Files = Set();
@@ -29,3 +25,7 @@ fn Fn() {
 
 	assert_eq!(Envelope.Oneofs, vec!["payload".to_string()]);
 }
+
+use super::super::super::Query::Messages::Fn as Messages;
+
+use super::super::Support::Set::Fn as Set;

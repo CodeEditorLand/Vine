@@ -1,7 +1,5 @@
 //! # Vine::Protocol::Test::Decode::SourceAndDescriptorAgree: the hand-authored proto source and the compiled descriptor agree
 
-use super::super::Support::Set::Fn as Set;
-
 /// The hand-authored `Proto/Vine.proto` and the compiled descriptor agree
 /// on every top-level message, enum, service and method name.
 #[test]
@@ -108,3 +106,5 @@ fn Fn() {
 
 	assert_eq!(Services, Descriptor_Services, "services and methods");
 }
+
+use super::super::Support::Set::Fn as Set;

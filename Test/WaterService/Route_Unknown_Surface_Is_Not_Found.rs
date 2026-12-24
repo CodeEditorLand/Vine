@@ -1,7 +1,5 @@
 //! # WaterService::Route_Unknown_Surface_Is_Not_Found
 
-use Vine::WaterService::{Generated, WaterService};
-
 #[test]
 fn Fn() {
 	let Result = futures::executor::block_on(WaterService::Route(
@@ -19,3 +17,5 @@ fn Fn() {
 		Status.message()
 	);
 }
+
+use Vine::WaterService::{Generated, WaterService};

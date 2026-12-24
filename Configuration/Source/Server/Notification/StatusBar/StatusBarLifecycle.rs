@@ -15,10 +15,6 @@
 //! - Assumes `MethodName` starts with `statusBar.` and is char-boundary safe at
 //!   that offset; the slice panics otherwise.
 
-use serde_json::Value;
-
-use crate::{Host::VineHost::Trait as VineHost, dev_log};
-
 /// Handle `statusBar.update` and `statusBar.dispose`.
 ///
 /// Derives the Sky event name from the wire method suffix and emits on
@@ -37,3 +33,7 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 
 	Host.EmitToRenderer(&EventName, Parameter.clone());
 }
+
+use serde_json::Value;
+
+use crate::{Host::VineHost::Trait as VineHost, dev_log};

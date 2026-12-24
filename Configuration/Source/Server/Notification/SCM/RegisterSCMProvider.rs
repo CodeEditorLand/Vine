@@ -30,10 +30,6 @@
 //! Implementation detail: `BuildURLFromComponents` is read by `Fn` alone, so
 //! it lives here rather than at its own address.
 
-use serde_json::{Value, json};
-
-use crate::{Host::VineHost::Trait as VineHost, dev_log};
-
 #[path = "RegisterSCMProvider/BuildURLFromComponents.rs"]
 pub mod BuildURLFromComponents;
 
@@ -144,3 +140,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		Handle
 	);
 }
+
+use serde_json::{Value, json};
+
+use crate::{Host::VineHost::Trait as VineHost, dev_log};

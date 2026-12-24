@@ -1,19 +1,5 @@
 //! # Vine::Transfer::Envelope::Test::EveryArmIsRecognised: each oneof arm maps to its matching `PayloadKind::Enum`
 
-use super::super::KindOf;
-
-use super::super::PayloadKind;
-
-use super::Support::Notification::Fn as Notification;
-
-use crate::Generated::{
-	CancelOperationRequest,
-	Envelope,
-	GenericRequest,
-	GenericResponse,
-	envelope::Payload,
-};
-
 /// Each oneof arm maps to its matching `PayloadKind::Enum`.
 #[test]
 fn Fn() {
@@ -63,3 +49,17 @@ fn Fn() {
 		Ok(PayloadKind::Enum::Cancel)
 	);
 }
+
+use super::super::KindOf;
+
+use super::super::PayloadKind;
+
+use super::Support::Notification::Fn as Notification;
+
+use crate::Generated::{
+	CancelOperationRequest,
+	Envelope,
+	GenericRequest,
+	GenericResponse,
+	envelope::Payload,
+};

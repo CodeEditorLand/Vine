@@ -1,21 +1,5 @@
 //! # Vine::Security::Test::TLS::TLSDisabledByDefault: TLS is off by default and both config builders return `Ok(None)`
 
-use super::super::super::Env::EnableTLSEnv::Const as EnableTLSEnv;
-
-use super::super::super::Env::TLSCaEnv::Const as TLSCaEnv;
-
-use super::super::super::Env::TLSCertEnv::Const as TLSCertEnv;
-
-use super::super::super::Env::TLSKeyEnv::Const as TLSKeyEnv;
-
-use super::super::super::TLS::ClientTLSFromEnv::Fn as ClientTLSFromEnv;
-
-use super::super::super::TLS::ServerTLSFromEnv::Fn as ServerTLSFromEnv;
-
-use super::super::super::TLS::TLSEnabled::Fn as TLSEnabled;
-
-use super::super::Support::TLSEnvLock::TLS_ENV_LOCK;
-
 /// TLS is off by default and both config builders return `Ok(None)`.
 #[test]
 fn Fn() {
@@ -39,3 +23,19 @@ fn Fn() {
 
 	assert!(ClientTLSFromEnv().expect("client tls disabled").is_none());
 }
+
+use super::super::super::Env::EnableTLSEnv::Const as EnableTLSEnv;
+
+use super::super::super::Env::TLSCaEnv::Const as TLSCaEnv;
+
+use super::super::super::Env::TLSCertEnv::Const as TLSCertEnv;
+
+use super::super::super::Env::TLSKeyEnv::Const as TLSKeyEnv;
+
+use super::super::super::TLS::ClientTLSFromEnv::Fn as ClientTLSFromEnv;
+
+use super::super::super::TLS::ServerTLSFromEnv::Fn as ServerTLSFromEnv;
+
+use super::super::super::TLS::TLSEnabled::Fn as TLSEnabled;
+
+use super::super::Support::TLSEnvLock::TLS_ENV_LOCK;

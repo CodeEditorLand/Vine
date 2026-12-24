@@ -8,12 +8,6 @@
 //!
 //! - A preset value only.
 
-use super::Struct;
-
-use super::super::TLS;
-
-use super::super::Transport;
-
 /// Loopback policy: token required, TLS optional, loopback only.
 pub const Const:Struct = Struct {
 	Transport:Transport::Enum::Loopback,
@@ -24,3 +18,9 @@ pub const Const:Struct = Struct {
 
 	LoopbackOnly:true,
 };
+
+use super::Struct;
+
+use super::super::TLS;
+
+use super::super::Transport;

@@ -1,7 +1,5 @@
 //! # Route::Wind_RouteCatalog_Matches_Vine: Wind's R1-R43 route catalog
 
-use Vine::Route::PolicyResolve::Policy_By_Name::Fn as Policy_By_Name;
-
 #[test]
 fn Fn() {
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -58,3 +56,5 @@ fn Fn() {
 		);
 	}
 }
+
+use Vine::Route::PolicyResolve::Policy_By_Name::Fn as Policy_By_Name;

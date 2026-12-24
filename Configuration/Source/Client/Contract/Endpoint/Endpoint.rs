@@ -15,8 +15,6 @@
 //! - Does not resolve or validate the host or port; any non-empty authority
 //!   without `/` is accepted.
 
-use super::Scheme;
-
 /// A parsed endpoint: scheme plus authority (`host:port`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Struct {
@@ -35,9 +33,6 @@ pub mod URL;
 
 #[cfg(test)]
 mod Tests {
-	use super::*;
-
-	use super::super::Scheme;
 
 	#[test]
 	fn ABareAuthorityIsPlaintext() {
@@ -95,4 +90,10 @@ mod Tests {
 	fn AnEmptyAuthorityIsRefused() {
 		assert!(Struct::Parse("http://").is_err());
 	}
+
+	use super::*;
+
+	use super::super::Scheme;
 }
+
+use super::Scheme;

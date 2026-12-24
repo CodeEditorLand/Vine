@@ -1,18 +1,5 @@
 //! # Route::Default_Record_Is_Sidecar_Loopback: default route record and policy
 
-use super::Clear_Env::Fn as Clear_Env;
-use super::EnvLock::ENV_LOCK;
-use Vine::{
-	Route::{
-		EnvRead::From_Env::Fn as From_Env,
-		Policy::{
-			LoopbackPolicy::Const as Loopback_Policy,
-			Struct as Policy,
-		},
-		PolicyResolve::Policy_From_Env::Fn as Policy_From_Env,
-	},
-};
-
 #[test]
 fn Fn() {
 	let _Guard = ENV_LOCK.lock().unwrap_or_else(|Error| Error.into_inner());
@@ -35,3 +22,16 @@ fn Fn() {
 
 	assert_eq!(Policy_From_Env(), Loopback_Policy);
 }
+
+use super::Clear_Env::Fn as Clear_Env;
+use super::EnvLock::ENV_LOCK;
+use Vine::{
+	Route::{
+		EnvRead::From_Env::Fn as From_Env,
+		Policy::{
+			LoopbackPolicy::Const as Loopback_Policy,
+			Struct as Policy,
+		},
+		PolicyResolve::Policy_From_Env::Fn as Policy_From_Env,
+	},
+};

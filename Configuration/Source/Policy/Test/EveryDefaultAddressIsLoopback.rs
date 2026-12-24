@@ -1,11 +1,5 @@
 //! # Vine::Policy::Test::EveryDefaultAddressIsLoopback: every default address is a loopback address
 
-use super::super::Endpoint::AirAddress;
-
-use super::super::Endpoint::CocoonAddress;
-
-use super::super::Endpoint::MountainAddress;
-
 #[test]
 fn Fn() {
 	for Address in [
@@ -24,3 +18,9 @@ fn Fn() {
 		);
 	}
 }
+
+use super::super::Endpoint::AirAddress;
+
+use super::super::Endpoint::CocoonAddress;
+
+use super::super::Endpoint::MountainAddress;

@@ -13,10 +13,6 @@
 //!
 //! - Does not touch the host or validate `resourceStates`.
 
-use serde_json::Value;
-
-use super::Resolved;
-
 /// Resolves the `update_scm_group` payload without touching the host.
 pub fn Fn(Parameter:&Value) -> Resolved::Struct {
 	let SCMHandle = V!(Alias_Handle(Parameter, "scmHandle", "scm_handle"));
@@ -56,3 +52,7 @@ pub fn Fn(Parameter:&Value) -> Resolved::Struct {
 		ResourceStates,
 	}
 }
+
+use serde_json::Value;
+
+use super::Resolved;

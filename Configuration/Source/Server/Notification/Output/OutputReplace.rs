@@ -12,10 +12,6 @@
 //!   `sky://output/replace` listener, so a listener can observe the clear
 //!   before the append.
 
-use serde_json::{Value, json};
-
-use crate::{Host::VineHost::Trait as VineHost, dev_log};
-
 /// Handles `output.replace` by emitting `sky://output/clear` followed by
 /// `sky://output/append` for the channel named by `channel`.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
@@ -40,3 +36,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		Text.len()
 	);
 }
+
+use serde_json::{Value, json};
+
+use crate::{Host::VineHost::Trait as VineHost, dev_log};

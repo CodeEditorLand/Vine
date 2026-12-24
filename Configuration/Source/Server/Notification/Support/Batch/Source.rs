@@ -12,10 +12,6 @@
 //!
 //! - Only the two tokio mpsc receivers are implemented here.
 
-use std::{future::Future, pin::Pin};
-
-use tokio::sync::mpsc::error::TryRecvError;
-
 /// A receiver the batch collector can read from: both the bounded and the
 /// unbounded tokio mpsc receivers implement it.
 pub trait Trait<Item> {
@@ -33,3 +29,7 @@ pub mod ImplReceiver;
 
 #[path = "Source/ImplUnboundedReceiver.rs"]
 pub mod ImplUnboundedReceiver;
+
+use std::{future::Future, pin::Pin};
+
+use tokio::sync::mpsc::error::TryRecvError;

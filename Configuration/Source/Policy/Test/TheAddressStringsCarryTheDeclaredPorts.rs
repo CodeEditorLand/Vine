@@ -1,17 +1,5 @@
 //! # Vine::Policy::Test::TheAddressStringsCarryTheDeclaredPorts: the default address strings carry the declared ports
 
-use super::super::Endpoint::AirAddress;
-
-use super::super::Endpoint::AirPort;
-
-use super::super::Endpoint::CocoonAddress;
-
-use super::super::Endpoint::CocoonPort;
-
-use super::super::Endpoint::MountainAddress;
-
-use super::super::Endpoint::MountainPort;
-
 #[test]
 fn Fn() {
 	assert_eq!(
@@ -35,3 +23,15 @@ fn Fn() {
 		AirPort::Const
 	);
 }
+
+use super::super::Endpoint::AirAddress;
+
+use super::super::Endpoint::AirPort;
+
+use super::super::Endpoint::CocoonAddress;
+
+use super::super::Endpoint::CocoonPort;
+
+use super::super::Endpoint::MountainAddress;
+
+use super::super::Endpoint::MountainPort;

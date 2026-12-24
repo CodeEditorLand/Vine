@@ -9,8 +9,6 @@
 //!
 //! - Monotonic per process; sequence numbers reset on restart.
 
-use std::sync::atomic::{AtomicU64, Ordering};
-
 /// The next observation sequence number.
 ///
 /// Monotonic per process; a subscriber can detect a gap even when the frame
@@ -20,3 +18,5 @@ pub fn Fn() -> u64 {
 
 	Next.fetch_add(1, Ordering::Relaxed)
 }
+
+use std::sync::atomic::{AtomicU64, Ordering};

@@ -9,8 +9,6 @@
 //!
 //! - A row shape only; `Collect::Fn` applies the ceilings.
 
-use std::time::Duration;
-
 /// The limits one coalescer applies.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Struct {
@@ -23,3 +21,5 @@ pub struct Struct {
 	/// The longest time the first item may wait for the batch to stop.
 	pub MaxDelay:Duration,
 }
+
+use std::time::Duration;

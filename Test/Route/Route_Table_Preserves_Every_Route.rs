@@ -1,11 +1,5 @@
 //! # Route::Route_Table_Preserves_Every_Route: every route row is preserved
 
-use Vine::Route::{
-	PolicyResolve::Policy_By_Name::Fn as Policy_By_Name,
-	Table::Routes::Const as ROUTES,
-	Transport::Enum as Transport,
-};
-
 #[test]
 fn Fn() {
 	for Index in 1..=43 {
@@ -62,3 +56,9 @@ fn Fn() {
 		);
 	}
 }
+
+use Vine::Route::{
+	PolicyResolve::Policy_By_Name::Fn as Policy_By_Name,
+	Table::Routes::Const as ROUTES,
+	Transport::Enum as Transport,
+};

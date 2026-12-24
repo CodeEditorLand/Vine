@@ -10,12 +10,6 @@
 //!
 //! - Reads the TLS switch through `Require_TLS::Fn`.
 
-use super::super::Policy;
-
-use super::{Allows_Bind, Require_TLS};
-
-use crate::Error::VineError::Enum as VineError;
-
 /// Refuses a bind address the policy does not allow.
 ///
 /// # Errors
@@ -38,3 +32,9 @@ pub fn Fn(
 
 	Require_TLS::Fn(Policy)
 }
+
+use super::super::Policy;
+
+use super::{Allows_Bind, Require_TLS};
+
+use crate::Error::VineError::Enum as VineError;

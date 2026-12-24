@@ -1,9 +1,5 @@
 //! # Gate::GateChainCoversEveryTestTarget
 
-use std::path::Path;
-
-use super::Manifest_Test_Names::Fn as Manifest_Test_Names;
-
 #[test]
 fn Fn() {
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -44,3 +40,7 @@ fn Fn() {
 		"Test/Run.sh must check the all-features build"
 	);
 }
+
+use std::path::Path;
+
+use super::Manifest_Test_Names::Fn as Manifest_Test_Names;

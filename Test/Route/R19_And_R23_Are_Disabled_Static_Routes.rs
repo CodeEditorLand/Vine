@@ -1,21 +1,5 @@
 //! # Route::R19_And_R23_Are_Disabled_Static_Routes: R19/R23 stay disabled
 
-use super::Expected_From_Dims::Fn as Expected_From_Dims;
-use Vine::Route::{
-	Guard::{
-		Allows_Bind::Fn as Allows_Bind,
-		Allows_Peer::Fn as Allows_Peer,
-		Require_TLS::Fn as Require_TLS,
-	},
-	Policy::{
-		DisabledPolicy::Const as Disabled_Policy,
-		Struct as Policy,
-	},
-	PolicyResolve::Policy_By_Name::Fn as Policy_By_Name,
-	TLS::Enum as TLS,
-	Transport::Enum as Transport,
-};
-
 #[test]
 fn Fn() {
 	let Loopback:std::net::IpAddr = "127.0.0.1".parse().unwrap();
@@ -111,3 +95,19 @@ fn Fn() {
 		}
 	}
 }
+
+use super::Expected_From_Dims::Fn as Expected_From_Dims;
+use Vine::Route::{
+	Guard::{
+		Allows_Bind::Fn as Allows_Bind,
+		Allows_Peer::Fn as Allows_Peer,
+		Require_TLS::Fn as Require_TLS,
+	},
+	Policy::{
+		DisabledPolicy::Const as Disabled_Policy,
+		Struct as Policy,
+	},
+	PolicyResolve::Policy_By_Name::Fn as Policy_By_Name,
+	TLS::Enum as TLS,
+	Transport::Enum as Transport,
+};

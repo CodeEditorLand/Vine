@@ -1,11 +1,5 @@
 //! # Vine::Protocol::Test::Shape::MethodCountsMatchTheSchema: each service declares its expected number of methods
 
-use super::super::super::Query::Messages::Fn as Messages;
-
-use super::super::super::Query::Methods::Fn as Methods;
-
-use super::super::Support::Set::Fn as Set;
-
 #[test]
 fn Fn() {
 	let Files = Set();
@@ -53,3 +47,9 @@ fn Fn() {
 
 	assert_eq!(Methods.len(), 13);
 }
+
+use super::super::super::Query::Messages::Fn as Messages;
+
+use super::super::super::Query::Methods::Fn as Methods;
+
+use super::super::Support::Set::Fn as Set;

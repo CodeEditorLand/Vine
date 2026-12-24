@@ -13,10 +13,6 @@
 //!   webview shim owns that.
 //! - Does not validate the payload shape.
 
-use serde_json::Value;
-
-use crate::{Host::VineHost::Trait as VineHost, dev_log};
-
 /// Handle `webview.dispose`, emitted when an extension disposes a webview panel
 /// or the user closes the tab.
 ///
@@ -31,3 +27,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		V!(Parameter |> Key("handle") |> Texted |> Or("?"))
 	);
 }
+
+use serde_json::Value;
+
+use crate::{Host::VineHost::Trait as VineHost, dev_log};

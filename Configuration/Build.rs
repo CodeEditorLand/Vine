@@ -55,8 +55,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Compositional::Build::Build::Struct as Build;
-
 /// Compile the protobuf sources and emit the generated module and descriptor.
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let mut Directives = Build::New();
@@ -179,3 +177,5 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	Ok(())
 }
+
+use Compositional::Build::Build::Struct as Build;

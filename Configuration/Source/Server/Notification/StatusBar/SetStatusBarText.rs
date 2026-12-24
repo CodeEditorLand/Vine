@@ -13,10 +13,6 @@
 //! - Does not emit the typed `statusBar.update` shape; only this text-only
 //!   entry shape.
 
-use serde_json::{Value, json};
-
-use crate::{Host::VineHost::Trait as VineHost, dev_log};
-
 /// Handles `setStatusBarText` by emitting `sky://statusbar/set-entry` with the
 /// id, text and tooltip.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
@@ -35,3 +31,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	dev_log!("grpc", "[StatusBar] set-text id={} len={}", ID, Text.len());
 }
+
+use serde_json::{Value, json};
+
+use crate::{Host::VineHost::Trait as VineHost, dev_log};

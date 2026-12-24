@@ -1,7 +1,5 @@
 //! # Vine::Multiplexer::Test::Support::Response: a successful empty generic response
 
-use crate::Generated::GenericResponse;
-
 pub(crate) fn Fn(Identifier:u64) -> GenericResponse {
 	GenericResponse {
 		error:None,
@@ -11,3 +9,5 @@ pub(crate) fn Fn(Identifier:u64) -> GenericResponse {
 		result:Vec::new(),
 	}
 }
+
+use crate::Generated::GenericResponse;

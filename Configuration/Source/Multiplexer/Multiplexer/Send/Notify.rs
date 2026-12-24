@@ -13,19 +13,6 @@
 //! - A full queue waits up to `Limits::NotifyBudget::Const`; a closed sink
 //!   returns `NotSent`.
 
-use std::sync::atomic::Ordering;
-
-use serde_json::Value;
-use tokio::sync::mpsc;
-
-use crate::{
-	Error::Delivery::Enum as Delivery,
-	Generated::{Envelope, GenericNotification, envelope::Payload},
-	Multiplexer::Limits,
-};
-
-use super::super::Struct;
-
 impl Struct {
 	/// Send a notification frame (fire-and-forget).
 	///
@@ -107,3 +94,16 @@ impl Struct {
 		}
 	}
 }
+
+use std::sync::atomic::Ordering;
+
+use serde_json::Value;
+use tokio::sync::mpsc;
+
+use crate::{
+	Error::Delivery::Enum as Delivery,
+	Generated::{Envelope, GenericNotification, envelope::Payload},
+	Multiplexer::Limits,
+};
+
+use super::super::Struct;

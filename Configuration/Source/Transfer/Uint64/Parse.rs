@@ -14,8 +14,6 @@
 //!
 //! - Does not accept scientific notation, signs, whitespace, or hex.
 
-use super::super::TransferError;
-
 /// Parse canonical decimal text into a `uint64`.
 ///
 /// # Errors
@@ -44,3 +42,5 @@ pub fn Fn(Text:&str) -> Result<u64, TransferError::Enum> {
 	Text.parse::<u64>()
 		.map_err(|_| TransferError::Enum::Overflow(Text.to_string()))
 }
+
+use super::super::TransferError;

@@ -9,16 +9,6 @@
 //!
 //! - Delegates only; no buffering of its own.
 
-use std::{
-	io,
-	pin::Pin,
-	task::{Context, Poll},
-};
-
-use tokio::io::AsyncWrite;
-
-use super::Struct;
-
 impl AsyncWrite for Struct {
 	fn poll_write(
 		self: Pin<&mut Self>,
@@ -46,3 +36,13 @@ impl AsyncWrite for Struct {
 		Pin::new(&mut self.get_mut().Inner).poll_shutdown(Cx)
 	}
 }
+
+use std::{
+	io,
+	pin::Pin,
+	task::{Context, Poll},
+};
+
+use tokio::io::AsyncWrite;
+
+use super::Struct;

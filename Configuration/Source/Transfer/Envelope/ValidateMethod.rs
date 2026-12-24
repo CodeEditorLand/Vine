@@ -9,10 +9,6 @@
 //!
 //! - Measures bytes, not characters.
 
-use super::MaxMethodBytes;
-
-use super::super::TransferError;
-
 /// Validate a method name by its byte length.
 ///
 /// # Errors
@@ -28,3 +24,7 @@ pub fn Fn(Method:&str) -> Result<(), TransferError::Enum> {
 		Ok(())
 	}
 }
+
+use super::MaxMethodBytes;
+
+use super::super::TransferError;

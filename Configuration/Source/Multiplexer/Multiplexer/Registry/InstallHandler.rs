@@ -9,10 +9,6 @@
 //!
 //! - Replaces any previously installed instance handler.
 
-use crate::Multiplexer::RequestHandlerFn;
-
-use super::super::Struct;
-
 impl Struct {
 	/// Install a handler for this multiplexer only.
 	///
@@ -22,3 +18,7 @@ impl Struct {
 		*self.Handler.lock() = Some(Handler);
 	}
 }
+
+use crate::Multiplexer::RequestHandlerFn;
+
+use super::super::Struct;

@@ -9,12 +9,6 @@
 //!
 //! - Does not validate the payload body.
 
-use super::PayloadKind;
-
-use super::super::TransferError;
-
-use crate::Generated::{Envelope, envelope::Payload};
-
 /// Classify the envelope's payload, refusing an unset one.
 ///
 /// # Errors
@@ -33,3 +27,9 @@ pub fn Fn(Frame:&Envelope) -> Result<PayloadKind::Enum, TransferError::Enum> {
 		None => Err(TransferError::Enum::UnsetPayload),
 	}
 }
+
+use super::PayloadKind;
+
+use super::super::TransferError;
+
+use crate::Generated::{Envelope, envelope::Payload};

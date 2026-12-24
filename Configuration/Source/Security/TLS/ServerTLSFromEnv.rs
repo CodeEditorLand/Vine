@@ -11,12 +11,6 @@
 //! - Reads PEM files from `Env::TLSCertEnv::Const` and `Env::TLSKeyEnv::Const`;
 //!   does not generate or rotate certificates.
 
-use super::TLSEnabled;
-
-use super::super::Env::{EnableTLSEnv, TLSCertEnv, TLSKeyEnv};
-
-use crate::Error::VineError::Enum as VineError;
-
 /// Build the tonic server TLS configuration from the environment.
 ///
 /// Returns `Ok(None)` when TLS is disabled. When enabled, both
@@ -60,3 +54,9 @@ pub fn Fn()
 			.identity(tonic::transport::Identity::from_pem(Cert, Key)),
 	))
 }
+
+use super::TLSEnabled;
+
+use super::super::Env::{EnableTLSEnv, TLSCertEnv, TLSKeyEnv};
+
+use crate::Error::VineError::Enum as VineError;

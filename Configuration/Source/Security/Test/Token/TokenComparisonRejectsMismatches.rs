@@ -1,9 +1,5 @@
 //! # Vine::Security::Test::Token::TokenComparisonRejectsMismatches: token comparison accepts the exact token and rejects empty or changed values
 
-use super::super::super::Token::GenerateToken::Fn as GenerateToken;
-
-use super::super::super::Token::TokensMatch::Fn as TokensMatch;
-
 /// Token comparison accepts the exact token and rejects empty or changed
 /// values.
 #[test]
@@ -26,3 +22,7 @@ fn Fn() {
 
 	assert!(!TokensMatch("short", &Token));
 }
+
+use super::super::super::Token::GenerateToken::Fn as GenerateToken;
+
+use super::super::super::Token::TokensMatch::Fn as TokensMatch;

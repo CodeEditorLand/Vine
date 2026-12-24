@@ -17,12 +17,6 @@
 //!
 //! - Does not spawn a server; `SpawnBindTask::Fn` does.
 
-use std::{io, net::SocketAddr};
-
-use tokio_stream::wrappers::TcpListenerStream;
-
-use crate::{Error::VineError::Enum as VineError, dev_log};
-
 /// Bind `Address` without spawning anything.
 ///
 /// Returns the OS-assigned address and a `ConnectionLimit::Incoming::Struct`
@@ -85,3 +79,9 @@ pub(crate) fn Fn(
 		),
 	))
 }
+
+use std::{io, net::SocketAddr};
+
+use tokio_stream::wrappers::TcpListenerStream;
+
+use crate::{Error::VineError::Enum as VineError, dev_log};

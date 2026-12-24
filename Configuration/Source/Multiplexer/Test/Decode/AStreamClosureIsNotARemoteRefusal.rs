@@ -1,13 +1,5 @@
 //! # Vine::Multiplexer::Test::Decode::AStreamClosureIsNotARemoteRefusal: a stream closure is not a remote refusal
 
-use super::super::super::Codes;
-
-use super::super::super::Support::DecodeResponse::Fn as DecodeResponse;
-
-use super::super::Support::ErrorResponse::Fn as ErrorResponse;
-
-use crate::Error::Delivery::Enum as Delivery;
-
 #[test]
 fn Fn() {
 	assert_eq!(
@@ -20,3 +12,11 @@ fn Fn() {
 		Err(Delivery::StreamClosed("closed locally".to_string()))
 	);
 }
+
+use super::super::super::Codes;
+
+use super::super::super::Support::DecodeResponse::Fn as DecodeResponse;
+
+use super::super::Support::ErrorResponse::Fn as ErrorResponse;
+
+use crate::Error::Delivery::Enum as Delivery;

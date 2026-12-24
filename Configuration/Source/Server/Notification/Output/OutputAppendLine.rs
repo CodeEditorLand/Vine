@@ -11,10 +11,6 @@
 //! - Nothing locally: missing `channel` or `text` defaults to empty, and the
 //!   newline is appended unconditionally.
 
-use serde_json::{Value, json};
-
-use crate::{Host::VineHost::Trait as VineHost, dev_log};
-
 /// Handles `output.appendLine` by appending `text` plus a newline to the
 /// named channel and emitting on `sky://output/append`.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
@@ -37,3 +33,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		Text.len()
 	);
 }
+
+use serde_json::{Value, json};
+
+use crate::{Host::VineHost::Trait as VineHost, dev_log};

@@ -1,19 +1,5 @@
 //! # Route::Remote_Routes_Require_Tls_NonLoopback: remote routes require TLS
 
-use Vine::Route::{
-	Policy::{
-		RemotePolicy::Const as Remote_Policy,
-		Struct as Policy,
-	},
-	PolicyResolve::{
-		Policy_By_Name::Fn as Policy_By_Name,
-		Policy_Of::Fn as Policy_Of,
-	},
-	Record::Struct as Record,
-	TLS::Enum as TLS,
-	Transport::Enum as Transport,
-};
-
 #[test]
 fn Fn() {
 	for Name in ["Remote", "R12", "R20", "R28", "R38"] {
@@ -45,3 +31,17 @@ fn Fn() {
 		Remote_Policy
 	);
 }
+
+use Vine::Route::{
+	Policy::{
+		RemotePolicy::Const as Remote_Policy,
+		Struct as Policy,
+	},
+	PolicyResolve::{
+		Policy_By_Name::Fn as Policy_By_Name,
+		Policy_Of::Fn as Policy_Of,
+	},
+	Record::Struct as Record,
+	TLS::Enum as TLS,
+	Transport::Enum as Transport,
+};

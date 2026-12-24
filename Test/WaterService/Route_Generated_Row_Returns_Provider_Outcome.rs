@@ -1,8 +1,5 @@
 //! # WaterService::Route_Generated_Row_Returns_Provider_Outcome
 
-use Vine::WaterGenerated::RPC;
-use Vine::WaterService::{Generated, Outcome::Fn as Outcome, WaterService};
-
 #[test]
 fn Fn() {
 	let Row =
@@ -18,3 +15,6 @@ fn Fn() {
 
 	assert!(Response.get_ref().payload.is_empty());
 }
+
+use Vine::WaterGenerated::RPC;
+use Vine::WaterService::{Generated, Outcome::Fn as Outcome, WaterService};

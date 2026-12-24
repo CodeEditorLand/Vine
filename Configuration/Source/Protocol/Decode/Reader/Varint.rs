@@ -9,8 +9,6 @@
 //!
 //! - No overlong-encoding validation beyond the 64-bit shift bound.
 
-use super::Struct;
-
 impl<'a> Struct<'a> {
 	/// Read a base-128 varint; `None` on truncation or a shift past 63 bits.
 	pub(in crate::Protocol) fn Varint(&mut self) -> Option<u64> {
@@ -37,3 +35,5 @@ impl<'a> Struct<'a> {
 		}
 	}
 }
+
+use super::Struct;

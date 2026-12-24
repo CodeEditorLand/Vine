@@ -11,7 +11,7 @@
 //! - Does not synchronise with other threads beyond the `Relaxed` load, and
 //!   does not report which shutdown source set the flag.
 
-use crate::Client::State::Shared;
-
 /// Whether the Vine client has been marked shutting down.
 pub fn Fn() -> bool { Shared::Shutdown::Load::Fn() }
+
+use crate::Client::State::Shared;

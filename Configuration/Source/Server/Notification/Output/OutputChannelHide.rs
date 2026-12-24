@@ -11,10 +11,6 @@
 //! - Does not check that the channel exists: an absent name becomes `""` and is
 //!   still emitted.
 
-use serde_json::{Value, json};
-
-use crate::{Host::VineHost::Trait as VineHost, dev_log};
-
 /// Handles `outputChannel.hide` by emitting `sky://output/show` with
 /// `visible: false` for the channel named by `channel`, `name` or `handle`.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
@@ -30,3 +26,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	dev_log!("grpc", "[OutputChannel] hide channel={}", Channel);
 }
+
+use serde_json::{Value, json};
+
+use crate::{Host::VineHost::Trait as VineHost, dev_log};

@@ -10,16 +10,6 @@
 //!
 //! - Does not call `ValidateMethod::Fn`; method length is checked separately.
 
-use super::KindOf;
-
-use super::PayloadKind;
-
-use super::ValidateWholeMessage;
-
-use super::super::TransferError;
-
-use crate::Generated::Envelope;
-
 /// The complete preflight: a set payload and a bounded encoded size.
 ///
 /// # Errors
@@ -34,3 +24,13 @@ pub fn Fn(
 
 	Ok((PayloadKind, ValidateWholeMessage::Fn(Frame, Max)?))
 }
+
+use super::KindOf;
+
+use super::PayloadKind;
+
+use super::ValidateWholeMessage;
+
+use super::super::TransferError;
+
+use crate::Generated::Envelope;

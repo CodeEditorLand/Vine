@@ -9,8 +9,6 @@
 //!
 //! - The result is `Vec::new()` for every waiter.
 
-use super::Struct;
-
 impl Struct {
 	/// Deliver one error response to every waiting caller and empty the map.
 	pub fn FailAll(&self, Code:i32, Message:&str) {
@@ -45,3 +43,5 @@ impl Struct {
 		}
 	}
 }
+
+use super::Struct;

@@ -9,8 +9,6 @@
 //!
 //! - Only logs; the lost frames are not replayed.
 
-use crate::dev_log;
-
 /// Reports a notification subscriber falling behind the broadcast channel.
 ///
 /// `NotificationBroadcast::Const` drops the oldest frames when a subscriber
@@ -30,3 +28,5 @@ pub fn Fn(SubscriberIdentity:&str, SkippedFrames:u64) {
 		SkippedFrames
 	);
 }
+
+use crate::dev_log;

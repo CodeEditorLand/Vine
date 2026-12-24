@@ -10,10 +10,6 @@
 //!
 //! - A data shape and presets only; `PolicyResolve` maps records onto it.
 
-use super::TLS;
-
-use super::Transport;
-
 #[path = "Policy/BridgePolicy.rs"]
 pub mod BridgePolicy;
 
@@ -41,3 +37,7 @@ pub struct Struct {
 	/// Whether binds and peers must be loopback addresses.
 	pub LoopbackOnly:bool,
 }
+
+use super::TLS;
+
+use super::Transport;

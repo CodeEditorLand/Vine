@@ -23,13 +23,6 @@
 //! Implementation detail: `GetOrInitChannel` is read by `Fn` alone, so it lives
 //! here rather than at its own address.
 
-use serde_json::{Value, json};
-
-use crate::{
-	Host::{RendererEmitter::Trait as RendererEmitter, VineHost::Trait as VineHost},
-	dev_log,
-};
-
 #[path = "SetTextEditorDecorations/Channel.rs"]
 pub mod Channel;
 
@@ -61,3 +54,10 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		);
 	}
 }
+
+use serde_json::{Value, json};
+
+use crate::{
+	Host::{RendererEmitter::Trait as RendererEmitter, VineHost::Trait as VineHost},
+	dev_log,
+};

@@ -9,8 +9,6 @@
 //!
 //! - A classification only; the caller decides whether to retry.
 
-use super::Enum;
-
 impl Enum {
 	/// Returns `true` when the error category is recoverable via a retry.
 	///
@@ -35,3 +33,5 @@ impl Enum {
 		)
 	}
 }
+
+use super::Enum;

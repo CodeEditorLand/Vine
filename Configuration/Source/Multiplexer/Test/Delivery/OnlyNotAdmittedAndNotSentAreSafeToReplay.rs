@@ -1,7 +1,5 @@
 //! # Vine::Multiplexer::Test::Delivery::OnlyNotAdmittedAndNotSentAreSafeToReplay: only `NotAdmitted` and `NotSent` are safe to replay
 
-use crate::Error::Delivery::Enum as Delivery;
-
 #[test]
 fn Fn() {
 	assert!(Delivery::NotAdmitted("full".into()).IsSafeToFallback());
@@ -19,3 +17,5 @@ fn Fn() {
 
 	assert!(!Delivery::CanceledAfterSend.IsSafeToFallback());
 }
+
+use crate::Error::Delivery::Enum as Delivery;

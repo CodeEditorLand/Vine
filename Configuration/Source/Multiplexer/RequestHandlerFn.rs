@@ -12,10 +12,6 @@
 //!
 //! - A type alias only; dispatch policy lives in the read pump.
 
-use std::sync::Arc;
-
-use crate::Generated::{GenericRequest, GenericResponse};
-
 /// Handler for inbound reverse-RPC `Request` frames.
 pub type Type = Arc<
 	dyn Fn(
@@ -24,3 +20,7 @@ pub type Type = Arc<
 		+ Send
 		+ Sync,
 >;
+
+use std::sync::Arc;
+
+use crate::Generated::{GenericRequest, GenericResponse};

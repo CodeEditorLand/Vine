@@ -9,8 +9,6 @@
 //!
 //! - Reads the report only; does not rescan.
 
-use super::Struct;
-
 impl Struct {
 	/// Whether every product-plane boundary condition holds.
 	pub fn Passed(&self) -> bool {
@@ -33,3 +31,5 @@ impl Struct {
 			&& self.Proto_Mismatches.is_empty()
 	}
 }
+
+use super::Struct;

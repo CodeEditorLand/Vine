@@ -8,9 +8,9 @@
 //!
 //! - Reads the map directly.
 
-use super::Struct;
-
 impl Struct {
 	/// True when no request is waiting.
 	pub fn IsEmpty(&self) -> bool { self.Map.is_empty() }
 }
+
+use super::Struct;

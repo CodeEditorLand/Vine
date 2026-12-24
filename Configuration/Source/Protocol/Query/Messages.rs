@@ -9,8 +9,6 @@
 //!
 //! - Clones each message; order follows declaration order.
 
-use crate::Protocol::Contract::{File, Message};
-
 /// Every message in the set, including nested messages and map entries.
 pub fn Fn(Files:&[File::Struct]) -> Vec<Message::Struct> {
 	fn Walk(Message:&Message::Struct, Out:&mut Vec<Message::Struct>) {
@@ -31,3 +29,5 @@ pub fn Fn(Files:&[File::Struct]) -> Vec<Message::Struct> {
 
 	Out
 }
+
+use crate::Protocol::Contract::{File, Message};

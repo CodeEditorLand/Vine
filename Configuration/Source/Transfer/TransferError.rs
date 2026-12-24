@@ -13,8 +13,6 @@
 //!
 //! - A data enum only; each transfer module owns its checks.
 
-use thiserror::Error;
-
 /// A representation transfer refused its input.
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum Enum {
@@ -47,3 +45,5 @@ pub enum Enum {
 	#[error("codec failure: {0}")]
 	Codec(String),
 }
+
+use thiserror::Error;

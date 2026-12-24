@@ -9,8 +9,6 @@
 //!
 //! - A declaration only; asserted against the compiled descriptor in tests.
 
-use super::Struct;
-
 /// The four fields `StatResponse` declares.
 pub const Const:&[Struct] = &[
 	Struct { Semantic:"fileType is a regular file", Unit:"bool", Wire:"IsFile" },
@@ -30,3 +28,5 @@ pub const Const:&[Struct] = &[
 		Wire:"Mtime",
 	},
 ];
+
+use super::Struct;

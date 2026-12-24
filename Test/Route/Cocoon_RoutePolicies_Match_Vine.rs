@@ -1,16 +1,5 @@
 //! # Route::Cocoon_RoutePolicies_Match_Vine: Cocoon's route policy table
 
-use super::Policy_Label::Fn as Policy_Label;
-use Vine::Route::{
-	Policy::{
-		BridgePolicy::Const as Bridge_Policy,
-		DisabledPolicy::Const as Disabled_Policy,
-		LoopbackPolicy::Const as Loopback_Policy,
-		RemotePolicy::Const as Remote_Policy,
-	},
-	Table::Routes::Const as ROUTES,
-};
-
 #[test]
 fn Fn() {
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -86,3 +75,14 @@ fn Fn() {
 
 	assert_eq!(Vine, Cocoon, "Cocoon/Vine route policy table");
 }
+
+use super::Policy_Label::Fn as Policy_Label;
+use Vine::Route::{
+	Policy::{
+		BridgePolicy::Const as Bridge_Policy,
+		DisabledPolicy::Const as Disabled_Policy,
+		LoopbackPolicy::Const as Loopback_Policy,
+		RemotePolicy::Const as Remote_Policy,
+	},
+	Table::Routes::Const as ROUTES,
+};

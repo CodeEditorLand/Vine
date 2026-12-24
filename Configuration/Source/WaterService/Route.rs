@@ -14,8 +14,6 @@
 //!
 //! - `payload` is always empty; no row has a concrete implementation yet.
 
-use super::{Generated, Outcome, WaterService};
-
 impl WaterService {
 	/// Route one call to the generated handler row for its exact surface.
 	///
@@ -52,3 +50,5 @@ impl WaterService {
 		}))
 	}
 }
+
+use super::{Generated, Outcome, WaterService};

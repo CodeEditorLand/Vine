@@ -18,29 +18,6 @@
 //! Implementation detail: `WaitForCancel` is read by `Fn` alone, so it
 //! lives here rather than at its own address.
 
-use std::time::Duration;
-
-use serde_json::{Value, from_slice, to_vec};
-use tokio::{sync::watch, time::timeout};
-
-use crate::{
-	Client::{
-		Lifecycle::IsShuttingDown,
-		State::Shared::{
-			Operations::{
-				ConnectionGeneration::Fn as ConnectionGeneration,
-				RecordSideCarFailure::Fn as RecordSideCarFailure,
-				UpdateSideCarActivity::Fn as UpdateSideCarActivity,
-				ValidateMessageSize::Fn as ValidateMessageSize,
-			},
-			Registry::SideCarClients::Const as SIDECAR_CLIENTS,
-		},
-	},
-	Error::{Delivery::Enum as Delivery, VineError::Enum as VineError},
-	Generated::{CancelOperationRequest, GenericRequest},
-	dev_log,
-};
-
 mod WaitForCancel;
 
 /// Send one request and await its reply, racing `CancelSignal`.
@@ -194,8 +171,6 @@ pub async fn Fn(
 		));
 	};
 
-	use std::sync::atomic::{AtomicU64, Ordering as AO};
-
 	static Sequence:AtomicU64 = AtomicU64::new(1);
 
 	let RequestIdentifier = Sequence.fetch_add(1, AO::Relaxed);
@@ -273,6 +248,8 @@ pub async fn Fn(
 			});
 		},
 	};
+
+	use std::sync::atomic::{AtomicU64, Ordering as AO};
 
 	match Result_ {
 		Ok(Ok(Response)) => {
@@ -377,3 +354,26 @@ pub async fn Fn(
 		},
 	}
 }
+
+use std::time::Duration;
+
+use serde_json::{Value, from_slice, to_vec};
+use tokio::{sync::watch, time::timeout};
+
+use crate::{
+	Client::{
+		Lifecycle::IsShuttingDown,
+		State::Shared::{
+			Operations::{
+				ConnectionGeneration::Fn as ConnectionGeneration,
+				RecordSideCarFailure::Fn as RecordSideCarFailure,
+				UpdateSideCarActivity::Fn as UpdateSideCarActivity,
+				ValidateMessageSize::Fn as ValidateMessageSize,
+			},
+			Registry::SideCarClients::Const as SIDECAR_CLIENTS,
+		},
+	},
+	Error::{Delivery::Enum as Delivery, VineError::Enum as VineError},
+	Generated::{CancelOperationRequest, GenericRequest},
+	dev_log,
+};

@@ -1,11 +1,5 @@
 //! # Vine::Transfer::Uint64::Test::RoundTrip::TwoPow53PlusOneIsExact: a value above 2^53-1 round-trips exactly through decimal text
 
-use super::super::super::Format;
-
-use super::super::super::MaxSafeInteger;
-
-use super::super::super::Parse;
-
 /// A value above 2^53-1 round-trips exactly through decimal text.
 #[test]
 fn Fn() {
@@ -15,3 +9,9 @@ fn Fn() {
 
 	assert_eq!(Format::Fn(Value), "9007199254740993");
 }
+
+use super::super::super::Format;
+
+use super::super::super::MaxSafeInteger;
+
+use super::super::super::Parse;

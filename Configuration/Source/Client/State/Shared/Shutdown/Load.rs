@@ -10,9 +10,9 @@
 //! - Does not provide acquire/release ordering: the load is `Relaxed`, so it is
 //!   a hint of shutdown rather than a synchronisation edge.
 
+/// Whether the client has been marked shutting down.
+pub fn Fn() -> bool { Const.load(Ordering::Relaxed) }
+
 use std::sync::atomic::Ordering;
 
 use super::Const;
-
-/// Whether the client has been marked shutting down.
-pub fn Fn() -> bool { Const.load(Ordering::Relaxed) }

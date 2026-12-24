@@ -14,13 +14,6 @@
 //!   `ReportNotificationLag` for that. With no receivers the frame is simply
 //!   discarded.
 
-use serde_json::Value;
-
-use crate::{
-	Client::{Contract::NotificationFrame, State::Shared},
-	DevLog,
-};
-
 /// Publish one notification frame to the broadcast channel. Called from
 /// `SendNotification::Fn` after the wire send succeeds and from the streaming
 /// multiplexer; the send result is discarded.
@@ -49,3 +42,10 @@ pub fn Fn(
 		},
 	);
 }
+
+use serde_json::Value;
+
+use crate::{
+	Client::{Contract::NotificationFrame, State::Shared},
+	DevLog,
+};

@@ -1,17 +1,5 @@
 //! # Vine::Security::Test::TLS::ClientTLSRefusesUnreadableCA: enabling TLS with an unreadable CA refuses the client config with a path-naming error
 
-use super::super::super::Env::EnableTLSEnv::Const as EnableTLSEnv;
-
-use super::super::super::Env::TLSCaEnv::Const as TLSCaEnv;
-
-use super::super::super::TLS::ClientTLSFromEnv::Fn as ClientTLSFromEnv;
-
-use super::super::super::Token::SessionToken::Fn as SessionToken;
-
-use super::super::Support::TLSEnvLock::TLS_ENV_LOCK;
-
-use crate::Error::VineError::Enum as VineError;
-
 /// Enabling TLS with an unreadable `MOUNTAIN_TLS_CA` refuses the client
 /// config with a path-naming error.
 #[test]
@@ -50,3 +38,15 @@ fn Fn() {
 		std::env::remove_var(TLSCaEnv);
 	}
 }
+
+use super::super::super::Env::EnableTLSEnv::Const as EnableTLSEnv;
+
+use super::super::super::Env::TLSCaEnv::Const as TLSCaEnv;
+
+use super::super::super::TLS::ClientTLSFromEnv::Fn as ClientTLSFromEnv;
+
+use super::super::super::Token::SessionToken::Fn as SessionToken;
+
+use super::super::Support::TLSEnvLock::TLS_ENV_LOCK;
+
+use crate::Error::VineError::Enum as VineError;

@@ -27,8 +27,6 @@
 	unused_mut
 )]
 
-use std::path::Path;
-
 /// Extracts the quoted value of `pub const DIGEST: &str = "..."`.
 fn Digest_Of(Text:&str) -> Option<String> {
 	let Line = Text.lines().find(|Line| {
@@ -93,3 +91,5 @@ fn Shared_Rpc_Rows_Match_Mountain() {
 
 	assert_eq!(Vine_Count, 172, "shared ExtHostRPC handler rows");
 }
+
+use std::path::Path;

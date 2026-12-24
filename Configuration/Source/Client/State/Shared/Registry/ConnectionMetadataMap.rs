@@ -9,11 +9,6 @@
 //!
 //! - Entries are removed only by `DisconnectFromSideCar` and eviction.
 
-use bbtree::BBTreeMap;
-use lazy_static::lazy_static;
-
-use super::ConnectionMetadata;
-
 lazy_static! {
 
 	/// Per-connection metadata keyed by sidecar identifier.
@@ -24,3 +19,8 @@ lazy_static! {
 	pub static ref Const:BBTreeMap<String, ConnectionMetadata::Struct> =
 		BBTreeMap::new();
 }
+
+use bbtree::BBTreeMap;
+use lazy_static::lazy_static;
+
+use super::ConnectionMetadata;

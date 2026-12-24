@@ -9,10 +9,6 @@
 //!
 //! - Holds the map and the identifier; no other state.
 
-use std::sync::Arc;
-
-use super::Struct as Pending;
-
 /// One live pending entry. Dropping it removes the entry and frees its slot.
 pub struct Struct {
 	/// The map the entry was inserted into.
@@ -24,3 +20,7 @@ pub struct Struct {
 
 #[path = "Lease/ImplDrop.rs"]
 pub mod ImplDrop;
+
+use std::sync::Arc;
+
+use super::Struct as Pending;

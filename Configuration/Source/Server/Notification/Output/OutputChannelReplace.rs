@@ -10,10 +10,6 @@
 //!
 //! - Does not inspect or validate the payload; whatever arrives is relayed.
 
-use serde_json::Value;
-
-use crate::{Host::VineHost::Trait as VineHost, Server::Notification::Support::RelayToSky};
-
 /// Handles `outputChannel.replace` by relaying the payload unchanged to
 /// `sky://output/replace`.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
@@ -25,3 +21,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		"[OutputChannel] replace",
 	);
 }
+
+use serde_json::Value;
+
+use crate::{Host::VineHost::Trait as VineHost, Server::Notification::Support::RelayToSky};

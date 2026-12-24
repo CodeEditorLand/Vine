@@ -13,10 +13,6 @@
 //!
 //! - The message is the `Display` text of the error.
 
-use super::Enum;
-
-use crate::Error::Delivery;
-
 impl Enum {
 	/// Maps the error to a `tonic::Status` for use as a gRPC error response.
 	///
@@ -112,3 +108,7 @@ impl Enum {
 		}
 	}
 }
+
+use super::Enum;
+
+use crate::Error::Delivery;

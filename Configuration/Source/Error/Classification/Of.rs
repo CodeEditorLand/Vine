@@ -11,8 +11,6 @@
 //!
 //! - Does not inspect the message, the endpoint or call history.
 
-use super::Class;
-
 /// Classify a status by its gRPC code.
 pub fn Fn(Status:&tonic::Status) -> Class::Enum {
 	match Status.code() {
@@ -24,10 +22,6 @@ pub fn Fn(Status:&tonic::Status) -> Class::Enum {
 
 #[cfg(test)]
 mod Tests {
-	use super::super::Class;
-	use super::super::IsTransportFailure;
-
-	use super::Fn as Of;
 
 	#[test]
 	fn UnavailableIsTheTransport() {
@@ -59,4 +53,11 @@ mod Tests {
 			assert!(!IsTransportFailure::Fn(&Status));
 		}
 	}
+
+	use super::super::Class;
+	use super::super::IsTransportFailure;
+
+	use super::Fn as Of;
 }
+
+use super::Class;

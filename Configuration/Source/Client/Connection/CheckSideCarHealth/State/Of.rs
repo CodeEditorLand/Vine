@@ -11,12 +11,6 @@
 //! - Reads `Client::State::Shared::Registry::ConnectionMetadataMap::Const`
 //!   only.
 
-use super::Enum;
-
-use crate::Client::State::Shared::Registry::ConnectionMetadataMap::Const as CONNECTION_METADATA;
-
-use crate::Error::VineError::Enum as VineError;
-
 impl Enum {
 	/// Classify a connection; returns `Ok(State::Absent)` when no metadata
 	/// entry is registered.
@@ -37,3 +31,9 @@ impl Enum {
 		}
 	}
 }
+
+use super::Enum;
+
+use crate::Client::State::Shared::Registry::ConnectionMetadataMap::Const as CONNECTION_METADATA;
+
+use crate::Error::VineError::Enum as VineError;

@@ -27,10 +27,6 @@
 //! - Does not report a non-numeric handle prefix as an error; parsing yields
 //!   `None`.
 
-use serde_json::{Value, json};
-
-use crate::{Host::VineHost::Trait as VineHost, dev_log};
-
 #[path = "UpdateSCMGroup/Resolve.rs"]
 pub mod Resolve;
 
@@ -100,7 +96,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 #[cfg(test)]
 mod Tests {
-	use super::*;
 
 	#[test]
 	fn Canonical_Keys_Resolve() {
@@ -181,4 +176,10 @@ mod Tests {
 			Some("Missing_Group")
 		);
 	}
+
+	use super::*;
 }
+
+use serde_json::{Value, json};
+
+use crate::{Host::VineHost::Trait as VineHost, dev_log};

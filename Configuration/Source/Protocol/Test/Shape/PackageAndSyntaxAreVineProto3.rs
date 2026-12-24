@@ -1,7 +1,5 @@
 //! # Vine::Protocol::Test::Shape::PackageAndSyntaxAreVineProto3: the descriptor names the Vine package and proto3 syntax
 
-use super::super::Support::Set::Fn as Set;
-
 #[test]
 fn Fn() {
 	let Files = Set();
@@ -12,3 +10,5 @@ fn Fn() {
 
 	assert_eq!(Files[0].Syntax, "proto3");
 }
+
+use super::super::Support::Set::Fn as Set;

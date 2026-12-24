@@ -8,8 +8,6 @@
 //!
 //! - A row shape only; the operations live in `Shared::Operations`.
 
-use std::time::Instant;
-
 /// Per-sidecar connection metadata tracking health and last activity.
 pub struct Struct {
 	/// The connection generation that owns this entry. A completion from an
@@ -25,3 +23,5 @@ pub struct Struct {
 	/// Whether the connection is currently considered healthy.
 	pub IsHealthy:bool,
 }
+
+use std::time::Instant;

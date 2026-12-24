@@ -11,11 +11,6 @@
 //! - Does not check health, generation or a live channel, and can be stale
 //!   immediately after it returns.
 
-use crate::Client::{
-	Lifecycle::IsShuttingDown,
-	State::Shared::Registry::SideCarClients::Const as SIDECAR_CLIENTS,
-};
-
 /// Whether the named sidecar currently has a live entry in the connection pool.
 /// Cheap read of the shared map; no RPC issued.
 pub fn Fn(SideCarIdentifier:&str) -> bool {
@@ -25,3 +20,8 @@ pub fn Fn(SideCarIdentifier:&str) -> bool {
 
 	SIDECAR_CLIENTS.contains_key(SideCarIdentifier)
 }
+
+use crate::Client::{
+	Lifecycle::IsShuttingDown,
+	State::Shared::Registry::SideCarClients::Const as SIDECAR_CLIENTS,
+};

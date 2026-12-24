@@ -1,8 +1,5 @@
 //! # Security::Request_With_Peer: one request with a peer and optional token
 
-use tonic::Request;
-use Vine::Security::Env::AuthTokenMetadataKey::Const as AuthTokenMetadataKey;
-
 /// One request with a `TcpConnectInfo` peer and an optional token.
 pub(super) fn Fn(
 	Peer:Option<std::net::SocketAddr>,
@@ -27,3 +24,6 @@ pub(super) fn Fn(
 
 	Request_
 }
+
+use tonic::Request;
+use Vine::Security::Env::AuthTokenMetadataKey::Const as AuthTokenMetadataKey;

@@ -35,6 +35,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Vine::CLI;
-
 Hosted::CLI_Main!(CLI);
+
+use Vine::CLI;

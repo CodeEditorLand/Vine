@@ -9,9 +9,6 @@
 //!
 //! - Stops at the first malformed field.
 
-use super::super::super::Reader;
-use super::super::super::Text::Text;
-
 /// Decode one `OneofDescriptorProto` into its name.
 pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<String> {
 	let mut Reader = Reader::Struct::New(Bytes);
@@ -28,3 +25,6 @@ pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<String> {
 
 	Some(Name)
 }
+
+use super::super::super::Reader;
+use super::super::super::Text::Text;

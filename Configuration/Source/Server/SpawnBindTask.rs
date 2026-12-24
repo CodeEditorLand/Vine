@@ -41,12 +41,6 @@
 //! is returned instead of logged inside a detached task and port `0` is
 //! reported.
 
-use std::net::SocketAddr;
-
-use tonic::transport::server::Router;
-
-use crate::{Error::VineError::Enum as VineError, dev_log};
-
 pub mod Bind;
 
 pub mod ServerHandle;
@@ -105,7 +99,6 @@ pub fn Fn(
 
 #[cfg(test)]
 mod Tests {
-	use super::*;
 
 	/// Binding a wildcard or LAN address is refused before a listener exists.
 	#[test]
@@ -129,11 +122,12 @@ mod Tests {
 
 		assert_ne!(Bound.port(), 0);
 	}
+
+	use super::*;
 }
 
 #[cfg(test)]
 mod BindTests {
-	use super::*;
 
 	/// An ephemeral port bind reports a non-zero port on the requested loopback
 	/// IP.
@@ -162,4 +156,12 @@ mod BindTests {
 
 		drop(FirstListener);
 	}
+
+	use super::*;
 }
+
+use std::net::SocketAddr;
+
+use tonic::transport::server::Router;
+
+use crate::{Error::VineError::Enum as VineError, dev_log};

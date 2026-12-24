@@ -20,28 +20,6 @@
 //! - Does not wait for or report peer acknowledgement, and does not retry a
 //!   stream error that may already have delivered the frame.
 
-use serde_json::{Value, to_vec};
-
-use crate::{
-	Client::{
-		Contract::NotificationFrame,
-		Dispatch::PublishNotification,
-		Lifecycle::IsShuttingDown,
-		State::Shared::{
-			Operations::{
-				ConnectionGeneration::Fn as ConnectionGeneration,
-				RecordSideCarFailure::Fn as RecordSideCarFailure,
-				UpdateSideCarActivity::Fn as UpdateSideCarActivity,
-				ValidateMessageSize::Fn as ValidateMessageSize,
-			},
-			Registry::SideCarClients::Const as SIDECAR_CLIENTS,
-		},
-	},
-	Error::{Delivery::Enum as Delivery, VineError::Enum as VineError},
-	Generated::GenericNotification,
-	dev_log,
-};
-
 /// Fire-and-forget notification to a sidecar. No response, no per-call timeout.
 /// Prefers the streaming multiplexer under `LAND_VINE_STREAMING=1` when the
 /// `multiplexer` feature is on.
@@ -197,3 +175,25 @@ pub async fn Fn(
 		None => Err(VineError::ClientNotConnected(SideCarIdentifier)),
 	}
 }
+
+use serde_json::{Value, to_vec};
+
+use crate::{
+	Client::{
+		Contract::NotificationFrame,
+		Dispatch::PublishNotification,
+		Lifecycle::IsShuttingDown,
+		State::Shared::{
+			Operations::{
+				ConnectionGeneration::Fn as ConnectionGeneration,
+				RecordSideCarFailure::Fn as RecordSideCarFailure,
+				UpdateSideCarActivity::Fn as UpdateSideCarActivity,
+				ValidateMessageSize::Fn as ValidateMessageSize,
+			},
+			Registry::SideCarClients::Const as SIDECAR_CLIENTS,
+		},
+	},
+	Error::{Delivery::Enum as Delivery, VineError::Enum as VineError},
+	Generated::GenericNotification,
+	dev_log,
+};

@@ -14,8 +14,6 @@
 //! - Does not wait for in-flight unary calls to finish and does not clear or
 //!   reset the flag.
 
-use crate::Client::State::Shared;
-
 /// Flip the global Vine-client shutdown flag and close every multiplexer.
 pub fn Fn() {
 	Shared::Shutdown::Store::Fn(true);
@@ -23,3 +21,5 @@ pub fn Fn() {
 	#[cfg(feature = "multiplexer")]
 	crate::Multiplexer::Multiplexer::Struct::CloseAll();
 }
+
+use crate::Client::State::Shared;

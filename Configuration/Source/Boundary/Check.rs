@@ -9,10 +9,6 @@
 //!
 //! - Reads `Report::Fn`; does not rescan independently.
 
-use std::path::Path;
-
-use super::Report;
-
 /// Hard boundary gate: returns the exact counts when green, refuses otherwise.
 ///
 /// # Errors
@@ -27,3 +23,7 @@ pub fn Fn(VineRoot:&Path, WaterDir:&Path) -> Result<String, String> {
 		Err(format!("vine_boundary refused: {}", Summary.Detail()))
 	}
 }
+
+use std::path::Path;
+
+use super::Report;

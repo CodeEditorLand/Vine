@@ -1,9 +1,5 @@
 //! # Vine::Multiplexer::Pending::Test::FailAllWakesEveryWaiterWithTheError: `FailAll` wakes every waiter with the error
 
-use tokio::sync::oneshot;
-
-use super::super::Struct as Pending;
-
 #[test]
 fn Fn() {
 	let Pending = Pending::New(4);
@@ -40,3 +36,7 @@ fn Fn() {
 
 	assert!(Pending.IsEmpty());
 }
+
+use tokio::sync::oneshot;
+
+use super::super::Struct as Pending;

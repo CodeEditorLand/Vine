@@ -9,12 +9,6 @@
 //!
 //! - A queue entry only.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::Host::RendererEmitter::Trait as RendererEmitter;
-
 /// One queued item.
 pub enum Enum {
 	/// A registration descriptor from one owner.
@@ -29,3 +23,9 @@ pub enum Enum {
 	/// Flush everything queued before this point, then continue.
 	Barrier,
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::Host::RendererEmitter::Trait as RendererEmitter;

@@ -9,10 +9,6 @@
 //!
 //! - The message includes the poison error text.
 
-use std::sync::{MutexGuard, PoisonError};
-
-use super::Enum;
-
 impl<T> From<PoisonError<MutexGuard<'_, T>>> for Enum {
 	fn from(Error:PoisonError<MutexGuard<'_, T>>) -> Self {
 		Enum::InternalLockError(format!(
@@ -21,3 +17,7 @@ impl<T> From<PoisonError<MutexGuard<'_, T>>> for Enum {
 		))
 	}
 }
+
+use std::sync::{MutexGuard, PoisonError};
+
+use super::Enum;

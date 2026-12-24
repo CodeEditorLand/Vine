@@ -22,16 +22,6 @@
 //! - Does not create a shutdown trigger; the caller supplies the future.
 //! - Does not retry a failed bind.
 
-use std::{future::Future, net::SocketAddr};
-
-use tonic::transport::server::Router;
-
-use crate::{
-	Error::VineError::Enum as VineError,
-	Server::SpawnBindTask::ServerHandle,
-	dev_log,
-};
-
 /// Bind and serve `Router` on `Address` until `ShutdownSignal` resolves.
 ///
 /// # Errors
@@ -89,3 +79,13 @@ where
 		Endpoint,
 	})
 }
+
+use std::{future::Future, net::SocketAddr};
+
+use tonic::transport::server::Router;
+
+use crate::{
+	Error::VineError::Enum as VineError,
+	Server::SpawnBindTask::ServerHandle,
+	dev_log,
+};

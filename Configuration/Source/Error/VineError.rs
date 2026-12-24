@@ -15,10 +15,6 @@
 //!
 //! - A value type only; every fallible Vine operation returns it.
 
-use thiserror::Error;
-
-use super::Delivery;
-
 /// A comprehensive error enum for the Vine IPC layer.
 ///
 /// Each variant carries detailed context so callers can choose between retry,
@@ -115,3 +111,7 @@ pub mod ImplFromTonicStatus;
 pub mod IsRecoverable;
 
 pub mod ToTonicStatus;
+
+use thiserror::Error;
+
+use super::Delivery;

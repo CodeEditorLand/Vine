@@ -13,19 +13,6 @@
 //!
 //! - One process-wide coalescer; a closed channel ends the task.
 
-use std::{sync::Arc, time::Duration};
-
-use serde_json::{Value, json};
-use tokio::sync::mpsc::channel;
-
-use crate::{
-	Host::RendererEmitter::Trait as RendererEmitter,
-	Server::Notification::Support::{Batch, Queue},
-	dev_log,
-};
-
-use super::{Channel, FlushGroups, State, Window};
-
 /// Returns the process-wide registration queue, starting the coalescer on
 /// first call.
 pub(super) fn Fn() -> &'static Channel::Struct {
@@ -98,3 +85,16 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 		Channel::Struct { Sender:Tx }
 	})
 }
+
+use std::{sync::Arc, time::Duration};
+
+use serde_json::{Value, json};
+use tokio::sync::mpsc::channel;
+
+use crate::{
+	Host::RendererEmitter::Trait as RendererEmitter,
+	Server::Notification::Support::{Batch, Queue},
+	dev_log,
+};
+
+use super::{Channel, FlushGroups, State, Window};

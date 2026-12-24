@@ -9,10 +9,6 @@
 //!
 //! - Does not check that the handle exists: a missing one is emitted as `""`.
 
-use serde_json::{Value, json};
-
-use crate::Host::VineHost::Trait as VineHost;
-
 /// Handles `progress.end` by emitting `sky://notification/progress-end` with
 /// the handle id.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
@@ -21,3 +17,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		json!({ "id": V!(Parameter |> Key("handle") |> Texted |> Or("")) }),
 	);
 }
+
+use serde_json::{Value, json};
+
+use crate::Host::VineHost::Trait as VineHost;

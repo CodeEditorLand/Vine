@@ -9,14 +9,6 @@
 //!
 //! - A predicate only; `Assert_Bind::Fn` turns a refusal into an error.
 
-use std::net::IpAddr;
-
-use super::super::Policy;
-
-use super::super::TLS;
-
-use super::super::Transport;
-
 /// Whether `Address` may be bound under `Policy`.
 pub fn Fn(Policy:&Policy::Struct, Address:IpAddr) -> bool {
 	if Address.is_loopback() {
@@ -27,3 +19,11 @@ pub fn Fn(Policy:&Policy::Struct, Address:IpAddr) -> bool {
 		&& Policy.TLS == TLS::Enum::Required
 		&& !Policy.LoopbackOnly
 }
+
+use std::net::IpAddr;
+
+use super::super::Policy;
+
+use super::super::TLS;
+
+use super::super::Transport;

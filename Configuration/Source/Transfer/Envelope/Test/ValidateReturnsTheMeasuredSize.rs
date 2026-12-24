@@ -1,13 +1,5 @@
 //! # Vine::Transfer::Envelope::Test::ValidateReturnsTheMeasuredSize: `Validate::Fn` returns the payload kind and the measured encoded size
 
-use prost::Message;
-
-use super::super::PayloadKind;
-
-use super::super::Validate;
-
-use super::Support::Notification::Fn as Notification;
-
 /// `Validate::Fn` returns the payload kind and the measured encoded size.
 #[test]
 fn Fn() {
@@ -19,3 +11,11 @@ fn Fn() {
 
 	assert_eq!(Actual, Frame.encoded_len());
 }
+
+use prost::Message;
+
+use super::super::PayloadKind;
+
+use super::super::Validate;
+
+use super::Support::Notification::Fn as Notification;

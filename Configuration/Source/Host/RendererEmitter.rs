@@ -10,8 +10,6 @@
 //! - Cheap to clone; handlers capture an `Arc<dyn RendererEmitter::Trait>` once
 //!   and reuse it across awaits.
 
-use serde_json::Value;
-
 /// Cheap-to-clone renderer event sink.
 ///
 /// Handlers with long-lived flushers (the channel-drain coalescers used by
@@ -25,3 +23,5 @@ pub trait Trait: Send + Sync + 'static {
 	/// renderer leave this a no-op.
 	fn Emit(&self, Channel:&str, Payload:Value);
 }
+
+use serde_json::Value;

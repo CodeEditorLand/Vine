@@ -1,13 +1,5 @@
 //! # Route::Four_Way_Route_Parity_On_Generated_Combinations: Vine/Cocoon/Mountain/Wind parity
 
-use super::Expected_From_Dims::Fn as Expected_From_Dims;
-use super::Field::Fn as Field;
-use super::Section::Fn as Section;
-use Vine::Route::{
-	PolicyResolve::Policy_Of::Fn as Policy_Of,
-	Record::Struct as Record,
-};
-
 #[test]
 fn Fn() {
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -189,3 +181,11 @@ fn Fn() {
 		);
 	}
 }
+
+use super::Expected_From_Dims::Fn as Expected_From_Dims;
+use super::Field::Fn as Field;
+use super::Section::Fn as Section;
+use Vine::Route::{
+	PolicyResolve::Policy_Of::Fn as Policy_Of,
+	Record::Struct as Record,
+};

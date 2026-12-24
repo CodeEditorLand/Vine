@@ -1,9 +1,5 @@
 //! # Vine::Multiplexer::Pending::Test::DroppingTheReceiverDoesNotLeakTheSlot: dropping the receiver does not leak the slot
 
-use tokio::sync::oneshot;
-
-use super::super::Struct as Pending;
-
 #[test]
 fn Fn() {
 	let Pending = Pending::New(1);
@@ -18,3 +14,7 @@ fn Fn() {
 
 	assert!(Pending.TryInsert(8, oneshot::channel().0).is_some());
 }
+
+use tokio::sync::oneshot;
+
+use super::super::Struct as Pending;

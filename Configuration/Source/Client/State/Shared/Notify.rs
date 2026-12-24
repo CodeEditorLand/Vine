@@ -13,11 +13,6 @@
 //! - Does not store a fire: `notify_waiters` wakes only waiters already
 //!   registered on that `Notify`, so a later waiter is not woken.
 
-use std::sync::{Arc, OnceLock};
-
-use bbtree::BBTreeMap;
-use tokio::sync::Notify;
-
 /// One lazily created notifier per sidecar identifier.
 pub(crate) static Const:OnceLock<BBTreeMap<String, Arc<Notify>>> =
 	OnceLock::new();
@@ -25,3 +20,8 @@ pub(crate) static Const:OnceLock<BBTreeMap<String, Arc<Notify>>> =
 pub mod Fire;
 
 pub mod Get;
+
+use std::sync::{Arc, OnceLock};
+
+use bbtree::BBTreeMap;
+use tokio::sync::Notify;

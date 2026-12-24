@@ -21,14 +21,6 @@
 //! - A closed channel ends the flusher task; later sends fail and the caller
 //!   handles the closed queue.
 
-use std::{collections::HashMap, sync::Arc};
-
-use tokio::sync::mpsc::channel;
-
-use crate::Host::RendererEmitter::Trait as RendererEmitter;
-use crate::Server::Notification::Support::Batch;
-use super::{Channel, Flush, Item, Limit, State, Window};
-
 /// Returns the process-wide coalescing queue, starting the flusher on first
 /// call.
 pub(crate) fn Fn() -> &'static Channel::Struct {
@@ -113,3 +105,11 @@ pub(crate) fn Fn() -> &'static Channel::Struct {
 		Channel::Struct { Sender:Tx }
 	})
 }
+
+use std::{collections::HashMap, sync::Arc};
+
+use tokio::sync::mpsc::channel;
+
+use crate::Host::RendererEmitter::Trait as RendererEmitter;
+use crate::Server::Notification::Support::Batch;
+use super::{Channel, Flush, Item, Limit, State, Window};

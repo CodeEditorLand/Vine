@@ -1,7 +1,5 @@
 //! # Vine::Protocol::Test::Methods::RendererServiceReusesTheGenericMessages: the renderer surface is generic only
 
-use super::super::Support::Set::Fn as Set;
-
 /// The renderer surface is generic only: every RPC reuses an existing
 /// message, so no new typed message joins the protocol.
 #[test]
@@ -39,3 +37,5 @@ fn Fn() {
 		"no new typed message was added for the renderer surface"
 	);
 }
+
+use super::super::Support::Set::Fn as Set;

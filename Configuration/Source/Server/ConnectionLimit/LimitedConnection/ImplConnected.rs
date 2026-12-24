@@ -10,10 +10,6 @@
 //!
 //! - Does not alter the peer/local address reported to interceptors.
 
-use tonic::transport::server::{Connected, TcpConnectInfo};
-
-use super::Struct;
-
 impl Connected for Struct {
 	type ConnectInfo = TcpConnectInfo;
 
@@ -21,3 +17,7 @@ impl Connected for Struct {
 		Connected::connect_info(&self.Inner)
 	}
 }
+
+use tonic::transport::server::{Connected, TcpConnectInfo};
+
+use super::Struct;

@@ -17,10 +17,6 @@
 //! - Does not surface a host unregister result; `UnregisterProvider` returns
 //!   `()`.
 
-use serde_json::Value;
-
-use crate::{Host::VineHost::Trait as VineHost, dev_log};
-
 /// Unregister a provider by its numeric `handle` and log the event with
 /// `TypeName`.
 ///
@@ -48,3 +44,7 @@ pub fn Fn(Host:&dyn VineHost, Parameter:&Value, TypeName:&str) {
 		Handle
 	);
 }
+
+use serde_json::Value;
+
+use crate::{Host::VineHost::Trait as VineHost, dev_log};

@@ -15,22 +15,6 @@
 //!
 //! - One read pump per opened stream; it ends when the stream ends.
 
-use std::sync::{Arc, atomic::Ordering};
-
-use futures_util::StreamExt;
-use tonic::Streaming;
-
-use crate::{
-	Generated::{Envelope, GenericResponse, RpcError, envelope::Payload},
-	Multiplexer::{
-		Codes,
-		Multiplexer::Struct as Multiplexer,
-		Registry,
-		Support::SendErrorResponse,
-	},
-	dev_log,
-};
-
 /// Drains the inbound side of the bidirectional stream.
 ///
 /// Notifications fan out to the process-wide broadcast; responses wake the
@@ -243,3 +227,19 @@ pub(in crate::Multiplexer) async fn Fn(
 		State.SideCarIdentifier
 	);
 }
+
+use std::sync::{Arc, atomic::Ordering};
+
+use futures_util::StreamExt;
+use tonic::Streaming;
+
+use crate::{
+	Generated::{Envelope, GenericResponse, RpcError, envelope::Payload},
+	Multiplexer::{
+		Codes,
+		Multiplexer::Struct as Multiplexer,
+		Registry,
+		Support::SendErrorResponse,
+	},
+	dev_log,
+};

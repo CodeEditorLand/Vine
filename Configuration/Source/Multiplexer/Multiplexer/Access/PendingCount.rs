@@ -9,9 +9,9 @@
 //!
 //! - A diagnostic; counts the pending map by scan.
 
-use super::super::Struct;
-
 impl Struct {
 	/// The number of requests currently waiting for a response.
 	pub fn PendingCount(&self) -> usize { self.Pending.Len() }
 }
+
+use super::super::Struct;

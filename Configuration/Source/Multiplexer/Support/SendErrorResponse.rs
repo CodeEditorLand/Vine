@@ -10,13 +10,6 @@
 //!
 //! - The send result is discarded.
 
-use std::sync::Arc;
-
-use crate::{
-	Generated::{Envelope, GenericResponse, RpcError, envelope::Payload},
-	Multiplexer::Multiplexer::Struct as Multiplexer,
-};
-
 /// Queue an error `Response` frame for `RequestIdentifier` on a detached task.
 ///
 /// Used when an inbound reverse-RPC request is refused before a handler runs
@@ -55,3 +48,10 @@ pub(in crate::Multiplexer) fn Fn(
 		let _ = Sink.send(Frame).await;
 	});
 }
+
+use std::sync::Arc;
+
+use crate::{
+	Generated::{Envelope, GenericResponse, RpcError, envelope::Payload},
+	Multiplexer::Multiplexer::Struct as Multiplexer,
+};

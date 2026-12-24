@@ -8,11 +8,11 @@
 //!
 //! - Borrows the stored scheme.
 
-use super::Struct;
-
-use super::super::Scheme;
-
 impl Struct {
 	/// The scheme.
 	pub fn Scheme(&self) -> Scheme::Enum { self.Scheme }
 }
+
+use super::Struct;
+
+use super::super::Scheme;

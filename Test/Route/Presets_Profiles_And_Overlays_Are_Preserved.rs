@@ -1,21 +1,5 @@
 //! # Route::Presets_Profiles_And_Overlays_Are_Preserved: all tables are preserved
 
-use Vine::Route::{
-	Policy::{
-		DisabledPolicy::Const as Disabled_Policy,
-		LoopbackPolicy::Const as Loopback_Policy,
-		RemotePolicy::Const as Remote_Policy,
-	},
-	PolicyResolve::{
-		Policy_By_Name::Fn as Policy_By_Name,
-		Profile_Policy::Fn as Profile_Policy,
-	},
-	Table::{
-		Overlays::Const as OVERLAYS,
-		Profiles::Const as PROFILES,
-	},
-};
-
 #[test]
 fn Fn() {
 	// The 23 canonical Mountain presets.
@@ -92,3 +76,19 @@ fn Fn() {
 		None
 	);
 }
+
+use Vine::Route::{
+	Policy::{
+		DisabledPolicy::Const as Disabled_Policy,
+		LoopbackPolicy::Const as Loopback_Policy,
+		RemotePolicy::Const as Remote_Policy,
+	},
+	PolicyResolve::{
+		Policy_By_Name::Fn as Policy_By_Name,
+		Profile_Policy::Fn as Profile_Policy,
+	},
+	Table::{
+		Overlays::Const as OVERLAYS,
+		Profiles::Const as PROFILES,
+	},
+};

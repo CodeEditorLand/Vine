@@ -28,10 +28,6 @@
 //! Because: parsing and a length cap are not an authorization decision, so
 //! `Fn` defaults to loopback and `FnScoped` makes a wider bind explicit.
 
-use std::net::SocketAddr;
-
-use crate::{Error::VineError::Enum as VineError, dev_log};
-
 pub mod BindScope;
 
 pub mod FnScoped;
@@ -52,7 +48,6 @@ pub fn Fn(
 
 #[cfg(test)]
 mod Tests {
-	use super::*;
 
 	/// Loopback IPv4 and IPv6 addresses are accepted with their port preserved.
 	#[test]
@@ -110,4 +105,10 @@ mod Tests {
 	fn AMalformedAddressIsRefused() {
 		assert!(Fn("not-an-address", "AirService").is_err());
 	}
+
+	use super::*;
 }
+
+use std::net::SocketAddr;
+
+use crate::{Error::VineError::Enum as VineError, dev_log};

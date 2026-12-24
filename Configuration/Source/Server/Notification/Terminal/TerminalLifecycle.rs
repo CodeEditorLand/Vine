@@ -18,10 +18,6 @@
 //! - Embedders without terminal support see a no-op because the host methods do
 //!   nothing.
 
-use serde_json::Value;
-
-use crate::{Host::VineHost::Trait as VineHost, dev_log};
-
 /// Handle `terminal.sendText`, `terminal.show`, `terminal.hide`, and
 /// `terminal.dispose`.
 ///
@@ -81,3 +77,7 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 		None => {},
 	}
 }
+
+use serde_json::Value;
+
+use crate::{Host::VineHost::Trait as VineHost, dev_log};

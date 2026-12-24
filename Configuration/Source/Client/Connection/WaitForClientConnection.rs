@@ -22,14 +22,6 @@
 //! even though the client is already in the pool; the re-check between slices
 //! closes that lost-wakeup window.
 
-use std::time::Duration;
-
-use crate::Client::{
-	Connection::IsClientConnected,
-	Lifecycle::IsShuttingDown,
-	State::Shared,
-};
-
 pub mod Interval;
 
 /// Await Cocoon's gRPC connection without polling.
@@ -79,3 +71,11 @@ pub async fn Fn(SideCarIdentifier:&str, BudgetMilliseconds:u64) -> bool {
 		.await;
 	}
 }
+
+use std::time::Duration;
+
+use crate::Client::{
+	Connection::IsClientConnected,
+	Lifecycle::IsShuttingDown,
+	State::Shared,
+};

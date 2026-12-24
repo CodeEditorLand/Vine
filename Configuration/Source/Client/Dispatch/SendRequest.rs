@@ -28,10 +28,6 @@
 //! back a receiver whose sender is never dropped, so the plain call cannot be
 //! cancelled - and so it lives here rather than at its own address.
 
-use serde_json::Value;
-
-use crate::Error::VineError::Enum as VineError;
-
 pub mod Cancellable;
 
 mod NeverCancelled;
@@ -60,3 +56,7 @@ pub async fn Fn(
 	)
 	.await
 }
+
+use serde_json::Value;
+
+use crate::Error::VineError::Enum as VineError;

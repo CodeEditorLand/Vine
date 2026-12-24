@@ -1,12 +1,5 @@
 //! # Route::Expected_From_Dims: the policy generated route dimensions resolve to
 
-use Vine::Route::Policy::{
-	DisabledPolicy::Const as Disabled_Policy,
-	LoopbackPolicy::Const as Loopback_Policy,
-	RemotePolicy::Const as Remote_Policy,
-	Struct as Policy,
-};
-
 /// The policy the generated route dimensions resolve to in Vine.
 pub(super) fn Fn(Workbench:&str, ExtensionHost:&str) -> Policy {
 	if Workbench == "Server"
@@ -23,3 +16,10 @@ pub(super) fn Fn(Workbench:&str, ExtensionHost:&str) -> Policy {
 
 	Loopback_Policy
 }
+
+use Vine::Route::Policy::{
+	DisabledPolicy::Const as Disabled_Policy,
+	LoopbackPolicy::Const as Loopback_Policy,
+	RemotePolicy::Const as Remote_Policy,
+	Struct as Policy,
+};

@@ -1,9 +1,5 @@
 //! # Vine::Protocol::Test::Methods::StreamingMethodsAreDeclaredWithExpectedDirection: streaming methods are declared with the expected direction
 
-use super::super::super::Query::Methods::Fn as Methods;
-
-use super::super::Support::Set::Fn as Set;
-
 #[test]
 fn Fn() {
 	let Files = Set();
@@ -59,3 +55,7 @@ fn Fn() {
 			.any(|(S, M, ..)| { S == "RendererService" && M == "Watch" })
 	);
 }
+
+use super::super::super::Query::Methods::Fn as Methods;
+
+use super::super::Support::Set::Fn as Set;

@@ -10,12 +10,6 @@
 //!
 //! - Idempotent: a second call returns immediately.
 
-use std::sync::{Arc, atomic::Ordering};
-
-use crate::{Multiplexer::Codes, dev_log};
-
-use super::super::Struct;
-
 impl Struct {
 	/// Close this multiplexer: stop the read pump, settle every waiting
 	/// request with a typed `StreamClosed`, and remove the registry entry only
@@ -44,3 +38,9 @@ impl Struct {
 		);
 	}
 }
+
+use std::sync::{Arc, atomic::Ordering};
+
+use crate::{Multiplexer::Codes, dev_log};
+
+use super::super::Struct;

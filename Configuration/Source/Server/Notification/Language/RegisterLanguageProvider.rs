@@ -21,10 +21,6 @@
 //! - Wire method names are matched literally: the `register_<verb>` and
 //!   `register_<type>_provider` shapes only.
 
-use serde_json::Value;
-
-use crate::{Host::VineHost::Trait as VineHost, dev_log};
-
 /// Handles a `register_*` / `register_*_provider` language-provider
 /// notification.
 ///
@@ -88,3 +84,7 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) -> bool {
 
 	Host.RegisterLanguageProvider(Handle, TypeName, Parameter)
 }
+
+use serde_json::Value;
+
+use crate::{Host::VineHost::Trait as VineHost, dev_log};

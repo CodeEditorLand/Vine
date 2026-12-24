@@ -16,10 +16,6 @@
 //! - The `scmHandle` number is cast to `u32`; out-of-range or negative values
 //!   are not refused here.
 
-use serde_json::{Value, json};
-
-use crate::{Host::VineHost::Trait as VineHost, dev_log};
-
 /// Handles `register_scm_resource_group` by seeding the group with an empty
 /// `resourceStates` list and emitting `sky://scm/registerGroup` so the
 /// renderer can materialise the group header row.
@@ -74,3 +70,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		Label
 	);
 }
+
+use serde_json::{Value, json};
+
+use crate::{Host::VineHost::Trait as VineHost, dev_log};

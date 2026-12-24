@@ -11,10 +11,6 @@
 //!
 //! - A no-op when no metadata entry exists.
 
-use std::time::Instant;
-
-use crate::Client::State::Shared::Registry::ConnectionMetadataMap::Const as CONNECTION_METADATA;
-
 /// Refreshes the last-activity timestamp and resets the failure counter
 /// for a sidecar.
 ///
@@ -37,3 +33,7 @@ pub fn Fn(SideCarIdentifier:&str, Generation:Option<u64>) {
 		Connection.IsHealthy = true;
 	});
 }
+
+use std::time::Instant;
+
+use crate::Client::State::Shared::Registry::ConnectionMetadataMap::Const as CONNECTION_METADATA;

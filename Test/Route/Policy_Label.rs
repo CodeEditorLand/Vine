@@ -1,7 +1,5 @@
 //! # Route::Policy_Label: stable label for one policy transport
 
-use Vine::Route::{Policy::Struct as Policy, Transport::Enum as Transport};
-
 /// Stable label for one policy transport, matching Cocoon's constant names.
 pub(super) fn Fn(Policy:&Policy) -> &'static str {
 	match Policy.Transport {
@@ -14,3 +12,5 @@ pub(super) fn Fn(Policy:&Policy) -> &'static str {
 		Transport::Remote => "RemotePolicy",
 	}
 }
+
+use Vine::Route::{Policy::Struct as Policy, Transport::Enum as Transport};

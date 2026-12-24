@@ -1,10 +1,5 @@
 //! # Security::Interceptor_Rejects_NonLoopback_And_Missing_Peer
 
-use tonic::Request;
-use tonic::service::Interceptor;
-use Vine::Security::Env::AuthTokenMetadataKey::Const as AuthTokenMetadataKey;
-use Vine::Server::Security::SessionInterceptor::Struct as SessionInterceptor;
-
 #[test]
 fn Fn() {
 	let mut Interceptor = SessionInterceptor::New("token".to_string());
@@ -20,3 +15,8 @@ fn Fn() {
 		tonic::Code::PermissionDenied
 	);
 }
+
+use tonic::Request;
+use tonic::service::Interceptor;
+use Vine::Security::Env::AuthTokenMetadataKey::Const as AuthTokenMetadataKey;
+use Vine::Server::Security::SessionInterceptor::Struct as SessionInterceptor;

@@ -21,8 +21,6 @@
 //! Implementation detail: `Export` is a private helper used by the `Export`
 //! arm alone.
 
-use crate::CLI::Verb::Enum;
-
 mod Export;
 
 /// Dispatch one parsed verb to the helper that owns it.
@@ -41,3 +39,5 @@ pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		},
 	}
 }
+
+use crate::CLI::Verb::Enum;

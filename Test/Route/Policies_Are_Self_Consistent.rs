@@ -1,15 +1,5 @@
 //! # Route::Policies_Are_Self_Consistent: every route policy satisfies the rules
 
-use Vine::Route::{
-	Guard::{
-		Allows_Bind::Fn as Allows_Bind,
-		Allows_Peer::Fn as Allows_Peer,
-	},
-	Table::Routes::Const as ROUTES,
-	TLS::Enum as TLS,
-	Transport::Enum as Transport,
-};
-
 #[test]
 fn Fn() {
 	let Loopback:std::net::IpAddr = "127.0.0.1".parse().unwrap();
@@ -44,3 +34,13 @@ fn Fn() {
 		);
 	}
 }
+
+use Vine::Route::{
+	Guard::{
+		Allows_Bind::Fn as Allows_Bind,
+		Allows_Peer::Fn as Allows_Peer,
+	},
+	Table::Routes::Const as ROUTES,
+	TLS::Enum as TLS,
+	Transport::Enum as Transport,
+};

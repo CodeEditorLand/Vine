@@ -10,12 +10,6 @@
 //!
 //! - Does not block on a full queue.
 
-use std::sync::Arc;
-
-use crate::Host::RendererEmitter::Trait as RendererEmitter;
-
-use super::{Disabled, Drain, Outcome, Send_To};
-
 /// Submit a pending append for coalescing.
 pub fn Fn(
 	Emitter:Arc<dyn RendererEmitter>,
@@ -32,3 +26,9 @@ pub fn Fn(
 
 	Send_To::Fn(&Ch.Sender, Emitter, Channel, Value)
 }
+
+use std::sync::Arc;
+
+use crate::Host::RendererEmitter::Trait as RendererEmitter;
+
+use super::{Disabled, Drain, Outcome, Send_To};

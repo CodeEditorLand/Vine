@@ -1,7 +1,5 @@
 //! # WaterService::Route_Refuses_Surface_Mismatch
 
-use Vine::WaterService::{Generated, WaterService};
-
 #[test]
 fn Fn() {
 	let Result = futures::executor::block_on(WaterService::Route(
@@ -25,3 +23,5 @@ fn Fn() {
 		Status.message()
 	);
 }
+
+use Vine::WaterService::{Generated, WaterService};

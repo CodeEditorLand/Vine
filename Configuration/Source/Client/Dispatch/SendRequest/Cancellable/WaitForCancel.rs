@@ -10,8 +10,6 @@
 //! - A dropped sender parks the future instead of returning, so a closed
 //!   cancel channel is not mistaken for a cancellation.
 
-use tokio::sync::watch;
-
 /// Resolve when `Signal` becomes `true`; a closed channel pends forever.
 pub(super) async fn Fn(mut Signal:watch::Receiver<bool>) {
 	loop {
@@ -24,3 +22,5 @@ pub(super) async fn Fn(mut Signal:watch::Receiver<bool>) {
 		}
 	}
 }
+
+use tokio::sync::watch;

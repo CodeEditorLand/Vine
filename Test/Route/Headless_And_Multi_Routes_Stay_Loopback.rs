@@ -1,11 +1,5 @@
 //! # Route::Headless_And_Multi_Routes_Stay_Loopback: headless/multi routes stay loopback
 
-use Vine::Route::{
-	PolicyResolve::Policy_By_Name::Fn as Policy_By_Name,
-	TLS::Enum as TLS,
-	Transport::Enum as Transport,
-};
-
 #[test]
 fn Fn() {
 	for Name in [
@@ -29,3 +23,9 @@ fn Fn() {
 		assert_eq!(Policy.TLS, TLS::Optional, "{Name}");
 	}
 }
+
+use Vine::Route::{
+	PolicyResolve::Policy_By_Name::Fn as Policy_By_Name,
+	TLS::Enum as TLS,
+	Transport::Enum as Transport,
+};

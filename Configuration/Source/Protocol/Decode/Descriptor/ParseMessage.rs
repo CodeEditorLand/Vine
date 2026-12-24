@@ -11,14 +11,6 @@
 //!
 //! - Stops at the first malformed field.
 
-use crate::Protocol::Contract::Message;
-
-use super::super::super::Reader;
-use super::super::super::Text::Text;
-use super::super::super::Text::Join;
-use super::super::Enums::ParseEnumeration;
-use super::{ParseField, ParseMessageOptions, ParseOneof};
-
 /// Decode one `DescriptorProto` and qualify its name with `Package` and
 /// `Parent`.
 ///
@@ -90,3 +82,11 @@ pub(in crate::Protocol) fn Fn(
 
 	Some(Message)
 }
+
+use crate::Protocol::Contract::Message;
+
+use super::super::super::Reader;
+use super::super::super::Text::Text;
+use super::super::super::Text::Join;
+use super::super::Enums::ParseEnumeration;
+use super::{ParseField, ParseMessageOptions, ParseOneof};

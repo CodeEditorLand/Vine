@@ -10,10 +10,6 @@
 //!
 //! - Copies the policy value; later policy changes do not affect it.
 
-use super::Struct;
-
-use crate::{Route, Security};
-
 impl Struct {
 	/// Build an interceptor for a route policy: peer admission is decided by
 	/// `Route::Guard::Allows_Peer::Fn`.
@@ -21,3 +17,7 @@ impl Struct {
 		Self { Token:Security::Token::SessionToken::Fn().to_string(), Policy:*Policy }
 	}
 }
+
+use super::Struct;
+
+use crate::{Route, Security};

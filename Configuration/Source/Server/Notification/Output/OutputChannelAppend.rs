@@ -18,14 +18,6 @@
 //!   emit see the full text; the 200-char truncation applies to the git-family
 //!   dev-log line only.
 
-use serde_json::Value;
-
-use crate::{
-	Host::{RendererEmitter::Trait as RendererEmitter, VineHost::Trait as VineHost},
-	Server::Notification::Output::OutputChannelCoalesce,
-	dev_log,
-};
-
 /// Handle `outputChannel.append`, the twin of `output.append`.
 ///
 /// Tries the per-channel coalescer first; falls back to an inline per-append
@@ -104,3 +96,11 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		},
 	}
 }
+
+use serde_json::Value;
+
+use crate::{
+	Host::{RendererEmitter::Trait as RendererEmitter, VineHost::Trait as VineHost},
+	Server::Notification::Output::OutputChannelCoalesce,
+	dev_log,
+};

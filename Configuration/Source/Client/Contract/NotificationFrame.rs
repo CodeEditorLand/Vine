@@ -14,8 +14,6 @@
 //! - Does not guarantee frames arrive in sequence order across threads, and
 //!   sequence numbers reset on restart.
 
-use serde_json::Value;
-
 /// A single notification frame observed by a broadcast subscriber.
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -45,3 +43,5 @@ pub struct Struct {
 pub mod Direction;
 
 pub mod NextSequence;
+
+use serde_json::Value;

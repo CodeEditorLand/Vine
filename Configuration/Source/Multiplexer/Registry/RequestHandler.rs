@@ -10,11 +10,6 @@
 //!
 //! - One handler per process; installing replaces the previous one.
 
-use lazy_static::lazy_static;
-use parking_lot::Mutex;
-
-use super::super::RequestHandlerFn;
-
 lazy_static! {
 
 	/// Process-wide reverse-RPC request handler. Read lazily by every
@@ -23,3 +18,8 @@ lazy_static! {
 	pub(in crate::Multiplexer) static ref Const:Mutex<Option<RequestHandlerFn::Type>> =
 		Mutex::new(None);
 }
+
+use lazy_static::lazy_static;
+use parking_lot::Mutex;
+
+use super::super::RequestHandlerFn;

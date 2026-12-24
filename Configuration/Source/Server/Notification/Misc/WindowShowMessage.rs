@@ -13,10 +13,6 @@
 //!   capitalised `Window.ShowMessage` round-trip request.
 //! - Does not validate the payload shape.
 
-use serde_json::Value;
-
-use crate::{Host::VineHost::Trait as VineHost, dev_log};
-
 /// Handle `window.showMessage`, the fire-and-forget toast notification.
 ///
 /// Distinct from `Window.ShowMessage` (capitalised, round-trip request); this
@@ -30,3 +26,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	Host.EmitToRenderer("sky://notification/show", Parameter.clone());
 }
+
+use serde_json::Value;
+
+use crate::{Host::VineHost::Trait as VineHost, dev_log};

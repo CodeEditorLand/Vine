@@ -20,11 +20,6 @@
 //! Because: a text path corrupts non-UTF-8 bytes and a JSON number array copies
 //! the payload several times; the wire field is bytes.
 
-use prost::Message;
-
-use super::TransferError::Enum;
-use crate::Generated::ReadFileResponse;
-
 /// Encode and decode `Content` through the generated codec, returning the bytes
 /// the peer would read.
 ///
@@ -46,7 +41,6 @@ pub fn Fn(Content:&[u8]) -> Result<Vec<u8>, Enum> {
 
 #[cfg(test)]
 mod Tests {
-	use super::*;
 
 	/// Empty content round-trips to empty content.
 	#[test]
@@ -98,4 +92,11 @@ mod Tests {
 
 		assert_eq!(Decoded.encoding, "utf-8");
 	}
+
+	use super::*;
 }
+
+use prost::Message;
+
+use super::TransferError::Enum;
+use crate::Generated::ReadFileResponse;

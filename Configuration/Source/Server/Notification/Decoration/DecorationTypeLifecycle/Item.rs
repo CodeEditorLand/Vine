@@ -10,12 +10,6 @@
 //! - Holds an `Arc` emitter, not the host: the flusher never borrows the host
 //!   across await points.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use crate::Host::RendererEmitter::Trait as RendererEmitter;
-
 /// One queued decoration event.
 pub struct Struct {
 	/// The renderer emitter that receives the batch for this owner.
@@ -27,3 +21,9 @@ pub struct Struct {
 	/// The notification payload to batch.
 	pub(crate) Payload:Value,
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::Host::RendererEmitter::Trait as RendererEmitter;

@@ -10,16 +10,6 @@
 //!
 //! - Delivery of the cancel is not proof that the remote work stopped.
 
-use std::sync::atomic::Ordering;
-
-use crate::{
-	Error::Delivery::Enum as Delivery,
-	Generated::{CancelOperationRequest, Envelope, envelope::Payload},
-	Multiplexer::Limits,
-};
-
-use super::super::Struct;
-
 impl Struct {
 	/// Send a Cancel frame asking the peer to abort an in-flight
 	/// request matching `RequestIdentifier`, and drop the local pending entry.
@@ -60,3 +50,13 @@ impl Struct {
 		}
 	}
 }
+
+use std::sync::atomic::Ordering;
+
+use crate::{
+	Error::Delivery::Enum as Delivery,
+	Generated::{CancelOperationRequest, Envelope, envelope::Payload},
+	Multiplexer::Limits,
+};
+
+use super::super::Struct;

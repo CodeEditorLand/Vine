@@ -8,12 +8,6 @@
 //!
 //! - A preset value only.
 
-use super::Struct;
-
-use super::super::TLS;
-
-use super::super::Transport;
-
 /// Disabled policy: Vine gRPC is not in the route path.
 pub const Const:Struct = Struct {
 	Transport:Transport::Enum::Disabled,
@@ -24,3 +18,9 @@ pub const Const:Struct = Struct {
 
 	LoopbackOnly:true,
 };
+
+use super::Struct;
+
+use super::super::TLS;
+
+use super::super::Transport;

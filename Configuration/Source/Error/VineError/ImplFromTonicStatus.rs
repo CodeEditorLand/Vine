@@ -14,8 +14,6 @@
 //!
 //! - Uses `"unknown"` placeholders for identifiers the status does not carry.
 
-use super::Enum;
-
 impl From<tonic::Status> for Enum {
 	fn from(Status:tonic::Status) -> Self {
 		match Status.code() {
@@ -67,3 +65,5 @@ impl From<tonic::Status> for Enum {
 		}
 	}
 }
+
+use super::Enum;

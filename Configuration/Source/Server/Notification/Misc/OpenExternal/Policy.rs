@@ -11,8 +11,6 @@
 //!
 //! - Does not inspect the path or host.
 
-use super::{AllowedSchemes, MaxURIBytes};
-
 /// Validate an external URI against the declared policy.
 ///
 /// # Errors
@@ -53,3 +51,5 @@ pub fn Fn(URI:&str) -> Result<(), String> {
 
 	Ok(())
 }
+
+use super::{AllowedSchemes, MaxURIBytes};

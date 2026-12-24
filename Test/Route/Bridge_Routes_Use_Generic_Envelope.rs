@@ -1,18 +1,5 @@
 //! # Route::Bridge_Routes_Use_Generic_Envelope: bridge routes use the generic envelope
 
-use Vine::Route::{
-	Policy::{
-		BridgePolicy::Const as Bridge_Policy,
-		LoopbackPolicy::Const as Loopback_Policy,
-		Struct as Policy,
-	},
-	PolicyResolve::{
-		Policy_By_Name::Fn as Policy_By_Name,
-		Policy_Of::Fn as Policy_Of,
-	},
-	Record::Struct as Record,
-};
-
 #[test]
 fn Fn() {
 	for Name in ["R24", "R24-NodeBridge", "NodeBridge"] {
@@ -40,3 +27,16 @@ fn Fn() {
 		Bridge_Policy
 	);
 }
+
+use Vine::Route::{
+	Policy::{
+		BridgePolicy::Const as Bridge_Policy,
+		LoopbackPolicy::Const as Loopback_Policy,
+		Struct as Policy,
+	},
+	PolicyResolve::{
+		Policy_By_Name::Fn as Policy_By_Name,
+		Policy_Of::Fn as Policy_Of,
+	},
+	Record::Struct as Record,
+};

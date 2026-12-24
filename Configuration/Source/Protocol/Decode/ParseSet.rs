@@ -11,11 +11,6 @@
 //!
 //! - Invalid UTF-8 is replaced, not rejected.
 
-use crate::Protocol::Contract::File;
-
-use super::Descriptor::ParseFile;
-use super::Reader;
-
 /// Decode a `FileDescriptorSet` from `Bytes`.
 ///
 /// A malformed byte sequence stops the walk at the last complete field; the
@@ -47,3 +42,8 @@ pub fn Fn(Bytes:&[u8]) -> Vec<File::Struct> {
 
 	Files
 }
+
+use crate::Protocol::Contract::File;
+
+use super::Descriptor::ParseFile;
+use super::Reader;

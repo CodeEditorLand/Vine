@@ -10,12 +10,6 @@
 //!
 //! - Stops at the first malformed field.
 
-use crate::Protocol::Contract::Method;
-
-use super::super::super::Reader;
-use super::super::super::Text::Text;
-use super::super::super::Text::TrimDot;
-
 /// Decode one `MethodDescriptorProto`, trimming the leading dot from its input
 /// and output type names.
 pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<Method::Struct> {
@@ -41,3 +35,9 @@ pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<Method::Struct> {
 
 	Some(Method)
 }
+
+use crate::Protocol::Contract::Method;
+
+use super::super::super::Reader;
+use super::super::super::Text::Text;
+use super::super::super::Text::TrimDot;

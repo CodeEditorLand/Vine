@@ -10,14 +10,6 @@
 //!
 //! - Never waits for capacity; a full queue reports `Full`.
 
-use std::sync::Arc;
-
-use tokio::sync::mpsc::{Sender, error::TrySendError};
-
-use crate::Host::RendererEmitter::Trait as RendererEmitter;
-
-use super::{Item, Outcome};
-
 /// Try to enqueue one append on `Sender` without blocking.
 pub(crate) fn Fn(
 	Sender:&Sender<(Arc<dyn RendererEmitter>, Item::Struct)>,
@@ -36,3 +28,11 @@ pub(crate) fn Fn(
 		Err(TrySendError::Closed(_)) => Outcome::Enum::Closed,
 	}
 }
+
+use std::sync::Arc;
+
+use tokio::sync::mpsc::{Sender, error::TrySendError};
+
+use crate::Host::RendererEmitter::Trait as RendererEmitter;
+
+use super::{Item, Outcome};

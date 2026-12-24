@@ -12,9 +12,9 @@
 //! - Does not initialize the channel itself; `GetOrInitChannel::Fn` calls
 //!   `get_or_init`.
 
+/// The process-wide decoration queue handle.
+pub(crate) static Const:OnceLock<Channel::Struct> = OnceLock::new();
+
 use std::sync::OnceLock;
 
 use super::Channel;
-
-/// The process-wide decoration queue handle.
-pub(crate) static Const:OnceLock<Channel::Struct> = OnceLock::new();

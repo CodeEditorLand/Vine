@@ -11,12 +11,6 @@
 //! - Uses the PEM CA at `Env::TLSCaEnv::Const` when set; otherwise relies on
 //!   native trust roots.
 
-use super::TLSEnabled;
-
-use super::super::Env::TLSCaEnv;
-
-use crate::Error::VineError::Enum as VineError;
-
 /// Build the tonic client TLS configuration from the environment.
 ///
 /// Returns `Ok(None)` when TLS is disabled. When enabled, uses the PEM CA at
@@ -49,3 +43,9 @@ pub fn Fn()
 
 	Ok(Some(Config))
 }
+
+use super::TLSEnabled;
+
+use super::super::Env::TLSCaEnv;
+
+use crate::Error::VineError::Enum as VineError;

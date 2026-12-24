@@ -26,11 +26,6 @@
 //! - Does not guarantee the multiplexer is open; unary remains the fallback,
 //!   and without the `multiplexer` feature `LAND_VINE_STREAMING=1` only logs.
 
-use crate::{
-	Client::Contract::Endpoint::Endpoint::Struct as Endpoint,
-	Error::VineError::Enum as VineError,
-};
-
 /// Single connection attempt from an endpoint string.
 ///
 /// Kept for callers that still pass a string; the string is parsed once by
@@ -46,3 +41,8 @@ pub async fn Fn(
 }
 
 pub mod FnWithEndpoint;
+
+use crate::{
+	Client::Contract::Endpoint::Endpoint::Struct as Endpoint,
+	Error::VineError::Enum as VineError,
+};

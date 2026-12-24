@@ -10,14 +10,6 @@
 //!
 //! - The caller refuses the request before anything is sent on `None`.
 
-use std::sync::{Arc, atomic::Ordering};
-
-use tokio::sync::oneshot;
-
-use crate::Generated::GenericResponse;
-
-use super::{Lease, Struct};
-
 impl Struct {
 	/// Reserve a slot and insert the sender.
 	///
@@ -45,3 +37,11 @@ impl Struct {
 		Some(Lease::Struct { Identifier, Pending:self.clone() })
 	}
 }
+
+use std::sync::{Arc, atomic::Ordering};
+
+use tokio::sync::oneshot;
+
+use crate::Generated::GenericResponse;
+
+use super::{Lease, Struct};

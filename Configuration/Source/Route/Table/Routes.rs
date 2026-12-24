@@ -9,8 +9,6 @@
 //!
 //! - A hand-preserved mirror of the canonical Route matrix; no row is deleted.
 
-use super::super::super::Security::Policy;
-
 /// Every named route and its policy row. Preserves all R1-R43 routes and the
 /// profile names; none is deleted.
 pub const Const:&[(&str, Policy::Struct)] = &[
@@ -128,3 +126,5 @@ pub const Const:&[(&str, Policy::Struct)] = &[
 	("GroveWASM", Policy::DisabledPolicy::Const),
 	("InProcess", Policy::LoopbackPolicy::Const),
 ];
+
+use super::super::super::Security::Policy;

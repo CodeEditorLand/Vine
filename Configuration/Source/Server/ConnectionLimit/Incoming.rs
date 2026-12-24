@@ -10,12 +10,6 @@
 //! - One connection waits for a slot at a time; the kernel backlog holds the
 //!   rest.
 
-use std::{io, pin::Pin};
-
-use tokio_stream::Stream;
-
-use super::LimitedConnection;
-
 /// The connection-limited stream handed to a tonic `Router`.
 pub struct Struct {
 	/// The bounded accept stream.
@@ -25,3 +19,9 @@ pub struct Struct {
 }
 
 pub mod ImplStream;
+
+use std::{io, pin::Pin};
+
+use tokio_stream::Stream;
+
+use super::LimitedConnection;

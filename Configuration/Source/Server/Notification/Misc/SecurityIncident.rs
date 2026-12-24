@@ -11,10 +11,6 @@
 //! - Does not record, rate-limit or act on the incident; it only logs and
 //!   forwards it.
 
-use serde_json::Value;
-
-use crate::{Host::VineHost::Trait as VineHost, dev_log};
-
 /// Handles `security.incident` by re-emitting the payload on
 /// `sky://security/incident` and logging its type, severity and extension id.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
@@ -28,3 +24,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		V!(Parameter |> Key("extensionId") |> Texted |> Or("?"))
 	);
 }
+
+use serde_json::Value;
+
+use crate::{Host::VineHost::Trait as VineHost, dev_log};

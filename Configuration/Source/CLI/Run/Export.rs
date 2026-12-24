@@ -13,12 +13,6 @@
 //! - Does not create parent directories, and does not guarantee the write is
 //!   atomic.
 
-use std::path::Path;
-
-use serde_json::{Value, json};
-
-use crate::Protocol::Query::{Files, Messages};
-
 /// Write one descriptor document under schema `Vine.Protocol.Descriptor/v1`.
 pub(super) fn Fn(Out:&Path) -> Result<(), String> {
 	let Files = Files::Fn();
@@ -136,3 +130,9 @@ pub(super) fn Fn(Out:&Path) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use serde_json::{Value, json};
+
+use crate::Protocol::Query::{Files, Messages};

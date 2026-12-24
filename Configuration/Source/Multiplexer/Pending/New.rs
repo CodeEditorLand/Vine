@@ -9,12 +9,6 @@
 //!
 //! - Does not preallocate; the map grows with live requests up to `Limit`.
 
-use std::sync::{Arc, atomic::AtomicUsize};
-
-use bbtree::BBTreeMap;
-
-use super::Struct;
-
 impl Struct {
 	/// Create a map that admits at most `Limit` live entries.
 	pub fn New(Limit:usize) -> Arc<Self> {
@@ -25,3 +19,9 @@ impl Struct {
 		})
 	}
 }
+
+use std::sync::{Arc, atomic::AtomicUsize};
+
+use bbtree::BBTreeMap;
+
+use super::Struct;

@@ -9,12 +9,6 @@
 //!
 //! - Delegates only; no buffering policy of its own.
 
-use std::{future::Future, pin::Pin};
-
-use tokio::sync::mpsc::{UnboundedReceiver, error::TryRecvError};
-
-use super::Trait;
-
 impl<Item:Send + 'static> Trait<Item> for UnboundedReceiver<Item> {
 	fn Recv<'A>(
 		&'A mut self,
@@ -26,3 +20,9 @@ impl<Item:Send + 'static> Trait<Item> for UnboundedReceiver<Item> {
 		UnboundedReceiver::try_recv(self)
 	}
 }
+
+use std::{future::Future, pin::Pin};
+
+use tokio::sync::mpsc::{UnboundedReceiver, error::TryRecvError};
+
+use super::Trait;

@@ -1,18 +1,5 @@
 //! # Route::Clear_Env: removes every route and TLS env variable
 
-use Vine::{
-	Route::Env::{
-		EnvCompile::Const as EnvCompile,
-		EnvExtensionHost::Const as EnvExtensionHost,
-		EnvProfile::Const as EnvProfile,
-		EnvRoute::Const as EnvRoute,
-		EnvShell::Const as EnvShell,
-		EnvTransport::Const as EnvTransport,
-		EnvWorkbench::Const as EnvWorkbench,
-	},
-	Security::Env::EnableTLSEnv::Const as EnableTLSEnv,
-};
-
 /// Removes every route and TLS env variable the tests set.
 pub(super) fn Fn() {
 	for Name in {
@@ -35,3 +22,16 @@ pub(super) fn Fn() {
 		}
 	}
 }
+
+use Vine::{
+	Route::Env::{
+		EnvCompile::Const as EnvCompile,
+		EnvExtensionHost::Const as EnvExtensionHost,
+		EnvProfile::Const as EnvProfile,
+		EnvRoute::Const as EnvRoute,
+		EnvShell::Const as EnvShell,
+		EnvTransport::Const as EnvTransport,
+		EnvWorkbench::Const as EnvWorkbench,
+	},
+	Security::Env::EnableTLSEnv::Const as EnableTLSEnv,
+};

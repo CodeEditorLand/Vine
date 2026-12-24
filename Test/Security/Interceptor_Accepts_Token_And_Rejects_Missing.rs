@@ -1,15 +1,5 @@
 //! # Security::Interceptor_Accepts_Token_And_Rejects_Missing
 
-use tonic::Request;
-use Vine::Generated::{GenericRequest, GenericResponse, mountain_service_client::MountainServiceClient};
-use Vine::Security::{
-	Env::AuthTokenMetadataKey::Const as AuthTokenMetadataKey,
-	Token::AttachToken::Fn as AttachToken,
-};
-use Vine::Server::Security::SessionInterceptor::Struct as SessionInterceptor;
-
-use super::Serve::Fn as Serve;
-
 #[tokio::test]
 async fn Fn() {
 	let (Addr, Shutdown, Task) = Serve(SessionInterceptor::FromSession()).await;
@@ -60,3 +50,13 @@ async fn Fn() {
 
 	let _ = Task.await;
 }
+
+use tonic::Request;
+use Vine::Generated::{GenericRequest, GenericResponse, mountain_service_client::MountainServiceClient};
+use Vine::Security::{
+	Env::AuthTokenMetadataKey::Const as AuthTokenMetadataKey,
+	Token::AttachToken::Fn as AttachToken,
+};
+use Vine::Server::Security::SessionInterceptor::Struct as SessionInterceptor;
+
+use super::Serve::Fn as Serve;

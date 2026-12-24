@@ -1,19 +1,5 @@
 //! # Route::Remote_Routes_Require_Tls_Env_And_Others_Do_Not: TLS env gating
 
-use super::Clear_Env::Fn as Clear_Env;
-use super::EnvLock::ENV_LOCK;
-use Vine::{
-	Route::{
-		Guard::{
-			Assert_Bind::Fn as Assert_Bind,
-			Require_TLS::Fn as Require_TLS,
-		},
-		Table::Routes::Const as ROUTES,
-		Transport::Enum as Transport,
-	},
-	Security::Env::EnableTLSEnv::Const as EnableTLSEnv,
-};
-
 #[test]
 fn Fn() {
 	let _Guard = ENV_LOCK.lock().unwrap_or_else(|Error| Error.into_inner());
@@ -69,3 +55,17 @@ fn Fn() {
 		std::env::remove_var(EnableTLSEnv);
 	}
 }
+
+use super::Clear_Env::Fn as Clear_Env;
+use super::EnvLock::ENV_LOCK;
+use Vine::{
+	Route::{
+		Guard::{
+			Assert_Bind::Fn as Assert_Bind,
+			Require_TLS::Fn as Require_TLS,
+		},
+		Table::Routes::Const as ROUTES,
+		Transport::Enum as Transport,
+	},
+	Security::Env::EnableTLSEnv::Const as EnableTLSEnv,
+};

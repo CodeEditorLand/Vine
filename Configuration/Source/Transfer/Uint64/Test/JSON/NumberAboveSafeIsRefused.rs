@@ -1,9 +1,5 @@
 //! # Vine::Transfer::Uint64::Test::JSON::NumberAboveSafeIsRefused: a JSON number above `MaxSafeInteger::Const` is refused with `RequiresString`
 
-use super::super::super::FromJSON;
-
-use crate::Transfer::TransferError;
-
 /// A JSON number above `MaxSafeInteger::Const` is refused with `RequiresString`.
 #[test]
 fn Fn() {
@@ -12,3 +8,7 @@ fn Fn() {
 		Err(TransferError::Enum::RequiresString(9007199254740993))
 	);
 }
+
+use super::super::super::FromJSON;
+
+use crate::Transfer::TransferError;

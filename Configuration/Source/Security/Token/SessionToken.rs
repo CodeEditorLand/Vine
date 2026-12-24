@@ -10,12 +10,6 @@
 //!
 //! - Never logged or included in an error message.
 
-use super::GenerateToken;
-
-use super::Store;
-
-use super::super::Env::AuthTokenEnv;
-
 /// The process-wide per-session shared secret.
 ///
 /// Reads `VINE_AUTH_TOKEN` when it is set and non-empty; otherwise generates
@@ -29,3 +23,9 @@ pub fn Fn() -> &'static str {
 		}
 	})
 }
+
+use super::GenerateToken;
+
+use super::Store;
+
+use super::super::Env::AuthTokenEnv;

@@ -12,25 +12,6 @@
 //!
 //! - Spawns a detached task; `Close` aborts it.
 
-use std::sync::{
-	Arc,
-	atomic::{AtomicBool, AtomicU64},
-};
-
-use parking_lot::Mutex;
-use tokio::sync::{Semaphore, mpsc};
-use tokio_stream::wrappers::ReceiverStream;
-use tonic::Streaming;
-
-use crate::{
-	Error::VineError::Enum as VineError,
-	Generated::{Envelope, cocoon_service_client::CocoonServiceClient},
-};
-
-use super::super::Struct;
-
-use crate::Multiplexer::{Limits, Pending, Registry, Support::ReadPump};
-
 impl Struct {
 	/// Open a bidirectional streaming channel against an existing
 	/// `CocoonServiceClient`. Spawns the read pump as a detached
@@ -89,3 +70,22 @@ impl Struct {
 		Ok(SelfReference)
 	}
 }
+
+use std::sync::{
+	Arc,
+	atomic::{AtomicBool, AtomicU64},
+};
+
+use parking_lot::Mutex;
+use tokio::sync::{Semaphore, mpsc};
+use tokio_stream::wrappers::ReceiverStream;
+use tonic::Streaming;
+
+use crate::{
+	Error::VineError::Enum as VineError,
+	Generated::{Envelope, cocoon_service_client::CocoonServiceClient},
+};
+
+use super::super::Struct;
+
+use crate::Multiplexer::{Limits, Pending, Registry, Support::ReadPump};

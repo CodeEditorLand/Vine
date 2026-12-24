@@ -1,7 +1,5 @@
 //! # Vine::Protocol::Test::Shape::TopLevelMessageAndEnumCountsAreRecorded: the top-level message and enum counts are recorded
 
-use super::super::Support::Set::Fn as Set;
-
 #[test]
 fn Fn() {
 	let Files = Set();
@@ -16,3 +14,5 @@ fn Fn() {
 
 	assert_eq!(Files[0].Enums.len(), 3);
 }
+
+use super::super::Support::Set::Fn as Set;

@@ -11,16 +11,6 @@
 //! - Every method is infallible; embedders own what their state exposes and
 //!   what a renderer emit does.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use super::ApplicationStateAccess;
-
-use super::IPCProvider;
-
-use super::RendererEmitter;
-
 /// The embedder-facing seam between Vine and its host runtime.
 ///
 /// Implementations belong in the embedder crate (Mountain, Air, ...), not in
@@ -152,3 +142,13 @@ pub trait Trait: Send + Sync {
 		ResourceStates:&Value,
 	);
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use super::ApplicationStateAccess;
+
+use super::IPCProvider;
+
+use super::RendererEmitter;

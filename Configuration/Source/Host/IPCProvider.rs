@@ -10,8 +10,6 @@
 //!   between the two with a single `use` change. Kept local to Vine to avoid
 //!   pulling `Common` into the dependency graph.
 
-use serde_json::Value;
-
 /// Cross-channel IPC provider abstraction.
 ///
 /// Mirrors the shape of `Common::IPC::IPCProvider` so consumers can
@@ -32,3 +30,5 @@ pub trait Trait: Send + Sync {
 	/// `"$onDidChangeBreakpoints"`).
 	fn SendNotification(&self, Channel:&str, Method:&str, Payload:Value);
 }
+
+use serde_json::Value;

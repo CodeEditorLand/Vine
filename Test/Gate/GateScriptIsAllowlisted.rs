@@ -1,7 +1,5 @@
 //! # Gate::GateScriptIsAllowlisted
 
-use std::path::Path;
-
 #[test]
 fn Fn() {
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -25,3 +23,5 @@ fn Fn() {
 		"gate script shebang"
 	);
 }
+
+use std::path::Path;

@@ -10,10 +10,6 @@
 //! - Holds an `Arc` emitter, not the host: the flusher never borrows the host
 //!   across await points.
 
-use std::sync::Arc;
-
-use crate::Host::RendererEmitter::Trait as RendererEmitter;
-
 /// One queued progress event.
 pub struct Struct {
 	/// The renderer emitter that receives the merged update.
@@ -28,3 +24,7 @@ pub struct Struct {
 	/// The progress increment added to the group total.
 	pub(crate) Increment:f64,
 }
+
+use std::sync::Arc;
+
+use crate::Host::RendererEmitter::Trait as RendererEmitter;

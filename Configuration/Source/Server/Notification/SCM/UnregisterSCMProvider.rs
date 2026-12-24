@@ -19,10 +19,6 @@
 //!   collisions.
 //! - Does not reject handles above `u32::MAX`; the `as u32` cast truncates.
 
-use serde_json::{Value, json};
-
-use crate::{Host::VineHost::Trait as VineHost, dev_log};
-
 /// Handle `unregister_scm_provider`, emitted when
 /// `vscode.scm.createSourceControl(...).dispose()` fires.
 ///
@@ -61,3 +57,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		Handle
 	);
 }
+
+use serde_json::{Value, json};
+
+use crate::{Host::VineHost::Trait as VineHost, dev_log};

@@ -9,18 +9,6 @@
 //!
 //! - Delegates only.
 
-use std::{
-	io,
-	pin::Pin,
-	task::{Context, Poll},
-};
-
-use tokio_stream::Stream;
-
-use super::Struct;
-
-use super::super::LimitedConnection;
-
 impl Stream for Struct {
 	type Item = Result<LimitedConnection::Struct, io::Error>;
 
@@ -32,3 +20,15 @@ impl Stream for Struct {
 		self.get_mut().Inner.as_mut().poll_next(Cx)
 	}
 }
+
+use std::{
+	io,
+	pin::Pin,
+	task::{Context, Poll},
+};
+
+use tokio_stream::Stream;
+
+use super::Struct;
+
+use super::super::LimitedConnection;

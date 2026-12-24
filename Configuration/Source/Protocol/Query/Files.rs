@@ -9,9 +9,9 @@
 //!
 //! - Reports only what the compiled bytes contain.
 
+/// Decode the embedded descriptor set.
+pub fn Fn() -> Vec<File::Struct> { ParseSet::Fn(Artifact::Const) }
+
 use crate::Protocol::Artifact;
 use crate::Protocol::Contract::File;
 use crate::Protocol::Decode::ParseSet;
-
-/// Decode the embedded descriptor set.
-pub fn Fn() -> Vec<File::Struct> { ParseSet::Fn(Artifact::Const) }

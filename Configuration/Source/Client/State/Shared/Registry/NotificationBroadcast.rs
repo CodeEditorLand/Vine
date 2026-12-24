@@ -9,12 +9,6 @@
 //! - Capacity is `Limits::Broadcast::Const`; a slow subscriber loses the oldest
 //!   frames.
 
-use lazy_static::lazy_static;
-
-use crate::Client::Contract::NotificationFrame;
-
-use super::super::Limits::Broadcast;
-
 lazy_static! {
 
 	/// Global notification broadcast channel.
@@ -28,3 +22,9 @@ lazy_static! {
 		Sender
 	};
 }
+
+use lazy_static::lazy_static;
+
+use crate::Client::Contract::NotificationFrame;
+
+use super::super::Limits::Broadcast;

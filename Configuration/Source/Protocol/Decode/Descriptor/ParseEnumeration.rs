@@ -10,13 +10,6 @@
 //!
 //! - Stops at the first malformed field.
 
-use crate::Protocol::Contract::Enumeration;
-
-use super::super::super::Reader;
-use super::super::super::Text::Text;
-use super::super::super::Text::Join;
-use super::ParseEnumValue;
-
 /// Decode one `EnumDescriptorProto` and qualify its name with `Package` and
 /// `Parent`.
 pub(in crate::Protocol) fn Fn(
@@ -53,3 +46,10 @@ pub(in crate::Protocol) fn Fn(
 
 	Some(Enumeration)
 }
+
+use crate::Protocol::Contract::Enumeration;
+
+use super::super::super::Reader;
+use super::super::super::Text::Text;
+use super::super::super::Text::Join;
+use super::ParseEnumValue;

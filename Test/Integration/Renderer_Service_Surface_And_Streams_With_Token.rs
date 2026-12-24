@@ -1,23 +1,5 @@
 //! # Integration::Renderer_Service_Surface_And_Streams_With_Token
 
-use std::sync::Arc;
-use std::sync::atomic::{AtomicUsize, Ordering};
-
-use tonic::service::interceptor::InterceptedService;
-use tonic::transport::Server;
-use Vine::Generated::{
-	CancelOperationRequest,
-	Envelope,
-	GenericNotification,
-	GenericRequest,
-	renderer_service_client::RendererServiceClient,
-	renderer_service_server::RendererServiceServer,
-};
-use Vine::Server::Security::SessionInterceptor::Struct as SessionInterceptor;
-
-use super::RendererStub::RendererStub;
-use super::With_Token::Fn as With_Token;
-
 #[tokio::test]
 async fn Fn() {
 	let Listener = tokio::net::TcpListener::bind("127.0.0.1:0")
@@ -184,3 +166,21 @@ async fn Fn() {
 
 	let _ = Task.await;
 }
+
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+use tonic::service::interceptor::InterceptedService;
+use tonic::transport::Server;
+use Vine::Generated::{
+	CancelOperationRequest,
+	Envelope,
+	GenericNotification,
+	GenericRequest,
+	renderer_service_client::RendererServiceClient,
+	renderer_service_server::RendererServiceServer,
+};
+use Vine::Server::Security::SessionInterceptor::Struct as SessionInterceptor;
+
+use super::RendererStub::RendererStub;
+use super::With_Token::Fn as With_Token;

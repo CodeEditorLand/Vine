@@ -9,10 +9,6 @@
 //!
 //! - Reads `Security::Token::SessionToken::Fn()` once at construction.
 
-use super::Struct;
-
-use crate::{Route, Security};
-
 impl Struct {
 	/// Build an interceptor from the process-wide session token (loopback
 	/// only).
@@ -24,3 +20,7 @@ impl Struct {
 		}
 	}
 }
+
+use super::Struct;
+
+use crate::{Route, Security};

@@ -17,8 +17,6 @@
 //!
 //! - Does not log or echo the token in a status message.
 
-use crate::Route;
-
 /// Rejects unauthenticated and (by policy) non-loopback gRPC requests.
 #[derive(Clone, Debug)]
 pub struct Struct {
@@ -37,14 +35,6 @@ pub mod New;
 
 #[cfg(test)]
 mod Tests {
-	use std::net::SocketAddr;
-
-	use tonic::transport::server::TcpConnectInfo;
-	use tonic::service::Interceptor;
-
-	use super::*;
-
-	use crate::Security;
 
 	fn RequestWithPeer(
 		Remote:Option<SocketAddr>,
@@ -155,4 +145,15 @@ mod Tests {
 			tonic::Code::PermissionDenied
 		);
 	}
+
+	use std::net::SocketAddr;
+
+	use tonic::transport::server::TcpConnectInfo;
+	use tonic::service::Interceptor;
+
+	use super::*;
+
+	use crate::Security;
 }
+
+use crate::Route;

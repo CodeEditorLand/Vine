@@ -9,8 +9,6 @@
 //!
 //! - Stops at the first malformed varint.
 
-use super::Struct;
-
 impl<'a> Struct<'a> {
 	/// Read a field key and split it into `(Field, Wire)`; `None` at the end of
 	/// the buffer or on field number `0`.
@@ -28,3 +26,5 @@ impl<'a> Struct<'a> {
 		Some((Field, Wire))
 	}
 }
+
+use super::Struct;

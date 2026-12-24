@@ -1,14 +1,5 @@
 //! # Integration::Loopback_Policy_Interceptor_Accepts_Loopback_Peer
 
-use tonic::Request;
-use Vine::Generated::{GenericRequest, mountain_service_client::MountainServiceClient};
-use Vine::Route::Policy::LoopbackPolicy::Const as Loopback_Policy;
-use Vine::Security::Env::AuthTokenMetadataKey::Const as AuthTokenMetadataKey;
-use Vine::Server::Security::SessionInterceptor::Struct as SessionInterceptor;
-
-use super::Serve::Fn as Serve;
-use super::With_Token::Fn as With_Token;
-
 #[tokio::test]
 async fn Fn() {
 	let Server_ =
@@ -63,3 +54,12 @@ async fn Fn() {
 
 	let _ = Server_.Task.await;
 }
+
+use tonic::Request;
+use Vine::Generated::{GenericRequest, mountain_service_client::MountainServiceClient};
+use Vine::Route::Policy::LoopbackPolicy::Const as Loopback_Policy;
+use Vine::Security::Env::AuthTokenMetadataKey::Const as AuthTokenMetadataKey;
+use Vine::Server::Security::SessionInterceptor::Struct as SessionInterceptor;
+
+use super::Serve::Fn as Serve;
+use super::With_Token::Fn as With_Token;

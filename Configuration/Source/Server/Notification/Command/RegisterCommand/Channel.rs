@@ -11,8 +11,6 @@
 //! - Does not emit directly: callers hand over a descriptor and return, so
 //!   extension boot never awaits the renderer.
 
-use tokio::sync::mpsc::Sender;
-
 /// The queue handle.
 pub struct Struct {
 	/// Bounded queue into the registration coalescer
@@ -22,3 +20,5 @@ pub struct Struct {
 
 #[path = "Channel/Item.rs"]
 pub mod Item;
+
+use tokio::sync::mpsc::Sender;

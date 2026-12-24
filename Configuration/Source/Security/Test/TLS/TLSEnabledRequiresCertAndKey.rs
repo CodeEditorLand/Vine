@@ -1,25 +1,5 @@
 //! # Vine::Security::Test::TLS::TLSEnabledRequiresCertAndKey: enabling TLS without cert/key refuses the server config; the client config is built
 
-use super::super::super::Env::EnableTLSEnv::Const as EnableTLSEnv;
-
-use super::super::super::Env::TLSCaEnv::Const as TLSCaEnv;
-
-use super::super::super::Env::TLSCertEnv::Const as TLSCertEnv;
-
-use super::super::super::Env::TLSKeyEnv::Const as TLSKeyEnv;
-
-use super::super::super::TLS::ClientTLSFromEnv::Fn as ClientTLSFromEnv;
-
-use super::super::super::TLS::ServerTLSFromEnv::Fn as ServerTLSFromEnv;
-
-use super::super::super::TLS::TLSEnabled::Fn as TLSEnabled;
-
-use super::super::super::Token::SessionToken::Fn as SessionToken;
-
-use super::super::Support::TLSEnvLock::TLS_ENV_LOCK;
-
-use crate::Error::VineError::Enum as VineError;
-
 /// Enabling TLS without `MOUNTAIN_TLS_CERT` / `MOUNTAIN_TLS_KEY` refuses
 /// the server config; the client config is built (native roots or CA).
 #[test]
@@ -59,3 +39,23 @@ fn Fn() {
 		std::env::remove_var(EnableTLSEnv);
 	}
 }
+
+use super::super::super::Env::EnableTLSEnv::Const as EnableTLSEnv;
+
+use super::super::super::Env::TLSCaEnv::Const as TLSCaEnv;
+
+use super::super::super::Env::TLSCertEnv::Const as TLSCertEnv;
+
+use super::super::super::Env::TLSKeyEnv::Const as TLSKeyEnv;
+
+use super::super::super::TLS::ClientTLSFromEnv::Fn as ClientTLSFromEnv;
+
+use super::super::super::TLS::ServerTLSFromEnv::Fn as ServerTLSFromEnv;
+
+use super::super::super::TLS::TLSEnabled::Fn as TLSEnabled;
+
+use super::super::super::Token::SessionToken::Fn as SessionToken;
+
+use super::super::Support::TLSEnvLock::TLS_ENV_LOCK;
+
+use crate::Error::VineError::Enum as VineError;

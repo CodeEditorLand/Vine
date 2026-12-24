@@ -10,8 +10,6 @@
 //!
 //! - Does not distinguish a closed channel from a pending one.
 
-use tokio::sync::watch;
-
 /// Resolve once `Signal` is `true`.
 ///
 /// A dropped sender parks the future forever instead of returning, so a closed
@@ -27,3 +25,5 @@ pub(in crate::Multiplexer) async fn Fn(Signal:&mut watch::Receiver<bool>) {
 		}
 	}
 }
+
+use tokio::sync::watch;

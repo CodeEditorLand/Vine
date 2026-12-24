@@ -14,15 +14,6 @@
 //! - Does not await or drain in-flight requests on the closed multiplexer, and
 //!   removes the metadata entry even when the pool entry was absent.
 
-use crate::{
-	Client::State::Shared::Registry::{
-		ConnectionMetadataMap::Const as CONNECTION_METADATA,
-		SideCarClients::Const as SIDECAR_CLIENTS,
-	},
-	Error::VineError::Enum as VineError,
-	dev_log,
-};
-
 /// Disconnect from a sidecar process. Removes the entry from both the
 /// connection pool and the metadata tracker, and closes any streaming
 /// multiplexer that belongs to it.
@@ -55,3 +46,12 @@ pub fn Fn(SideCarIdentifier:String) -> Result<(), VineError> {
 		Err(VineError::ClientNotConnected(SideCarIdentifier))
 	}
 }
+
+use crate::{
+	Client::State::Shared::Registry::{
+		ConnectionMetadataMap::Const as CONNECTION_METADATA,
+		SideCarClients::Const as SIDECAR_CLIENTS,
+	},
+	Error::VineError::Enum as VineError,
+	dev_log,
+};

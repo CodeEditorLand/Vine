@@ -25,10 +25,6 @@
 //! - `OutputCoalesce=0` reverts to per-append emit in the caller
 //!   (`OutputChannelAppend`).
 
-use std::sync::Arc;
-
-use crate::Host::RendererEmitter::Trait as RendererEmitter;
-
 #[path = "OutputChannelCoalesce/Channel.rs"]
 pub mod Channel;
 
@@ -77,14 +73,6 @@ pub fn Fn(
 
 #[cfg(test)]
 mod Tests {
-	use std::sync::Arc;
-
-	use serde_json::Value;
-	use tokio::sync::mpsc::channel;
-
-	use super::{Outcome, Send_To, Submit};
-
-	use crate::Host::RendererEmitter::Trait as RendererEmitter;
 
 	struct TestEmitter;
 
@@ -141,8 +129,6 @@ mod Tests {
 	/// instead of growing without limit.
 	#[tokio::test]
 	async fn Coalesces_Burst_Into_Few_Emits() {
-		use std::sync::atomic::{AtomicUsize, Ordering};
-
 		struct CountingEmitter {
 			Count:AtomicUsize,
 
@@ -220,5 +206,20 @@ mod Tests {
 			Emits < Queued,
 			"burst must coalesce ({Emits} emits for {Queued} appends)"
 		);
+
+		use std::sync::atomic::{AtomicUsize, Ordering};
 	}
+
+	use std::sync::Arc;
+
+	use serde_json::Value;
+	use tokio::sync::mpsc::channel;
+
+	use super::{Outcome, Send_To, Submit};
+
+	use crate::Host::RendererEmitter::Trait as RendererEmitter;
 }
+
+use std::sync::Arc;
+
+use crate::Host::RendererEmitter::Trait as RendererEmitter;

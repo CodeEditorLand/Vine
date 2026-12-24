@@ -9,10 +9,10 @@
 //!
 //! - Reads `Registry::ConnectionMetadataMap::Const` only.
 
-use crate::Client::State::Shared::Registry::ConnectionMetadataMap::Const as CONNECTION_METADATA;
-
 /// The generation currently owning `SideCarIdentifier`, if any.
 pub fn Fn(SideCarIdentifier:&str) -> Option<u64> {
 	CONNECTION_METADATA
 		.read(SideCarIdentifier, |_, Metadata| Metadata.Generation)
 }
+
+use crate::Client::State::Shared::Registry::ConnectionMetadataMap::Const as CONNECTION_METADATA;

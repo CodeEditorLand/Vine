@@ -1,9 +1,5 @@
 //! # Vine::Protocol::Test::Fields::StatResponseKeepsItsFourTags: the StatResponse keeps its four tags
 
-use super::super::super::Query::Messages::Fn as Messages;
-
-use super::super::Support::Set::Fn as Set;
-
 #[test]
 fn Fn() {
 	let Files = Set();
@@ -29,3 +25,7 @@ fn Fn() {
 		]
 	);
 }
+
+use super::super::super::Query::Messages::Fn as Messages;
+
+use super::super::Support::Set::Fn as Set;

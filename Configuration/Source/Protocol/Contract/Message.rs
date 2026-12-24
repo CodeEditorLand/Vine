@@ -9,8 +9,6 @@
 //!
 //! - A row shape only; `Decode::Descriptor::ParseMessage::Fn` builds it.
 
-use super::{Enumeration, Field};
-
 /// One `DescriptorProto`, flattened with its fully qualified name.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Struct {
@@ -37,3 +35,5 @@ pub struct Struct {
 	/// detail of the generator, not an application type.
 	pub MapEntry:bool,
 }
+
+use super::{Enumeration, Field};

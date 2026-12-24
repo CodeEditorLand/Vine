@@ -13,11 +13,11 @@
 //! - Does not replay notifications emitted before subscribing; dropping the
 //!   receiver unsubscribes.
 
-use crate::Client::{Contract::NotificationFrame, State::Shared};
-
 /// Subscribe to the global notification fan-out. Each call returns a fresh
 /// receiver that observes every notification fanned out after the call;
 /// dropping the receiver unsubscribes.
 pub fn Fn() -> tokio::sync::broadcast::Receiver<NotificationFrame::Struct> {
 	Shared::Registry::NotificationBroadcast::Const.subscribe()
 }
+
+use crate::Client::{Contract::NotificationFrame, State::Shared};

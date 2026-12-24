@@ -1,13 +1,5 @@
 //! # Vine::Security::Test::Token::AttachTokenInsertsMetadata: attaching the token inserts the expected metadata value
 
-use super::super::super::Env::AuthTokenMetadataKey::Const as AuthTokenMetadataKey;
-
-use super::super::super::Token::AttachToken::Fn as AttachToken;
-
-use super::super::super::Token::SessionToken::Fn as SessionToken;
-
-use super::super::super::Token::TokensMatch::Fn as TokensMatch;
-
 /// Attaching the token inserts the expected metadata value.
 #[test]
 fn Fn() {
@@ -25,3 +17,11 @@ fn Fn() {
 		SessionToken()
 	));
 }
+
+use super::super::super::Env::AuthTokenMetadataKey::Const as AuthTokenMetadataKey;
+
+use super::super::super::Token::AttachToken::Fn as AttachToken;
+
+use super::super::super::Token::SessionToken::Fn as SessionToken;
+
+use super::super::super::Token::TokensMatch::Fn as TokensMatch;

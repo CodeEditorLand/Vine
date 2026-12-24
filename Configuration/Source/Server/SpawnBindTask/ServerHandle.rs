@@ -10,8 +10,6 @@
 //! - A value only; readiness means the listener is bound, not that the first
 //!   request has been served.
 
-use std::net::SocketAddr;
-
 /// A running server: the address it bound and its completion handle.
 pub struct Struct {
 	/// The address the OS actually bound. With port `0`, this is the assigned
@@ -21,3 +19,5 @@ pub struct Struct {
 	/// The serving task. Awaiting it yields the transport result.
 	pub Completion:tokio::task::JoinHandle<Result<(), String>>,
 }
+
+use std::net::SocketAddr;

@@ -10,10 +10,6 @@
 //! - Idleness is reported separately from health; a quiet sidecar is still
 //!   ready.
 
-use std::time::{Duration, Instant};
-
-use crate::Client::State::Shared::Registry::ConnectionMetadataMap::Const as CONNECTION_METADATA;
-
 /// How long ago the connection last carried a successful call.
 ///
 /// Idleness is reported separately from health: a quiet sidecar is still ready.
@@ -22,3 +18,7 @@ pub fn Fn(SideCarIdentifier:&str) -> Option<Duration> {
 		Instant::now().saturating_duration_since(Connection.LastActivity)
 	})
 }
+
+use std::time::{Duration, Instant};
+
+use crate::Client::State::Shared::Registry::ConnectionMetadataMap::Const as CONNECTION_METADATA;

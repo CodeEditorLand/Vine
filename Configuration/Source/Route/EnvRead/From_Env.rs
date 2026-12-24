@@ -9,12 +9,6 @@
 //!
 //! - Reads the environment only; it does not resolve the policy.
 
-use super::super::Env;
-
-use super::super::Record::Struct;
-
-use super::{Env_Value, Preset_Of_Profile};
-
 /// Reads the route record from the environment with the Sidecar defaults.
 pub fn Fn() -> Struct {
 	let Compile =
@@ -55,3 +49,9 @@ pub fn Fn() -> Struct {
 			.collect(),
 	}
 }
+
+use super::super::Env;
+
+use super::super::Record::Struct;
+
+use super::{Env_Value, Preset_Of_Profile};

@@ -1,14 +1,5 @@
 //! # Security::Serve: spawns a loopback stub server with an interceptor
 
-use std::net::SocketAddr;
-
-use tonic::service::interceptor::InterceptedService;
-use tonic::transport::Server;
-use Vine::Generated::mountain_service_server::MountainServiceServer;
-use Vine::Server::Security::SessionInterceptor::Struct as SessionInterceptor;
-
-use super::Stub::Stub;
-
 /// Spawns a loopback stub server with `Interceptor` and returns its address
 /// plus the shutdown sender and join handle.
 pub(super) async fn Fn(
@@ -44,3 +35,12 @@ pub(super) async fn Fn(
 		}),
 	)
 }
+
+use std::net::SocketAddr;
+
+use tonic::service::interceptor::InterceptedService;
+use tonic::transport::Server;
+use Vine::Generated::mountain_service_server::MountainServiceServer;
+use Vine::Server::Security::SessionInterceptor::Struct as SessionInterceptor;
+
+use super::Stub::Stub;

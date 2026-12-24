@@ -13,10 +13,6 @@
 //! - Does not confirm the item existed in the renderer; the emit is
 //!   fire-and-forget.
 
-use serde_json::{Value, json};
-
-use crate::{Host::VineHost::Trait as VineHost, dev_log};
-
 /// Handle `disposeStatusBarItem`, forwarding it onto
 /// `sky://statusbar/dispose-entry` so the Sky shim removes the DOM node.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
@@ -32,3 +28,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	dev_log!("grpc", "[StatusBar] dispose id={}", ID);
 }
+
+use serde_json::{Value, json};
+
+use crate::{Host::VineHost::Trait as VineHost, dev_log};

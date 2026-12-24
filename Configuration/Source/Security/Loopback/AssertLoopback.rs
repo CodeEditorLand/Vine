@@ -9,10 +9,6 @@
 //!
 //! - Checks the address only; it does not bind.
 
-use std::net::SocketAddr;
-
-use crate::Error::VineError::Enum as VineError;
-
 /// Refuse a bind address that is not loopback.
 pub fn Fn(
 	Address:SocketAddr,
@@ -28,3 +24,7 @@ pub fn Fn(
 
 	Ok(())
 }
+
+use std::net::SocketAddr;
+
+use crate::Error::VineError::Enum as VineError;

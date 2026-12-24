@@ -1,9 +1,5 @@
 //! # Vine::Multiplexer::Pending::Test::TheBudgetIsAHardCeiling: the pending budget is a hard ceiling
 
-use tokio::sync::oneshot;
-
-use super::super::Struct as Pending;
-
 #[test]
 fn Fn() {
 	let Pending = Pending::New(2);
@@ -18,3 +14,7 @@ fn Fn() {
 
 	assert_eq!(Pending.Len(), 2);
 }
+
+use tokio::sync::oneshot;
+
+use super::super::Struct as Pending;

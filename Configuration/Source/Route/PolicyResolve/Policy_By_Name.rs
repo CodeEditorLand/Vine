@@ -9,10 +9,6 @@
 //!
 //! - Looks up `Table::Routes::Const` only.
 
-use super::super::Policy;
-
-use super::super::super::Environment::Table::Routes;
-
 /// The policy row for a named route, if the table declares one.
 pub fn Fn(Name:&str) -> Option<Policy::Struct> {
 	Routes::Const
@@ -20,3 +16,7 @@ pub fn Fn(Name:&str) -> Option<Policy::Struct> {
 		.find(|(Each, _)| *Each == Name)
 		.map(|(_, Policy)| *Policy)
 }
+
+use super::super::Policy;
+
+use super::super::super::Environment::Table::Routes;

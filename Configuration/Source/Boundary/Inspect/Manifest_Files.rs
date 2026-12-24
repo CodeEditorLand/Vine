@@ -10,8 +10,6 @@
 //! - Returns an error when the manifest is unreadable, malformed, or lacks a
 //!   `files` array.
 
-use std::path::Path;
-
 /// Reads `Configuration/Generated/.Water_Emit.json` into its sorted file list.
 pub(in crate::Boundary) fn Fn(Path:&Path) -> Result<Vec<String>, String> {
 	let Text = std::fs::read_to_string(Path)
@@ -34,3 +32,5 @@ pub(in crate::Boundary) fn Fn(Path:&Path) -> Result<Vec<String>, String> {
 
 	Ok(Out)
 }
+
+use std::path::Path;

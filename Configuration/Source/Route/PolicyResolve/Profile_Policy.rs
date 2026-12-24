@@ -9,12 +9,6 @@
 //!
 //! - Returns `None` for an unknown profile or preset.
 
-use super::super::Policy;
-
-use super::super::super::Environment::Table::Profiles;
-
-use super::Policy_By_Name;
-
 /// Maps a build profile name onto its Vine policy.
 pub fn Fn(Profile:&str) -> Option<Policy::Struct> {
 	Profiles::Const
@@ -22,3 +16,9 @@ pub fn Fn(Profile:&str) -> Option<Policy::Struct> {
 		.find(|(Name, _)| *Name == Profile)
 		.and_then(|(_, Preset)| Policy_By_Name::Fn(Preset))
 }
+
+use super::super::Policy;
+
+use super::super::super::Environment::Table::Profiles;
+
+use super::Policy_By_Name;

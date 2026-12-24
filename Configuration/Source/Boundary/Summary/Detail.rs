@@ -8,8 +8,6 @@
 //!
 //! - Reads the report only; does not rescan.
 
-use super::Struct;
-
 impl Struct {
 	/// Deterministic one-line detail with every count.
 	pub fn Detail(&self) -> String {
@@ -39,3 +37,5 @@ impl Struct {
 		)
 	}
 }
+
+use super::Struct;

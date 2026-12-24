@@ -8,8 +8,6 @@
 //!
 //! - A diagnostic, not a snapshot taken under the counter.
 
-use super::Struct;
-
 impl Struct {
 	/// The number of live entries.
 	pub fn Len(&self) -> usize {
@@ -24,3 +22,5 @@ impl Struct {
 		Count
 	}
 }
+
+use super::Struct;

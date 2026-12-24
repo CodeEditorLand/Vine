@@ -1,8 +1,5 @@
 //! # WaterService::Generated_Trait_Method_Dispatches_MainThreadChatAgentsShape2
 
-use Vine::WaterGenerated::RPC;
-use Vine::WaterService::{Generated, Outcome::Fn as Outcome, WaterService};
-
 #[test]
 fn Fn() {
 	let Response = futures::executor::block_on(
@@ -17,3 +14,6 @@ fn Fn() {
 
 	assert_eq!(Response.get_ref().error, Outcome(Row.Provider, Row.Surface));
 }
+
+use Vine::WaterGenerated::RPC;
+use Vine::WaterService::{Generated, Outcome::Fn as Outcome, WaterService};

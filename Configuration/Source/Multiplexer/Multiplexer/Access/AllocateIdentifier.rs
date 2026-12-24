@@ -9,10 +9,6 @@
 //!
 //! - Never returns `0`; `u64::MAX` is refused.
 
-use std::sync::atomic::Ordering;
-
-use super::super::Struct;
-
 impl Struct {
 	/// Allocate the next correlation identifier, refusing exhaustion instead of
 	/// wrapping onto a live request.
@@ -37,3 +33,7 @@ impl Struct {
 		}
 	}
 }
+
+use std::sync::atomic::Ordering;
+
+use super::super::Struct;

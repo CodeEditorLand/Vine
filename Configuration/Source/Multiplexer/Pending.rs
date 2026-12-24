@@ -23,16 +23,6 @@
 //! future was dropped while waiting for queue capacity; a `Lease` covers
 //! success, error, timeout, cancellation and task abort with one rule.
 
-use std::sync::{
-	Arc,
-	atomic::AtomicUsize,
-};
-
-use bbtree::BBTreeMap;
-use tokio::sync::oneshot;
-
-use crate::Generated::GenericResponse;
-
 /// The pending-request correlation map.
 pub struct Struct {
 	/// Live requests: identifier to the sender that wakes the caller.
@@ -69,3 +59,13 @@ pub mod TryInsert;
 #[cfg(test)]
 #[path = "Pending/Test.rs"]
 mod Test;
+
+use std::sync::{
+	Arc,
+	atomic::AtomicUsize,
+};
+
+use bbtree::BBTreeMap;
+use tokio::sync::oneshot;
+
+use crate::Generated::GenericResponse;

@@ -1,7 +1,5 @@
 //! # Vine::Transfer::Stat::Test::SizeIsBytesAndMtimeIsMilliseconds: `Size` is measured in bytes and `Mtime` in milliseconds
 
-use super::super::Field;
-
 /// `Size` is measured in bytes and `Mtime` in milliseconds.
 #[test]
 fn Fn() {
@@ -23,3 +21,5 @@ fn Fn() {
 			.starts_with("milliseconds")
 	);
 }
+
+use super::super::Field;

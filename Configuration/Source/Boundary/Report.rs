@@ -9,19 +9,6 @@
 //!
 //! - Text scans only; it does not resolve or author rows.
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeSet;
-
-use super::Inspect::{
-	Manifest_Files, Marked_Generated, Named_Files, Proto_Rpcs, Row_Surfaces,
-	Rust_Files,
-};
-
-use super::Rule::{Deps_Of, Facades_Of, Scan_Text};
-
-use super::Summary::Struct;
-
 /// Builds the boundary report for `VineRoot` against `WaterDir`.
 ///
 /// # Errors
@@ -292,3 +279,16 @@ pub fn Fn(VineRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 
 	Ok(Summary)
 }
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
+
+use super::Inspect::{
+	Manifest_Files, Marked_Generated, Named_Files, Proto_Rpcs, Row_Surfaces,
+	Rust_Files,
+};
+
+use super::Rule::{Deps_Of, Facades_Of, Scan_Text};
+
+use super::Summary::Struct;

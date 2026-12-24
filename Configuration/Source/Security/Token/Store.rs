@@ -10,7 +10,7 @@
 //! - Process-local only; a child process receives the token through the
 //!   environment.
 
-use std::sync::OnceLock;
-
 /// The process-wide cached session token.
 pub(super) static Const:OnceLock<String> = OnceLock::new();
+
+use std::sync::OnceLock;

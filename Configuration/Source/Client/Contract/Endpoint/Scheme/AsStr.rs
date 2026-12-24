@@ -8,8 +8,6 @@
 //!
 //! - Lowercase only; no other spellings are produced.
 
-use super::Enum;
-
 impl Enum {
 	/// The scheme as it appears in a URL.
 	pub fn AsStr(self) -> &'static str {
@@ -20,3 +18,5 @@ impl Enum {
 		}
 	}
 }
+
+use super::Enum;

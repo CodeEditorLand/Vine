@@ -13,8 +13,6 @@
 //! Because: Vine's notification fan-out stamps every frame, and a
 //! `SystemTime::now()` syscall per frame is the one cost this avoids.
 
-use std::time::Instant;
-
 /// Nanoseconds since the first call in this process; monotonic and
 /// process-relative.
 pub fn Fn() -> u64 {
@@ -23,3 +21,5 @@ pub fn Fn() -> u64 {
 
 	Start.elapsed().as_nanos() as u64
 }
+
+use std::time::Instant;

@@ -9,12 +9,6 @@
 //!
 //! - Reads `Security::TLS::TLSEnabled::Fn`; does not configure TLS itself.
 
-use super::super::Policy;
-
-use super::super::TLS;
-
-use crate::Error::VineError::Enum as VineError;
-
 /// Refuses a `TLS=Required` policy while TLS is disabled in the environment.
 ///
 /// # Errors
@@ -32,3 +26,9 @@ pub fn Fn(Policy:&Policy::Struct) -> Result<(), VineError> {
 
 	Ok(())
 }
+
+use super::super::Policy;
+
+use super::super::TLS;
+
+use crate::Error::VineError::Enum as VineError;

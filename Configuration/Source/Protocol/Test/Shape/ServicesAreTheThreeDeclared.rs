@@ -1,7 +1,5 @@
 //! # Vine::Protocol::Test::Shape::ServicesAreTheThreeDeclared: the descriptor declares exactly the three services
 
-use super::super::Support::Set::Fn as Set;
-
 #[test]
 fn Fn() {
 	let Files = Set();
@@ -14,3 +12,5 @@ fn Fn() {
 		vec!["MountainService", "CocoonService", "RendererService"]
 	);
 }
+
+use super::super::Support::Set::Fn as Set;

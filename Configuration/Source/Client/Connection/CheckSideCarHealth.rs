@@ -19,13 +19,6 @@
 //! - Does not record failures itself; `RecordSideCarFailure` in
 //!   `Client::State::Shared` owns the counter and eviction.
 
-use crate::{
-	Client::State::Shared::Registry::ConnectionMetadataMap::Const as CONNECTION_METADATA,
-	Error::VineError::Enum as VineError,
-};
-
-use State::Enum as HealthState;
-
 /// Health check: a client exists and has not exhausted its failure budget.
 ///
 /// # Errors
@@ -50,18 +43,6 @@ pub mod State;
 
 #[cfg(test)]
 mod Tests {
-	use std::sync::atomic::{AtomicUsize, Ordering};
-	use std::time::{Duration, Instant};
-
-	use super::{Fn, IdleFor};
-	use super::State::Enum as HealthState;
-	use crate::Client::State::Shared::{
-		Operations::NextGeneration::Fn as NextGeneration,
-		Registry::{
-			ConnectionMetadata,
-			ConnectionMetadataMap::Const as CONNECTION_METADATA,
-		},
-	};
 
 	static Counter:AtomicUsize = AtomicUsize::new(0);
 
@@ -141,4 +122,24 @@ mod Tests {
 			Some(HealthState::Degraded)
 		);
 	}
+
+	use std::sync::atomic::{AtomicUsize, Ordering};
+	use std::time::{Duration, Instant};
+
+	use super::{Fn, IdleFor};
+	use super::State::Enum as HealthState;
+	use crate::Client::State::Shared::{
+		Operations::NextGeneration::Fn as NextGeneration,
+		Registry::{
+			ConnectionMetadata,
+			ConnectionMetadataMap::Const as CONNECTION_METADATA,
+		},
+	};
 }
+
+use crate::{
+	Client::State::Shared::Registry::ConnectionMetadataMap::Const as CONNECTION_METADATA,
+	Error::VineError::Enum as VineError,
+};
+
+use State::Enum as HealthState;

@@ -8,12 +8,6 @@
 //!
 //! - Snapshots the registry before closing, so each instance is closed once.
 
-use std::sync::Arc;
-
-use crate::Multiplexer::Registry;
-
-use super::super::Struct;
-
 impl Struct {
 	/// Close every registered multiplexer. Used on process shutdown.
 	pub fn CloseAll() {
@@ -27,3 +21,9 @@ impl Struct {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use crate::Multiplexer::Registry;
+
+use super::super::Struct;

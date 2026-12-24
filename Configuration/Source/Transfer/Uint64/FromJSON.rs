@@ -13,14 +13,6 @@
 //!
 //! - Does not accept JSON booleans, null, arrays, or objects.
 
-use serde_json::{Number, Value};
-
-use super::MaxSafeInteger;
-
-use super::Parse;
-
-use super::super::TransferError;
-
 /// Decode a JSON `uint64`, accepting a number only within the safe range.
 ///
 /// # Errors
@@ -49,3 +41,11 @@ pub fn Fn(Encoded:&Value) -> Result<u64, TransferError::Enum> {
 		Other => Err(TransferError::Enum::NotCanonical(Other.to_string())),
 	}
 }
+
+use serde_json::{Number, Value};
+
+use super::MaxSafeInteger;
+
+use super::Parse;
+
+use super::super::TransferError;

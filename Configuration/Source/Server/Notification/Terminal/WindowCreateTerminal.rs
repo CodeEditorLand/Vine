@@ -15,10 +15,6 @@
 //!   host's result.
 //! - Does not reject missing numeric `id`/`pid`; they default to `0`.
 
-use serde_json::{Value, json};
-
-use crate::{Host::VineHost::Trait as VineHost, dev_log};
-
 /// Handle `window.createTerminal`.
 ///
 /// Spawns a PTY via `VineHost::CreateTerminal`, then emits
@@ -60,3 +56,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		}),
 	);
 }
+
+use serde_json::{Value, json};
+
+use crate::{Host::VineHost::Trait as VineHost, dev_log};

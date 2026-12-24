@@ -1,7 +1,5 @@
 //! # Vine::Transfer::Stat::Test::AbsentAttributesAreDeclared: `creationTime`, symbolic links, and permissions are declared absent
 
-use super::super::Absent;
-
 /// `creationTime`, symbolic links, and permissions are declared absent.
 #[test]
 fn Fn() {
@@ -11,3 +9,5 @@ fn Fn() {
 
 	assert!(Absent::Const.iter().any(|Name| Name.contains("permissions")));
 }
+
+use super::super::Absent;

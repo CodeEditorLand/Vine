@@ -1,22 +1,5 @@
 //! # Integration::Mountain_And_Cocoon_Services_Share_One_Authenticated_Server
 
-use std::sync::atomic::Ordering;
-
-use tonic::Request;
-use Vine::Generated::{
-	CancelOperationRequest,
-	Envelope,
-	GenericNotification,
-	GenericRequest,
-	cocoon_service_client::CocoonServiceClient,
-	mountain_service_client::MountainServiceClient,
-};
-use Vine::Security::Env::AuthTokenMetadataKey::Const as AuthTokenMetadataKey;
-use Vine::Server::Security::SessionInterceptor::Struct as SessionInterceptor;
-
-use super::Serve::Fn as Serve;
-use super::With_Token::Fn as With_Token;
-
 #[tokio::test]
 async fn Fn() {
 	let Server_ = Serve(None, SessionInterceptor::FromSession()).await;
@@ -164,3 +147,20 @@ async fn Fn() {
 
 	let _ = Server_.Task.await;
 }
+
+use std::sync::atomic::Ordering;
+
+use tonic::Request;
+use Vine::Generated::{
+	CancelOperationRequest,
+	Envelope,
+	GenericNotification,
+	GenericRequest,
+	cocoon_service_client::CocoonServiceClient,
+	mountain_service_client::MountainServiceClient,
+};
+use Vine::Security::Env::AuthTokenMetadataKey::Const as AuthTokenMetadataKey;
+use Vine::Server::Security::SessionInterceptor::Struct as SessionInterceptor;
+
+use super::Serve::Fn as Serve;
+use super::With_Token::Fn as With_Token;

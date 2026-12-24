@@ -9,10 +9,6 @@
 //!
 //! - One process-wide handler; per-instance handlers take precedence.
 
-use crate::Multiplexer::{Registry, RequestHandlerFn};
-
-use super::super::Struct;
-
 impl Struct {
 	/// Install the process-wide handler for inbound reverse-RPC
 	/// `Request` frames. The Multiplexer cannot depend on the
@@ -23,3 +19,7 @@ impl Struct {
 		*Registry::RequestHandler::Const.lock() = Some(Handler);
 	}
 }
+
+use crate::Multiplexer::{Registry, RequestHandlerFn};
+
+use super::super::Struct;

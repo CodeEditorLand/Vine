@@ -8,12 +8,6 @@
 //!
 //! - A preset value only.
 
-use super::Struct;
-
-use super::super::TLS;
-
-use super::super::Transport;
-
 /// Remote policy: non-loopback gRPC with token and TLS required.
 pub const Const:Struct = Struct {
 	Transport:Transport::Enum::Remote,
@@ -24,3 +18,9 @@ pub const Const:Struct = Struct {
 
 	LoopbackOnly:false,
 };
+
+use super::Struct;
+
+use super::super::TLS;
+
+use super::super::Transport;

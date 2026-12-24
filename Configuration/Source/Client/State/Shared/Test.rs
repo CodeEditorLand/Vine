@@ -9,12 +9,6 @@
 //!
 //! - Unit tests only.
 
-use super::Limits::Message;
-
-use super::Operations::ValidateMessageSize::Fn as ValidateMessageSize;
-
-use crate::Error::VineError::Enum as VineError;
-
 /// `ValidateMessageSize` accepts the ceiling and refuses one byte above it.
 #[test]
 fn MessageSizeBoundaryIsExact() {
@@ -36,3 +30,9 @@ fn MessageSizeBoundaryIsExact() {
 		Other => panic!("expected MessageTooLarge, got {Other:?}"),
 	}
 }
+
+use super::Limits::Message;
+
+use super::Operations::ValidateMessageSize::Fn as ValidateMessageSize;
+
+use crate::Error::VineError::Enum as VineError;

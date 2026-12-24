@@ -10,10 +10,6 @@
 //!
 //! - A classification only.
 
-use tokio::sync::oneshot;
-
-use crate::Generated::GenericResponse;
-
 /// Which branch of the response wait won in `Request`.
 pub(in crate::Multiplexer) enum Enum {
 	/// A response arrived, or the pending sender was dropped.
@@ -25,3 +21,7 @@ pub(in crate::Multiplexer) enum Enum {
 	/// The caller's cancel signal fired.
 	Canceled,
 }
+
+use tokio::sync::oneshot;
+
+use crate::Generated::GenericResponse;

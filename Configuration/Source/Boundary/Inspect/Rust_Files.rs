@@ -8,9 +8,9 @@
 //!
 //! - Delegates to `Common::Boundary::Rust_Files`.
 
-use std::path::{Path, PathBuf};
-
 /// Collects every `*.rs` under `Dir`, sorted.
 pub(in crate::Boundary) fn Fn(Dir:&Path, Out:&mut Vec<PathBuf>) {
 	Common::Boundary::Rust_Files(Dir, Out);
 }
+
+use std::path::{Path, PathBuf};

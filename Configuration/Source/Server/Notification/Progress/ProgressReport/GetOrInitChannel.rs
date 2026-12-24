@@ -13,18 +13,6 @@
 //!
 //! - One process-wide flusher; a closed channel ends the task.
 
-use std::{sync::Arc, time::Duration};
-
-use serde_json::json;
-
-use crate::{
-	Host::RendererEmitter::Trait as RendererEmitter,
-	Server::Notification::Support::{Batch, Queue},
-	dev_log,
-};
-
-use super::{Channel, Item, State, Window};
-
 /// Returns the process-wide progress queue, starting the flusher on first
 /// call.
 pub(super) fn Fn() -> &'static Channel::Struct {
@@ -110,3 +98,15 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 		Channel::Struct { Sender:Tx }
 	})
 }
+
+use std::{sync::Arc, time::Duration};
+
+use serde_json::json;
+
+use crate::{
+	Host::RendererEmitter::Trait as RendererEmitter,
+	Server::Notification::Support::{Batch, Queue},
+	dev_log,
+};
+
+use super::{Channel, Item, State, Window};

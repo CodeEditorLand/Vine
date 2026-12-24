@@ -22,21 +22,6 @@
 //! - Does not guarantee the multiplexer is open; unary remains the fallback,
 //!   and without the `multiplexer` feature `LAND_VINE_STREAMING=1` only logs.
 
-use std::time::Duration;
-
-use crate::{
-	Client::{
-		Contract::Endpoint::Endpoint::Struct as Endpoint,
-		State::Shared::{
-			Contract::CocoonClient::Type as CocoonClient,
-			Limits::Message,
-			Registry::SideCarClients::Const as SIDECAR_CLIENTS,
-		},
-	},
-	Error::VineError::Enum as VineError,
-	dev_log,
-};
-
 /// Single connection attempt from a parsed endpoint.
 pub async fn Fn(
 	SideCarIdentifier:&str,
@@ -143,3 +128,18 @@ pub async fn Fn(
 
 	Ok(())
 }
+
+use std::time::Duration;
+
+use crate::{
+	Client::{
+		Contract::Endpoint::Endpoint::Struct as Endpoint,
+		State::Shared::{
+			Contract::CocoonClient::Type as CocoonClient,
+			Limits::Message,
+			Registry::SideCarClients::Const as SIDECAR_CLIENTS,
+		},
+	},
+	Error::VineError::Enum as VineError,
+	dev_log,
+};

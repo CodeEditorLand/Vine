@@ -9,8 +9,6 @@
 //!
 //! - Resets when the process restarts.
 
-use std::sync::atomic::{AtomicU64, Ordering};
-
 /// Allocate a new connection generation. Generations are process-local and
 /// never reused, so a stale task can be told apart from the live connection.
 pub fn Fn() -> u64 {
@@ -18,3 +16,5 @@ pub fn Fn() -> u64 {
 
 	Next.fetch_add(1, Ordering::AcqRel)
 }
+
+use std::sync::atomic::{AtomicU64, Ordering};

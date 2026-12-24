@@ -9,11 +9,6 @@
 //!
 //! - Entries are removed only by `DisconnectFromSideCar` and eviction.
 
-use bbtree::BBTreeMap;
-use lazy_static::lazy_static;
-
-use super::super::Contract::CocoonClient;
-
 lazy_static! {
 
 	/// Connection pool mapping sidecar identifiers to their gRPC clients.
@@ -25,3 +20,8 @@ lazy_static! {
 	pub static ref Const:BBTreeMap<String, CocoonClient::Type> =
 		BBTreeMap::new();
 }
+
+use bbtree::BBTreeMap;
+use lazy_static::lazy_static;
+
+use super::super::Contract::CocoonClient;

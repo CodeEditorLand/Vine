@@ -14,7 +14,7 @@
 //! Because: a short delay lets a `git status` burst accumulate without a
 //! human-perceptible scroll lag.
 
-use std::time::Duration;
-
 /// Maximum delay between an append arriving and its flush.
 pub(crate) const Const:Duration = Duration::from_millis(50);
+
+use std::time::Duration;

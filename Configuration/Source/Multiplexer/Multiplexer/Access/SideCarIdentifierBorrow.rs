@@ -9,10 +9,10 @@
 //!
 //! - Borrows the stored identifier; no allocation.
 
-use super::super::Struct;
-
 impl Struct {
 	/// Borrow the side-car identifier that identifies which remote endpoint
 	/// this multiplexer is paired with.
 	pub fn SideCarIdentifierBorrow(&self) -> &str { &self.SideCarIdentifier }
 }
+
+use super::super::Struct;

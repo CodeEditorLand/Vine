@@ -9,13 +9,6 @@
 //!
 //! - Entries are removed by `DeregisterIf` and `Close`.
 
-use std::sync::Arc;
-
-use bbtree::BBTreeMap;
-use lazy_static::lazy_static;
-
-use super::super::Multiplexer::Struct as Multiplexer;
-
 lazy_static! {
 
 	/// Process-wide registry, one entry per sidecar identifier.
@@ -24,3 +17,10 @@ lazy_static! {
 	pub(in crate::Multiplexer) static ref Const:BBTreeMap<String, Arc<Multiplexer>> =
 		BBTreeMap::new();
 }
+
+use std::sync::Arc;
+
+use bbtree::BBTreeMap;
+use lazy_static::lazy_static;
+
+use super::super::Multiplexer::Struct as Multiplexer;

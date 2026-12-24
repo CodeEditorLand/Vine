@@ -11,10 +11,6 @@
 //! - Valid only while the `Arc` allocation is alive; a recycled address can
 //!   reuse a key.
 
-use std::sync::Arc;
-
-use crate::Host::RendererEmitter::Trait as RendererEmitter;
-
 /// A stable identity for one renderer emitter.
 ///
 /// Buffers are keyed by this so two hosts sharing a coalescer cannot have their
@@ -22,3 +18,7 @@ use crate::Host::RendererEmitter::Trait as RendererEmitter;
 pub fn Fn(Emitter:&Arc<dyn RendererEmitter>) -> usize {
 	Arc::as_ptr(Emitter) as *const () as usize
 }
+
+use std::sync::Arc;
+
+use crate::Host::RendererEmitter::Trait as RendererEmitter;

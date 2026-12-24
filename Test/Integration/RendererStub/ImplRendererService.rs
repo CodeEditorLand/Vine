@@ -1,22 +1,5 @@
 //! # Integration::RendererStub::ImplRendererService: tonic service impl
 
-use std::sync::atomic::Ordering;
-
-use futures::Stream;
-use tonic::{Request, Response, Status, Streaming};
-use Vine::Generated::{
-	CancelOperationRequest,
-	Empty,
-	Envelope,
-	GenericNotification,
-	GenericRequest,
-	GenericResponse,
-	renderer_service_server::RendererService as RendererServiceTrait,
-};
-
-use super::RendererStub;
-use super::super::EnvelopeStream::EnvelopeStream;
-
 #[tonic::async_trait]
 impl RendererServiceTrait for RendererStub {
 	async fn call(
@@ -112,3 +95,20 @@ impl RendererServiceTrait for RendererStub {
 		Ok(Response::new(Box::pin(futures::stream::iter(vec![Ok(Reply)]))))
 	}
 }
+
+use std::sync::atomic::Ordering;
+
+use futures::Stream;
+use tonic::{Request, Response, Status, Streaming};
+use Vine::Generated::{
+	CancelOperationRequest,
+	Empty,
+	Envelope,
+	GenericNotification,
+	GenericRequest,
+	GenericResponse,
+	renderer_service_server::RendererService as RendererServiceTrait,
+};
+
+use super::RendererStub;
+use super::super::EnvelopeStream::EnvelopeStream;

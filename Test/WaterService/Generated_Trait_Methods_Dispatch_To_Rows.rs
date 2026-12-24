@@ -1,10 +1,5 @@
 //! # WaterService::Generated_Trait_Methods_Dispatch_To_Rows
 
-use std::path::Path;
-
-use Vine::WaterGenerated::RPC;
-use Vine::WaterService::{Generated, Outcome::Fn as Outcome, WaterService};
-
 #[test]
 fn Fn() {
 	let Proto = std::fs::read_to_string(
@@ -74,3 +69,8 @@ fn Fn() {
 
 	assert_eq!(Response.get_ref().error, Outcome(Row.Provider, Row.Surface));
 }
+
+use std::path::Path;
+
+use Vine::WaterGenerated::RPC;
+use Vine::WaterService::{Generated, Outcome::Fn as Outcome, WaterService};

@@ -18,13 +18,6 @@
 //!   it.
 //! - Returns `None` only when the channel is closed and no item was waiting.
 
-use tokio::sync::mpsc::error::TryRecvError;
-
-use super::Policy;
-use super::Reason;
-use super::Source;
-use super::Source::Trait as SourceTrait;
-
 /// Collect one batch. Returns `None` only when the channel is closed and no
 /// item was waiting.
 pub async fn Fn<Item, R:SourceTrait<Item>>(
@@ -101,17 +94,6 @@ pub async fn Fn<Item, R:SourceTrait<Item>>(
 
 #[cfg(test)]
 mod Tests {
-	use std::sync::Arc;
-
-	use std::time::Duration;
-
-	use tokio::sync::mpsc::unbounded_channel;
-
-	use super::super::{OwnerKey, Policy, Reason};
-
-	use super::Fn as Collect;
-
-	use crate::Host::RendererEmitter::Trait as RendererEmitter;
 
 	/// A test policy with wide limits and a short delay.
 	fn TestPolicy() -> Policy::Struct {
@@ -298,4 +280,23 @@ mod Tests {
 
 		assert_eq!(OwnerKey::Fn(&First), OwnerKey::Fn(&First.clone()));
 	}
+
+	use std::sync::Arc;
+
+	use std::time::Duration;
+
+	use tokio::sync::mpsc::unbounded_channel;
+
+	use super::super::{OwnerKey, Policy, Reason};
+
+	use super::Fn as Collect;
+
+	use crate::Host::RendererEmitter::Trait as RendererEmitter;
 }
+
+use tokio::sync::mpsc::error::TryRecvError;
+
+use super::Policy;
+use super::Reason;
+use super::Source;
+use super::Source::Trait as SourceTrait;

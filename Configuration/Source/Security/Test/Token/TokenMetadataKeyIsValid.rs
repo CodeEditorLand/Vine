@@ -1,7 +1,5 @@
 //! # Vine::Security::Test::Token::TokenMetadataKeyIsValid: the metadata key is a valid lowercase gRPC header name
 
-use super::super::super::Env::AuthTokenMetadataKey::Const as AuthTokenMetadataKey;
-
 /// The metadata key is a valid lowercase gRPC header name.
 #[test]
 fn Fn() {
@@ -9,3 +7,5 @@ fn Fn() {
 			AuthTokenMetadataKey,
 		).as_str(), "x-vine-auth-token");
 }
+
+use super::super::super::Env::AuthTokenMetadataKey::Const as AuthTokenMetadataKey;

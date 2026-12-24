@@ -9,8 +9,6 @@
 //!
 //! - A row shape only; `Decode::Descriptor::ParseFile::Fn` builds it.
 
-use super::{Enumeration, Message, Service};
-
 /// One `FileDescriptorProto`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Struct {
@@ -32,3 +30,5 @@ pub struct Struct {
 	/// Services declared in this file.
 	pub Services:Vec<Service::Struct>,
 }
+
+use super::{Enumeration, Message, Service};

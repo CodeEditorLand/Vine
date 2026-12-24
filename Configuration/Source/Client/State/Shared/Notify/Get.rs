@@ -11,13 +11,6 @@
 //! - On a map error returns a fresh unshared `Notify`, so two callers can hold
 //!   different notifiers for one identifier in that branch.
 
-use std::sync::Arc;
-
-use bbtree::BBTreeMap;
-use tokio::sync::Notify;
-
-use super::Const;
-
 /// Return the notifier for `SideCarIdentifier`, creating it on first use.
 pub fn Fn(SideCarIdentifier:&str) -> Arc<Notify> {
 	let Map = Const.get_or_init(BBTreeMap::new);
@@ -32,3 +25,10 @@ pub fn Fn(SideCarIdentifier:&str) -> Arc<Notify> {
 		Err(_) => Arc::new(Notify::new()),
 	}
 }
+
+use std::sync::Arc;
+
+use bbtree::BBTreeMap;
+use tokio::sync::Notify;
+
+use super::Const;

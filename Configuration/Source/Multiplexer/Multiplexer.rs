@@ -15,17 +15,6 @@
 //!
 //! - One multiplexer per sidecar connection; the stream is closed as a whole.
 
-use std::sync::{
-	Arc,
-	atomic::{AtomicBool, AtomicU64},
-};
-
-use parking_lot::Mutex;
-use tokio::sync::{Semaphore, mpsc};
-
-use crate::Generated::Envelope;
-use crate::Multiplexer::{Pending, RequestHandlerFn};
-
 /// One multiplexer per sidecar connection. Holds the outbound sink,
 /// the pending-request correlation map, and a shared-state shutdown
 /// flag.
@@ -66,3 +55,14 @@ pub mod Registry;
 
 #[path = "Multiplexer/Send.rs"]
 pub mod Send;
+
+use std::sync::{
+	Arc,
+	atomic::{AtomicBool, AtomicU64},
+};
+
+use parking_lot::Mutex;
+use tokio::sync::{Semaphore, mpsc};
+
+use crate::Generated::Envelope;
+use crate::Multiplexer::{Pending, RequestHandlerFn};

@@ -9,12 +9,6 @@
 //!
 //! - Returns `None` for an unknown overlay or a tier-only overlay.
 
-use super::super::Policy;
-
-use super::super::super::Environment::Table::Overlays;
-
-use super::Policy_By_Name;
-
 /// Maps an overlay name onto the policy of the route it implies (`None` for
 /// tier-only overlays).
 pub fn Fn(Overlay:&str) -> Option<Policy::Struct> {
@@ -24,3 +18,9 @@ pub fn Fn(Overlay:&str) -> Option<Policy::Struct> {
 		.and_then(|(_, Preset)| *Preset)
 		.and_then(Policy_By_Name::Fn)
 }
+
+use super::super::Policy;
+
+use super::super::super::Environment::Table::Overlays;
+
+use super::Policy_By_Name;

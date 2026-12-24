@@ -9,8 +9,6 @@
 //!
 //! - Reads the environment; does not read certificate files.
 
-use super::super::Env::EnableTLSEnv;
-
 /// Whether optional TLS is enabled through `MOUNTAIN_ENABLE_TLS`.
 pub fn Fn() -> bool {
 	match std::env::var(EnableTLSEnv::Const) {
@@ -24,3 +22,5 @@ pub fn Fn() -> bool {
 		Err(_) => false,
 	}
 }
+
+use super::super::Env::EnableTLSEnv;

@@ -9,12 +9,6 @@
 //!
 //! - Does not retry or validate the peer.
 
-use super::SessionToken;
-
-use super::super::Env::AuthTokenMetadataKey;
-
-use crate::Error::VineError::Enum as VineError;
-
 /// Attach the session token to an outbound gRPC request.
 pub fn Fn<T>(Request:&mut tonic::Request<T>) -> Result<(), VineError> {
 	let Value = tonic::metadata::MetadataValue::try_from(SessionToken::Fn())
@@ -28,3 +22,9 @@ pub fn Fn<T>(Request:&mut tonic::Request<T>) -> Result<(), VineError> {
 
 	Ok(())
 }
+
+use super::SessionToken;
+
+use super::super::Env::AuthTokenMetadataKey;
+
+use crate::Error::VineError::Enum as VineError;

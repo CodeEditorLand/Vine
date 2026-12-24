@@ -9,12 +9,6 @@
 //!
 //! - Infers from the record dimensions only; does not read the environment.
 
-use super::super::Policy;
-
-use super::super::super::Environment::Record;
-
-use super::super::super::Environment::Table::Routes;
-
 /// Resolves the Vine policy for one route record.
 pub fn Fn(Record:&Record::Struct) -> Policy::Struct {
 	if let Some((_, Policy)) =
@@ -41,3 +35,9 @@ pub fn Fn(Record:&Record::Struct) -> Policy::Struct {
 
 	Policy::LoopbackPolicy::Const
 }
+
+use super::super::Policy;
+
+use super::super::super::Environment::Record;
+
+use super::super::super::Environment::Table::Routes;

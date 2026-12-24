@@ -9,8 +9,6 @@
 //!
 //! - A row shape only; `Decode::Descriptor::ParseService::Fn` builds it.
 
-use super::Method;
-
 /// One `ServiceDescriptorProto`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Struct {
@@ -20,3 +18,5 @@ pub struct Struct {
 	/// Methods in declaration order.
 	pub Methods:Vec<Method::Struct>,
 }
+
+use super::Method;

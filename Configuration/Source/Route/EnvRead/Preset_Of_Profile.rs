@@ -9,8 +9,6 @@
 //!
 //! - Reads `Table::Profiles::Const` only.
 
-use super::super::Table::Profiles;
-
 /// Maps a profile name onto its preset name.
 pub(super) fn Fn(Profile:&str) -> Option<&'static str> {
 	Profiles::Const
@@ -18,3 +16,5 @@ pub(super) fn Fn(Profile:&str) -> Option<&'static str> {
 		.find(|(Name, _)| *Name == Profile)
 		.map(|(_, Preset)| *Preset)
 }
+
+use super::super::Table::Profiles;

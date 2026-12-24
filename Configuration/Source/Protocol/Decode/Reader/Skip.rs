@@ -9,8 +9,6 @@
 //!
 //! - Supports wire types 0, 1, 2 and 5 only.
 
-use super::Struct;
-
 impl<'a> Struct<'a> {
 	/// Skip a value of wire type `Wire`; `None` on an unsupported wire type or
 	/// a truncated value.
@@ -46,3 +44,5 @@ impl<'a> Struct<'a> {
 		Some(())
 	}
 }
+
+use super::Struct;

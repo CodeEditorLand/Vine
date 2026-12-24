@@ -1,7 +1,5 @@
 //! # Vine::Transfer::Stat::Test::EveryFieldHasASemanticMeaningAndUnit: every recorded field carries a non-empty semantic meaning and unit
 
-use super::super::Field;
-
 /// Every recorded field carries a non-empty semantic meaning and unit.
 #[test]
 fn Fn() {
@@ -11,3 +9,5 @@ fn Fn() {
 		assert!(!Item.Unit.is_empty(), "{}", Item.Wire);
 	}
 }
+
+use super::super::Field;

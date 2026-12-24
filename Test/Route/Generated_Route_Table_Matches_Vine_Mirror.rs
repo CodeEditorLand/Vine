@@ -1,19 +1,5 @@
 //! # Route::Generated_Route_Table_Matches_Vine_Mirror: Water's generated route table
 
-use super::Expected_From_Dims::Fn as Expected_From_Dims;
-use super::Field::Fn as Field;
-use Vine::Route::{
-	PolicyResolve::{
-		Policy_By_Name::Fn as Policy_By_Name,
-		Policy_Of::Fn as Policy_Of,
-	},
-	Record::Struct as Record,
-	Table::{
-		Overlays::Const as OVERLAYS,
-		Profiles::Const as PROFILES,
-	},
-};
-
 #[test]
 fn Fn() {
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -137,3 +123,17 @@ fn Fn() {
 
 	assert_eq!(Overlays, 13, "generated Overlay rows");
 }
+
+use super::Expected_From_Dims::Fn as Expected_From_Dims;
+use super::Field::Fn as Field;
+use Vine::Route::{
+	PolicyResolve::{
+		Policy_By_Name::Fn as Policy_By_Name,
+		Policy_Of::Fn as Policy_Of,
+	},
+	Record::Struct as Record,
+	Table::{
+		Overlays::Const as OVERLAYS,
+		Profiles::Const as PROFILES,
+	},
+};

@@ -10,7 +10,7 @@
 //!
 //! - Does not bound the number of attempts; `Attempt::Const` owns that.
 
-use std::time::Duration;
-
 /// First retry delay in milliseconds.
 pub const Const:u64 = 200;
+
+use std::time::Duration;

@@ -1,7 +1,5 @@
 //! # WaterService::Outcome_Matches_Provider_Model
 
-use Vine::WaterService::Outcome::Fn as Outcome;
-
 #[test]
 fn Fn() {
 	assert_eq!(Outcome("Discard", "X"), "");
@@ -14,3 +12,5 @@ fn Fn() {
 
 	assert_eq!(Outcome("Other", "X"), "Passthrough:X");
 }
+
+use Vine::WaterService::Outcome::Fn as Outcome;

@@ -13,12 +13,6 @@
 //! - The logged line count is `Payload.matches('\n').count()` (newlines, not
 //!   lines; a trailing partial line is not counted).
 
-use std::sync::Arc;
-
-use serde_json::json;
-
-use crate::{Host::RendererEmitter::Trait as RendererEmitter, dev_log};
-
 /// Emits one coalesced `sky://output/append` and logs its size.
 pub(crate) fn Fn(
 	Emitter:&Arc<dyn RendererEmitter>,
@@ -59,3 +53,9 @@ pub(crate) fn Fn(
 		);
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::json;
+
+use crate::{Host::RendererEmitter::Trait as RendererEmitter, dev_log};

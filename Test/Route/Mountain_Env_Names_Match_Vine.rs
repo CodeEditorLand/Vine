@@ -1,15 +1,5 @@
 //! # Route::Mountain_Env_Names_Match_Vine: Mountain's route env names
 
-use Vine::Route::Env::{
-	EnvCompile::Const as EnvCompile,
-	EnvExtensionHost::Const as EnvExtensionHost,
-	EnvProfile::Const as EnvProfile,
-	EnvRoute::Const as EnvRoute,
-	EnvShell::Const as EnvShell,
-	EnvTransport::Const as EnvTransport,
-	EnvWorkbench::Const as EnvWorkbench,
-};
-
 #[test]
 fn Fn() {
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -67,3 +57,13 @@ fn Fn() {
 
 	assert_eq!(Mountain, Vine, "Mountain/Vine route env names");
 }
+
+use Vine::Route::Env::{
+	EnvCompile::Const as EnvCompile,
+	EnvExtensionHost::Const as EnvExtensionHost,
+	EnvProfile::Const as EnvProfile,
+	EnvRoute::Const as EnvRoute,
+	EnvShell::Const as EnvShell,
+	EnvTransport::Const as EnvTransport,
+	EnvWorkbench::Const as EnvWorkbench,
+};

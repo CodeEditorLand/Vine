@@ -1,20 +1,5 @@
 //! # Integration::Serve: spawns the stub services on one loopback router
 
-use std::sync::Arc;
-use std::sync::atomic::AtomicUsize;
-
-use tonic::service::interceptor::InterceptedService;
-use tonic::transport::{Server, ServerTlsConfig};
-use Vine::Generated::{
-	cocoon_service_server::CocoonServiceServer,
-	mountain_service_server::MountainServiceServer,
-};
-use Vine::Server::Security::SessionInterceptor::Struct as SessionInterceptor;
-
-use super::CocoonStub::CocoonStub;
-use super::MountainStub::MountainStub;
-use super::Served::Served;
-
 /// Serves the Mountain and Cocoon stubs behind `Interceptor` on loopback.
 pub(super) async fn Fn(
 	TLS:Option<ServerTlsConfig>,
@@ -62,3 +47,18 @@ pub(super) async fn Fn(
 		Cocoon_Calls,
 	}
 }
+
+use std::sync::Arc;
+use std::sync::atomic::AtomicUsize;
+
+use tonic::service::interceptor::InterceptedService;
+use tonic::transport::{Server, ServerTlsConfig};
+use Vine::Generated::{
+	cocoon_service_server::CocoonServiceServer,
+	mountain_service_server::MountainServiceServer,
+};
+use Vine::Server::Security::SessionInterceptor::Struct as SessionInterceptor;
+
+use super::CocoonStub::CocoonStub;
+use super::MountainStub::MountainStub;
+use super::Served::Served;

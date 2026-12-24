@@ -14,14 +14,6 @@
 //! - Counts live TCP connections, not concurrent requests.
 //! - `MaxConnections = 0` refuses every connection after `ConnectionTimeout`.
 
-use std::{sync::Arc, time::Duration};
-
-use tokio_stream::{StreamExt, wrappers::TcpListenerStream};
-
-use crate::dev_log;
-
-use super::{Incoming, LimitedConnection};
-
 /// Wrap a listener stream with the connection ceiling and admission timeout.
 pub fn Fn(
 	Source:TcpListenerStream,
@@ -84,20 +76,6 @@ pub fn Fn(
 
 #[cfg(test)]
 mod Tests {
-	use std::time::Duration;
-
-	use tokio::{
-		io::AsyncReadExt,
-		net::{TcpListener, TcpStream},
-		time::timeout,
-	};
-	use tokio_stream::StreamExt;
-	use tokio_stream::wrappers::TcpListenerStream;
-	use tonic::transport::server::Connected;
-
-	use super::Fn as Limit;
-
-	use super::super::{Incoming, LimitedConnection};
 
 	async fn Fixture(
 		MaxConnections:usize,
@@ -187,4 +165,27 @@ mod Tests {
 
 		drop(First);
 	}
+
+	use std::time::Duration;
+
+	use tokio::{
+		io::AsyncReadExt,
+		net::{TcpListener, TcpStream},
+		time::timeout,
+	};
+	use tokio_stream::StreamExt;
+	use tokio_stream::wrappers::TcpListenerStream;
+	use tonic::transport::server::Connected;
+
+	use super::Fn as Limit;
+
+	use super::super::{Incoming, LimitedConnection};
 }
+
+use std::{sync::Arc, time::Duration};
+
+use tokio_stream::{StreamExt, wrappers::TcpListenerStream};
+
+use crate::dev_log;
+
+use super::{Incoming, LimitedConnection};

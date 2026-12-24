@@ -9,13 +9,6 @@
 //!
 //! - Stops at the first malformed field.
 
-use crate::Protocol::Contract::File;
-
-use super::super::super::Reader;
-use super::super::super::Text::Text;
-use super::super::Enums::ParseEnumeration;
-use super::{ParseMessage, ParseService};
-
 /// Decode one `FileDescriptorProto`; `None` on a malformed field.
 pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<File::Struct> {
 	let mut Reader = Reader::Struct::New(Bytes);
@@ -52,3 +45,10 @@ pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<File::Struct> {
 
 	Some(File)
 }
+
+use crate::Protocol::Contract::File;
+
+use super::super::super::Reader;
+use super::super::super::Text::Text;
+use super::super::Enums::ParseEnumeration;
+use super::{ParseMessage, ParseService};

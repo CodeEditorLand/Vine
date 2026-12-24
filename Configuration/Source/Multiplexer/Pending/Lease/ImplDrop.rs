@@ -8,8 +8,8 @@
 //!
 //! - A dropped lease removes its entry exactly once.
 
-use super::Struct;
-
 impl Drop for Struct {
 	fn drop(&mut self) { self.Pending.Remove(self.Identifier); }
 }
+
+use super::Struct;
