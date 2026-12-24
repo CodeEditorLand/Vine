@@ -119,7 +119,7 @@ sequenceDiagram
 | :-------- | :----------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Transport | TCP loopback       | `[::1]` only; no external exposure                                                                                                                                                                                                                                      |
 | Security  | Session token auth | Optional TLS (`Security` env configuration); token required for transport; route policy (`Route.rs`) selects Disabled/Loopback/Bridge/Remote, requiring TLS and allowing non-loopback only on Remote routes                                                             |
-| Limits    | `Policy` ceilings  | `SpawnBindTask::Bind` enforces `MaxConnections` (100) and `ConnectionTimeout` (30 s) through `Server::ConnectionLimit::Limit`; the multiplexer enforces the sink/pending/reverse-task ceilings; `ConnectToSideCar` bounds each attempt by the remaining `ConnectBudget` |
+| Limits    | `Policy` ceilings  | `SpawnBindTask::Bind::Fn` enforces `MaxConnections` (100) and `ConnectionTimeout` (30 s) through `Server::ConnectionLimit::Limit::Fn`; the multiplexer enforces the sink/pending/reverse-task ceilings; `ConnectToSideCar` bounds each attempt by the remaining `ConnectBudget` |
 
 Addresses are listed in [Integration Points](#integration-points).
 
