@@ -88,9 +88,12 @@ tonic-prost = { workspace = true }
 [build-dependencies]
 # --- Workspace crates ---
 Compositional = { workspace = true }
+Hosted = { workspace = true }
 Identity = { workspace = true }
 
 # --- External crates ---
+proc-macro2 = { workspace = true }
+quote = { workspace = true }
 tonic-build = { workspace = true }
 tonic-prost-build = { workspace = true }
 

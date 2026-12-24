@@ -5,12 +5,14 @@
 communication between:
 
 - `Mountain` (`Rust` backend) - `gRPC` server
-- `Cocoon` (`Node.js` extension host) - `gRPC` client
-- `Air` (background daemon) - `gRPC` client
+- `Cocoon` (`Node.js` extension host) - `gRPC` client and server
+- `Air` (background daemon) - `gRPC` server and client
+- `Wind` (renderer bridge) - `gRPC` client for the `VineGRPC` / `VineGRPCWeb`
+  routes
 
 ---
 
-## Table of Contents
+## Table of Contents 📑
 
 1. [Overview](#overview)
 2. [Architecture](#architecture)
@@ -19,29 +21,13 @@ communication between:
 5. [Message Types](#message-types)
 6. [Client Implementation](#client-implementation)
 7. [Server Implementation](#server-implementation)
-8. [Port Allocation](#port-allocation)
-9. [Code Building](#code-building)
-10. [Related Documentation](#related-documentation)
+8. [Route and Security](#route-and-security)
+9. [Port Allocation](#port-allocation)
+10. [Code Building](#code-building)
+11. [Shim Compatibility](#shim-compatibility)
+12. [Related Documentation](#related-documentation)
 
 ---
-
-```mermaid
-graph TB
-    subgraph Vine["Vine gRPC Protocol Layer"]
-        VINEPROTO["Vine.proto<br/>generic Mountain/Cocoon/Renderer services"]
-        AIRPROTO["Air.proto<br/>background services"]
-        GROVEPROTO["Grove.proto<br/>WASM hosting extensions"]
-    end
-
-    VINEPROTO -->|"prost-build"| RUST["produced Rust types<br/>(tonic + prost)"]
-    VINEPROTO -.->|"shared Wind Transport/Codec.ts"| TS["generic TS codec<br/>(node:http2 + fetch)"]
-    GROVEPROTO --> RUST
-    AIRPROTO --> RUST
-
-    MOUNTAIN_SRV["Mountain<br/>gRPC Server<br/>port 50051"] -->|"serves"| VINEPROTO
-    COCOON_CLI["Cocoon<br/>gRPC Client"] -->|"consumes"| TS
-    AIR_SRV["Air<br/>gRPC Client"] -->|"consumes"| RUST
-```
 
 ## Overview 📋
 
@@ -50,22 +36,21 @@ graph TB
 - These are the source of truth for inter-component communication
 - `Rust` code is produced via `prost`/`tonic-build` at compile time
 - `TypeScript` uses the shared hand-written generic proto3 codec and gRPC
-  framing module `Element/Wind/Source/Transport/Codec.ts`; there is no generated
-  TypeScript proto tree
+  framing module in `Wind`; there is no generated TypeScript proto tree
 
-| Attribute       | Value                                                            |
-| --------------- | ---------------------------------------------------------------- |
-| Language        | `protobuf` (`.proto`)                                            |
-| Rust impl       | `tonic` (server) + built `prost` types                           |
-| TypeScript impl | shared Wind `Transport/Codec.ts` over `node:http2` / `fetch`     |
-| Transport       | TCP loopback (`127.0.0.1` only)                                  |
-| Security        | Session token auth + optional TLS (`Security` env configuration) |
+| Attribute       | Value                                                                                                 |
+| --------------- | ----------------------------------------------------------------------------------------------------- |
+| Language        | `protobuf` (`.proto`)                                                                                 |
+| Rust impl       | `tonic` (server) + built `prost` types; `tonic-prost-build` at compile time                           |
+| TypeScript impl | shared Wind generic codec over `node:http2` / `fetch`                                                 |
+| Transport       | TCP loopback (`[::1]` by default); route policy selects `Disabled`, `Loopback`, `Bridge`, or `Remote` |
+| Security        | Per-session token auth (`VINE_AUTH_TOKEN`) + optional TLS (`MOUNTAIN_ENABLE_TLS`)                     |
 
 ---
 
 ## Architecture 🏗️
 
-`Vine` is the protocol layer that enables all inter-component communication:
+`Vine` is the protocol layer that enables inter-component communication:
 
 ```text
                     +------------------------------------+
@@ -81,49 +66,72 @@ graph TB
      | gRPC Server      |<---gRPC------>| gRPC Client      |  |     |
      | (tonic)          |                | (shared Codec)   |  |     |
      +------------------+                +------------------+  +-----+
-              |
-              v
-     +------------------+
+```
+
+```mermaid
+graph TB
+    subgraph Vine["Vine gRPC Protocol Layer"]
+        VINEPROTO["Proto/Vine.proto<br/>MountainService / CocoonService / RendererService"]
+        WATERPROTO["Configuration/Generated/Water.proto<br/>generated ExtHostRPC entries"]
+        AIRPROTO["Air.proto (Air Element)<br/>AirService"]
+    end
+
+    VINEPROTO -->|"tonic_prost_build"| RUST["OUT_DIR/vine.rs<br/>(tonic + prost)"]
+    VINEPROTO -->|"FileDescriptorSet"| DESC["OUT_DIR/VineDescriptor.bin<br/>decoded by Protocol/"]
+    WATERPROTO -->|"Water_Generated feature"| WATER["OUT_DIR/vine.water.rs<br/>+ vine.water.service.rs"]
+    VINEPROTO -.->|"shared Wind codec"| TS["generic TS codec<br/>(node:http2 + fetch)"]
+    AIRPROTO --> RUST
+
+    MOUNTAIN_SRV["Mountain<br/>gRPC Server<br/>port 50051"] -->|"serves"| VINEPROTO
+    COCOON_CLI["Cocoon<br/>gRPC Client"] -->|"consumes"| TS
+    COCOON_SRV["Cocoon<br/>gRPC Server<br/>port 50052"] -->|"serves"| TS
+    AIR_SRV["Air<br/>gRPC Server<br/>port 50053"] -->|"serves"| AIRPROTO
 ```
 
 ### Protocol Files 📋
 
-| File          | Location                                           | Defines                                                    |
-| ------------- | -------------------------------------------------- | ---------------------------------------------------------- |
-| `Vine.proto`  | `Element/Vine/Proto/Vine.proto`                    | Core `Mountain`<->`Cocoon` and renderer gRPC services      |
-| `Water.proto` | `Element/Vine/Configuration/Generated/Water.proto` | Generated `ExtHostRPC` service/method entries (Water Emit) |
-| `Air.proto`   | (in-source in `Air` Element)                       | `Mountain`<->`Air` background services                     |
+| File                                                                                  | Origin                    | Defines                                                         |
+| ------------------------------------------------------------------------------------- | ------------------------- | --------------------------------------------------------------- |
+| `Proto/Vine.proto`                                                                    | Source                    | Core `Mountain`<->`Cocoon` and renderer gRPC services           |
+| `Configuration/Generated/Water.proto`                                                 | Generated (Water Emit)    | Generated `ExtHostRPC` service/method entries                   |
+| `Configuration/Generated/RPC.rs`                                                      | Generated (Water Emit)    | Generated handler rows (`HANDLERS`) for the `ExtHostRPC` shapes |
+| `Configuration/Generated/Module.rs`                                                   | Generated (Water Emit)    | Generated module for the Water Emit tree                        |
+| `Configuration/Generated/.Water_Emit.json`                                            | Generated manifest        | Manifest of the generated Water Emit files                      |
+| [Proto/Air.proto](https://github.com/CodeEditorLand/Air/tree/Current/Proto/Air.proto) | Source in the Air Element | `AirService` background daemon services                         |
 
 ---
 
 ## `protobuf` 📋
 
-### `Vine.proto` 🌐
+### `Proto/Vine.proto` 🌐
+
+`Proto/Vine.proto` is `proto3` in package `Vine` with three services, 13 RPCs,
+182 messages, and 3 enums:
 
 ```protobuf
 syntax = "proto3";
 package Vine;
 
 service MountainService {
-    rpc ProcessCocoonRequest(GenericRequest) returns (GenericResponse);
-    rpc SendCocoonNotification(GenericNotification) returns (Empty);
-    rpc CancelOperation(CancelOperationRequest) returns (Empty);
-    rpc OpenChannelFromCocoon(stream Envelope) returns (stream Envelope);
+  rpc ProcessCocoonRequest(GenericRequest) returns (GenericResponse);
+  rpc SendCocoonNotification(GenericNotification) returns (Empty);
+  rpc CancelOperation(CancelOperationRequest) returns (Empty);
+  rpc OpenChannelFromCocoon(stream Envelope) returns (stream Envelope);
 }
 
 service CocoonService {
-    rpc ProcessMountainRequest(GenericRequest) returns (GenericResponse);
-    rpc SendMountainNotification(GenericNotification) returns (Empty);
-    rpc CancelOperation(CancelOperationRequest) returns (Empty);
-    rpc OpenChannelFromMountain(stream Envelope) returns (stream Envelope);
+  rpc ProcessMountainRequest(GenericRequest) returns (GenericResponse);
+  rpc SendMountainNotification(GenericNotification) returns (Empty);
+  rpc CancelOperation(CancelOperationRequest) returns (Empty);
+  rpc OpenChannelFromMountain(stream Envelope) returns (stream Envelope);
 }
 
 service RendererService {
-    rpc Call(GenericRequest) returns (GenericResponse);
-    rpc Notify(GenericNotification) returns (Empty);
-    rpc Cancel(CancelOperationRequest) returns (Empty);
-    rpc OpenStream(stream Envelope) returns (stream Envelope);
-    rpc Watch(GenericNotification) returns (stream Envelope);
+  rpc Call(GenericRequest) returns (GenericResponse);
+  rpc Notify(GenericNotification) returns (Empty);
+  rpc Cancel(CancelOperationRequest) returns (Empty);
+  rpc OpenStream(stream Envelope) returns (stream Envelope);
+  rpc Watch(GenericNotification) returns (stream Envelope);
 }
 
 message Empty {}
@@ -167,19 +175,19 @@ message CancelOperationRequest { ... }
 | `OpenStream` | `Renderer` <-> `Mountain` | Bidirectional multiplexed `Envelope` channel                   |
 | `Watch`      | `Mountain` -> `Renderer`  | Server-streaming event subscription; `Method` filters channels |
 
-The typed per-method RPCs that earlier revisions listed were pruned:
 `MountainService` and `CocoonService` expose four generic RPCs each, and
 `RendererService` exposes five. `MainContext` methods travel through
 `ProcessMountainRequest`/`OpenChannelFromMountain`; Wind's `GrpcChannelClient`
 selects `RendererService` only for `Transport=VineGRPC|VineGRPCWeb`, while the
 Tauri invoke transport stays the default.
 
-`Air` speaks `Vine` via its own `AirService` (see `Element/Air/Proto/Air.proto`)
+`Air` speaks `Vine` via its own `AirService` (see
+[Air.proto](https://github.com/CodeEditorLand/Air/tree/Current/Proto/Air.proto))
 on port `50053`.
 
-Streaming (`OpenChannelFromMountain` / `OpenChannelFromCocoon`) replaces the
-older unary path for any caller that needs concurrent dispatch. Unary RPCs are
-preserved for backward compatibility.
+Streaming (`OpenChannelFromMountain` / `OpenChannelFromCocoon` / `OpenStream`)
+multiplexes concurrent requests, notifications, responses, and cancels over one
+HTTP/2 stream. Unary RPCs serve single round-trips.
 
 ```mermaid
 sequenceDiagram
@@ -196,70 +204,110 @@ sequenceDiagram
     end
 ```
 
-### `Spine` Service (`Cocoon` -> `Mountain`) 🌐
-
-| RPC             | Direction              | Purpose                          |
-| --------------- | ---------------------- | -------------------------------- |
-| `PerformAction` | `Cocoon` -> `Mountain` | Execute an ActionEffect natively |
-| `CancelAction`  | `Cocoon` -> `Mountain` | Cancel an in-flight action       |
-| `StreamActions` | `Cocoon` -> `Mountain` | Open action streaming channel    |
-
 ---
 
 ## Message Types 📊
 
+### Generic Envelope 📦
+
+```protobuf
+message Envelope {
+  oneof payload {
+    GenericNotification notification = 1;
+    GenericRequest request = 2;
+    GenericResponse response = 3;
+    CancelOperationRequest cancel = 4;
+  }
+  uint64 ChannelId = 5;
+}
+
+message GenericRequest {
+  uint64 RequestIdentifier = 1;
+  string Method = 2;
+  bytes Parameter = 3;
+}
+
+message GenericResponse {
+  uint64 RequestIdentifier = 1;
+  bytes Result = 2;
+  optional RPCError error = 3;
+}
+
+message GenericNotification {
+  string Method = 1;
+  bytes Parameter = 2;
+}
+
+message RPCError {
+  int32 Code = 1;
+  string Message = 2;
+  bytes Data = 3;
+}
+
+message CancelOperationRequest {
+  uint64 RequestIdentifierToCancel = 1;
+}
+```
+
 ### Initialize 📦
 
 ```protobuf
-message InitRequest {
-    string workspace_path = 1;
-    string app_root = 2;
-    repeated ExtensionManifest extensions = 3;
-    Configuration configuration = 4;
-    map<string, string> environment = 5;
-    string commit_hash = 6;
-    ProductInfo product = 7;
-}
-
-message ProductInfo {
-    string name = 1;
-    string version = 2;
-    string commit = 3;
-    string quality = 4;
+message InitExtensionHostRequest {
+  repeated WorkspaceFolder WorkSpaceFolders = 1;
+  map<string, string> Configuration = 2;
+  string WorkspaceId = 3;
 }
 ```
 
 ### Commands 💻
 
 ```protobuf
-message CommandRequest {
-    string command_id = 1;
-    repeated bytes args = 2;       // Serialized arguments
-    string caller_id = 3;
+message ExecuteCommandRequest {
+  string CommandId = 1;
+  repeated Argument Arguments = 2;
 }
 
-message CommandResponse {
-    bytes result = 1;             // Serialized result
-    bool success = 2;
-    string error = 3;
+message ExecuteCommandResponse {
+  oneof Result {
+    bytes Value = 1;
+    RPCError Error = 2;
+  }
+}
+
+message RegisterCommandRequest {
+  string CommandId = 1;
+  string ExtensionId = 2;
+  string Title = 3;
 }
 ```
 
 ### Language Features 🧩
 
 ```protobuf
-message HoverRequest {
-    string document_uri = 1;
-    uint32 line = 2;
-    uint32 column = 3;
+message ProvideHoverRequest {
+  Uri Uri = 1;
+  Position Position = 2;
+  uint32 ProviderHandle = 3;
 }
 
-message HoverResponse {
-    string markup_content = 1;    // Markdown string
-    uint32 range_start_line = 2;
-    uint32 range_start_column = 3;
-    uint32 range_end_line = 4;
-    uint32 range_end_column = 5;
+message ProvideHoverResponse {
+  string Markdown = 1;
+  Range Range = 2;
+}
+```
+
+### File System 📁
+
+```protobuf
+message StatRequest {
+  Uri Uri = 1;
+}
+
+message StatResponse {
+  bool IsFile = 1;
+  bool IsDirectory = 2;
+  uint64 Size = 3;
+  uint64 Mtime = 4;
 }
 ```
 
@@ -267,11 +315,33 @@ message HoverResponse {
 
 ## Client Implementation 💻
 
-`Cocoon`'s `gRPC` client is `Protocol/Relay.ts` and its server is
-`Protocol/Server.ts`; both use `node:http2` and the shared generic codec
-`@codeeditorland/wind/Target/Transport/Codec.js` (source:
-`Element/Wind/Source/Transport/Codec.ts`). There is no `@grpc/grpc-js` client or
-generated TypeScript proto tree:
+`Configuration/Source/Client/` provides the Rust client-side wrappers:
+
+| Category     | Modules                                                                     |
+| ------------ | --------------------------------------------------------------------------- |
+| `Connection` | Pool connect/disconnect with backoff, boot readiness checks, health summary |
+| `Lifecycle`  | Shutdown flag and subscriber count                                          |
+| `Dispatch`   | Request/notification dispatch and notification broadcast                    |
+| `Contract`   | Endpoint and notification frame types                                       |
+| `State`      | Shared client state                                                         |
+
+`ConnectToSideCar` retries within the 30-second `ConnectBudget` (each attempt
+bounded by what remains), and `SendRequest` bounds unary calls by a timeout
+(default `5000` ms). `MarkShutdown` makes post-shutdown sends fail.
+
+`Configuration/Source/Host.rs` is the embedder-facing seam: `VineHost`,
+`ApplicationStateAccess`, `RendererEmitter`, and `IPCProvider` are the traits an
+embedder implements so Vine's notification handlers can reach application state,
+emit renderer events, and re-enter the IPC bus.
+
+`Cocoon`'s gRPC client is
+[Protocol/Relay.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Protocol/Relay.ts)
+and its server is
+[Protocol/Server.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Protocol/Server.ts);
+both use `node:http2` and the shared generic codec
+[Transport/Codec.ts](https://github.com/CodeEditorLand/Wind/tree/Current/Source/Transport/Codec.ts)
+in the Wind Element. There is no `@grpc/grpc-js` client or generated TypeScript
+proto tree:
 
 ```typescript
 import {
@@ -291,20 +361,35 @@ const Request = Frame(
 // write Request on the node:http2 stream, then Unframe/DecodeGenericResponse
 ```
 
-Wind's renderer client `Service/GrpcChannelClient.ts` speaks
-`Vine.RendererService` over the same codec (`NativeH2` for Node, `ConnectWeb`
-for Browser/Tauri webviews).
+Wind's renderer client
+[GrpcChannelClient.ts](https://github.com/CodeEditorLand/Wind/tree/Current/Source/Service/GrpcChannelClient.ts)
+speaks `Vine.RendererService` over the same codec (`NativeH2` for Node,
+`ConnectWeb` for Browser/Tauri webviews).
 
 ---
 
 ## Server Implementation 💻
 
-`Mountain`'s `gRPC` server
-(`Element/Mountain/Configuration/Source/Vine/Server/`) uses `tonic` and mounts
-`MountainService`, `CocoonService` and `RendererService` on the same
-authenticated router (`Server/Initialize.rs`). `RendererService` dispatches
-every generic request through the one
-`Transport/RendererAdapter::dispatch_renderer_method` seam:
+`Configuration/Source/Server/` holds the server-side gRPC scaffolding every
+embedder shares:
+
+| Module                                                       | Purpose                                                   |
+| ------------------------------------------------------------ | --------------------------------------------------------- |
+| `Constants`                                                  | Port, connection, and message-size views of `Policy`      |
+| `ConnectionLimit`                                            | Connection ceiling and admission timeout                  |
+| `ValidateSocketAddress`                                      | Address pre-flight (length, parse, loopback)              |
+| `SpawnBindTask`                                              | Route bind assertion + connection limit around a listener |
+| `SpawnBindTaskWithShutdown`                                  | Bind helper with a shutdown handle                        |
+| `Notification`                                               | Server-side notification handler tree                     |
+| `Configuration/Source/Server/Security/SessionInterceptor.rs` | Token and peer admission for every mounted service        |
+
+`Mountain` mounts `MountainService`, `CocoonService`, and `RendererService` on
+one authenticated router in its
+[Vine/Server/Initialize.rs](https://github.com/CodeEditorLand/Mountain/tree/Current/Configuration/Source/Vine/Server/Initialize.rs).
+The router accepts HTTP/1.1 and installs the gRPC-Web adapter, keeps the
+session-token interceptor and the 4 MB message cap on every mounted service, and
+binds through `Vine::Server::SpawnBindTask::Fn`, which applies
+`Route::Guard::Assert_Bind` and `ConnectionLimit::Limit::Fn`.
 
 ```rust
 #[tonic::async_trait]
@@ -318,19 +403,103 @@ impl renderer_service_server::RendererService for RendererService {
 
 ---
 
+## Route and Security 🛡️
+
+`Configuration/Source/Route/` resolves one route record from the environment
+into a transport and security policy:
+
+```mermaid
+graph LR
+    ENV["LandRoute / LandProfile<br/>+ dimensions"] --> REC["Route::Record"]
+    REC --> POL["Route::Policy<br/>Transport / RequireToken / TLS / LoopbackOnly"]
+    POL --> GUARD["Route::Guard<br/>Allows_Bind / Allows_Peer / Assert_Bind / Require_TLS"]
+    GUARD --> SRV["Server::SpawnBindTask"]
+    GUARD --> CLI["Client connect"]
+```
+
+| Transport  | Meaning                                                                                                                            |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `Disabled` | Vine gRPC is not in the route path                                                                                                 |
+| `Loopback` | gRPC over loopback (Sidecar, IPC, static, embedded, headless, multi-window, workspace, host, portable, offline, hot-reload, smoke) |
+| `Bridge`   | Generic `ProcessCocoonRequest` envelope hop (R24 NodeBridge)                                                                       |
+| `Remote`   | Non-loopback gRPC (R12/R20/R28/R38); requires TLS                                                                                  |
+
+`Table::Routes` maps R1-R43 and every canonical Mountain preset and route
+profile; `Table::Profiles` and `Table::Overlays` mirror the build profile and
+`.env.Land.*` overlay tables (39 profiles, 13 overlays). `Route::Guard` allows
+loopback addresses always, and non-loopback only for a `Remote` policy with
+`TLS=Required`.
+
+| Environment name    | Meaning                                        |
+| ------------------- | ---------------------------------------------- |
+| `LandRoute`         | Route preset (`Sidecar` by default)            |
+| `LandProfile`       | Build profile mapped through `Table::Profiles` |
+| `LandShell`         | Shell dimension                                |
+| `LandWorkbench`     | Workbench dimension                            |
+| `LandExtensionHost` | Extension-host dimension                       |
+| `LandTransport`     | Renderer transport dimension                   |
+| `LandCompile`       | Compile flavours (comma-separated)             |
+
+The default route record is `Route=Sidecar`, `Shell=Tauri`, `Workbench=Static`,
+`ExtensionHost=CocoonNode`, `Transport=TauriIPC`,
+`Compile=[Static, ExtensionHost]`.
+
+`Configuration/Source/Security/` owns session auth and transport security:
+
+| Setting            | Value / Env name                     | Behavior                                                                                                                |
+| ------------------ | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| Session token      | `VINE_AUTH_TOKEN`                    | Read when present and non-empty; otherwise generated from 32 random bytes (64 lowercase hex) and cached for the process |
+| Token metadata key | `x-vine-auth-token`                  | Attached to every client request                                                                                        |
+| Token comparison   | `Security::Token::TokensMatch`       | Constant-time; tokens are never logged, formatted, or included in errors                                                |
+| Loopback assertion | `Security::Loopback::AssertLoopback` | Refuses a non-loopback bind before a listener is created                                                                |
+| TLS switch         | `MOUNTAIN_ENABLE_TLS`                | `1`/`true`/`yes` enables TLS on servers and clients                                                                     |
+| Server certificate | `MOUNTAIN_TLS_CERT`                  | PEM path read when TLS is enabled                                                                                       |
+| Server private key | `MOUNTAIN_TLS_KEY`                   | PEM path read when TLS is enabled                                                                                       |
+| Client CA          | `MOUNTAIN_TLS_CA`                    | Optional PEM CA path used by clients to verify the server certificate                                                   |
+
+`Configuration/Source/Policy/` is the one home for process-wide transport
+values:
+
+| Policy value         | Default |
+| -------------------- | ------- |
+| `MaxConnections`     | `100`   |
+| `ConnectionTimeout`  | `30 s`  |
+| `MaxMessageBytes`    | `4 MB`  |
+| `RequestTimeoutMs`   | `5000`  |
+| `ConnectBudget`      | `30 s`  |
+| `MaxPendingRequests` | `4096`  |
+| `MaxReverseTasks`    | `64`    |
+| `SinkCapacity`       | `1024`  |
+
+`Configuration/Source/Multiplexer/` is the bidirectional streaming path. It is
+activated when `LAND_VINE_STREAMING=1` and the `multiplexer` feature are on. It
+keeps one bidirectional HTTP/2 stream per sidecar, routes responses to pending
+`oneshot` senders, fans notifications out to subscribers, dispatches reverse-RPC
+requests, and settles pending requests on `Cancel`. It does not retry: every
+failure is a typed `Delivery`, and only `NotAdmitted`/`NotSent` mean the frame
+never left.
+
+The crate features are:
+
+| Feature            | Effect                                                                        |
+| ------------------ | ----------------------------------------------------------------------------- |
+| `server`, `client` | Default; server scaffolding and client wrappers                               |
+| `multiplexer`      | Bidirectional envelope multiplexer (enables `client`)                         |
+| `Water_Generated`  | Compiles `Configuration/Generated/Water.proto` and the generated handler rows |
+
+---
+
 ## Port Allocation ⚙️
 
-| Service       | Port  | Transport    | Components                             |
-| ------------- | ----- | ------------ | -------------------------------------- |
-| Mountain Vine | 50051 | TCP loopback | `Mountain` (server), `Cocoon` (client) |
-| Cocoon Vine   | 50052 | TCP loopback | `Cocoon` (server), `Mountain` (client) |
-| Air Vine      | 50053 | TCP loopback | `Air` (server)                         |
+| Service       | Port  | Default address | Components                             |
+| ------------- | ----- | --------------- | -------------------------------------- |
+| Mountain Vine | 50051 | `[::1]:50051`   | `Mountain` (server), `Cocoon` (client) |
+| Cocoon Vine   | 50052 | `[::1]:50052`   | `Cocoon` (server), `Mountain` (client) |
+| Air Vine      | 50053 | `[::1]:50053`   | `Air` (server)                         |
 
-Ports can be overridden via environment variables:
-
-- `NetworkMountainPort` (default: 50051)
-- `NetworkCocoonPort` (default: 50052)
-- `NetworkAirPort` (default: 50053)
+The ports and addresses are defaults declared in
+`Configuration/Source/Policy/Endpoint/`; a caller may bind another port, and
+route policy may refuse a non-loopback override.
 
 ```mermaid
 graph TB
@@ -345,41 +514,61 @@ graph TB
 
 ```mermaid
 graph LR
-    PROTO["Proto/Vine.proto"] --> BS["Configuration/Build.rs via tonic-prost-build"]
-    BS --> RS["Configuration/Source/Generated.rs<br/>Rust types and stubs"]
-    PROTO -.-> TS["Wind/Source/Transport/Codec.ts<br/>shared generic TS codec"]
+    PROTO["Proto/Vine.proto"] --> BS["Configuration/Build.rs<br/>tonic_prost_build"]
+    BS --> RS["OUT_DIR/vine.rs<br/>included by Generated.rs"]
+    BS --> DESC["OUT_DIR/VineDescriptor.bin<br/>read by Protocol/"]
+    PROTO -.-> TS["Wind generic TS codec"]
     TS --> COCOON["Cocoon Protocol/Relay.ts + Server.ts"]
-    TS --> WIND["Wind Service/GrpcChannelClient.ts"]
+    TS --> WIND["Wind GrpcChannelClient.ts"]
     WATER["Configuration/Generated/Water.proto"] --> WBS["Configuration/Build.rs<br/>Water_Generated"]
-    WBS --> WRS["OUT_DIR/vine.water.rs +<br/>vine.water.service.rs"]
+    WBS --> WRS["OUT_DIR/vine.water.rs<br/>+ vine.water.service.rs"]
 ```
 
 ### `Rust` (compile-time via `Configuration/Build.rs`) ⚙️
 
+`Configuration/Build.rs` compiles `Proto/Vine.proto` with `tonic_prost_build`
+and writes the generated Rust bindings (messages, clients, and servers, included
+by `Configuration/Source/Generated.rs`) and the protocol descriptor (the
+`FileDescriptorSet`, read by `Configuration/Source/Protocol/`) into `OUT_DIR`.
+
 ```rust
 // Configuration/Build.rs (Vine)
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-    tonic_prost_build::configure()
-        .build_server(true)
-        .build_client(true)
-        .out_dir(&OutDir)
-        .compile_protos(&["Proto/Vine.proto"], &["Proto"])?;
-    // Under Water_Generated: compile Configuration/Generated/Water.proto and
-    // derive OUT_DIR/vine.water.service.rs dispatching to WaterService::Route.
-    Ok(())
-}
+tonic_prost_build::configure()
+    .build_server(true)
+    .build_client(true)
+    .out_dir(&OutDir)
+    .file_descriptor_set_path(OutDir.join("VineDescriptor.bin"))
+    .compile_well_known_types(true)
+    .compile_protos(&["Proto/Vine.proto"], &["Proto"])?;
 ```
+
+Under the `Water_Generated` feature, the build script also compiles
+`Configuration/Generated/Water.proto` without default trait bodies, writing the
+generated Water bindings (messages and the `ExtHostRPC` server trait, included
+by `Configuration/Source/WaterService/Generated.rs`) into `OUT_DIR`, then
+derives the service dispatch file from the generated trait: one `ExtHostRpc`
+method per generated RPC, keyed by the exact `ExtHostRPC/<Shape>` surface, each
+dispatching to `WaterService::Route`.
 
 ### `TypeScript` (shared generic codec) ⚙️
 
-There is no TypeScript proto codegen step.
-`Element/Wind/Source/Transport/Codec.ts` is the one hand-written proto3 codec
-and gRPC framing module for the generic `Vine.proto` messages; it compiles to
-`Element/Wind/Target/Transport/Codec.js` and is imported by Cocoon's
-`Protocol/Relay.ts` and `Protocol/Server.ts` and by Wind's
-`Service/GrpcChannelClient.ts`. The generated
-`Configuration/Generated/Water.proto` carries 172 shape-level `ExtHostRPC` RPCs
-(per-method `<Shape>__<method>` RPCs are pruned).
+There is no TypeScript proto codegen step. The Wind Element's
+[Transport/Codec.ts](https://github.com/CodeEditorLand/Wind/tree/Current/Source/Transport/Codec.ts)
+is the one hand-written proto3 codec and gRPC framing module for the generic
+`Proto/Vine.proto` messages; it compiles to the Wind package's transport codec
+output and is imported by Cocoon's relay and server and by Wind's
+`GrpcChannelClient`. The generated `Configuration/Generated/Water.proto` carries
+172 shape-level `ExtHostRPC` RPCs.
+
+### Binary and Tests 🧪
+
+`Configuration/Source/Bin/DescriptorMain.rs` is the `DescriptorMain` binary
+entry. Its verb surface is `Export --Out <path>`, which writes the protocol
+descriptor as a JSON document (`Configuration/Source/CLI/`).
+
+Vine keeps its own test gate script `Test/Run.sh`; it runs the gate targets with
+`--features Water_Generated`, the multiplexer library tests, the library tests,
+and the default and all-features builds.
 
 ---
 
@@ -404,12 +593,14 @@ and gRPC framing module for the generic `Vine.proto` messages; it compiles to
 
 ## Related Documentation 📖
 
+- [Vine DeepDive](./DeepDive.md) - module-by-module walkthrough and data flow
+- [Vine README](./README.md) - index, current shape, source map, and boundaries
 - [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) -
   `gRPC` server implementation
 - [Cocoon](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md) -
-  `gRPC` client implementation
+  `gRPC` client and server implementation
 - [Air](https://github.com/CodeEditorLand/Air/tree/Current/Documentation/GitHub/Architecture.md) -
-  Background daemon (`gRPC` consumer)
+  Background daemon (`gRPC` server and client)
 - [Grove](https://github.com/CodeEditorLand/Grove/tree/Current/Documentation/GitHub/Architecture.md) -
   WASM host (`gRPC` consumer)
 - [InterComponentProtocol](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/InterComponentProtocol.md) -
