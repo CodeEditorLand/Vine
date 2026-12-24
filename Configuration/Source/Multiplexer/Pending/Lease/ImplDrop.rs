@@ -1,0 +1,15 @@
+//! # Vine::Multiplexer::Pending::Lease::ImplDrop: release on drop
+//!
+//! ## Contract
+//!
+//! - Implements `Drop` by calling `Pending::Remove::Fn(self.Identifier)`.
+//!
+//! ## Limits
+//!
+//! - A dropped lease removes its entry exactly once.
+
+use super::Struct;
+
+impl Drop for Struct {
+	fn drop(&mut self) { self.Pending.Remove(self.Identifier); }
+}
