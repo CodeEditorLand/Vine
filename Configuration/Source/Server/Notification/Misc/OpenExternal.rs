@@ -1,0 +1,133 @@
+//! # Vine::Server::Notification::Misc::OpenExternal: `openExternal`
+//!
+//! ## Contract
+//!
+//! - `Policy::Fn(<URI>) -> Result<(), String>`: accepts only a non-empty URI of
+//!   at most `MaxURIBytes::Const` bytes with a non-empty scheme and body, a
+//!   scheme in `AllowedSchemes::Const`, and - for `http`/`https` - a parseable
+//!   `http::Uri` with an authority.
+//! - `Fn(<Host>, <Parameter>)`: reads `uri`, validates it with `Policy::Fn`,
+//!   asks the embedder through `VineHost::AuthorizeExternalURI`, and only then
+//!   hands the URI to `open::that` on a blocking task.
+//! - Refuses an empty URI, a URI without a scheme or body, an over-long URI, a
+//!   scheme outside `AllowedSchemes::Const`, an `http`/`https` URI without
+//!   authority (`Policy::Fn`, `Result`) and a URI the embedder does not
+//!   authorize (`if`).
+//!
+//! ## Limits
+//!
+//! - Does not inspect the path or host, and does not guarantee the OS launch
+//!   succeeded: the `open::that` outcome is logged, not returned.
+//!
+//! Because: the allowlist makes the accepted schemes a declaration and the host
+//! hook gives the embedder a consent point; before it, any non-empty string was
+//! handed to the opener.
+
+use serde_json::Value;
+
+use crate::{Host::VineHost::Trait as VineHost, dev_log};
+
+pub mod AllowedSchemes;
+
+pub mod MaxURIBytes;
+
+pub mod Policy;
+
+/// Handles `openExternal`: validate, authorize, then launch off the runtime.
+pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
+	let URI = V!(Parameter |> Key("uri") |> Texted |> Or(""));
+
+	match Policy::Fn(URI) {
+		Err(Reason) => {
+			dev_log!(
+				"grpc",
+				"warn: [OpenExternal] refused uri={} reason={}",
+				URI,
+				Reason
+			);
+
+			return;
+		},
+
+		Ok(_) => {},
+	}
+
+	if !Host.AuthorizeExternalURI(URI) {
+		dev_log!(
+			"grpc",
+			"warn: [OpenExternal] refused uri={} reason=host did not \
+			 authorize it",
+			URI
+		);
+
+		return;
+	}
+
+	let Owned = URI.to_string();
+
+	match tokio::task::spawn_blocking(move || open::that(&Owned)).await {
+		Ok(Ok(())) => dev_log!("grpc", "[OpenExternal] uri={} ok", URI),
+
+		Ok(Err(Error)) => {
+			dev_log!("grpc", "[OpenExternal] uri={} err={}", URI, Error)
+		},
+
+		Err(JoinError) => {
+			dev_log!(
+				"grpc",
+				"[OpenExternal] uri={} join err={}",
+				URI,
+				JoinError
+			)
+		},
+	}
+}
+
+#[cfg(test)]
+mod Tests {
+	use super::*;
+
+	use super::MaxURIBytes::Const as MaxURIBytes;
+
+	use super::Policy::Fn as Policy;
+
+	#[test]
+	fn AllowedSchemesPass() {
+		for URI in [
+			"https://example.test/a",
+			"http://example.test",
+			"mailto:someone@example.test",
+			"vscode:extension/foo.bar",
+		] {
+			assert!(Policy(URI).is_ok(), "{}", URI);
+		}
+	}
+
+	#[test]
+	fn AnEmptyURIIsRefused() {
+		assert!(Policy("").is_err());
+	}
+
+	#[test]
+	fn AUrilessSchemeIsRefused() {
+		assert!(Policy("example.test").is_err());
+	}
+
+	#[test]
+	fn AnUnlistedSchemeIsRefused() {
+		assert!(Policy("file:///etc/passwd").is_err());
+
+		assert!(Policy("ssh://host").is_err());
+	}
+
+	#[test]
+	fn AnOversizeURIIsRefused() {
+		assert!(
+			Policy(&format!(
+				"https://example.test/{}",
+				"a".repeat(MaxURIBytes)
+			))
+			.is_err()
+		);
+	}
+}
