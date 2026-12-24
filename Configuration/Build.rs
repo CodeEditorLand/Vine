@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `main() -> Result<(), Box<dyn std::error::Error>>`: declares the watch
-//!   list through `Compositional::Build::Build` and compiles `Proto/Vine.proto`
+//!   list through `Compositional::Build::Build::Struct` and compiles `Proto/Vine.proto`
 //!   with `tonic_prost_build`, writing `vine.rs` (messages, clients and
 //!   servers, included by `crate::Generated`) and `VineDescriptor.bin` (the
 //!   `FileDescriptorSet`, read by `crate::Protocol`) into `OUT_DIR`.
@@ -55,7 +55,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Compositional::Build::Build;
+use Compositional::Build::Build::Struct as Build;
 
 /// Compile the protobuf sources and emit the generated module and descriptor.
 fn main() -> Result<(), Box<dyn std::error::Error>> {
