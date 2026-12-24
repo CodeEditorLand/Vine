@@ -1,0 +1,64 @@
+//! # Vine::Multiplexer::Multiplexer: one multiplexer per sidecar connection
+//!
+//! ## Contract
+//!
+//! - `Struct`: holds the outbound sink, the pending-request correlation map,
+//!   the reverse-RPC permit budget, the optional per-instance handler, the
+//!   detached read-pump handle and a shared-state shutdown flag.
+//! - `Lifecycle`: `Open`, `Close`, `CloseAll`, `DeregisterIf`, `IsClosed`.
+//! - `Registry`: `Lookup`, `InstallHandler`, `InstallRequestHandler`.
+//! - `Send`: `Notify`, `Request`, `Cancel`, `SendCancel`.
+//! - `Access`: `AllocateIdentifier`, `PendingCount`,
+//!   `SideCarIdentifierBorrow`.
+//!
+//! ## Limits
+//!
+//! - One multiplexer per sidecar connection; the stream is closed as a whole.
+
+use std::sync::{
+	Arc,
+	atomic::{AtomicBool, AtomicU64},
+};
+
+use parking_lot::Mutex;
+use tokio::sync::{Semaphore, mpsc};
+
+use crate::Generated::Envelope;
+use crate::Multiplexer::{Pending, RequestHandlerFn};
+
+/// One multiplexer per sidecar connection. Holds the outbound sink,
+/// the pending-request correlation map, and a shared-state shutdown
+/// flag.
+pub struct Struct {
+	/// Which sidecar this stream is paired with.
+	pub(in crate::Multiplexer) SideCarIdentifier:String,
+
+	/// Outbound frame queue, bounded by `Limits::SinkCapacity::Const`.
+	pub(in crate::Multiplexer) Sink:mpsc::Sender<Envelope>,
+
+	/// Correlation map for outbound requests awaiting a response.
+	pub(in crate::Multiplexer) Pending:Arc<Pending::Struct>,
+
+	/// Next correlation identifier; `AllocateIdentifier` refuses `u64::MAX`.
+	pub(in crate::Multiplexer) NextRequestIdentifier:AtomicU64,
+
+	/// Set once the stream closed locally or by the read pump.
+	pub(in crate::Multiplexer) Closed:AtomicBool,
+
+	/// Permits bounding concurrent inbound reverse-RPC tasks.
+	pub(in crate::Multiplexer) Reverse:Arc<Semaphore>,
+
+	/// Per-instance reverse-RPC handler, preferred over `Registry::RequestHandler::Const`.
+	pub(in crate::Multiplexer) Handler:Mutex<Option<RequestHandlerFn::Type>>,
+
+	/// Handle of the detached read pump, aborted by `Close`.
+	pub(in crate::Multiplexer) ReadTask:Mutex<Option<tokio::task::JoinHandle<()>>>,
+}
+
+pub mod Access;
+
+pub mod Lifecycle;
+
+pub mod Registry;
+
+pub mod Send;
