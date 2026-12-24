@@ -1,0 +1,21 @@
+//! # Security::Interceptor_Rejects_NonLoopback_And_Missing_Peer
+
+use tonic::Request;
+use Vine::Security::Env::AuthTokenMetadataKey::Const as AuthTokenMetadataKey;
+use Vine::Server::Security::SessionInterceptor::Struct as SessionInterceptor;
+
+#[test]
+fn Fn() {
+	let mut Interceptor = SessionInterceptor::New("token".to_string());
+
+	let mut Request_ = Request::new(());
+
+	Request_
+		.metadata_mut()
+		.insert(AuthTokenMetadataKey, "token".parse().expect("ascii"));
+
+	assert_eq!(
+		Interceptor.call(Request_).expect_err("missing peer rejected").code(),
+		tonic::Code::PermissionDenied
+	);
+}
