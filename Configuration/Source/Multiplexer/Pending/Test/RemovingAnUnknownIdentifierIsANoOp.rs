@@ -1,0 +1,14 @@
+//! # Vine::Multiplexer::Pending::Test::RemovingAnUnknownIdentifierIsANoOp: removing an unknown identifier is a no-op
+
+use std::sync::atomic::Ordering;
+
+use super::super::Struct as Pending;
+
+#[test]
+fn Fn() {
+	let Pending = Pending::New(1);
+
+	assert!(Pending.Remove(99).is_none());
+
+	assert_eq!(Pending.Used.load(Ordering::Acquire), 0);
+}
