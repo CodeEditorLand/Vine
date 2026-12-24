@@ -1,0 +1,23 @@
+//! # Vine::Server::Notification::Command::RegisterCommand::Channel: the batch queue handle
+//!
+//! ## Contract
+//!
+//! - `Item`: one queue entry - a `Registration { Emitter, Descriptor }` from
+//!   one owner, or a `Barrier` marking a flush point.
+//! - `Struct`: holds the bounded sender into the registration coalescer.
+//!
+//! ## Limits
+//!
+//! - Does not emit directly: callers hand over a descriptor and return, so
+//!   extension boot never awaits the renderer.
+
+use tokio::sync::mpsc::Sender;
+
+/// The queue handle.
+pub struct Struct {
+	/// Bounded queue into the registration coalescer
+	/// (`Support::Queue::Const`).
+	pub(crate) Sender:Sender<Item::Enum>,
+}
+
+pub mod Item;

@@ -1,0 +1,100 @@
+//! # Vine::Server::Notification::Command::RegisterCommand::GetOrInitChannel: the queue
+//!
+//! ## Contract
+//!
+//! - `Fn() -> &'static Channel::Struct`: initialises (once per process) and
+//!   returns the registration queue, starting the coalescer on first call; the
+//!   spawned task collects batches with `MaxBytes = 1 MiB`,
+//!   `MaxDelay = Window::Const`, `MaxItems = 4096`.
+//! - `MUST` emit queued descriptors as one `sky://command/register` per owner,
+//!   flushing everything before a `Barrier` item first.
+//!
+//! ## Limits
+//!
+//! - One process-wide coalescer; a closed channel ends the task.
+
+use std::{sync::Arc, time::Duration};
+
+use serde_json::{Value, json};
+use tokio::sync::mpsc::channel;
+
+use crate::{
+	Host::RendererEmitter::Trait as RendererEmitter,
+	Server::Notification::Support::{Batch, Queue},
+	dev_log,
+};
+
+use super::{Channel, FlushGroups, State, Window};
+
+/// Returns the process-wide registration queue, starting the coalescer on
+/// first call.
+pub(super) fn Fn() -> &'static Channel::Struct {
+	State::Const.get_or_init(|| {
+		let (Tx, mut Rx) = channel::<Channel::Item::Enum>(Queue::Const);
+
+		tokio::spawn(async move {
+			let Policy = Batch::Policy::Struct {
+				MaxBytes:1 << 20,
+
+				MaxDelay:Window::Const,
+
+				MaxItems:4096,
+			};
+
+			let mut Groups:Vec<(usize, Arc<dyn RendererEmitter>, Vec<Value>)> =
+				Vec::new();
+
+			loop {
+				let Collected =
+					Batch::Collect::Fn(&mut Rx, &Policy, |Item:&Channel::Item::Enum| {
+						match Item {
+							Channel::Item::Enum::Registration {
+								Descriptor, ..
+							} => Batch::Estimate::Fn(Descriptor),
+
+							Channel::Item::Enum::Barrier => 0,
+						}
+					})
+					.await;
+
+				let Some((Collected, _Reason)) = Collected else {
+					break;
+				};
+
+				for Item in Collected {
+					match Item {
+						Channel::Item::Enum::Barrier => {
+							// Everything before the barrier is emitted first.
+							FlushGroups::Fn(&mut Groups);
+						},
+
+						Channel::Item::Enum::Registration { Emitter, Descriptor } => {
+							let Owner = Batch::OwnerKey::Fn(&Emitter);
+
+							match Groups
+								.iter_mut()
+								.find(|(Key, ..)| *Key == Owner)
+							{
+								Some((_, _, Descriptors)) => {
+									Descriptors.push(Descriptor);
+								},
+
+								None => {
+									Groups.push((
+										Owner,
+										Emitter,
+										vec![Descriptor],
+									))
+								},
+							}
+						},
+					}
+				}
+
+				FlushGroups::Fn(&mut Groups);
+			}
+		});
+
+		Channel::Struct { Sender:Tx }
+	})
+}
