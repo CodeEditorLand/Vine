@@ -1,0 +1,31 @@
+//! # Vine::Server::Notification::Command::RegisterCommand::Channel::Item: one queued item
+//!
+//! ## Contract
+//!
+//! - `Enum`: a `Registration { Emitter, Descriptor }` from one owner, or a
+//!   `Barrier` marking a flush point.
+//!
+//! ## Limits
+//!
+//! - A queue entry only.
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use crate::Host::RendererEmitter::Trait as RendererEmitter;
+
+/// One queued item.
+pub enum Enum {
+	/// A registration descriptor from one owner.
+	Registration {
+		/// The renderer emitter that receives this owner's batch.
+		Emitter:Arc<dyn RendererEmitter>,
+
+		/// The command descriptor (`commandId`, `id`, `kind`).
+		Descriptor:Value,
+	},
+
+	/// Flush everything queued before this point, then continue.
+	Barrier,
+}
