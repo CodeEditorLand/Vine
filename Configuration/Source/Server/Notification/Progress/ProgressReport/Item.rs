@@ -1,0 +1,30 @@
+//! # Vine::Server::Notification::Progress::ProgressReport::Item: one queued progress event
+//!
+//! ## Contract
+//!
+//! - `Struct`: carries the renderer emitter, the progress handle, the message
+//!   and the increment of one `progress.report` call.
+//!
+//! ## Limits
+//!
+//! - Holds an `Arc` emitter, not the host: the flusher never borrows the host
+//!   across await points.
+
+use std::sync::Arc;
+
+use crate::Host::RendererEmitter::Trait as RendererEmitter;
+
+/// One queued progress event.
+pub struct Struct {
+	/// The renderer emitter that receives the merged update.
+	pub(crate) Emitter:Arc<dyn RendererEmitter>,
+
+	/// The progress handle id the update belongs to.
+	pub(crate) ProgressHandle:String,
+
+	/// The latest message; empty means "keep the previous non-empty message".
+	pub(crate) Message:String,
+
+	/// The progress increment added to the group total.
+	pub(crate) Increment:f64,
+}
