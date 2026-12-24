@@ -1,0 +1,24 @@
+//! # Client::Connection::CheckSideCarHealth::IdleFor: time since last activity
+//!
+//! ## Contract
+//!
+//! - `Fn(SideCarIdentifier) -> Option<Duration>`: time since `LastActivity`,
+//!   or `None` when absent.
+//!
+//! ## Limits
+//!
+//! - Idleness is reported separately from health; a quiet sidecar is still
+//!   ready.
+
+use std::time::{Duration, Instant};
+
+use crate::Client::State::Shared::Registry::ConnectionMetadataMap::Const as CONNECTION_METADATA;
+
+/// How long ago the connection last carried a successful call.
+///
+/// Idleness is reported separately from health: a quiet sidecar is still ready.
+pub fn Fn(SideCarIdentifier:&str) -> Option<Duration> {
+	CONNECTION_METADATA.read(SideCarIdentifier, |_, Connection| {
+		Instant::now().saturating_duration_since(Connection.LastActivity)
+	})
+}
