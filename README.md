@@ -196,7 +196,7 @@ graph TB
     in `Configuration/Source/Client/Shared.rs`, so parallel LSP `SendRequest`
     lookups do not serialize on a single global lock. `ConnectToSideCar` retries
     up to `Attempt::Const` (ten) times with exponential backoff, each attempt
-    bounded by what remains of `Policy::ConnectBudget`; `TryConnectSingle` tunes
+    bounded by what remains of `Policy::Transport::ConnectBudget::Const`; `TryConnectSingle` tunes
     h2, `Endpoint` parses scheme and authority once, a generation counter keeps
     stale completions from updating a live connection, and `MarkShutdown`
     refuses post-shutdown sends.
@@ -215,8 +215,8 @@ graph TB
     multiplexer sink capacity (1024), pending-request and reverse-task ceilings
     (4096 / 64), the connection ceiling (100) and the loopback ports (50051 /
     50052 / 50053). `Library.rs` constants and `Server::Constants` are views of
-    it. `Server::SpawnBindTask::Bind` enforces the connection ceiling and its
-    admission timeout through `Server::ConnectionLimit::Limit`; the multiplexer
+    it. `Server::SpawnBindTask::Bind::Fn` enforces the connection ceiling and its
+    admission timeout through `Server::ConnectionLimit::Limit::Fn`; the multiplexer
     enforces the sink, pending and reverse-task ceilings.
 
 - **Bidirectional Multiplexer.**
@@ -269,7 +269,7 @@ graph LR
 | **Transport Agnosticism**     | The `VineHost` trait and `tonic`'s transport layer abstract the network substrate. Local `[::1]` or remote - same handler tree.                              | `VineHost` trait, `tonic` `Server`/`Channel`                                               |
 | **Composability**             | Each feature module (`client`, `server`, `multiplexer`) compiles independently so consumers pay only for what they use.                                      | `Cargo.toml` features, `Configuration/Source/Client.rs`, `Server.rs`, `Multiplexer.rs`     |
 | **One Declaration of Values** | Timeouts, ceilings, ports and addresses are declared once in `Policy`; every other constant is a view of it.                                                 | `Configuration/Source/Policy.rs`, `Configuration/Source/Library.rs`, `Server/Constants.rs` |
-| **Explicit Refusal**          | An oversized message, a bad endpoint, a send after shutdown, a non-canonical `uint64` and a build that writes into the source tree are each refused by name. | `Client::SendRequest`, `Client::Endpoint`, `Transfer`, `Configuration/Build.rs`            |
+| **Explicit Refusal**          | An oversized message, a bad endpoint, a send after shutdown, a non-canonical `uint64` and a build that writes into the source tree are each refused by name. | `Client::Dispatch::SendRequest`, `Client::Contract::Endpoint`, `Transfer`, `Configuration/Build.rs` |
 
 ---
 
@@ -360,7 +360,7 @@ graph LR
 | Boundary Gate         | `Configuration/Source/Boundary.rs`                | `Vine::Boundary::{Report, Check}`: product-plane scan, generated manifest/tree, `RouteState.json` ProductTile consumption, proto↔rows parity                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | Route Policy          | `Configuration/Source/Route.rs`                   | Single `LandRoute*`/`LandProfile` record → `Policy` (`Transport` Disabled/Loopback/Bridge/Remote, `TLS` Optional/Required, token, loopback rule); `ROUTES` maps R1-R43 + 23 presets, `PROFILES` 39 + `OVERLAYS` 13                                                                                                                                                                                                                                                                                                                                                                                           |
 | Library Root          | `Configuration/Source/Library.rs`                 | Crate root: module index plus `ProtocolVersion`, `DefaultMaxMessageSize`, `DefaultRequestTimeoutMs`, default addresses                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| Assembly              | `Configuration/Source/Assembly.rs`                | `Composite::Assembly`: materials `Protocol`, `Client`, `Server`, `Policy`; requires `socket`, provides `protocol`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Assembly              | `Configuration/Source/Assembly.rs`                | `Composite::Material::Assembly::Struct`: materials `Protocol`, `Client`, `Server`, `Policy`; requires `socket`, provides `protocol`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | Template              | `Configuration/Source/Template.rs`                | The `V!` lexicon: Vine's notification alias shapes (`Alias_Handle`, `Alias_Value`, `Alias3_*`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | Descriptor Witness    | `Configuration/Source/Protocol.rs`                | Independent `FileDescriptorSet` reader: `Artifact`, `Files`, `Methods`, `Messages`, `Services`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | Descriptor Binary     | `Configuration/Source/Bin/DescriptorMain.rs`      | `DescriptorMain Export --Out <OutPath>`: writes the descriptor as dependency-free JSON                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -376,7 +376,7 @@ graph LR
 | Server Module         | `Configuration/Source/Server.rs`                  | Module index for the `server` feature                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | Server Bind Helpers   | `Configuration/Source/Server/SpawnBindTask.rs`    | `SpawnBindTask::Fn`, `SpawnBindTaskWithShutdown`, `ValidateSocketAddress::Fn` / `FnScoped`; `Bind` applies the route bind policy and wraps the listener with `ConnectionLimit::Limit`                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | Server Connection Cap | `Configuration/Source/Server/ConnectionLimit.rs`  | `ConnectionLimit::{Limit, Incoming, LimitedConnection}`: semaphore-bounded accept stream with `MaxConnections` and `ConnectionTimeout`; preserves `TcpConnectInfo` peer info through the wrapper                                                                                                                                                                                                                                                                                                                                                                                                             |
-| Server Constants      | `Configuration/Source/Server/Constants.rs`        | Views of `Policy` for bind sites: ports, `MaxConnections`, `ConnectionTimeout`, `MaxMessageSize`; `SpawnBindTask::Bind` applies the first two through `ConnectionLimit`                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Server Constants      | `Configuration/Source/Server/Constants.rs`        | Views of `Policy` for bind sites: ports, `MaxConnections`, `ConnectionTimeout`, `MaxMessageSize`; `SpawnBindTask::Bind::Fn` applies the first two through `ConnectionLimit`                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | Notification Handlers | `Configuration/Source/Server/Notification.rs`     | Handler module map plus `Notification/` per-file handlers and `Notification/Support.rs` (`Batch`, `RelayToSky`, `UnregisterByHandle`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | Multiplexer           | `Configuration/Source/Multiplexer.rs`             | One bidirectional h2 stream per sidecar: pending requests, reverse RPCs, notification fan-out, `Cancel`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | DevLog                | `Configuration/Source/DevLog.rs`                  | Development logging (`Enabled`, `Now`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -404,7 +404,7 @@ Element/Vine/
 │   ├── Generated/                    # Water Emit output: Water.proto, RPC.rs, Module.rs, .Water_Emit.json
 │   └── Source/                       # Vine crate root (rlib), path = Configuration/Source/Library.rs
 │       ├── Library.rs                # Module index + protocol constants (views of Policy)
-│       ├── Assembly.rs               # Composite::Assembly: Protocol, Client, Server, Policy
+│       ├── Assembly.rs               # Composite::Material::Assembly::Struct: Protocol, Client, Server, Policy
 │       ├── Boundary.rs               # Product-plane boundary gate: Report, Check, Scan_Text, Deps_Of, Facades_Of
 │       ├── Route.rs                  # Route-aware gRPC transport/security policy (LandRoute* record → Policy)
 │       ├── WaterService.rs           # Generated ExtHostRpc dispatch: Route, Outcome, Generated bindings
@@ -577,8 +577,8 @@ RUST_LOG=debug cargo test
 
 ```rust
 use Vine::{
-    Client::{ConnectToSideCar, SendNotification, SendRequest},
-    Error::VineError,
+    Client::{Connection::ConnectToSideCar, Dispatch::{SendNotification, SendRequest}},
+    Error::VineError::Enum as VineError,
     Generated::mountain_service_server::MountainServiceServer,
     Server::{Constants, SpawnBindTask, ValidateSocketAddress},
 };
@@ -589,11 +589,11 @@ async fn main() -> anyhow::Result<()> {
     let Address = ValidateSocketAddress::Fn("[::1]:50051", "MountainService")?;
     let Service = MyMountainServiceImpl::new(state);
     let Wrapped = MountainServiceServer::new(Service)
-        .max_decoding_message_size(Constants::MaxMessageSize);
+        .max_decoding_message_size(Constants::MaxMessageSize::Const);
     let Router = tonic::transport::Server::builder().add_service(Wrapped);
     SpawnBindTask::Fn("MountainService".to_string(), Address, Router);
 
-    // Client-side: connect and dispatch (timeout 0 uses Policy::RequestTimeoutMs)
+    // Client-side: connect and dispatch (timeout 0 uses Policy::Transport::RequestTimeoutMs::Const)
     ConnectToSideCar::Fn("cocoon-main".to_string(), "[::1]:50052".to_string()).await?;
     SendRequest::Fn("cocoon-main", "some-method".to_string(), payload, 0).await?;
     Ok(())
@@ -634,7 +634,7 @@ boundaries live in the embedders:
 | Layer                  | Mechanism                                                                                                                                              |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Transport**          | `tonic` enforces HTTP/2 TLS when configured with certificates; Vine transports bind to `[::1]` (localhost) by default                                  |
-| **Message validation** | `ValidateSocketAddress` pre-flight checks; `Client::Endpoint` parses scheme and authority once; `Policy::MaxMessageBytes` (4 MB) bounds every envelope |
+| **Message validation** | `ValidateSocketAddress` pre-flight checks; `Client::Contract::Endpoint` parses scheme and authority once; `Policy::Transport::MaxMessageBytes::Const` (4 MB) bounds every envelope |
 | **Type safety**        | `prost`-built code ensures every message conforms to the proto schema at compile time                                                                  |
 | **Feature isolation**  | Each `cargo` feature (`client`, `server`, `multiplexer`) compiles independently - embedders only compile what they use                                 |
 | **Bounded state**      | `Policy` ceilings: 4096 pending multiplexed requests, 64 concurrent reverse-RPC tasks, 100 connections, 1024-frame sink capacity                       |
