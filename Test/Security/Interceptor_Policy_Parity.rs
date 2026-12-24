@@ -1,5 +1,6 @@
 //! # Security::Interceptor_Policy_Parity
 
+use tonic::service::Interceptor;
 use Vine::Route::Policy::{
 	BridgePolicy::Const as Bridge_Policy,
 	DisabledPolicy::Const as Disabled_Policy,

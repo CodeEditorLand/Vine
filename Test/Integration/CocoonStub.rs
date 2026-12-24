@@ -8,4 +8,5 @@ pub(super) struct CocoonStub {
 	pub(super) Calls:Arc<AtomicUsize>,
 }
 
+#[path = "CocoonStub/ImplCocoonService.rs"]
 mod ImplCocoonService;

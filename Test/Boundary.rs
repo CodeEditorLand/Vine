@@ -40,5 +40,7 @@
 
 Common::Boundary_Helper_Tests!(Vine);
 
+#[path = "Boundary/Current_Tree_Reports_Boundary_State.rs"]
 mod Current_Tree_Reports_Boundary_State;
+#[path = "Boundary/DebugLifecycle_Strips_Debug_Prefix.rs"]
 mod DebugLifecycle_Strips_Debug_Prefix;

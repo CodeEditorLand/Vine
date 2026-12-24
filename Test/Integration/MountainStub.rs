@@ -3,4 +3,5 @@
 /// `MountainService` stub echoing request id and parameter bytes.
 pub(super) struct MountainStub;
 
+#[path = "MountainStub/ImplMountainService.rs"]
 mod ImplMountainService;

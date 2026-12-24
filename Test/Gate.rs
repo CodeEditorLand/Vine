@@ -31,6 +31,9 @@
 	unused_mut
 )]
 
+#[path = "Gate/GateChainCoversEveryTestTarget.rs"]
 mod GateChainCoversEveryTestTarget;
+#[path = "Gate/GateScriptIsAllowlisted.rs"]
 mod GateScriptIsAllowlisted;
+#[path = "Gate/Manifest_Test_Names.rs"]
 mod Manifest_Test_Names;

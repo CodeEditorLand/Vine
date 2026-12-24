@@ -44,9 +44,15 @@
 	unused_mut
 )]
 
+#[path = "WaterService/Generated_Trait_Method_Dispatches_MainThreadChatAgentsShape2.rs"]
 mod Generated_Trait_Method_Dispatches_MainThreadChatAgentsShape2;
+#[path = "WaterService/Generated_Trait_Methods_Dispatch_To_Rows.rs"]
 mod Generated_Trait_Methods_Dispatch_To_Rows;
+#[path = "WaterService/Outcome_Matches_Provider_Model.rs"]
 mod Outcome_Matches_Provider_Model;
+#[path = "WaterService/Route_Generated_Row_Returns_Provider_Outcome.rs"]
 mod Route_Generated_Row_Returns_Provider_Outcome;
+#[path = "WaterService/Route_Refuses_Surface_Mismatch.rs"]
 mod Route_Refuses_Surface_Mismatch;
+#[path = "WaterService/Route_Unknown_Surface_Is_Not_Found.rs"]
 mod Route_Unknown_Surface_Is_Not_Found;

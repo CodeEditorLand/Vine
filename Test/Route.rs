@@ -101,32 +101,61 @@
 	unused_mut
 )]
 
+#[path = "Route/Clear_Env.rs"]
 mod Clear_Env;
+#[path = "Route/Default_Record_Is_Sidecar_Loopback.rs"]
 mod Default_Record_Is_Sidecar_Loopback;
+#[path = "Route/EnvLock.rs"]
 mod EnvLock;
+#[path = "Route/Expected_From_Dims.rs"]
 mod Expected_From_Dims;
+#[path = "Route/Field.rs"]
 mod Field;
+#[path = "Route/Generated_Route_Table_Matches_Vine_Mirror.rs"]
 mod Generated_Route_Table_Matches_Vine_Mirror;
+#[path = "Route/Policy_From_Env_Reads_Route_Record.rs"]
 mod Policy_From_Env_Reads_Route_Record;
+#[path = "Route/Policy_Label.rs"]
 mod Policy_Label;
+#[path = "Route/Policies_Are_Self_Consistent.rs"]
 mod Policies_Are_Self_Consistent;
+#[path = "Route/Presets_Profiles_And_Overlays_Are_Preserved.rs"]
 mod Presets_Profiles_And_Overlays_Are_Preserved;
+#[path = "Route/Quotes.rs"]
 mod Quotes;
+#[path = "Route/Route_Table_Preserves_Every_Route.rs"]
 mod Route_Table_Preserves_Every_Route;
+#[path = "Route/Section.rs"]
 mod Section;
+#[path = "Route/Server_Routes_Disable_Vine.rs"]
 mod Server_Routes_Disable_Vine;
+#[path = "Route/Bridge_Routes_Use_Generic_Envelope.rs"]
 mod Bridge_Routes_Use_Generic_Envelope;
+#[path = "Route/Headless_And_Multi_Routes_Stay_Loopback.rs"]
 mod Headless_And_Multi_Routes_Stay_Loopback;
+#[path = "Route/Allows_Bind_And_Peer_Follow_Policy.rs"]
 mod Allows_Bind_And_Peer_Follow_Policy;
+#[path = "Route/Assert_Bind_Refuses_NonLoopback_And_Requires_Tls_For_Remote.rs"]
 mod Assert_Bind_Refuses_NonLoopback_And_Requires_Tls_For_Remote;
+#[path = "Route/LandProfile_Selects_Policy_When_LandRoute_Is_Absent.rs"]
 mod LandProfile_Selects_Policy_When_LandRoute_Is_Absent;
+#[path = "Route/Mountain_Route_Source_Tables_Match_Vine.rs"]
 mod Mountain_Route_Source_Tables_Match_Vine;
+#[path = "Route/Cocoon_RoutePolicies_Match_Vine.rs"]
 mod Cocoon_RoutePolicies_Match_Vine;
+#[path = "Route/Wind_RouteCatalog_Matches_Vine.rs"]
 mod Wind_RouteCatalog_Matches_Vine;
+#[path = "Route/Remote_Routes_Require_Tls_NonLoopback.rs"]
 mod Remote_Routes_Require_Tls_NonLoopback;
+#[path = "Route/Remote_Routes_Require_Tls_Env_And_Others_Do_Not.rs"]
 mod Remote_Routes_Require_Tls_Env_And_Others_Do_Not;
+#[path = "Route/Mountain_Env_Names_Match_Vine.rs"]
 mod Mountain_Env_Names_Match_Vine;
+#[path = "Route/R19_And_R23_Are_Disabled_Static_Routes.rs"]
 mod R19_And_R23_Are_Disabled_Static_Routes;
+#[path = "Route/Every_Profile_Resolves_Through_Env.rs"]
 mod Every_Profile_Resolves_Through_Env;
+#[path = "Route/VineGRPCWeb_Maps_To_Loopback_Unless_Remote.rs"]
 mod VineGRPCWeb_Maps_To_Loopback_Unless_Remote;
+#[path = "Route/Four_Way_Route_Parity_On_Generated_Combinations.rs"]
 mod Four_Way_Route_Parity_On_Generated_Combinations;

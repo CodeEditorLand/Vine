@@ -68,19 +68,35 @@
 	unused_mut
 )]
 
+#[path = "Integration/CocoonStub.rs"]
 mod CocoonStub;
+#[path = "Integration/EnvelopeStream.rs"]
 mod EnvelopeStream;
+#[path = "Integration/EnvLock.rs"]
 mod EnvLock;
+#[path = "Integration/Loopback_Policy_Interceptor_Accepts_Loopback_Peer.rs"]
 mod Loopback_Policy_Interceptor_Accepts_Loopback_Peer;
+#[path = "Integration/Mountain_And_Cocoon_Services_Share_One_Authenticated_Server.rs"]
 mod Mountain_And_Cocoon_Services_Share_One_Authenticated_Server;
+#[path = "Integration/MountainStub.rs"]
 mod MountainStub;
+#[path = "Integration/RendererStub.rs"]
 mod RendererStub;
+#[path = "Integration/Renderer_Service_Surface_And_Streams_With_Token.rs"]
 mod Renderer_Service_Surface_And_Streams_With_Token;
+#[path = "Integration/Serve.rs"]
 mod Serve;
+#[path = "Integration/Served.rs"]
 mod Served;
+#[path = "Integration/SpawnBindTask_Serves_Through_ConnectionLimit_And_Preserves_Peer_Info.rs"]
 mod SpawnBindTask_Serves_Through_ConnectionLimit_And_Preserves_Peer_Info;
+#[path = "Integration/Tls_Roundtrip_With_Generated_Cert_And_Token.rs"]
 mod Tls_Roundtrip_With_Generated_Cert_And_Token;
+#[path = "Integration/Vine_Client_Pool_Refuses_Oversized_Payload.rs"]
 mod Vine_Client_Pool_Refuses_Oversized_Payload;
+#[path = "Integration/Vine_Client_Pool_Roundtrips_Over_Tls.rs"]
 mod Vine_Client_Pool_Roundtrips_Over_Tls;
+#[path = "Integration/Vine_Client_Pool_Roundtrips_With_Token.rs"]
 mod Vine_Client_Pool_Roundtrips_With_Token;
+#[path = "Integration/With_Token.rs"]
 mod With_Token;

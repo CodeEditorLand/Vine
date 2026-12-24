@@ -13,4 +13,5 @@ pub(super) struct RendererStub {
 	pub(super) Cancels:Arc<AtomicUsize>,
 }
 
+#[path = "RendererStub/ImplRendererService.rs"]
 mod ImplRendererService;
