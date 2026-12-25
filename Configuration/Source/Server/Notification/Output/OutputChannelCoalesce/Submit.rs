@@ -30,5 +30,4 @@ pub fn Fn(
 use std::sync::Arc;
 
 use crate::Host::RendererEmitter::Trait as RendererEmitter;
-
 use super::{Disabled, Drain, Outcome, Send_To};

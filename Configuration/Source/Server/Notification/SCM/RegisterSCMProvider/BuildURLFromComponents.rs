@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<O>) -> Option<String>`: rebuilds a full URL string from a VS Code
-//!   `URIComponents` JSON object (`{ scheme, authority, path, query, fragment }`);
-//!   returns `None` when the scheme field is absent or empty.
+//!   `URIComponents` JSON object (`{ scheme, authority, path, query, fragment
+//!   }`); returns `None` when the scheme field is absent or empty.
 //!
 //! ## Limits
 //!

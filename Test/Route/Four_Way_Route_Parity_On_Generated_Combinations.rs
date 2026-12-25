@@ -35,22 +35,20 @@ fn Fn() {
 
 		let Transport = Field(Block, "Transport");
 
-		let Record = Record {
-			Route:"Combination".to_string(),
-
-			Shell:Shell.clone(),
-
-			Workbench:Workbench.clone(),
-
-			ExtensionHost:ExtensionHost.clone(),
-
-			Transport:Transport.clone(),
-
-			Compile:Vec::new(),
-		};
-
 		assert_eq!(
-			Policy_Of(&Record),
+			Policy_Of(&Record {
+				Route:"Combination".to_string(),
+
+				Shell:Shell.clone(),
+
+				Workbench:Workbench.clone(),
+
+				ExtensionHost:ExtensionHost.clone(),
+
+				Transport:Transport.clone(),
+
+				Compile:Vec::new(),
+			}),
 			Expected_From_Dims(&Workbench, &ExtensionHost),
 			"Vine policy for generated combination {}",
 			Field(Block, "ID")
@@ -66,19 +64,18 @@ fn Fn() {
 	assert_eq!(Web, 24, "generated VineGRPCWeb combinations");
 
 	// Mountain: transport enum/validation and presets carry VineGRPCWeb.
-	let Mountain_As_Str = std::fs::read_to_string(
-		Root.join("../Mountain/Configuration/Source/Route/Dimension/Transport/As_Str.rs"),
-	)
+	let Mountain_As_Str = std::fs::read_to_string(Root.join(
+		"../Mountain/Configuration/Source/Route/Dimension/Transport/As_Str.rs",
+	))
 	.expect("read Mountain Route/Dimension/Transport/As_Str.rs");
-
-	let Mountain_Validate = std::fs::read_to_string(
-		Root.join("../Mountain/Configuration/Source/Route/Resolution/Validate.rs"),
-	)
-	.expect("read Mountain Route/Resolution/Validate.rs");
 
 	assert!(
 		Mountain_As_Str.contains("Enum::VineGRPCWeb => \"VineGRPCWeb\"")
-			&& Mountain_Validate.contains("Transport::Enum::Enum::VineGRPCWeb"),
+			&& std::fs::read_to_string(Root.join(
+				"../Mountain/Configuration/Source/Route/Resolution/Validate.rs"
+			),)
+			.expect("read Mountain Route/Resolution/Validate.rs")
+			.contains("Transport::Enum::Enum::VineGRPCWeb"),
 		"Mountain Transport enum must carry VineGRPCWeb"
 	);
 
@@ -104,9 +101,9 @@ fn Fn() {
 
 	// Wind: TransportValue, ValidateRoute and SelectTransport carry both
 	// Vine gRPC values.
-	let Transport_Type = std::fs::read_to_string(
-		Root.join("../Wind/Source/Configuration/Route/Dimension/TransportValue.ts"),
-	)
+	let Transport_Type = std::fs::read_to_string(Root.join(
+		"../Wind/Source/Configuration/Route/Dimension/TransportValue.ts",
+	))
 	.expect("read Wind Route/Dimension/TransportValue.ts");
 
 	assert!(
@@ -115,10 +112,11 @@ fn Fn() {
 		"Wind TransportValue must carry VineGRPC and VineGRPCWeb"
 	);
 
-	let Validate = std::fs::read_to_string(
-		Root.join("../Wind/Source/Configuration/Route/Validate/ValidateRoute.ts"),
-	)
-	.expect("read Wind Route/Validate/ValidateRoute.ts");
+	let Validate =
+		std::fs::read_to_string(Root.join(
+			"../Wind/Source/Configuration/Route/Validate/ValidateRoute.ts",
+		))
+		.expect("read Wind Route/Validate/ValidateRoute.ts");
 
 	assert!(
 		Validate.contains("VineGRPCWeb") && Validate.contains("VineGRPC"),
@@ -137,31 +135,33 @@ fn Fn() {
 
 	// Cocoon: record parsing stays transport-generic, PolicyOf stays
 	// transport-neutral and the preset/policy tables carry the new rows.
-	let Cocoon_RouteFromEnv = std::fs::read_to_string(
-		Root.join("../Cocoon/Source/Configuration/Route/Function/RouteFromEnv.ts"),
-	)
-	.expect("read Cocoon Route/Function/RouteFromEnv.ts");
-
-	let Cocoon_PolicyOf = std::fs::read_to_string(
-		Root.join("../Cocoon/Source/Configuration/Route/Function/PolicyOf.ts"),
-	)
-	.expect("read Cocoon Route/Function/PolicyOf.ts");
+	let Cocoon_RouteFromEnv =
+		std::fs::read_to_string(Root.join(
+			"../Cocoon/Source/Configuration/Route/Function/RouteFromEnv.ts",
+		))
+		.expect("read Cocoon Route/Function/RouteFromEnv.ts");
 
 	assert!(
 		Cocoon_RouteFromEnv.contains("EnvValue(\"LandTransport\"")
-			&& Cocoon_PolicyOf.contains("Record.Transport === \"Bridge\""),
+			&& std::fs::read_to_string(Root.join(
+				"../Cocoon/Source/Configuration/Route/Function/PolicyOf.ts"
+			),)
+			.expect("read Cocoon Route/Function/PolicyOf.ts")
+			.contains("Record.Transport === \"Bridge\""),
 		"Cocoon RouteFromEnv/PolicyOf must stay transport-generic"
 	);
 
-	let Cocoon_RoutePolicies = std::fs::read_to_string(
-		Root.join("../Cocoon/Source/Configuration/Route/Value/RoutePolicies.ts"),
-	)
-	.expect("read Cocoon Route/Value/RoutePolicies.ts");
+	let Cocoon_RoutePolicies =
+		std::fs::read_to_string(Root.join(
+			"../Cocoon/Source/Configuration/Route/Value/RoutePolicies.ts",
+		))
+		.expect("read Cocoon Route/Value/RoutePolicies.ts");
 
-	let Cocoon_MountainPresets = std::fs::read_to_string(
-		Root.join("../Cocoon/Source/Configuration/Route/Value/MountainPresets.ts"),
-	)
-	.expect("read Cocoon Route/Value/MountainPresets.ts");
+	let Cocoon_MountainPresets =
+		std::fs::read_to_string(Root.join(
+			"../Cocoon/Source/Configuration/Route/Value/MountainPresets.ts",
+		))
+		.expect("read Cocoon Route/Value/MountainPresets.ts");
 
 	for Name in [
 		"VineGRPC",
@@ -182,10 +182,13 @@ fn Fn() {
 	}
 }
 
-use super::Expected_From_Dims::Fn as Expected_From_Dims;
-use super::Field::Fn as Field;
-use super::Section::Fn as Section;
 use Vine::Route::{
 	PolicyResolve::Policy_Of::Fn as Policy_Of,
 	Record::Struct as Record,
+};
+
+use super::{
+	Expected_From_Dims::Fn as Expected_From_Dims,
+	Field::Fn as Field,
+	Section::Fn as Section,
 };

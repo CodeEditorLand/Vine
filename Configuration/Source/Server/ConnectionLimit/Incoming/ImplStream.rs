@@ -29,6 +29,4 @@ use std::{
 
 use tokio_stream::Stream;
 
-use super::Struct;
-
-use super::super::LimitedConnection;
+use super::{super::LimitedConnection, Struct};

@@ -8,8 +8,7 @@
 //! - `Lifecycle`: `Open`, `Close`, `CloseAll`, `DeregisterIf`, `IsClosed`.
 //! - `Registry`: `Lookup`, `InstallHandler`, `InstallRequestHandler`.
 //! - `Send`: `Notify`, `Request`, `Cancel`, `SendCancel`.
-//! - `Access`: `AllocateIdentifier`, `PendingCount`,
-//!   `SideCarIdentifierBorrow`.
+//! - `Access`: `AllocateIdentifier`, `PendingCount`, `SideCarIdentifierBorrow`.
 //!
 //! ## Limits
 //!
@@ -37,11 +36,13 @@ pub struct Struct {
 	/// Permits bounding concurrent inbound reverse-RPC tasks.
 	pub(in crate::Multiplexer) Reverse:Arc<Semaphore>,
 
-	/// Per-instance reverse-RPC handler, preferred over `Registry::RequestHandler::Const`.
+	/// Per-instance reverse-RPC handler, preferred over
+	/// `Registry::RequestHandler::Const`.
 	pub(in crate::Multiplexer) Handler:Mutex<Option<RequestHandlerFn::Type>>,
 
 	/// Handle of the detached read pump, aborted by `Close`.
-	pub(in crate::Multiplexer) ReadTask:Mutex<Option<tokio::task::JoinHandle<()>>>,
+	pub(in crate::Multiplexer) ReadTask:
+		Mutex<Option<tokio::task::JoinHandle<()>>>,
 }
 
 #[path = "Multiplexer/Access.rs"]
@@ -64,5 +65,7 @@ use std::sync::{
 use parking_lot::Mutex;
 use tokio::sync::{Semaphore, mpsc};
 
-use crate::Generated::Envelope;
-use crate::Multiplexer::{Pending, RequestHandlerFn};
+use crate::{
+	Generated::Envelope,
+	Multiplexer::{Pending, RequestHandlerFn},
+};

@@ -7,6 +7,7 @@ fn Fn() {
 
 use serde_json::Value;
 
-use super::super::super::Support::DecodeResponse::Fn as DecodeResponse;
-
-use super::super::Support::Response::Fn as Response;
+use super::super::{
+	super::Support::DecodeResponse::Fn as DecodeResponse,
+	Support::Response::Fn as Response,
+};

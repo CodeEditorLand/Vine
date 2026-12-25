@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Bytes>, <Package>, <Parent>) -> Option<Enumeration::Struct>`:
-//!   decodes one `EnumDescriptorProto` and qualifies its name with `Package`
-//!   and `Parent`.
+//! - `Fn(<Bytes>, <Package>, <Parent>) -> Option<Enumeration::Struct>`: decodes
+//!   one `EnumDescriptorProto` and qualifies its name with `Package` and
+//!   `Parent`.
 //!
 //! ## Limits
 //!
@@ -28,7 +28,9 @@ pub(in crate::Protocol) fn Fn(
 			(1, 2) => Enumeration.Name = Text::Fn(Reader.BytesField()?),
 
 			(2, 2) => {
-				Enumeration.Values.push(ParseEnumValue::Fn(Reader.BytesField()?)?);
+				Enumeration
+					.Values
+					.push(ParseEnumValue::Fn(Reader.BytesField()?)?);
 			},
 
 			_ => Reader.Skip(Wire)?,
@@ -48,8 +50,10 @@ pub(in crate::Protocol) fn Fn(
 }
 
 use crate::Protocol::Contract::Enumeration;
-
-use super::super::super::Reader;
-use super::super::super::Text::Text;
-use super::super::super::Text::Join;
-use super::ParseEnumValue;
+use super::{
+	super::super::{
+		Reader,
+		Text::{Join, Text},
+	},
+	ParseEnumValue,
+};

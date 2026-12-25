@@ -16,10 +16,8 @@ fn Fn() {
 	let Text = std::fs::read_to_string(&Path)
 		.expect("read Wind RouteCatalog/Value/RouteCatalog.ts");
 
-	let Section = Text
-		.split("const Value:")
-		.nth(1)
-		.expect("RouteCatalog table");
+	let Section =
+		Text.split("const Value:").nth(1).expect("RouteCatalog table");
 
 	let Body = Section.split("\n};").next().unwrap_or(Section);
 

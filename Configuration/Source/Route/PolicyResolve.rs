@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Profile_Policy`, `Overlay_Policy`, `Policy_Of`, `Policy_From_Env`
-//!   and `Policy_By_Name`.
+//! - Declares `Profile_Policy`, `Overlay_Policy`, `Policy_Of`,
+//!   `Policy_From_Env` and `Policy_By_Name`.
 //!
 //! ## Limits
 //!

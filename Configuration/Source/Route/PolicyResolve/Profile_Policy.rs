@@ -17,8 +17,7 @@ pub fn Fn(Profile:&str) -> Option<Policy::Struct> {
 		.and_then(|(_, Preset)| Policy_By_Name::Fn(Preset))
 }
 
-use super::super::Policy;
-
-use super::super::super::Environment::Table::Profiles;
-
-use super::Policy_By_Name;
+use super::{
+	super::{super::Environment::Table::Profiles, Policy},
+	Policy_By_Name,
+};

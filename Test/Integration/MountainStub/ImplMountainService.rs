@@ -4,6 +4,7 @@
 impl MountainService for MountainStub {
 	async fn process_cocoon_request(
 		&self,
+
 		Request_:Request<GenericRequest>,
 	) -> Result<Response<GenericResponse>, Status> {
 		let Request_ = Request_.into_inner();
@@ -19,6 +20,7 @@ impl MountainService for MountainStub {
 
 	async fn send_cocoon_notification(
 		&self,
+
 		_Request:Request<GenericNotification>,
 	) -> Result<Response<Empty>, Status> {
 		Ok(Response::new(Empty {}))
@@ -26,6 +28,7 @@ impl MountainService for MountainStub {
 
 	async fn cancel_operation(
 		&self,
+
 		_Request:Request<CancelOperationRequest>,
 	) -> Result<Response<Empty>, Status> {
 		Ok(Response::new(Empty {}))
@@ -35,6 +38,7 @@ impl MountainService for MountainStub {
 
 	async fn open_channel_from_cocoon(
 		&self,
+
 		_Request:Request<Streaming<Envelope>>,
 	) -> Result<Response<Self::OpenChannelFromCocoonStream>, Status> {
 		Ok(Response::new(Box::pin(futures::stream::empty())))
@@ -53,5 +57,4 @@ use Vine::Generated::{
 	mountain_service_server::MountainService,
 };
 
-use super::MountainStub;
-use super::super::EnvelopeStream::EnvelopeStream;
+use super::{super::EnvelopeStream::EnvelopeStream, MountainStub};

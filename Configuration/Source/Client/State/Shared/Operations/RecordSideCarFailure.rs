@@ -15,8 +15,9 @@
 /// `crate::Client::State::Shared::Limits::Attempt::Const` consecutive failures.
 ///
 /// Increments the failure counter and marks the connection unhealthy.
-/// Once the counter reaches `crate::Client::State::Shared::Limits::Attempt::Const`
-/// the pooled client is evicted from `SideCarClients::Const` so the next caller
+/// Once the counter reaches
+/// `crate::Client::State::Shared::Limits::Attempt::Const` the pooled client is
+/// evicted from `SideCarClients::Const` so the next caller
 /// gets `ClientNotConnected` and triggers a fresh reconnect instead of
 /// hammering a dead channel.
 ///

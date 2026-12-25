@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<Out>) -> Result<(), String>`: writes one descriptor document under
-//!   schema `Vine.Protocol.Descriptor/v1` from `Protocol::Query::Files::Fn`
-//!   and `Protocol::Query::Messages::Fn`.
+//!   schema `Vine.Protocol.Descriptor/v1` from `Protocol::Query::Files::Fn` and
+//!   `Protocol::Query::Messages::Fn`.
 //! - Refuses a descriptor with no service or no message, and a write or
 //!   serialization failure.
 //!

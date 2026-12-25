@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Files>) -> Vec<Message::Struct>`: every message in the set,
-//!   including nested messages and map entries.
+//! - `Fn(<Files>) -> Vec<Message::Struct>`: every message in the set, including
+//!   nested messages and map entries.
 //!
 //! ## Limits
 //!

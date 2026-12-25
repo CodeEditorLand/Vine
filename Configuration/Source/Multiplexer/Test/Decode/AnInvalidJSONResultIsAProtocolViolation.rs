@@ -15,7 +15,4 @@ fn Fn() {
 }
 
 use super::super::super::Support::DecodeResponse::Fn as DecodeResponse;
-
-use crate::Error::Delivery::Enum as Delivery;
-
-use crate::Generated::GenericResponse;
+use crate::{Error::Delivery::Enum as Delivery, Generated::GenericResponse};

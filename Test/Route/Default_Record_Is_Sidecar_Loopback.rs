@@ -23,15 +23,10 @@ fn Fn() {
 	assert_eq!(Policy_From_Env(), Loopback_Policy);
 }
 
-use super::Clear_Env::Fn as Clear_Env;
-use super::EnvLock::ENV_LOCK;
-use Vine::{
-	Route::{
-		EnvRead::From_Env::Fn as From_Env,
-		Policy::{
-			LoopbackPolicy::Const as Loopback_Policy,
-			Struct as Policy,
-		},
-		PolicyResolve::Policy_From_Env::Fn as Policy_From_Env,
-	},
+use Vine::Route::{
+	EnvRead::From_Env::Fn as From_Env,
+	Policy::{LoopbackPolicy::Const as Loopback_Policy, Struct as Policy},
+	PolicyResolve::Policy_From_Env::Fn as Policy_From_Env,
 };
+
+use super::{Clear_Env::Fn as Clear_Env, EnvLock::ENV_LOCK};

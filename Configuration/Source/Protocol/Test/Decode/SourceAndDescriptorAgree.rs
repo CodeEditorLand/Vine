@@ -20,11 +20,9 @@ fn Fn() {
 		let Trim = Code.trim();
 
 		if Depth == 0 {
-			if let Some(Name) =
-				Trim.strip_prefix("message ").and_then(|Rest| {
-					Rest.strip_suffix('{')
-						.or_else(|| Rest.strip_suffix("{}"))
-				}) {
+			if let Some(Name) = Trim.strip_prefix("message ").and_then(|Rest| {
+				Rest.strip_suffix('{').or_else(|| Rest.strip_suffix("{}"))
+			}) {
 				Messages.push(Name.trim().to_string());
 			} else if let Some(Name) = Trim
 				.strip_prefix("enum ")
@@ -47,17 +45,14 @@ fn Fn() {
 			}
 		}
 
-		Depth += Code.matches('{').count() as i32
-			- Code.matches('}').count() as i32;
+		Depth +=
+			Code.matches('{').count() as i32 - Code.matches('}').count() as i32;
 	}
 
 	let Files = Set();
 
-	let mut Descriptor_Messages:Vec<String> = Files[0]
-		.Messages
-		.iter()
-		.map(|Message| Message.Name.clone())
-		.collect();
+	let mut Descriptor_Messages:Vec<String> =
+		Files[0].Messages.iter().map(|Message| Message.Name.clone()).collect();
 
 	let mut Descriptor_Enums:Vec<String> = Files[0]
 		.Enums

@@ -5,7 +5,8 @@
 //! - `Parse::Fn(<Text>) -> Result<u64, TransferError::Enum>`: parses canonical
 //!   decimal text (no leading zero except `"0"`, ASCII digits only, at most 20
 //!   bytes) into `u64`.
-//! - `Format::Fn(<Value>) -> String`: formats a `u64` as canonical decimal text.
+//! - `Format::Fn(<Value>) -> String`: formats a `u64` as canonical decimal
+//!   text.
 //! - `ToJSON::Fn(<Value>) -> Value`: emits a JSON number when `Value <=
 //!   MaxSafeInteger::Const`, otherwise a decimal string.
 //! - `FromJSON::Fn(<Encoded>) -> Result<u64, TransferError::Enum>`: accepts a

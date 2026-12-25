@@ -23,8 +23,7 @@
 //!   `TlsConnectInfo<TcpConnectInfo>`); a transport without peer address
 //!   information is rejected fail-closed.
 //! - TLS is configured by the caller (`Security::TLS::ServerTLSFromEnv::Fn`),
-//!   not here;
-//!   a `Remote` policy's TLS requirement is checked by
+//!   not here; a `Remote` policy's TLS requirement is checked by
 //!   `Route::Guard::Assert_Bind::Fn`.
 
 pub mod SessionInterceptor;

@@ -5,8 +5,8 @@
 //! - Implements `From<tonic::Status>` for `VineError::Enum`, mapping each code
 //!   to the matching variant (`DeadlineExceeded` -> `RPCError`, `NotFound` ->
 //!   `ClientNotConnected`, `AlreadyExists`/`InvalidArgument`/`OutOfRange` ->
-//!   `InvalidMessageFormat`, `FailedPrecondition`/`Aborted` -> `ConnectionLost`,
-//!   `ResourceExhausted` -> `MessageTooLarge`, `Cancelled` ->
+//!   `InvalidMessageFormat`, `FailedPrecondition`/`Aborted` ->
+//!   `ConnectionLost`, `ResourceExhausted` -> `MessageTooLarge`, `Cancelled` ->
 //!   `RequestCanceled`, `Unavailable` -> `ConnectionFailed`, otherwise
 //!   `RPCError`).
 //!
@@ -36,11 +36,7 @@ impl From<tonic::Status> for Enum {
 			},
 
 			tonic::Code::ResourceExhausted => {
-				Enum::MessageTooLarge {
-					ActualSize:0,
-
-					MaxSize:4 * 1024 * 1024,
-				}
+				Enum::MessageTooLarge { ActualSize:0, MaxSize:4 * 1024 * 1024 }
 			},
 
 			tonic::Code::Cancelled => {

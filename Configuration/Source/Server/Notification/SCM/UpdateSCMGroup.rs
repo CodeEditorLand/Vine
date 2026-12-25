@@ -96,7 +96,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 #[cfg(test)]
 mod Tests {
-
 	#[test]
 	fn Canonical_Keys_Resolve() {
 		let Fields = Resolve::Fn(&json!({

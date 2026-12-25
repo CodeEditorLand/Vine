@@ -12,9 +12,10 @@
 
 /// Validates that a byte payload does not exceed the maximum message size.
 ///
-/// Rejects messages above `crate::Client::State::Shared::Limits::Message::Const`
-/// to bound the worst-case gRPC frame. Mirrors tonic's own check so callers
-/// don't pay the codec round-trip for an oversize payload.
+/// Rejects messages above
+/// `crate::Client::State::Shared::Limits::Message::Const` to bound the
+/// worst-case gRPC frame. Mirrors tonic's own check so callers don't pay the
+/// codec round-trip for an oversize payload.
 ///
 /// # Parameters
 ///

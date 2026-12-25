@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Exercises `Artifact::Const`, `Decode::ParseSet::Fn`,
-//!   `Query::Files::Fn`, `Query::Messages::Fn`, `Query::Methods::Fn` and
+//! - Exercises `Artifact::Const`, `Decode::ParseSet::Fn`, `Query::Files::Fn`,
+//!   `Query::Messages::Fn`, `Query::Methods::Fn` and
 //!   `Contract::Field::TypeName`.
 //!
 //! ## Limits

@@ -26,8 +26,7 @@ fn Fn() {
 	}
 }
 
-use super::super::super::Query::Messages::Fn as Messages;
-
-use super::super::super::Query::Methods::Fn as Methods;
-
-use super::super::Support::Set::Fn as Set;
+use super::super::{
+	super::Query::{Messages::Fn as Messages, Methods::Fn as Methods},
+	Support::Set::Fn as Set,
+};

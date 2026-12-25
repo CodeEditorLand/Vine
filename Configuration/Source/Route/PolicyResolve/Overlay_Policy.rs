@@ -19,8 +19,7 @@ pub fn Fn(Overlay:&str) -> Option<Policy::Struct> {
 		.and_then(Policy_By_Name::Fn)
 }
 
-use super::super::Policy;
-
-use super::super::super::Environment::Table::Overlays;
-
-use super::Policy_By_Name;
+use super::{
+	super::{super::Environment::Table::Overlays, Policy},
+	Policy_By_Name,
+};

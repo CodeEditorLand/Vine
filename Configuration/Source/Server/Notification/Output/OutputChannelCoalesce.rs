@@ -9,8 +9,8 @@
 //!   (`Limit::Queue::Const` capacity) and reports `Outcome::Enum::Queued`,
 //!   `Outcome::Enum::Full` when the queue is full, or `Outcome::Enum::Closed`
 //!   when the flusher is gone.
-//! - `Fn(<Emitter>, <Channel>, <Value>) -> bool`: `true` only when
-//!   `Submit::Fn` returned `Outcome::Enum::Queued`.
+//! - `Fn(<Emitter>, <Channel>, <Value>) -> bool`: `true` only when `Submit::Fn`
+//!   returned `Outcome::Enum::Queued`.
 //! - `MUST` buffer per `(owner, channel)` and flush the concatenated text as
 //!   one `sky://output/append` emit plus one dev-log line per group, preserving
 //!   first-seen order.
@@ -73,7 +73,6 @@ pub fn Fn(
 
 #[cfg(test)]
 mod Tests {
-
 	struct TestEmitter;
 
 	impl RendererEmitter for TestEmitter {
@@ -216,7 +215,6 @@ mod Tests {
 	use tokio::sync::mpsc::channel;
 
 	use super::{Outcome, Send_To, Submit};
-
 	use crate::Host::RendererEmitter::Trait as RendererEmitter;
 }
 

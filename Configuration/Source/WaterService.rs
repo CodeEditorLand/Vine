@@ -16,8 +16,8 @@
 //!   an unknown surface and `Status::invalid_argument` naming
 //!   `Surface_Mismatch:<Method>:<Claimed>` when the request's own non-empty
 //!   `surface` field disagrees with the method's surface, and otherwise answers
-//!   with `Outcome::Fn(Row.Provider, Surface)` in `RpcResponse.error` (`payload`
-//!   empty); the method name owns the surface.
+//!   with `Outcome::Fn(Row.Provider, Surface)` in `RpcResponse.error`
+//!   (`payload` empty); the method name owns the surface.
 //! - Includes `$OUT_DIR/vine.water.service.rs`, derived by the build script
 //!   from the generated trait: one `ExtHostRpc` method per generated rpc, keyed
 //!   by the exact `ExtHostRPC/<Shape>` doc line, each calling `Route`.

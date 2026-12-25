@@ -34,5 +34,4 @@ use std::sync::Arc;
 use tokio::sync::mpsc::{Sender, error::TrySendError};
 
 use crate::Host::RendererEmitter::Trait as RendererEmitter;
-
 use super::{Item, Outcome};

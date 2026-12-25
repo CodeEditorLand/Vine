@@ -60,10 +60,7 @@ pub mod TryInsert;
 #[path = "Pending/Test.rs"]
 mod Test;
 
-use std::sync::{
-	Arc,
-	atomic::AtomicUsize,
-};
+use std::sync::{Arc, atomic::AtomicUsize};
 
 use bbtree::BBTreeMap;
 use tokio::sync::oneshot;

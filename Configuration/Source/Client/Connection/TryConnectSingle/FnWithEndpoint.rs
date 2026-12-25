@@ -16,9 +16,9 @@
 //!
 //! ## Limits
 //!
-//! - One attempt only: no retry and no `Policy::Transport::ConnectBudget::Const`
-//!   deadline of its own; `ConnectToSideCar` bounds this attempt with the
-//!   remaining budget.
+//! - One attempt only: no retry and no
+//!   `Policy::Transport::ConnectBudget::Const` deadline of its own;
+//!   `ConnectToSideCar` bounds this attempt with the remaining budget.
 //! - Does not guarantee the multiplexer is open; unary remains the fallback,
 //!   and without the `multiplexer` feature `LAND_VINE_STREAMING=1` only logs.
 

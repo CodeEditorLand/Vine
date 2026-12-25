@@ -29,8 +29,8 @@ fn Fn() {
 
 use prost::Message;
 
-use super::super::ValidateWholeMessage;
-
-use super::Support::Notification::Fn as Notification;
-
+use super::{
+	super::ValidateWholeMessage,
+	Support::Notification::Fn as Notification,
+};
 use crate::Transfer::TransferError;

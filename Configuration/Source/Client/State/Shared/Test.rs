@@ -31,8 +31,8 @@ fn MessageSizeBoundaryIsExact() {
 	}
 }
 
-use super::Limits::Message;
-
-use super::Operations::ValidateMessageSize::Fn as ValidateMessageSize;
-
+use super::{
+	Limits::Message,
+	Operations::ValidateMessageSize::Fn as ValidateMessageSize,
+};
 use crate::Error::VineError::Enum as VineError;

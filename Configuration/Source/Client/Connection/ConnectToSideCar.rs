@@ -6,8 +6,9 @@
 //!   `Address` through `Endpoint::Parse`, serialises attempts per identifier
 //!   behind a `tokio` mutex, returns `Ok(())` when the identifier is already
 //!   pooled, and otherwise calls `TryConnectSingle::FnWithEndpoint::Fn` up to
-//!   `Attempt::Const` times before the `Policy::Transport::ConnectBudget::Const` deadline; each
-//!   attempt is bounded by what remains of that budget.
+//!   `Attempt::Const` times before the
+//!   `Policy::Transport::ConnectBudget::Const` deadline; each attempt is
+//!   bounded by what remains of that budget.
 //! - `MUST` clamp each wait to `Delay::Const * 2^(Attempt - 1)`, to
 //!   `Ceiling::Const`, and to the remaining budget.
 //! - On success inserts `ConnectionMetadata` (fresh generation, healthy, zero
@@ -79,7 +80,7 @@ pub async fn Fn(
 		return Ok(());
 	}
 
-		let Deadline = Instant::now() + ConnectBudget::Const;
+	let Deadline = Instant::now() + ConnectBudget::Const;
 
 	let mut LastError = None;
 
@@ -91,10 +92,11 @@ pub async fn Fn(
 		}
 
 		// One attempt is bounded by what is left of the shared budget, so a
-		// connect that hangs cannot outlive `Policy::Transport::ConnectBudget::Const`.
+		// connect that hangs cannot outlive
+		// `Policy::Transport::ConnectBudget::Const`.
 		let Result = match tokio::time::timeout(
 			Remaining,
-		TryConnectSingle::FnWithEndpoint::Fn(&SideCarIdentifier, &Endpoint),
+			TryConnectSingle::FnWithEndpoint::Fn(&SideCarIdentifier, &Endpoint),
 		)
 		.await
 		{
@@ -109,7 +111,7 @@ pub async fn Fn(
 					Reason:format!(
 						"connect attempt did not finish within the {:?} \
 						 connect budget",
-			ConnectBudget::Const
+						ConnectBudget::Const
 					),
 				});
 

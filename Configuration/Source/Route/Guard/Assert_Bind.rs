@@ -33,8 +33,5 @@ pub fn Fn(
 	Require_TLS::Fn(Policy)
 }
 
-use super::super::Policy;
-
-use super::{Allows_Bind, Require_TLS};
-
+use super::{super::Policy, Allows_Bind, Require_TLS};
 use crate::Error::VineError::Enum as VineError;

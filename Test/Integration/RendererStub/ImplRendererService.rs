@@ -4,6 +4,7 @@
 impl RendererServiceTrait for RendererStub {
 	async fn call(
 		&self,
+
 		Request_:Request<GenericRequest>,
 	) -> Result<Response<GenericResponse>, Status> {
 		self.Calls.fetch_add(1, Ordering::Relaxed);
@@ -21,6 +22,7 @@ impl RendererServiceTrait for RendererStub {
 
 	async fn notify(
 		&self,
+
 		_Request:Request<GenericNotification>,
 	) -> Result<Response<Empty>, Status> {
 		self.Notifications.fetch_add(1, Ordering::Relaxed);
@@ -30,6 +32,7 @@ impl RendererServiceTrait for RendererStub {
 
 	async fn cancel(
 		&self,
+
 		_Request:Request<CancelOperationRequest>,
 	) -> Result<Response<Empty>, Status> {
 		self.Cancels.fetch_add(1, Ordering::Relaxed);
@@ -41,6 +44,7 @@ impl RendererServiceTrait for RendererStub {
 
 	async fn open_stream(
 		&self,
+
 		Request_:Request<Streaming<Envelope>>,
 	) -> Result<Response<Self::OpenStreamStream>, Status> {
 		let mut Inbound = Request_.into_inner();
@@ -55,7 +59,7 @@ impl RendererServiceTrait for RendererStub {
 			_ => (0, Frame.channel_id),
 		};
 
-		let Reply = Envelope {
+		Ok(Response::new(Box::pin(futures::stream::iter(vec![Ok(Envelope {
 			channel_id:ChannelID,
 
 			payload:Some(Vine::Generated::envelope::Payload::Response(
@@ -67,20 +71,19 @@ impl RendererServiceTrait for RendererStub {
 					error:None,
 				},
 			)),
-		};
-
-		Ok(Response::new(Box::pin(futures::stream::iter(vec![Ok(Reply)]))))
+		})]))))
 	}
 
 	type WatchStream = EnvelopeStream;
 
 	async fn watch(
 		&self,
+
 		Request_:Request<GenericNotification>,
 	) -> Result<Response<Self::WatchStream>, Status> {
 		let Notification = Request_.into_inner();
 
-		let Reply = Envelope {
+		Ok(Response::new(Box::pin(futures::stream::iter(vec![Ok(Envelope {
 			channel_id:7,
 
 			payload:Some(Vine::Generated::envelope::Payload::Notification(
@@ -90,9 +93,7 @@ impl RendererServiceTrait for RendererStub {
 					parameter:b"{\"event\":true}".to_vec(),
 				},
 			)),
-		};
-
-		Ok(Response::new(Box::pin(futures::stream::iter(vec![Ok(Reply)]))))
+		})]))))
 	}
 }
 
@@ -110,5 +111,4 @@ use Vine::Generated::{
 	renderer_service_server::RendererService as RendererServiceTrait,
 };
 
-use super::RendererStub;
-use super::super::EnvelopeStream::EnvelopeStream;
+use super::{super::EnvelopeStream::EnvelopeStream, RendererStub};

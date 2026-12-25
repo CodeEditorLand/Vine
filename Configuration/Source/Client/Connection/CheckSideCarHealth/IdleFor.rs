@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(SideCarIdentifier) -> Option<Duration>`: time since `LastActivity`,
-//!   or `None` when absent.
+//! - `Fn(SideCarIdentifier) -> Option<Duration>`: time since `LastActivity`, or
+//!   `None` when absent.
 //!
 //! ## Limits
 //!

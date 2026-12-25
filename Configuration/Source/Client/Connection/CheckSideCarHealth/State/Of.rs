@@ -33,7 +33,7 @@ impl Enum {
 }
 
 use super::Enum;
-
-use crate::Client::State::Shared::Registry::ConnectionMetadataMap::Const as CONNECTION_METADATA;
-
-use crate::Error::VineError::Enum as VineError;
+use crate::{
+	Client::State::Shared::Registry::ConnectionMetadataMap::Const as CONNECTION_METADATA,
+	Error::VineError::Enum as VineError,
+};

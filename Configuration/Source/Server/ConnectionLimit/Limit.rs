@@ -24,59 +24,60 @@ pub fn Fn(
 ) -> Incoming::Struct {
 	let Permits = Arc::new(tokio::sync::Semaphore::new(MaxConnections));
 
-	let Limited = Source
-		.then(move |Accepted| {
-			let Permits = Permits.clone();
+	Incoming::Struct {
+		Inner:Box::pin(
+			Source
+				.then(move |Accepted| {
+					let Permits = Permits.clone();
 
-			async move {
-				match Accepted {
-					Ok(Stream_) => {
-						match tokio::time::timeout(
-							ConnectionTimeout,
-							Permits.acquire_owned(),
-						)
-						.await
-						{
-							Ok(Ok(Permit)) => {
-								Some(Ok(LimitedConnection::Struct {
-									Inner:Stream_,
+					async move {
+						match Accepted {
+							Ok(Stream_) => {
+								match tokio::time::timeout(
+									ConnectionTimeout,
+									Permits.acquire_owned(),
+								)
+								.await
+								{
+									Ok(Ok(Permit)) => {
+										Some(Ok(LimitedConnection::Struct {
+											Inner:Stream_,
 
-									_Permit:Permit,
-								}))
-							},
+											_Permit:Permit,
+										}))
+									},
 
-							// The semaphore is owned by this stream, so it is
-							// never closed while the stream is alive; refuse
-							// fail-closed if it ever is.
-							Ok(Err(_)) => None,
+									// The semaphore is owned by this stream, so
+									// it is never closed while the stream is
+									// alive; refuse fail-closed if it ever is.
+									Ok(Err(_)) => None,
 
-							Err(_) => {
-								dev_log!(
-									"grpc",
-									"warn: [Vine::Server] refusing a connection: \
+									Err(_) => {
+										dev_log!(
+											"grpc",
+											"warn: [Vine::Server] refusing a connection: \
 									 {} connection(s) are active and no slot freed \
 									 within {:?}",
-									MaxConnections,
-									ConnectionTimeout
-								);
+											MaxConnections,
+											ConnectionTimeout
+										);
 
-								None
+										None
+									},
+								}
 							},
+
+							Err(Error) => Some(Err(Error)),
 						}
-					},
-
-					Err(Error) => Some(Err(Error)),
-				}
-			}
-		})
-		.filter_map(|Item| Item);
-
-	Incoming::Struct { Inner:Box::pin(Limited) }
+					}
+				})
+				.filter_map(|Item| Item),
+		),
+	}
 }
 
 #[cfg(test)]
 mod Tests {
-
 	async fn Fixture(
 		MaxConnections:usize,
 
@@ -156,12 +157,14 @@ mod Tests {
 
 		let mut Byte = [0u8; 1];
 
-		let Read = timeout(Duration::from_secs(1), Second.read(&mut Byte))
-			.await
-			.expect("the refused client observes the close")
-			.expect("read result");
-
-		assert_eq!(Read, 0, "a refused connection is closed by the server");
+		assert_eq!(
+			timeout(Duration::from_secs(1), Second.read(&mut Byte))
+				.await
+				.expect("the refused client observes the close")
+				.expect("read result"),
+			0,
+			"a refused connection is closed by the server"
+		);
 
 		drop(First);
 	}
@@ -173,13 +176,13 @@ mod Tests {
 		net::{TcpListener, TcpStream},
 		time::timeout,
 	};
-	use tokio_stream::StreamExt;
-	use tokio_stream::wrappers::TcpListenerStream;
+	use tokio_stream::{StreamExt, wrappers::TcpListenerStream};
 	use tonic::transport::server::Connected;
 
-	use super::Fn as Limit;
-
-	use super::super::{Incoming, LimitedConnection};
+	use super::{
+		super::{Incoming, LimitedConnection},
+		Fn as Limit,
+	};
 }
 
 use std::{sync::Arc, time::Duration};
@@ -187,5 +190,4 @@ use std::{sync::Arc, time::Duration};
 use tokio_stream::{StreamExt, wrappers::TcpListenerStream};
 
 use crate::dev_log;
-
 use super::{Incoming, LimitedConnection};

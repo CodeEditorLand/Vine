@@ -1,6 +1,7 @@
 //! # Vine::Transfer::Uint64::Test::JSON::NumberAboveSafeIsRefused: a JSON number above `MaxSafeInteger::Const` is refused with `RequiresString`
 
-/// A JSON number above `MaxSafeInteger::Const` is refused with `RequiresString`.
+/// A JSON number above `MaxSafeInteger::Const` is refused with
+/// `RequiresString`.
 #[test]
 fn Fn() {
 	assert_eq!(
@@ -10,5 +11,4 @@ fn Fn() {
 }
 
 use super::super::super::FromJSON;
-
 use crate::Transfer::TransferError;

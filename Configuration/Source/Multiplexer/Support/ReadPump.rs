@@ -24,6 +24,7 @@
 /// null value.
 pub(in crate::Multiplexer) async fn Fn(
 	mut Stream:Streaming<Envelope>,
+
 	State:Arc<Multiplexer>,
 ) {
 	while let Some(FrameResult) = Stream.next().await {
@@ -51,32 +52,36 @@ pub(in crate::Multiplexer) async fn Fn(
 
 		match Payload {
 			Payload::Notification(Notification) => {
-				let Parameters:serde_json::Value = if Notification.parameter.is_empty() {
-					serde_json::Value::Null
-				} else {
-					V!(Take_Ok(
-						serde_json::from_slice(&Notification.parameter),
-						Value,
-						Error,
-						{
-							dev_log!(
-								"grpc",
-								"warn: [Vine::Multiplexer] malformed \
+				let Parameters:serde_json::Value =
+					if Notification.parameter.is_empty() {
+						serde_json::Value::Null
+					} else {
+						V!(Take_Ok(
+							serde_json::from_slice(&Notification.parameter),
+							Value,
+							Error,
+							{
+								dev_log!(
+									"grpc",
+									"warn: [Vine::Multiplexer] malformed \
 								 notification method={} sidecar={}: {}",
-								Notification.method,
-								State.SideCarIdentifier,
-								Error
-							);
+									Notification.method,
+									State.SideCarIdentifier,
+									Error
+								);
 
-							continue;
-						}
-					))
-				};
+								continue;
+							}
+						))
+					};
 
 				crate::Client::Dispatch::PublishNotification::Fn(
 					&State.SideCarIdentifier,
+
 					&Notification.method,
+
 					&Parameters,
+
 					crate::Client::Contract::NotificationFrame::Direction::Enum::Inbound,
 				);
 			},
@@ -102,11 +107,10 @@ pub(in crate::Multiplexer) async fn Fn(
 			Payload::Request(Request) => {
 				let RequestIdentifier = Request.request_identifier;
 
-				let Handler = State
-					.Handler
-					.lock()
-					.clone()
-					.or_else(|| Registry::RequestHandler::Const.lock().clone());
+				let Handler =
+					State.Handler.lock().clone().or_else(|| {
+						Registry::RequestHandler::Const.lock().clone()
+					});
 
 				let Handler = V!(Let_Some(Handler, Handler, {
 					SendErrorResponse::Fn(

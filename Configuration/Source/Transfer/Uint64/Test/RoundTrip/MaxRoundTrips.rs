@@ -8,6 +8,4 @@ fn Fn() {
 	assert_eq!(Parse::Fn(&Format::Fn(Max)), Ok(Max));
 }
 
-use super::super::super::Format;
-
-use super::super::super::Parse;
+use super::super::super::{Format, Parse};

@@ -2,9 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Implements `tonic::transport::server::Connected` with
-//!   `ConnectInfo = TcpConnectInfo`, delegating `connect_info` to the inner
-//!   `TcpStream`.
+//! - Implements `tonic::transport::server::Connected` with `ConnectInfo =
+//!   TcpConnectInfo`, delegating `connect_info` to the inner `TcpStream`.
 //!
 //! ## Limits
 //!

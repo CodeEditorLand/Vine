@@ -16,7 +16,7 @@ impl Struct {
 	/// Returns `None` when the budget is exhausted; the caller refuses the
 	/// request before anything is sent.
 	pub fn TryInsert(
-		self:&Arc<Self>,
+		self: &Arc<Self>,
 
 		Identifier:u64,
 
@@ -43,5 +43,4 @@ use std::sync::{Arc, atomic::Ordering};
 use tokio::sync::oneshot;
 
 use crate::Generated::GenericResponse;
-
 use super::{Lease, Struct};

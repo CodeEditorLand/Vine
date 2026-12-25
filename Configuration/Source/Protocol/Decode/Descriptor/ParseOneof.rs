@@ -26,5 +26,4 @@ pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<String> {
 	Some(Name)
 }
 
-use super::super::super::Reader;
-use super::super::super::Text::Text;
+use super::super::super::{Reader, Text::Text};

@@ -15,9 +15,7 @@ fn Fn() {
 	let Rows:Vec<(&str, &str, &str)> = Renderer
 		.Methods
 		.iter()
-		.map(|M| {
-			(M.Name.as_str(), M.InputType.as_str(), M.OutputType.as_str())
-		})
+		.map(|M| (M.Name.as_str(), M.InputType.as_str(), M.OutputType.as_str()))
 		.collect();
 
 	assert_eq!(

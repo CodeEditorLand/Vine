@@ -33,9 +33,9 @@
 /// `Payload.message`); Cocoon's positional `[Handle, Value]` arrays are
 /// projected to named aliases here so every producer shape lands on the same
 /// Sky channel. Mirrors the reshape `Mountain`'s
-/// `Track/Effect/CreateEffectForRequest/Webview/CreateEffect.rs` applies on the request
-/// path. Suffix mapping: `setHtml` becomes `set-html` (kebab) to match the
-/// typed-RPC channel; other suffixes pass through as received.
+/// `Track/Effect/CreateEffectForRequest/Webview/CreateEffect.rs` applies on the
+/// request path. Suffix mapping: `setHtml` becomes `set-html` (kebab) to match
+/// the typed-RPC channel; other suffixes pass through as received.
 pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 	let RawSuffix =
 		V!(Let_Some(MethodName.strip_prefix("webview."), RawSuffix, {

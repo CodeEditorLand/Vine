@@ -26,6 +26,7 @@ fn Fn() {
 	assert_eq!(Envelope.Oneofs, vec!["payload".to_string()]);
 }
 
-use super::super::super::Query::Messages::Fn as Messages;
-
-use super::super::Support::Set::Fn as Set;
+use super::super::{
+	super::Query::Messages::Fn as Messages,
+	Support::Set::Fn as Set,
+};

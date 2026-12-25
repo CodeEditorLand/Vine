@@ -4,8 +4,8 @@
 //!
 //! - `Fn() -> &'static Channel::Struct`: initialises (once per process) and
 //!   returns the decoration-range queue, starting the flusher on first call;
-//!   the spawned task collects batches with `MaxBytes = 4 MiB`,
-//!   `MaxDelay = Window::Const`, `MaxItems = 4096`.
+//!   the spawned task collects batches with `MaxBytes = 4 MiB`, `MaxDelay =
+//!   Window::Const`, `MaxItems = 4096`.
 //! - `MUST` emit one `sky://decoration/set-ranges` batch per owner and `MUST
 //!   NOT` merge two emitters.
 //!
@@ -17,9 +17,8 @@
 /// first call.
 pub(super) fn Fn() -> &'static Channel::Struct {
 	State::Const.get_or_init(|| {
-		let (Tx, mut Rx) = channel::<(Arc<dyn RendererEmitter>, Value)>(
-			Queue::Const,
-		);
+		let (Tx, mut Rx) =
+			channel::<(Arc<dyn RendererEmitter>, Value)>(Queue::Const);
 
 		tokio::spawn(async move {
 			let Policy = Batch::Policy::Struct {
@@ -87,5 +86,4 @@ use crate::{
 	Server::Notification::Support::{Batch, Queue},
 	dev_log,
 };
-
 use super::{Channel, State, Window};

@@ -12,9 +12,9 @@
 //!   as request metadata.
 //! - `Token::TokensMatch::Fn(<Provided>, <Expected>) -> bool`: constant-time
 //!   comparison.
-//! - `Loopback::AssertLoopback::Fn(<Address>, <ServerName>) ->
-//!   Result<(), VineError>`: refuses any non-loopback bind address before a
-//!   listener is created.
+//! - `Loopback::AssertLoopback::Fn(<Address>, <ServerName>) -> Result<(),
+//!   VineError>`: refuses any non-loopback bind address before a listener is
+//!   created.
 //! - `TLS::TLSEnabled::Fn() -> bool`: reads `Env::EnableTLSEnv::Const`
 //!   (`1`/`true`/`yes`).
 //! - `TLS::ServerTLSFromEnv::Fn() -> Result<Option<ServerTlsConfig>,

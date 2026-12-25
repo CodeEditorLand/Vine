@@ -4,21 +4,16 @@
 /// and LAN addresses are refused.
 #[test]
 fn Fn() {
-	assert!(
-		AssertLoopback("127.0.0.1:50051".parse().unwrap(), "Test").is_ok()
-	);
+	assert!(AssertLoopback("127.0.0.1:50051".parse().unwrap(), "Test").is_ok());
 
 	assert!(AssertLoopback("[::1]:50051".parse().unwrap(), "Test").is_ok());
 
-	assert!(
-		AssertLoopback("0.0.0.0:50051".parse().unwrap(), "Test").is_err()
-	);
+	assert!(AssertLoopback("0.0.0.0:50051".parse().unwrap(), "Test").is_err());
 
 	assert!(AssertLoopback("[::]:50051".parse().unwrap(), "Test").is_err());
 
 	assert!(
-		AssertLoopback("192.168.1.10:50051".parse().unwrap(), "Test")
-			.is_err()
+		AssertLoopback("192.168.1.10:50051".parse().unwrap(), "Test").is_err()
 	);
 }
 

@@ -147,8 +147,4 @@ use std::sync::Arc;
 
 use serde_json::Value;
 
-use super::ApplicationStateAccess;
-
-use super::IPCProvider;
-
-use super::RendererEmitter;
+use super::{ApplicationStateAccess, IPCProvider, RendererEmitter};

@@ -20,6 +20,4 @@ pub fn Fn(Value:u64) -> Value {
 
 use serde_json::{Number, Value};
 
-use super::Format;
-
-use super::MaxSafeInteger;
+use super::{Format, MaxSafeInteger};

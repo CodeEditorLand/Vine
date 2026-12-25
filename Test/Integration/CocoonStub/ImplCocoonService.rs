@@ -4,6 +4,7 @@
 impl CocoonService for CocoonStub {
 	async fn process_mountain_request(
 		&self,
+
 		Request_:Request<GenericRequest>,
 	) -> Result<Response<GenericResponse>, Status> {
 		self.Calls.fetch_add(1, Ordering::Relaxed);
@@ -21,6 +22,7 @@ impl CocoonService for CocoonStub {
 
 	async fn send_mountain_notification(
 		&self,
+
 		_Request:Request<GenericNotification>,
 	) -> Result<Response<Empty>, Status> {
 		self.Calls.fetch_add(1, Ordering::Relaxed);
@@ -30,6 +32,7 @@ impl CocoonService for CocoonStub {
 
 	async fn cancel_operation(
 		&self,
+
 		_Request:Request<CancelOperationRequest>,
 	) -> Result<Response<Empty>, Status> {
 		Ok(Response::new(Empty {}))
@@ -39,6 +42,7 @@ impl CocoonService for CocoonStub {
 
 	async fn open_channel_from_mountain(
 		&self,
+
 		_Request:Request<Streaming<Envelope>>,
 	) -> Result<Response<Self::OpenChannelFromMountainStream>, Status> {
 		Ok(Response::new(Box::pin(futures::stream::empty())))
@@ -59,5 +63,4 @@ use Vine::Generated::{
 	cocoon_service_server::CocoonService,
 };
 
-use super::CocoonStub;
-use super::super::EnvelopeStream::EnvelopeStream;
+use super::{super::EnvelopeStream::EnvelopeStream, CocoonStub};

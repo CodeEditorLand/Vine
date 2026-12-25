@@ -6,19 +6,20 @@
 //!   VineError>`: binds `Address` before spawning, logs, spawns
 //!   `Router.serve_with_incoming`, and returns the bound `Endpoint` with the
 //!   task `Completion`.
-//! - `Bind::Fn(<Address>) -> Result<(SocketAddr, ConnectionLimit::Incoming::Struct),
-//!   VineError>`: validates `Address` against the resolved route policy
-//!   (`Route::Guard::Assert_Bind::Fn`), binds a non-blocking TCP listener,
-//!   wraps the accept stream with `ConnectionLimit::Limit::Fn`
-//!   (`Server::Constants::MaxConnections::Const` and
-//!   `Server::Constants::ConnectionTimeout::Const`, views of `Policy`), reads
-//!   the OS-assigned address, and registers it with tokio without spawning.
+//! - `Bind::Fn(<Address>) -> Result<(SocketAddr,
+//!   ConnectionLimit::Incoming::Struct), VineError>`: validates `Address`
+//!   against the resolved route policy (`Route::Guard::Assert_Bind::Fn`), binds
+//!   a non-blocking TCP listener, wraps the accept stream with
+//!   `ConnectionLimit::Limit::Fn` (`Server::Constants::MaxConnections::Const`
+//!   and `Server::Constants::ConnectionTimeout::Const`, views of `Policy`),
+//!   reads the OS-assigned address, and registers it with tokio without
+//!   spawning.
 //! - `MUST` report the OS-bound address in `ServerHandle::Struct::Endpoint`;
 //!   with port `0`, this is the assigned ephemeral port.
 //! - `MUST` cap concurrently admitted connections at
 //!   `Policy::Capacity::MaxConnections::Const` and drop an accepted connection
-//!   that waits longer than `Policy::Transport::ConnectionTimeout::Const` for
-//!   a free slot.
+//!   that waits longer than `Policy::Transport::ConnectionTimeout::Const` for a
+//!   free slot.
 //! - Refuses a bind, non-blocking, address-read, or listener-registration
 //!   failure with `VineError::RPCError`, and an address the route policy
 //!   refuses with `VineError::InvalidMessageFormat` (or `VineError::RPCError`
@@ -99,7 +100,6 @@ pub fn Fn(
 
 #[cfg(test)]
 mod Tests {
-
 	/// Binding a wildcard or LAN address is refused before a listener exists.
 	#[test]
 	fn BindRefusesNonLoopbackAddress() {
@@ -128,7 +128,6 @@ mod Tests {
 
 #[cfg(test)]
 mod BindTests {
-
 	/// An ephemeral port bind reports a non-zero port on the requested loopback
 	/// IP.
 	#[tokio::test]

@@ -16,6 +16,4 @@ pub fn Fn(Policy:&Policy::Struct, Address:IpAddr) -> bool {
 
 use std::net::IpAddr;
 
-use super::super::Policy;
-
-use super::Allows_Bind;
+use super::{super::Policy, Allows_Bind};

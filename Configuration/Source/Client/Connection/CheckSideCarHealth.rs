@@ -43,7 +43,6 @@ pub mod State;
 
 #[cfg(test)]
 mod Tests {
-
 	static Counter:AtomicUsize = AtomicUsize::new(0);
 
 	fn Identifier() -> String {
@@ -117,17 +116,15 @@ mod Tests {
 			Duration::from_secs(1),
 		);
 
-		assert_eq!(
-			HealthState::Of(&Name).ok(),
-			Some(HealthState::Degraded)
-		);
+		assert_eq!(HealthState::Of(&Name).ok(), Some(HealthState::Degraded));
 	}
 
-	use std::sync::atomic::{AtomicUsize, Ordering};
-	use std::time::{Duration, Instant};
+	use std::{
+		sync::atomic::{AtomicUsize, Ordering},
+		time::{Duration, Instant},
+	};
 
-	use super::{Fn, IdleFor};
-	use super::State::Enum as HealthState;
+	use super::{Fn, IdleFor, State::Enum as HealthState};
 	use crate::Client::State::Shared::{
 		Operations::NextGeneration::Fn as NextGeneration,
 		Registry::{
@@ -137,9 +134,9 @@ mod Tests {
 	};
 }
 
+use State::Enum as HealthState;
+
 use crate::{
 	Client::State::Shared::Registry::ConnectionMetadataMap::Const as CONNECTION_METADATA,
 	Error::VineError::Enum as VineError,
 };
-
-use State::Enum as HealthState;

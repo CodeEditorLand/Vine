@@ -12,8 +12,4 @@ pub(crate) fn Fn(Method:&str, Parameter:Vec<u8>) -> Envelope {
 	}
 }
 
-use crate::Generated::{
-	Envelope,
-	GenericNotification,
-	envelope::Payload,
-};
+use crate::Generated::{Envelope, GenericNotification, envelope::Payload};

@@ -5,9 +5,9 @@
 //! - `Fn(<AddressString>, <ServerName>) -> Result<SocketAddr, VineError>`:
 //!   validates and parses `AddressString` for a loopback-only listener
 //!   (`BindScope::Enum::Loopback`).
-//! - `FnScoped::Fn(<AddressString>, <ServerName>, <Scope>) -> Result<SocketAddr,
-//!   VineError>`: validates and parses against `Scope`, logging a note for port
-//!   `0` and a warning for privileged ports below 1024.
+//! - `FnScoped::Fn(<AddressString>, <ServerName>, <Scope>) ->
+//!   Result<SocketAddr, VineError>`: validates and parses against `Scope`,
+//!   logging a note for port `0` and a warning for privileged ports below 1024.
 //! - `BindScope`: selects `Loopback` (only `127.0.0.0/8` and `::1`) or `Any`.
 //! - `MUST` allow port `0` as an ephemeral request and reject addresses over
 //!   256 bytes.
@@ -48,7 +48,6 @@ pub fn Fn(
 
 #[cfg(test)]
 mod Tests {
-
 	/// Loopback IPv4 and IPv6 addresses are accepted with their port preserved.
 	#[test]
 	fn LoopbackV4AndV6AreAccepted() {

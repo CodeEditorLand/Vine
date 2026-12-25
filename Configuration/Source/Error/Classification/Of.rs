@@ -3,8 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<Status>) -> Class::Enum`: reads the gRPC code; `Unavailable` is
-//!   `Class::Enum::Transport`, every other code is
-//!   `Class::Enum::Application`.
+//!   `Class::Enum::Transport`, every other code is `Class::Enum::Application`.
 //! - `MUST NOT` guess from the message text.
 //!
 //! ## Limits
@@ -22,7 +21,6 @@ pub fn Fn(Status:&tonic::Status) -> Class::Enum {
 
 #[cfg(test)]
 mod Tests {
-
 	#[test]
 	fn UnavailableIsTheTransport() {
 		assert_eq!(
@@ -54,10 +52,10 @@ mod Tests {
 		}
 	}
 
-	use super::super::Class;
-	use super::super::IsTransportFailure;
-
-	use super::Fn as Of;
+	use super::{
+		super::{Class, IsTransportFailure},
+		Fn as Of,
+	};
 }
 
 use super::Class;

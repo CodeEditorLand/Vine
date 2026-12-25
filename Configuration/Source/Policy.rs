@@ -14,8 +14,8 @@
 //!   `Multiplexer` re-export views of these values rather than restating them.
 //! - `Capacity::MaxConnections` and `Transport::ConnectionTimeout` are enforced
 //!   by `Server::SpawnBindTask::Bind::Fn` through
-//!   `Server::ConnectionLimit::Limit::Fn`
-//!   (the values reach it through the `Server::Constants` views).
+//!   `Server::ConnectionLimit::Limit::Fn` (the values reach it through the
+//!   `Server::Constants` views).
 //!
 //! ## Limits
 //!

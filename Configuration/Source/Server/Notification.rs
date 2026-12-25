@@ -8,9 +8,9 @@
 //!   `Progress`, `Webview`, `StatusBar`, `Decoration`, `Command`, `SCM`,
 //!   `Language`, `Terminal` and `Misc`.
 //! - Declares the `UI` category (`Decoration`, `Output`, `Progress`,
-//!   `StatusBar`, `Webview`) and the `Actions` category (`Command`,
-//!   `Language`, `Misc`, `SCM`, `Support`, `Terminal`); each category router
-//!   declares its children from `Notification/<Child>.rs`.
+//!   `StatusBar`, `Webview`) and the `Actions` category (`Command`, `Language`,
+//!   `Misc`, `SCM`, `Support`, `Terminal`); each category router declares its
+//!   children from `Notification/<Child>.rs`.
 //! - Public re-export contract: `pub use UI::*;`, `pub use Actions::*;`
 //!   preserve every old path `Notification::<Child>`.
 //!
@@ -29,5 +29,4 @@ pub mod UI;
 pub mod Actions;
 
 pub use UI::*;
-
 pub use Actions::*;

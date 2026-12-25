@@ -8,8 +8,8 @@
 //! ## Limits
 //!
 //! - A target latency, not a real-time guarantee: a batch also flushes early at
-//!   `Limit::Const::Const` or the item/byte budget, and the scheduler can delay the
-//!   task past the window.
+//!   `Limit::Const::Const` or the item/byte budget, and the scheduler can delay
+//!   the task past the window.
 //!
 //! Because: a short delay lets a `git status` burst accumulate without a
 //! human-perceptible scroll lag.

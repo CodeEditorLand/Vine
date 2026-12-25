@@ -58,5 +58,4 @@ use crate::{
 	Generated::{CancelOperationRequest, Envelope, envelope::Payload},
 	Multiplexer::Limits,
 };
-
 use super::super::Struct;

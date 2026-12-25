@@ -2,18 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<SideCarIdentifier>, <Method>, <Parameters>,
-//!   <TimeoutMilliseconds>, <CancelSignal>)` returns `Result<Value,
-//!   VineError>`: races the call against `CancelSignal`, and on cancel
-//!   sends `CancelOperation` for the request identifier in a spawned task.
+//! - `Fn(<SideCarIdentifier>, <Method>, <Parameters>, <TimeoutMilliseconds>,
+//!   <CancelSignal>)` returns `Result<Value, VineError>`: races the call
+//!   against `CancelSignal`, and on cancel sends `CancelOperation` for the
+//!   request identifier in a spawned task.
 //! - `MUST` return `Value::Null` for an empty result with no error arm.
 //! - Refuses a pre-cancelled signal and a cancel during the call with
 //!   `VineError::RequestCanceled` (`Result` + `match`).
 //!
 //! ## Limits
 //!
-//! - Does not guarantee the peer receives `CancelOperation` before it
-//!   completes the call.
+//! - Does not guarantee the peer receives `CancelOperation` before it completes
+//!   the call.
 //!
 //! Implementation detail: `WaitForCancel` is read by `Fn` alone, so it
 //! lives here rather than at its own address.
@@ -59,12 +59,11 @@ pub async fn Fn(
 		});
 	}
 
-	let TimeoutDuration =
-		Duration::from_millis(if TimeoutMilliseconds > 0 {
-			TimeoutMilliseconds
-		} else {
-			crate::Client::State::Shared::Limits::Default::Const
-		});
+	let TimeoutDuration = Duration::from_millis(if TimeoutMilliseconds > 0 {
+		TimeoutMilliseconds
+	} else {
+		crate::Client::State::Shared::Limits::Default::Const
+	});
 
 	// The generation that owns the connection now. A completion is applied
 	// only if it still belongs to this generation.
@@ -113,26 +112,21 @@ pub async fn Fn(
 								},
 
 								Err(Delivery::Timeout { Milliseconds }) => {
-									return Err(
-										VineError::RequestTimeout {
-											MethodName:Method,
-											SideCarIdentifier:
-												SideCarIdentifier.to_string(),
-											TimeoutMilliseconds:
-												Milliseconds,
-										},
-									);
+									return Err(VineError::RequestTimeout {
+										MethodName:Method,
+										SideCarIdentifier:SideCarIdentifier
+											.to_string(),
+										TimeoutMilliseconds:Milliseconds,
+									});
 								},
 
 								Err(Delivery::CanceledBeforeSend)
 								| Err(Delivery::CanceledAfterSend) => {
-									return Err(
-										VineError::RequestCanceled {
-											MethodName:Method,
-											SideCarIdentifier:
-												SideCarIdentifier.to_string(),
-										},
-									);
+									return Err(VineError::RequestCanceled {
+										MethodName:Method,
+										SideCarIdentifier:SideCarIdentifier
+											.to_string(),
+									});
 								},
 
 								// A remote error, a protocol violation or a
@@ -154,10 +148,7 @@ pub async fn Fn(
 	}
 
 	let ParameterBytes = to_vec(&Parameters).map_err(|E| {
-		VineError::RPCError(format!(
-			"Failed to serialize parameters: {}",
-			E
-		))
+		VineError::RPCError(format!("Failed to serialize parameters: {}", E))
 	})?;
 
 	ValidateMessageSize(&ParameterBytes)?;
@@ -268,25 +259,23 @@ pub async fn Fn(
 			// The application envelope carries its own correlation id; a
 			// response for a different request must not settle this one.
 			if InnerResponse.request_identifier != RequestIdentifier {
-				return Err(VineError::Delivery(
-					Delivery::ProtocolViolation(format!(
+				return Err(VineError::Delivery(Delivery::ProtocolViolation(
+					format!(
 						"response id {} does not match request id {}",
 						InnerResponse.request_identifier, RequestIdentifier
-					)),
-				));
+					),
+				)));
 			}
 
 			// Read the error arm first: an error-only response with an
 			// empty result must not become a JSON decode failure.
 			match InnerResponse.error {
 				Some(ErrorData) => {
-					return Err(VineError::Delivery(
-						Delivery::RemoteRefused {
-							Code:ErrorData.code,
+					return Err(VineError::Delivery(Delivery::RemoteRefused {
+						Code:ErrorData.code,
 
-							Message:ErrorData.message,
-						},
-					));
+						Message:ErrorData.message,
+					}));
 				},
 
 				None => {},
@@ -325,7 +314,8 @@ pub async fn Fn(
 						request_identifier_to_cancel:RequestIdentifier,
 					});
 
-				if crate::Security::Token::AttachToken::Fn(&mut CancelRequest).is_err()
+				if crate::Security::Token::AttachToken::Fn(&mut CancelRequest)
+					.is_err()
 				{
 					return;
 				}

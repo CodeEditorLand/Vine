@@ -19,8 +19,7 @@ pub const Const:Struct = Struct {
 	LoopbackOnly:true,
 };
 
-use super::Struct;
-
-use super::super::TLS;
-
-use super::super::Transport;
+use super::{
+	super::{TLS, Transport},
+	Struct,
+};

@@ -4,7 +4,10 @@
 fn Fn() {
 	assert_eq!(Vine::Security::Env::AuthTokenEnv::Const, "VINE_AUTH_TOKEN");
 
-	assert_eq!(Vine::Security::Env::AuthTokenMetadataKey::Const, "x-vine-auth-token");
+	assert_eq!(
+		Vine::Security::Env::AuthTokenMetadataKey::Const,
+		"x-vine-auth-token"
+	);
 
 	assert_eq!(Vine::Security::Env::EnableTLSEnv::Const, "MOUNTAIN_ENABLE_TLS");
 
@@ -14,42 +17,16 @@ fn Fn() {
 
 	let Cocoon = Root.join("..").join("Cocoon").join("Source");
 
-	let TlsEnv_Text = std::fs::read_to_string(
-		Cocoon.join("Configuration").join("Route").join("Value").join("TlsEnv.ts"),
-	)
-	.expect("read Cocoon Route/Value/TlsEnv.ts");
-
-	let Relay_Token_Header = std::fs::read_to_string(
-		Cocoon
-			.join("Protocol")
-			.join("Relay")
-			.join("Value")
-			.join("RelayTokenHeader.ts"),
-	)
-	.expect("read Cocoon Relay/Value/RelayTokenHeader.ts");
-
-	let Relay_Create = std::fs::read_to_string(
-		Cocoon
-			.join("Protocol")
-			.join("Relay")
-			.join("Function")
-			.join("Transport")
-			.join("CreateRelay.ts"),
-	)
-	.expect("read Cocoon Relay/Function/Transport/CreateRelay.ts");
-
-	let Relay_Connection = std::fs::read_to_string(
-		Cocoon
-			.join("Protocol")
-			.join("Relay")
-			.join("Function")
-			.join("Address")
-			.join("Connection.ts"),
-	)
-	.expect("read Cocoon Relay/Function/Address/Connection.ts");
-
 	assert!(
-		TlsEnv_Text.contains(&format!(
+		std::fs::read_to_string(
+			Cocoon
+				.join("Configuration")
+				.join("Route")
+				.join("Value")
+				.join("TlsEnv.ts"),
+		)
+		.expect("read Cocoon Route/Value/TlsEnv.ts")
+		.contains(&format!(
 			"export default \"{}\"",
 			Vine::Security::Env::EnableTLSEnv::Const
 		)),
@@ -57,7 +34,15 @@ fn Fn() {
 	);
 
 	assert!(
-		Relay_Token_Header.contains(&format!(
+		std::fs::read_to_string(
+			Cocoon
+				.join("Protocol")
+				.join("Relay")
+				.join("Value")
+				.join("RelayTokenHeader.ts"),
+		)
+		.expect("read Cocoon Relay/Value/RelayTokenHeader.ts")
+		.contains(&format!(
 			"export default \"{}\"",
 			Vine::Security::Env::AuthTokenMetadataKey::Const
 		)),
@@ -65,7 +50,16 @@ fn Fn() {
 	);
 
 	assert!(
-		Relay_Create.contains(&format!(
+		std::fs::read_to_string(
+			Cocoon
+				.join("Protocol")
+				.join("Relay")
+				.join("Function")
+				.join("Transport")
+				.join("CreateRelay.ts"),
+		)
+		.expect("read Cocoon Relay/Function/Transport/CreateRelay.ts")
+		.contains(&format!(
 			"process.env[\"{}\"]",
 			Vine::Security::Env::AuthTokenEnv::Const
 		)),
@@ -73,7 +67,16 @@ fn Fn() {
 	);
 
 	assert!(
-		Relay_Connection.contains(&format!(
+		std::fs::read_to_string(
+			Cocoon
+				.join("Protocol")
+				.join("Relay")
+				.join("Function")
+				.join("Address")
+				.join("Connection.ts"),
+		)
+		.expect("read Cocoon Relay/Function/Address/Connection.ts")
+		.contains(&format!(
 			"process.env[\"{}\"]",
 			Vine::Security::Env::TLSCaEnv::Const
 		)),

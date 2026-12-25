@@ -16,5 +16,7 @@ fn Fn() {
 	assert!(Response.get_ref().payload.is_empty());
 }
 
-use Vine::WaterGenerated::RPC;
-use Vine::WaterService::{Generated, Outcome::Fn as Outcome, WaterService};
+use Vine::{
+	WaterGenerated::RPC,
+	WaterService::{Generated, Outcome::Fn as Outcome, WaterService},
+};

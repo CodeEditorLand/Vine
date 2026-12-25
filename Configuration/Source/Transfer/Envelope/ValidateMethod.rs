@@ -25,6 +25,4 @@ pub fn Fn(Method:&str) -> Result<(), TransferError::Enum> {
 	}
 }
 
-use super::MaxMethodBytes;
-
-use super::super::TransferError;
+use super::{super::TransferError, MaxMethodBytes};

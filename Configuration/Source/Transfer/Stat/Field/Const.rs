@@ -11,7 +11,13 @@
 
 /// The four fields `StatResponse` declares.
 pub const Const:&[Struct] = &[
-	Struct { Semantic:"fileType is a regular file", Unit:"bool", Wire:"IsFile" },
+	Struct {
+		Semantic:"fileType is a regular file",
+
+		Unit:"bool",
+
+		Wire:"IsFile",
+	},
 	Struct {
 		Semantic:"fileType is a directory",
 

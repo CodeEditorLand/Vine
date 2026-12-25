@@ -21,5 +21,4 @@ fn Fn() {
 }
 
 use super::super::ValidateMethod;
-
 use crate::Transfer::TransferError;

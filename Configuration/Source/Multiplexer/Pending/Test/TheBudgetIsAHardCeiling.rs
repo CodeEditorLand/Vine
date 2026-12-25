@@ -4,11 +4,9 @@
 fn Fn() {
 	let Pending = Pending::New(2);
 
-	let _First =
-		Pending.TryInsert(1, oneshot::channel().0).expect("first");
+	let _First = Pending.TryInsert(1, oneshot::channel().0).expect("first");
 
-	let _Second =
-		Pending.TryInsert(2, oneshot::channel().0).expect("second");
+	let _Second = Pending.TryInsert(2, oneshot::channel().0).expect("second");
 
 	assert!(Pending.TryInsert(3, oneshot::channel().0).is_none());
 

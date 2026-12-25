@@ -20,7 +20,9 @@ async fn Fn() {
 
 	let Stub = RendererStub {
 		Calls:Calls.clone(),
+
 		Notifications:Notifications.clone(),
+
 		Cancels:Cancels.clone(),
 	};
 
@@ -167,20 +169,22 @@ async fn Fn() {
 	let _ = Task.await;
 }
 
-use std::sync::Arc;
-use std::sync::atomic::{AtomicUsize, Ordering};
-
-use tonic::service::interceptor::InterceptedService;
-use tonic::transport::Server;
-use Vine::Generated::{
-	CancelOperationRequest,
-	Envelope,
-	GenericNotification,
-	GenericRequest,
-	renderer_service_client::RendererServiceClient,
-	renderer_service_server::RendererServiceServer,
+use std::sync::{
+	Arc,
+	atomic::{AtomicUsize, Ordering},
 };
-use Vine::Server::Security::SessionInterceptor::Struct as SessionInterceptor;
 
-use super::RendererStub::RendererStub;
-use super::With_Token::Fn as With_Token;
+use tonic::{service::interceptor::InterceptedService, transport::Server};
+use Vine::{
+	Generated::{
+		CancelOperationRequest,
+		Envelope,
+		GenericNotification,
+		GenericRequest,
+		renderer_service_client::RendererServiceClient,
+		renderer_service_server::RendererServiceServer,
+	},
+	Server::Security::SessionInterceptor::Struct as SessionInterceptor,
+};
+
+use super::{RendererStub::RendererStub, With_Token::Fn as With_Token};

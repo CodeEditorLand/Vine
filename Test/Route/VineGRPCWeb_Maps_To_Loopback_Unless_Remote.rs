@@ -74,18 +74,16 @@ fn Fn() {
 	// transport value, not a policy transport.
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
-	let Source =
-		std::fs::read_to_string(Root.join("Configuration/Source/Route/Transport.rs"))
-			.expect("read Vine Route/Transport.rs");
-
-	let Policy_Enum = Source
+	assert!(
+		!std::fs::read_to_string(
+			Root.join("Configuration/Source/Route/Transport.rs")
+		)
+		.expect("read Vine Route/Transport.rs")
 		.split("pub enum Enum")
 		.nth(1)
 		.and_then(|Rest| Rest.split('}').next())
-		.unwrap_or("");
-
-	assert!(
-		!Policy_Enum.contains("VineGRPCWeb"),
+		.unwrap_or("")
+		.contains("VineGRPCWeb"),
 		"Vine policy enum must not add VineGRPCWeb"
 	);
 }

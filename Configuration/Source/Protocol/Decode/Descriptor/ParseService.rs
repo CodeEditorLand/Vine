@@ -19,7 +19,9 @@ pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<Service::Struct> {
 		match (Field, Wire) {
 			(1, 2) => Service.Name = Text::Fn(Reader.BytesField()?),
 
-			(2, 2) => Service.Methods.push(ParseMethod::Fn(Reader.BytesField()?)?),
+			(2, 2) => {
+				Service.Methods.push(ParseMethod::Fn(Reader.BytesField()?)?)
+			},
 
 			_ => Reader.Skip(Wire)?,
 		}
@@ -29,7 +31,7 @@ pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<Service::Struct> {
 }
 
 use crate::Protocol::Contract::Service;
-
-use super::super::super::Reader;
-use super::super::super::Text::Text;
-use super::ParseMethod;
+use super::{
+	super::super::{Reader, Text::Text},
+	ParseMethod,
+};

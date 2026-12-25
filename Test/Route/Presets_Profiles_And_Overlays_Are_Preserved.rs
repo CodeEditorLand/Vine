@@ -71,10 +71,7 @@ fn Fn() {
 		None
 	);
 
-	assert_eq!(
-		Vine::Route::PolicyResolve::Overlay_Policy::Fn("Full"),
-		None
-	);
+	assert_eq!(Vine::Route::PolicyResolve::Overlay_Policy::Fn("Full"), None);
 }
 
 use Vine::Route::{
@@ -87,8 +84,5 @@ use Vine::Route::{
 		Policy_By_Name::Fn as Policy_By_Name,
 		Profile_Policy::Fn as Profile_Policy,
 	},
-	Table::{
-		Overlays::Const as OVERLAYS,
-		Profiles::Const as PROFILES,
-	},
+	Table::{Overlays::Const as OVERLAYS, Profiles::Const as PROFILES},
 };

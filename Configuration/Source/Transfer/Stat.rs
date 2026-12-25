@@ -4,9 +4,9 @@
 //!
 //! - `Field::Struct`: one wire field with its `Wire` name, `Semantic` meaning,
 //!   and `Unit`.
-//! - `Field::Const: &[Field::Struct]`: maps the four `StatResponse` wire
-//!   fields (`IsFile`, `IsDirectory`, `Size`, `Mtime`) to their semantic
-//!   meaning and unit.
+//! - `Field::Const: &[Field::Struct]`: maps the four `StatResponse` wire fields
+//!   (`IsFile`, `IsDirectory`, `Size`, `Mtime`) to their semantic meaning and
+//!   unit.
 //! - `Absent::Const: &[&str]`: lists semantic attributes the wire cannot carry
 //!   (`creationTime`, link type, `permissions`).
 //! - `Obligations::Const: &[&str]`: states consumer obligations for absent

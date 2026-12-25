@@ -44,6 +44,4 @@ pub fn Fn(Bytes:&[u8]) -> Vec<File::Struct> {
 }
 
 use crate::Protocol::Contract::File;
-
-use super::Descriptor::ParseFile;
-use super::Reader;
+use super::{Descriptor::ParseFile, Reader};

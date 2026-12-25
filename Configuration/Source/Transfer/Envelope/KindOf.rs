@@ -28,8 +28,5 @@ pub fn Fn(Frame:&Envelope) -> Result<PayloadKind::Enum, TransferError::Enum> {
 	}
 }
 
-use super::PayloadKind;
-
-use super::super::TransferError;
-
+use super::{super::TransferError, PayloadKind};
 use crate::Generated::{Envelope, envelope::Payload};

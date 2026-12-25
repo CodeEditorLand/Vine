@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Const: usize = crate::Policy::Transport::MaxMessageBytes::Const`: the largest payload
-//!   `ValidateMessageSize` accepts.
+//! - `Const: usize = crate::Policy::Transport::MaxMessageBytes::Const`: the
+//!   largest payload `ValidateMessageSize` accepts.
 //! - Refuses an oversized payload before the codec round-trip with
 //!   `VineError::MessageTooLarge` (`Result` in `ValidateMessageSize`).
 //!

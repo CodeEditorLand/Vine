@@ -24,4 +24,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 use serde_json::Value;
 
-use crate::{Host::VineHost::Trait as VineHost, Server::Notification::Support::RelayToSky};
+use crate::{
+	Host::VineHost::Trait as VineHost,
+	Server::Notification::Support::RelayToSky,
+};

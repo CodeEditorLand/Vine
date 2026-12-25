@@ -84,7 +84,8 @@ impl Enum {
 						tonic::Status::unknown(self.to_string())
 					},
 
-					Delivery::Enum::NotAdmitted(_) | Delivery::Enum::NotSent(_) => {
+					Delivery::Enum::NotAdmitted(_)
+					| Delivery::Enum::NotSent(_) => {
 						tonic::Status::unavailable(self.to_string())
 					},
 
@@ -110,5 +111,4 @@ impl Enum {
 }
 
 use super::Enum;
-
 use crate::Error::Delivery;

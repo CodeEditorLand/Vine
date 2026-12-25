@@ -13,6 +13,4 @@ impl Struct {
 	pub fn Scheme(&self) -> Scheme::Enum { self.Scheme }
 }
 
-use super::Struct;
-
-use super::super::Scheme;
+use super::{super::Scheme, Struct};

@@ -18,7 +18,9 @@
 /// known, because their `FullName` resolves against it.
 pub(in crate::Protocol) fn Fn(
 	Bytes:&[u8],
+
 	Package:&str,
+
 	Parent:&str,
 ) -> Option<Message::Struct> {
 	let mut Reader = Reader::Struct::New(Bytes);
@@ -77,16 +79,26 @@ pub(in crate::Protocol) fn Fn(
 	}
 
 	for Encoded in EnumsRaw {
-		Message.Enums.push(ParseEnumeration::Fn(Encoded, Package, &ChildParent)?);
+		Message.Enums.push(ParseEnumeration::Fn(
+			Encoded,
+			Package,
+			&ChildParent,
+		)?);
 	}
 
 	Some(Message)
 }
 
 use crate::Protocol::Contract::Message;
-
-use super::super::super::Reader;
-use super::super::super::Text::Text;
-use super::super::super::Text::Join;
-use super::super::Enums::ParseEnumeration;
-use super::{ParseField, ParseMessageOptions, ParseOneof};
+use super::{
+	super::{
+		super::{
+			Reader,
+			Text::{Join, Text},
+		},
+		Enums::ParseEnumeration,
+	},
+	ParseField,
+	ParseMessageOptions,
+	ParseOneof,
+};

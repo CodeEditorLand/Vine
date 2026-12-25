@@ -11,6 +11,4 @@ fn Fn() {
 
 use serde_json::Value;
 
-use super::super::super::MaxSafeInteger;
-
-use super::super::super::ToJSON;
+use super::super::super::{MaxSafeInteger, ToJSON};

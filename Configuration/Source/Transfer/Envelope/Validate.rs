@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<Frame>, <Max>) -> Result<(PayloadKind::Enum, usize),
-//!   TransferError::Enum>`: runs `KindOf::Fn` then
-//!   `ValidateWholeMessage::Fn` and returns the kind and measured size.
+//!   TransferError::Enum>`: runs `KindOf::Fn` then `ValidateWholeMessage::Fn`
+//!   and returns the kind and measured size.
 //!
 //! ## Limits
 //!
@@ -25,12 +25,5 @@ pub fn Fn(
 	Ok((PayloadKind, ValidateWholeMessage::Fn(Frame, Max)?))
 }
 
-use super::KindOf;
-
-use super::PayloadKind;
-
-use super::ValidateWholeMessage;
-
-use super::super::TransferError;
-
+use super::{super::TransferError, KindOf, PayloadKind, ValidateWholeMessage};
 use crate::Generated::Envelope;

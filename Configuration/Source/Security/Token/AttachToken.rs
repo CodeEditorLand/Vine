@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Request>) -> Result<(), VineError>`: attaches `SessionToken::Fn()`
-//!   as request metadata.
+//! - `Fn(<Request>) -> Result<(), VineError>`: attaches `SessionToken::Fn()` as
+//!   request metadata.
 //!
 //! ## Limits
 //!
@@ -23,8 +23,5 @@ pub fn Fn<T>(Request:&mut tonic::Request<T>) -> Result<(), VineError> {
 	Ok(())
 }
 
-use super::SessionToken;
-
-use super::super::Env::AuthTokenMetadataKey;
-
+use super::{super::Env::AuthTokenMetadataKey, SessionToken};
 use crate::Error::VineError::Enum as VineError;

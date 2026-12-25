@@ -36,11 +36,8 @@ fn Fn() {
 }
 
 use Vine::Route::{
-	Guard::{
-		Allows_Bind::Fn as Allows_Bind,
-		Allows_Peer::Fn as Allows_Peer,
-	},
-	Table::Routes::Const as ROUTES,
+	Guard::{Allows_Bind::Fn as Allows_Bind, Allows_Peer::Fn as Allows_Peer},
 	TLS::Enum as TLS,
+	Table::Routes::Const as ROUTES,
 	Transport::Enum as Transport,
 };

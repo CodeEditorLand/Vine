@@ -21,5 +21,4 @@ impl Struct {
 }
 
 use crate::Multiplexer::{Registry, RequestHandlerFn};
-
 use super::super::Struct;

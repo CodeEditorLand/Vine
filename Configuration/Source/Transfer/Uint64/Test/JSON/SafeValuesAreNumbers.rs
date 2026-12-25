@@ -11,6 +11,4 @@ fn Fn() {
 	);
 }
 
-use super::super::super::MaxSafeInteger;
-
-use super::super::super::ToJSON;
+use super::super::super::{MaxSafeInteger, ToJSON};

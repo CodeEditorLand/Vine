@@ -41,7 +41,6 @@ pub fn Fn(Content:&[u8]) -> Result<Vec<u8>, Enum> {
 
 #[cfg(test)]
 mod Tests {
-
 	/// Empty content round-trips to empty content.
 	#[test]
 	fn EmptyContentSurvives() {

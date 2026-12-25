@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<URI>) -> Result<(), String>`: accepts only a non-empty URI of at
-//!   most `MaxURIBytes::Const` bytes with a non-empty scheme and body, a scheme
-//!   in `AllowedSchemes::Const`, and - for `http`/`https` - a parseable
+//! - `Fn(<URI>) -> Result<(), String>`: accepts only a non-empty URI of at most
+//!   `MaxURIBytes::Const` bytes with a non-empty scheme and body, a scheme in
+//!   `AllowedSchemes::Const`, and - for `http`/`https` - a parseable
 //!   `http::Uri` with an authority.
 //!
 //! ## Limits

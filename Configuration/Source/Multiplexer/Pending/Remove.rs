@@ -32,5 +32,4 @@ use std::sync::atomic::Ordering;
 use tokio::sync::oneshot;
 
 use crate::Generated::GenericResponse;
-
 use super::Struct;

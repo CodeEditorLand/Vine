@@ -22,13 +22,12 @@ pub(crate) fn Fn(Name:&str) -> Arc<Struct> {
 	})
 }
 
-use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{
+	Arc,
+	atomic::{AtomicBool, AtomicU64, Ordering},
+};
 
 use parking_lot::Mutex;
 use tokio::sync::{Semaphore, mpsc};
 
-use crate::Multiplexer::{
-	Multiplexer::Struct,
-	Pending,
-};
+use crate::Multiplexer::{Multiplexer::Struct, Pending};

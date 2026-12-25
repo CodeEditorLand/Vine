@@ -47,10 +47,10 @@
 //!   addresses always; non-loopback only for a `Remote` policy with
 //!   `TLS=Required`. `Allows_Peer` gates
 //!   `Server::Security::SessionInterceptor::Struct` peer admission.
-//! - `Guard::Assert_Bind::Fn(Address, ServerName, Policy::Struct) ->
-//!   Result<(), VineError>`: refuses a non-loopback bind unless the policy
-//!   allows remote, and refuses a `Remote` policy while TLS is disabled in the
-//!   environment; used by `Server::SpawnBindTask::Bind::Fn`.
+//! - `Guard::Assert_Bind::Fn(Address, ServerName, Policy::Struct) -> Result<(),
+//!   VineError>`: refuses a non-loopback bind unless the policy allows remote,
+//!   and refuses a `Remote` policy while TLS is disabled in the environment;
+//!   used by `Server::SpawnBindTask::Bind::Fn`.
 //! - `Guard::Require_TLS::Fn(Policy::Struct) -> Result<(), VineError>`: refuses
 //!   a `TLS=Required` policy while TLS is disabled (clients call it before a
 //!   plaintext connect).
@@ -81,5 +81,4 @@ pub mod Environment;
 pub mod Security;
 
 pub use Environment::*;
-
 pub use Security::*;

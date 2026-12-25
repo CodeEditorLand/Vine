@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Text>) -> Result<Struct, VineError>`: accepts `host:port`,
-//!   `http://host:port` and `https://host:port`; a bare authority defaults to
+//! - `Fn(<Text>) -> Result<Struct, VineError>`: accepts `host:port`, `http://host:port`
+//!   and `https://host:port`; a bare authority defaults to
 //!   `Scheme::Enum::HTTP`.
 //! - Refuses an empty string, a string longer than 256 bytes, whitespace, a
 //!   scheme other than `http`/`https`, an empty authority, and an authority
@@ -75,8 +75,5 @@ impl Struct {
 	}
 }
 
-use super::Struct;
-
-use super::super::Scheme;
-
+use super::{super::Scheme, Struct};
 use crate::Error::VineError::Enum as VineError;

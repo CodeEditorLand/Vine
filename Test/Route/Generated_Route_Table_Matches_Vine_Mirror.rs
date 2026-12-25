@@ -124,16 +124,13 @@ fn Fn() {
 	assert_eq!(Overlays, 13, "generated Overlay rows");
 }
 
-use super::Expected_From_Dims::Fn as Expected_From_Dims;
-use super::Field::Fn as Field;
 use Vine::Route::{
 	PolicyResolve::{
 		Policy_By_Name::Fn as Policy_By_Name,
 		Policy_Of::Fn as Policy_Of,
 	},
 	Record::Struct as Record,
-	Table::{
-		Overlays::Const as OVERLAYS,
-		Profiles::Const as PROFILES,
-	},
+	Table::{Overlays::Const as OVERLAYS, Profiles::Const as PROFILES},
 };
+
+use super::{Expected_From_Dims::Fn as Expected_From_Dims, Field::Fn as Field};

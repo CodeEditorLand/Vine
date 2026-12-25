@@ -11,8 +11,7 @@
 
 /// Reads the route record from the environment with the Sidecar defaults.
 pub fn Fn() -> Struct {
-	let Compile =
-		Env_Value::Fn(Env::EnvCompile::Const, "Static,ExtensionHost");
+	let Compile = Env_Value::Fn(Env::EnvCompile::Const, "Static,ExtensionHost");
 
 	Struct {
 		Route:match std::env::var(Env::EnvRoute::Const) {
@@ -50,8 +49,8 @@ pub fn Fn() -> Struct {
 	}
 }
 
-use super::super::Env;
-
-use super::super::Record::Struct;
-
-use super::{Env_Value, Preset_Of_Profile};
+use super::{
+	super::{Env, Record::Struct},
+	Env_Value,
+	Preset_Of_Profile,
+};

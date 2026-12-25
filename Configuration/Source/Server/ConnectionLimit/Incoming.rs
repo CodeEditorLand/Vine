@@ -14,7 +14,10 @@
 pub struct Struct {
 	/// The bounded accept stream.
 	pub(in crate::Server::ConnectionLimit) Inner: Pin<
-		Box<dyn Stream<Item = Result<LimitedConnection::Struct, io::Error>> + Send>,
+		Box<
+			dyn Stream<Item = Result<LimitedConnection::Struct, io::Error>>
+				+ Send,
+		>,
 	>,
 }
 

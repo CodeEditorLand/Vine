@@ -3,10 +3,11 @@
 //! ## Contract
 //!
 //! - `main() -> Result<(), Box<dyn std::error::Error>>`: declares the watch
-//!   list through `Compositional::Build::Build::Struct` and compiles `Proto/Vine.proto`
-//!   with `tonic_prost_build`, writing `vine.rs` (messages, clients and
-//!   servers, included by `crate::Generated`) and `VineDescriptor.bin` (the
-//!   `FileDescriptorSet`, read by `crate::Protocol`) into `OUT_DIR`.
+//!   list through `Compositional::Build::Build::Struct` and compiles
+//!   `Proto/Vine.proto` with `tonic_prost_build`, writing `vine.rs` (messages,
+//!   clients and servers, included by `crate::Generated`) and
+//!   `VineDescriptor.bin` (the `FileDescriptorSet`, read by `crate::Protocol`)
+//!   into `OUT_DIR`.
 //! - Under `CARGO_FEATURE_WATER_GENERATED`, also compiles
 //!   `Configuration/Generated/Water.proto` without default trait bodies,
 //!   writing `vine.water.rs` (messages and the `ExtHostRPC` server trait,
@@ -182,16 +183,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 			);
 		}
 
-		let Tokens = quote! {
-			#[tonic::async_trait]
-			impl Generated::ext_host_rpc_server::ExtHostRpc for WaterService {
-				#(#Methods)*
-			}
-		};
-
-		let Dispatch = Hosted::Code::Pretty::Fn(Tokens, HEADER);
-
-		std::fs::write(OutDir.join("vine.water.service.rs"), Dispatch)?;
+		std::fs::write(
+			OutDir.join("vine.water.service.rs"),
+			Hosted::Code::Pretty::Fn(
+				quote! {
+					#[tonic::async_trait]
+					impl Generated::ext_host_rpc_server::ExtHostRpc for WaterService {
+						#(#Methods)*
+					}
+				},
+				HEADER,
+			),
+		)?;
 	}
 
 	Ok(())

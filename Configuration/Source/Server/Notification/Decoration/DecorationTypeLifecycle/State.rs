@@ -8,8 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not initialise itself: the first `GetOrInitChannel::Fn` call does, and
-//!   that call must happen inside a Tokio runtime (`tokio::spawn`).
+//! - Does not initialise itself: the first `GetOrInitChannel::Fn` call does,
+//!   and that call must happen inside a Tokio runtime (`tokio::spawn`).
 
 /// Process-wide decoration queue handle; initialised on first use.
 pub(crate) static Const:OnceLock<Channel::Struct> = OnceLock::new();

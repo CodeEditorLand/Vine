@@ -5,9 +5,8 @@
 //! - Implements `tonic::service::Interceptor::call`: rejects a request whose
 //!   peer address is missing (`PermissionDenied`), whose peer is not admitted
 //!   by `Route::Guard::Allows_Peer::Fn` (`PermissionDenied`), whose
-//!   `x-vine-auth-token` metadata is missing (`Unauthenticated`) or whose
-//!   token does not match `Security::Token::TokensMatch::Fn`
-//!   (`Unauthenticated`).
+//!   `x-vine-auth-token` metadata is missing (`Unauthenticated`) or whose token
+//!   does not match `Security::Token::TokensMatch::Fn` (`Unauthenticated`).
 //!
 //! ## Limits
 //!
@@ -52,5 +51,4 @@ impl Interceptor for Struct {
 use tonic::{Request, Status, service::Interceptor};
 
 use super::Struct;
-
 use crate::{Route, Security};

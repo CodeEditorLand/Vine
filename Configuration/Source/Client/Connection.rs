@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares the connection modules: `CheckSideCarHealth`,
-//!   `ConnectToSideCar`, `DisconnectFromSideCar`, `IsClientConnected`,
-//!   `TryConnectSingle` and `WaitForClientConnection`.
+//! - Declares the connection modules: `CheckSideCarHealth`, `ConnectToSideCar`,
+//!   `DisconnectFromSideCar`, `IsClientConnected`, `TryConnectSingle` and
+//!   `WaitForClientConnection`.
 //! - `MUST NOT` hold a definition of its own; every item lives in a child
 //!   module.
 //!

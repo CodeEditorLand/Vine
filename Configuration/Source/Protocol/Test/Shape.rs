@@ -4,8 +4,7 @@
 //!
 //! - `Schema index`: declares `DescriptorIsPresent`,
 //!   `MethodCountsMatchTheSchema`, `PackageAndSyntaxAreVineProto3`,
-//!   `ServicesAreTheThreeDeclared`,
-//!   `TopLevelMessageAndEnumCountsAreRecorded`.
+//!   `ServicesAreTheThreeDeclared`, `TopLevelMessageAndEnumCountsAreRecorded`.
 //!
 //! ## Limits
 //!

@@ -22,9 +22,8 @@ pub(in crate::Multiplexer) fn Fn(
 			return Err(match Error.code {
 				Codes::CodeCanceled::Const => Delivery::RemoteCancelled,
 
-				Codes::CodeStreamClosed::Const | Codes::CodeLocalClose::Const => {
-					Delivery::StreamClosed(Error.message)
-				},
+				Codes::CodeStreamClosed::Const
+				| Codes::CodeLocalClose::Const => Delivery::StreamClosed(Error.message),
 
 				Code => Delivery::RemoteRefused { Code, Message:Error.message },
 			});

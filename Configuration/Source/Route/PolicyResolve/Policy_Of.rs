@@ -36,8 +36,7 @@ pub fn Fn(Record:&Record::Struct) -> Policy::Struct {
 	Policy::LoopbackPolicy::Const
 }
 
-use super::super::Policy;
-
-use super::super::super::Environment::Record;
-
-use super::super::super::Environment::Table::Routes;
+use super::super::{
+	super::Environment::{Record, Table::Routes},
+	Policy,
+};

@@ -25,5 +25,4 @@ impl Struct {
 use std::sync::Arc;
 
 use crate::Multiplexer::Registry;
-
 use super::super::Struct;

@@ -10,5 +10,4 @@ fn Fn() {
 }
 
 use super::super::super::Parse;
-
 use crate::Transfer::TransferError;

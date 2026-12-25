@@ -4,10 +4,11 @@
 //!
 //! - `Fn<<S>>(<ServerName>, <Address>, <Router>, <ShutdownSignal>) ->
 //!   Result<ServerHandle, VineError>`: binds `Address` through
-//!   `SpawnBindTask::Bind` (so the same `Policy::Capacity::MaxConnections::Const` ceiling and
-//!   `Policy::Transport::ConnectionTimeout::Const` admission timeout apply), spawns
-//!   `Router.serve_with_incoming_shutdown`, and returns the bound `Endpoint`
-//!   with the task `Completion`.
+//!   `SpawnBindTask::Bind` (so the same
+//!   `Policy::Capacity::MaxConnections::Const` ceiling and
+//!   `Policy::Transport::ConnectionTimeout::Const` admission timeout apply),
+//!   spawns `Router.serve_with_incoming_shutdown`, and returns the bound
+//!   `Endpoint` with the task `Completion`.
 //! - `MUST` stop the serve future when `ShutdownSignal` resolves, yielding the
 //!   transport result as `String` in `Completion`.
 //! - Refuses a bind failure: returns the `Bind` error before spawning

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Text) -> Vec<String>`: generated `Surface` names from `RPC.rs`
-//!   handler rows, sorted.
+//! - `Fn(Text) -> Vec<String>`: generated `Surface` names from `RPC.rs` handler
+//!   rows, sorted.
 //!
 //! ## Limits
 //!

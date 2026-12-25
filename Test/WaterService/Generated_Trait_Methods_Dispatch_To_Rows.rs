@@ -59,6 +59,7 @@ fn Fn() {
 	let Response = futures::executor::block_on(
 		<WaterService as Generated::ext_host_rpc_server::ExtHostRpc>::ext_host_ai_embedding_vector_shape(
 			&WaterService,
+
 			tonic::Request::new(Generated::RpcRequest::default()),
 		),
 	)
@@ -72,5 +73,7 @@ fn Fn() {
 
 use std::path::Path;
 
-use Vine::WaterGenerated::RPC;
-use Vine::WaterService::{Generated, Outcome::Fn as Outcome, WaterService};
+use Vine::{
+	WaterGenerated::RPC,
+	WaterService::{Generated, Outcome::Fn as Outcome, WaterService},
+};

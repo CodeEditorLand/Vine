@@ -8,8 +8,7 @@ pub(crate) fn Fn() -> Vec<Field::Struct> {
 		.Field
 }
 
-use crate::Protocol::Contract::Field;
-
-use crate::Protocol::Query::Files;
-
-use crate::Protocol::Query::Messages;
+use crate::Protocol::{
+	Contract::Field,
+	Query::{Files, Messages},
+};

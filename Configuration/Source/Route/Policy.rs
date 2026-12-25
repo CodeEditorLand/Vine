@@ -38,6 +38,4 @@ pub struct Struct {
 	pub LoopbackOnly:bool,
 }
 
-use super::TLS;
-
-use super::Transport;
+use super::{TLS, Transport};

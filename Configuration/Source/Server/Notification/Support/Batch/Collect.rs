@@ -94,7 +94,6 @@ pub async fn Fn<Item, R:SourceTrait<Item>>(
 
 #[cfg(test)]
 mod Tests {
-
 	/// A test policy with wide limits and a short delay.
 	fn TestPolicy() -> Policy::Struct {
 		Policy::Struct {
@@ -163,7 +162,8 @@ mod Tests {
 		assert!(Started.elapsed() < Duration::from_millis(500));
 	}
 
-	/// The item budget stops the batch at `MaxItems` with `Reason::Enum::Items`.
+	/// The item budget stops the batch at `MaxItems` with
+	/// `Reason::Enum::Items`.
 	#[tokio::test]
 	async fn TheItemBudgetStopsTheBatch() {
 		let (Tx, mut Rx) = unbounded_channel::<u64>();
@@ -188,7 +188,8 @@ mod Tests {
 		assert_eq!(Reason, Reason::Enum::Items);
 	}
 
-	/// The byte budget stops the batch at `MaxBytes` with `Reason::Enum::Bytes`.
+	/// The byte budget stops the batch at `MaxBytes` with
+	/// `Reason::Enum::Bytes`.
 	#[tokio::test]
 	async fn TheByteBudgetStopsTheBatch() {
 		let (Tx, mut Rx) = unbounded_channel::<Vec<u8>>();
@@ -281,22 +282,17 @@ mod Tests {
 		assert_eq!(OwnerKey::Fn(&First), OwnerKey::Fn(&First.clone()));
 	}
 
-	use std::sync::Arc;
-
-	use std::time::Duration;
+	use std::{sync::Arc, time::Duration};
 
 	use tokio::sync::mpsc::unbounded_channel;
 
-	use super::super::{OwnerKey, Policy, Reason};
-
-	use super::Fn as Collect;
-
+	use super::{
+		super::{OwnerKey, Policy, Reason},
+		Fn as Collect,
+	};
 	use crate::Host::RendererEmitter::Trait as RendererEmitter;
 }
 
 use tokio::sync::mpsc::error::TryRecvError;
 
-use super::Policy;
-use super::Reason;
-use super::Source;
-use super::Source::Trait as SourceTrait;
+use super::{Policy, Reason, Source, Source::Trait as SourceTrait};

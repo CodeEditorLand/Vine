@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: `64 * 1024` bytes; the buffered-byte ceiling per
-//!   `(owner, channel)` before `Drain` flushes immediately.
+//! - `Const`: `64 * 1024` bytes; the buffered-byte ceiling per `(owner,
+//!   channel)` before `Drain` flushes immediately.
 //!
 //! ## Limits
 //!

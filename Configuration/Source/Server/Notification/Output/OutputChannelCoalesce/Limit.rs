@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Const::Const`: `64 * 1024` bytes; the buffered-byte ceiling per
-//!   `(owner, channel)` before `Drain` flushes immediately.
+//! - `Const::Const`: `64 * 1024` bytes; the buffered-byte ceiling per `(owner,
+//!   channel)` before `Drain` flushes immediately.
 //! - `Queue::Const`: `1024` pending appends; the bounded capacity of the
 //!   coalescing mpsc queue before `Submit` reports `Outcome::Enum::Full` and
 //!   the caller emits inline.

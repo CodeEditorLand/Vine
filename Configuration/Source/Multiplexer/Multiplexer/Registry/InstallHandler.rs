@@ -20,5 +20,4 @@ impl Struct {
 }
 
 use crate::Multiplexer::RequestHandlerFn;
-
 use super::super::Struct;

@@ -35,7 +35,6 @@ pub mod New;
 
 #[cfg(test)]
 mod Tests {
-
 	fn RequestWithPeer(
 		Remote:Option<SocketAddr>,
 
@@ -68,8 +67,7 @@ mod Tests {
 	/// A loopback request carrying the right token is accepted.
 	#[test]
 	fn AcceptsAuthenticatedLoopbackRequest() {
-		let mut Interceptor =
-			Struct::New("session-secret".to_string());
+		let mut Interceptor = Struct::New("session-secret".to_string());
 
 		assert!(
 			Interceptor
@@ -81,8 +79,7 @@ mod Tests {
 	/// Missing token metadata is refused with `Unauthenticated`.
 	#[test]
 	fn RejectsMissingToken() {
-		let mut Interceptor =
-			Struct::New("session-secret".to_string());
+		let mut Interceptor = Struct::New("session-secret".to_string());
 
 		assert_eq!(
 			Interceptor
@@ -96,8 +93,7 @@ mod Tests {
 	/// A wrong token is refused with `Unauthenticated`.
 	#[test]
 	fn RejectsWrongToken() {
-		let mut Interceptor =
-			Struct::New("session-secret".to_string());
+		let mut Interceptor = Struct::New("session-secret".to_string());
 
 		assert_eq!(
 			Interceptor
@@ -111,8 +107,7 @@ mod Tests {
 	/// A non-loopback peer is refused even with the right token.
 	#[test]
 	fn RejectsRemotePeer() {
-		let mut Interceptor =
-			Struct::New("session-secret".to_string());
+		let mut Interceptor = Struct::New("session-secret".to_string());
 
 		assert_eq!(
 			Interceptor
@@ -134,8 +129,7 @@ mod Tests {
 	/// A request with no peer address is refused fail-closed.
 	#[test]
 	fn RejectsUnknownPeer() {
-		let mut Interceptor =
-			Struct::New("session-secret".to_string());
+		let mut Interceptor = Struct::New("session-secret".to_string());
 
 		assert_eq!(
 			Interceptor
@@ -148,11 +142,9 @@ mod Tests {
 
 	use std::net::SocketAddr;
 
-	use tonic::transport::server::TcpConnectInfo;
-	use tonic::service::Interceptor;
+	use tonic::{service::Interceptor, transport::server::TcpConnectInfo};
 
 	use super::*;
-
 	use crate::Security;
 }
 

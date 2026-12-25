@@ -91,6 +91,9 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 use serde_json::{Value, json};
 
 use crate::{
-	Host::{RendererEmitter::Trait as RendererEmitter, VineHost::Trait as VineHost},
+	Host::{
+		RendererEmitter::Trait as RendererEmitter,
+		VineHost::Trait as VineHost,
+	},
 	dev_log,
 };

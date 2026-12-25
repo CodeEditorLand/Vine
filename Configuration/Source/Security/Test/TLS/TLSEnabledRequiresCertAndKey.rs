@@ -4,8 +4,7 @@
 /// the server config; the client config is built (native roots or CA).
 #[test]
 fn Fn() {
-	let _Guard =
-		TLS_ENV_LOCK.lock().unwrap_or_else(|Error| Error.into_inner());
+	let _Guard = TLS_ENV_LOCK.lock().unwrap_or_else(|Error| Error.into_inner());
 
 	// SAFETY: serialized by TLS_ENV_LOCK; no other test reads these vars.
 	unsafe {
@@ -40,22 +39,21 @@ fn Fn() {
 	}
 }
 
-use super::super::super::Env::EnableTLSEnv::Const as EnableTLSEnv;
-
-use super::super::super::Env::TLSCaEnv::Const as TLSCaEnv;
-
-use super::super::super::Env::TLSCertEnv::Const as TLSCertEnv;
-
-use super::super::super::Env::TLSKeyEnv::Const as TLSKeyEnv;
-
-use super::super::super::TLS::ClientTLSFromEnv::Fn as ClientTLSFromEnv;
-
-use super::super::super::TLS::ServerTLSFromEnv::Fn as ServerTLSFromEnv;
-
-use super::super::super::TLS::TLSEnabled::Fn as TLSEnabled;
-
-use super::super::super::Token::SessionToken::Fn as SessionToken;
-
-use super::super::Support::TLSEnvLock::TLS_ENV_LOCK;
-
+use super::super::{
+	super::{
+		Env::{
+			EnableTLSEnv::Const as EnableTLSEnv,
+			TLSCaEnv::Const as TLSCaEnv,
+			TLSCertEnv::Const as TLSCertEnv,
+			TLSKeyEnv::Const as TLSKeyEnv,
+		},
+		TLS::{
+			ClientTLSFromEnv::Fn as ClientTLSFromEnv,
+			ServerTLSFromEnv::Fn as ServerTLSFromEnv,
+			TLSEnabled::Fn as TLSEnabled,
+		},
+		Token::SessionToken::Fn as SessionToken,
+	},
+	Support::TLSEnvLock::TLS_ENV_LOCK,
+};
 use crate::Error::VineError::Enum as VineError;

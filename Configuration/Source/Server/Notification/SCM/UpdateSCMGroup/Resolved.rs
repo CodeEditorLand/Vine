@@ -2,9 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the resolved `update_scm_group` fields, independent of the
-//!   host: `SCMHandle`, `GroupHandle`, `ProviderID`, `GroupID`,
-//!   `ResourceStates`.
+//! - `Struct`: the resolved `update_scm_group` fields, independent of the host:
+//!   `SCMHandle`, `GroupHandle`, `ProviderID`, `GroupID`, `ResourceStates`.
 //! - `Refusal::Fn(&self) -> Option<&'static str>`: the refusal reason, or
 //!   `None` when the payload is actionable.
 //!

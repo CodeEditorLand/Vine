@@ -20,8 +20,8 @@
 //!   `[dev-dependencies]`.
 //! - `Rule::Facades_Of::Fn(Text) -> Vec<(usize, String)>`: `pub use` facade
 //!   lines found in product source; a facade crossing a plane is refused.
-//! - `Scan::Scan_Text::Fn` / `Scan::Deps_Of::Fn` / `Scan::Facades_Of::Fn`:
-//!   the `Common::Boundary_Helper_Tests!` shape, delegating to
+//! - `Scan::Scan_Text::Fn` / `Scan::Deps_Of::Fn` / `Scan::Facades_Of::Fn`: the
+//!   `Common::Boundary_Helper_Tests!` shape, delegating to
 //!   `Rule::Scan_Text::Fn`, `Rule::Deps_Of::Fn` and `Rule::Facades_Of::Fn`.
 //! - `Report::Fn(VineRoot, WaterDir) -> Result<Summary::Struct, String>`: scans
 //!   `Configuration/Source`, `Configuration/Override`,

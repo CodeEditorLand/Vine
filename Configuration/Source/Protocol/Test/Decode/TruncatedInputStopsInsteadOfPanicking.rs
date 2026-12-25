@@ -7,6 +7,7 @@ fn Fn() {
 	assert!(ParseSet(&Artifact[..Artifact.len() / 2]).len() <= 1);
 }
 
-use super::super::super::Artifact::Const as Artifact;
-
-use super::super::super::Decode::ParseSet::Fn as ParseSet;
+use super::super::super::{
+	Artifact::Const as Artifact,
+	Decode::ParseSet::Fn as ParseSet,
+};

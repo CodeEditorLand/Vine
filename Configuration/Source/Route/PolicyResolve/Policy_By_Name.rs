@@ -17,6 +17,4 @@ pub fn Fn(Name:&str) -> Option<Policy::Struct> {
 		.map(|(_, Policy)| *Policy)
 }
 
-use super::super::Policy;
-
-use super::super::super::Environment::Table::Routes;
+use super::super::{super::Environment::Table::Routes, Policy};

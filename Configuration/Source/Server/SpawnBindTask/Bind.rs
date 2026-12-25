@@ -32,7 +32,10 @@
 /// address, or registering the listener with tokio fails.
 pub(crate) fn Fn(
 	Address:SocketAddr,
-) -> Result<(SocketAddr, crate::Server::ConnectionLimit::Incoming::Struct), VineError> {
+) -> Result<
+	(SocketAddr, crate::Server::ConnectionLimit::Incoming::Struct),
+	VineError,
+> {
 	let Policy = crate::Route::PolicyResolve::Policy_From_Env::Fn();
 
 	// Route-aware bind assertion: a non-loopback address is refused unless the

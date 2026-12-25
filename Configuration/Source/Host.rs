@@ -5,8 +5,8 @@
 //! - `VineHost::Trait`: the trait embedders (Mountain, Air, extension-host
 //!   clients) implement so Vine's notification handlers can reach application
 //!   state (`ApplicationStateAccess::Trait`), emit renderer events
-//!   (`RendererEmitter::Trait`) and re-enter the IPC bus (`IPCProvider::Trait`);
-//!   handlers take `&dyn VineHost::Trait`.
+//!   (`RendererEmitter::Trait`) and re-enter the IPC bus
+//!   (`IPCProvider::Trait`); handlers take `&dyn VineHost::Trait`.
 //! - `MUST NOT` depend on any embedder crate: every method is infallible, and
 //!   the embedder owns what its state exposes and what a renderer emit does.
 //!

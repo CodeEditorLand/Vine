@@ -14,8 +14,7 @@ fn Fn() {
 
 use prost::Message;
 
-use super::super::PayloadKind;
-
-use super::super::Validate;
-
-use super::Support::Notification::Fn as Notification;
+use super::{
+	super::{PayloadKind, Validate},
+	Support::Notification::Fn as Notification,
+};

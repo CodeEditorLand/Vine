@@ -32,9 +32,9 @@ impl Struct {
 			)));
 		}
 
-		V!(Delivery_NotAdmitted(crate::Transfer::Envelope::ValidateMethod::Fn(
-			&Method
-		)))?;
+		V!(Delivery_NotAdmitted(
+			crate::Transfer::Envelope::ValidateMethod::Fn(&Method)
+		))?;
 
 		let Frame = Envelope {
 			channel_id:0,
@@ -105,5 +105,4 @@ use crate::{
 	Generated::{Envelope, GenericNotification, envelope::Payload},
 	Multiplexer::Limits,
 };
-
 use super::super::Struct;

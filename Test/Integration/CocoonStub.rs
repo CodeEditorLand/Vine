@@ -8,5 +8,4 @@ pub(super) struct CocoonStub {
 #[path = "CocoonStub/ImplCocoonService.rs"]
 mod ImplCocoonService;
 
-use std::sync::Arc;
-use std::sync::atomic::AtomicUsize;
+use std::sync::{Arc, atomic::AtomicUsize};

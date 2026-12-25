@@ -4,8 +4,8 @@
 //!
 //! - `Fn() -> &'static Channel::Struct`: initialises (once per process) and
 //!   returns the decoration queue, starting the flusher on first call; the
-//!   spawned task collects batches with `MaxBytes = 4 MiB`,
-//!   `MaxDelay = Window::Const`, `MaxItems = 4096`.
+//!   spawned task collects batches with `MaxBytes = 4 MiB`, `MaxDelay =
+//!   Window::Const`, `MaxItems = 4096`.
 //! - `MUST` group queued items by `(owner, channel)` in first-seen order and
 //!   emit one `sky://decoration/<suffix>` event per group; `MUST NOT` merge two
 //!   emitters.
@@ -31,11 +31,12 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 			};
 
 			loop {
-				let Collected =
-					Batch::Collect::Fn(&mut Rx, &Policy, |Item:&Item::Struct| {
-						Batch::Estimate::Fn(&Item.Payload)
-					})
-					.await;
+				let Collected = Batch::Collect::Fn(
+					&mut Rx,
+					&Policy,
+					|Item:&Item::Struct| Batch::Estimate::Fn(&Item.Payload),
+				)
+				.await;
 
 				let Some((Collected, _Reason)) = Collected else {
 					break;
@@ -50,7 +51,8 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 				)> = Vec::new();
 
 				for Item in Collected {
-					let Key = (Batch::OwnerKey::Fn(&Item.Emitter), Item.Channel);
+					let Key =
+						(Batch::OwnerKey::Fn(&Item.Emitter), Item.Channel);
 
 					match Groups
 						.iter_mut()
@@ -92,5 +94,4 @@ use crate::{
 	Server::Notification::Support::{Batch, Queue},
 	dev_log,
 };
-
 use super::{Channel, Item, State, Window};

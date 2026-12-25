@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Emitter>) -> usize`: stable pointer identity for one
-//!   `Arc<dyn RendererEmitter>` so coalescer buffers keyed by it do not merge
-//!   or cross-route two hosts.
+//! - `Fn(<Emitter>) -> usize`: stable pointer identity for one `Arc<dyn
+//!   RendererEmitter>` so coalescer buffers keyed by it do not merge or
+//!   cross-route two hosts.
 //!
 //! ## Limits
 //!

@@ -21,6 +21,7 @@ fn Fn() {
 	assert!(!TokensMatch("tökén", &Token));
 }
 
-use super::super::super::Token::GenerateToken::Fn as GenerateToken;
-
-use super::super::super::Token::TokensMatch::Fn as TokensMatch;
+use super::super::super::Token::{
+	GenerateToken::Fn as GenerateToken,
+	TokensMatch::Fn as TokensMatch,
+};

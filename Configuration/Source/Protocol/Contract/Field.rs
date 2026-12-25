@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one decoded field with its name, JSON name, number, label,
-//!   type, resolved type name, oneof index and proto3-optional flag.
+//! - `Struct`: one decoded field with its name, JSON name, number, label, type,
+//!   resolved type name, oneof index and proto3-optional flag.
 //!
 //! ## Limits
 //!

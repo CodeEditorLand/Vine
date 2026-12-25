@@ -18,10 +18,11 @@ fn Fn() {
 	));
 }
 
-use super::super::super::Env::AuthTokenMetadataKey::Const as AuthTokenMetadataKey;
-
-use super::super::super::Token::AttachToken::Fn as AttachToken;
-
-use super::super::super::Token::SessionToken::Fn as SessionToken;
-
-use super::super::super::Token::TokensMatch::Fn as TokensMatch;
+use super::super::super::{
+	Env::AuthTokenMetadataKey::Const as AuthTokenMetadataKey,
+	Token::{
+		AttachToken::Fn as AttachToken,
+		SessionToken::Fn as SessionToken,
+		TokensMatch::Fn as TokensMatch,
+	},
+};

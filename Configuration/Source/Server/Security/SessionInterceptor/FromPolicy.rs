@@ -14,10 +14,13 @@ impl Struct {
 	/// Build an interceptor for a route policy: peer admission is decided by
 	/// `Route::Guard::Allows_Peer::Fn`.
 	pub fn FromPolicy(Policy:&Route::Policy::Struct) -> Self {
-		Self { Token:Security::Token::SessionToken::Fn().to_string(), Policy:*Policy }
+		Self {
+			Token:Security::Token::SessionToken::Fn().to_string(),
+
+			Policy:*Policy,
+		}
 	}
 }
 
 use super::Struct;
-
 use crate::{Route, Security};

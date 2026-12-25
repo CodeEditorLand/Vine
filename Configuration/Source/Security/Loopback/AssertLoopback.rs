@@ -10,11 +10,7 @@
 //! - Checks the address only; it does not bind.
 
 /// Refuse a bind address that is not loopback.
-pub fn Fn(
-	Address:SocketAddr,
-
-	ServerName:&str,
-) -> Result<(), VineError> {
+pub fn Fn(Address:SocketAddr, ServerName:&str) -> Result<(), VineError> {
 	if !Address.ip().is_loopback() {
 		return Err(VineError::InvalidMessageFormat(format!(
 			"{} may only bind a loopback address, got {}",

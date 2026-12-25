@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Vec<File::Struct>`: decodes the embedded `FileDescriptorSet`
-//!   from `Artifact::Const` through `Decode::ParseSet::Fn`.
+//! - `Fn() -> Vec<File::Struct>`: decodes the embedded `FileDescriptorSet` from
+//!   `Artifact::Const` through `Decode::ParseSet::Fn`.
 //!
 //! ## Limits
 //!
@@ -12,6 +12,4 @@
 /// Decode the embedded descriptor set.
 pub fn Fn() -> Vec<File::Struct> { ParseSet::Fn(Artifact::Const) }
 
-use crate::Protocol::Artifact;
-use crate::Protocol::Contract::File;
-use crate::Protocol::Decode::ParseSet;
+use crate::Protocol::{Artifact, Contract::File, Decode::ParseSet};

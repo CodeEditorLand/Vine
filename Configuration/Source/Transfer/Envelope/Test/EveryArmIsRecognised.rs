@@ -50,12 +50,10 @@ fn Fn() {
 	);
 }
 
-use super::super::KindOf;
-
-use super::super::PayloadKind;
-
-use super::Support::Notification::Fn as Notification;
-
+use super::{
+	super::{KindOf, PayloadKind},
+	Support::Notification::Fn as Notification,
+};
 use crate::Generated::{
 	CancelOperationRequest,
 	Envelope,

@@ -26,9 +26,7 @@ pub fn Fn(Encoded:&Value) -> Result<u64, TransferError::Enum> {
 			match Number.as_u64() {
 				Some(Value) if Value <= MaxSafeInteger::Const => Ok(Value),
 
-				Some(Value) => {
-					Err(TransferError::Enum::RequiresString(Value))
-				},
+				Some(Value) => Err(TransferError::Enum::RequiresString(Value)),
 
 				None => {
 					Err(TransferError::Enum::NotCanonical(Number.to_string()))
@@ -44,8 +42,4 @@ pub fn Fn(Encoded:&Value) -> Result<u64, TransferError::Enum> {
 
 use serde_json::{Number, Value};
 
-use super::MaxSafeInteger;
-
-use super::Parse;
-
-use super::super::TransferError;
+use super::{super::TransferError, MaxSafeInteger, Parse};

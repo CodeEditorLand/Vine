@@ -10,8 +10,4 @@ fn Fn() {
 	assert_eq!(Format::Fn(Value), "9007199254740993");
 }
 
-use super::super::super::Format;
-
-use super::super::super::MaxSafeInteger;
-
-use super::super::super::Parse;
+use super::super::super::{Format, MaxSafeInteger, Parse};

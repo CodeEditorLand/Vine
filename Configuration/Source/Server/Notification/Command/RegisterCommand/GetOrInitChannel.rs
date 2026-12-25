@@ -4,8 +4,8 @@
 //!
 //! - `Fn() -> &'static Channel::Struct`: initialises (once per process) and
 //!   returns the registration queue, starting the coalescer on first call; the
-//!   spawned task collects batches with `MaxBytes = 1 MiB`,
-//!   `MaxDelay = Window::Const`, `MaxItems = 4096`.
+//!   spawned task collects batches with `MaxBytes = 1 MiB`, `MaxDelay =
+//!   Window::Const`, `MaxItems = 4096`.
 //! - `MUST` emit queued descriptors as one `sky://command/register` per owner,
 //!   flushing everything before a `Barrier` item first.
 //!
@@ -32,17 +32,21 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 				Vec::new();
 
 			loop {
-				let Collected =
-					Batch::Collect::Fn(&mut Rx, &Policy, |Item:&Channel::Item::Enum| {
+				let Collected = Batch::Collect::Fn(
+					&mut Rx,
+					&Policy,
+					|Item:&Channel::Item::Enum| {
 						match Item {
 							Channel::Item::Enum::Registration {
-								Descriptor, ..
+								Descriptor,
+								..
 							} => Batch::Estimate::Fn(Descriptor),
 
 							Channel::Item::Enum::Barrier => 0,
 						}
-					})
-					.await;
+					},
+				)
+				.await;
 
 				let Some((Collected, _Reason)) = Collected else {
 					break;
@@ -55,7 +59,10 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 							FlushGroups::Fn(&mut Groups);
 						},
 
-						Channel::Item::Enum::Registration { Emitter, Descriptor } => {
+						Channel::Item::Enum::Registration {
+							Emitter,
+							Descriptor,
+						} => {
 							let Owner = Batch::OwnerKey::Fn(&Emitter);
 
 							match Groups
@@ -96,5 +103,4 @@ use crate::{
 	Server::Notification::Support::{Batch, Queue},
 	dev_log,
 };
-
 use super::{Channel, FlushGroups, State, Window};

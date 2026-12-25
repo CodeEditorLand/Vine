@@ -24,8 +24,10 @@ fn Fn() {
 
 use std::sync::Arc;
 
-use super::super::super::Multiplexer::Struct;
-
-use super::super::super::Registry::Multiplexers::Const as MULTIPLEXERS;
-
-use super::super::Support::Fixture::Fn as Fixture;
+use super::super::{
+	super::{
+		Multiplexer::Struct,
+		Registry::Multiplexers::Const as MULTIPLEXERS,
+	},
+	Support::Fixture::Fn as Fixture,
+};

@@ -9,11 +9,11 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; `SpawnBindTask::Bind::Fn`
-//!   applies these `MaxConnections::Const` and `ConnectionTimeout::Const` views
-//!   through `ConnectionLimit::Limit::Fn`; `MaxMessageSize::Const` is applied
-//!   by the bind site on every service wrapper (tonic has no router-wide
-//!   message-size setting).
+//! - Nothing at this level: declaration file; `SpawnBindTask::Bind::Fn` applies
+//!   these `MaxConnections::Const` and `ConnectionTimeout::Const` views through
+//!   `ConnectionLimit::Limit::Fn`; `MaxMessageSize::Const` is applied by the
+//!   bind site on every service wrapper (tonic has no router-wide message-size
+//!   setting).
 //!
 //! Because: the defaults are declared once so every bind site reads the same
 //! values.

@@ -14,7 +14,7 @@ impl Struct {
 	/// Close this multiplexer: stop the read pump, settle every waiting
 	/// request with a typed `StreamClosed`, and remove the registry entry only
 	/// if it is still this instance.
-	pub fn Close(self:&Arc<Self>) {
+	pub fn Close(self: &Arc<Self>) {
 		if self.Closed.swap(true, Ordering::AcqRel) {
 			return;
 		}
@@ -27,7 +27,10 @@ impl Struct {
 			None => {},
 		}
 
-		self.Pending.FailAll(Codes::CodeLocalClose::Const, "multiplexer closed locally");
+		self.Pending.FailAll(
+			Codes::CodeLocalClose::Const,
+			"multiplexer closed locally",
+		);
 
 		Self::DeregisterIf(&self.SideCarIdentifier, self);
 
@@ -42,5 +45,4 @@ impl Struct {
 use std::sync::{Arc, atomic::Ordering};
 
 use crate::{Multiplexer::Codes, dev_log};
-
 use super::super::Struct;

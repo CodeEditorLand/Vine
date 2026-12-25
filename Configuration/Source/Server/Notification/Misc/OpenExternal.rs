@@ -84,7 +84,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 #[cfg(test)]
 mod Tests {
-
 	#[test]
 	fn AllowedSchemesPass() {
 		for URI in [
@@ -125,11 +124,7 @@ mod Tests {
 		);
 	}
 
-	use super::*;
-
-	use super::MaxURIBytes::Const as MaxURIBytes;
-
-	use super::Policy::Fn as Policy;
+	use super::{MaxURIBytes::Const as MaxURIBytes, Policy::Fn as Policy, *};
 }
 
 use serde_json::Value;

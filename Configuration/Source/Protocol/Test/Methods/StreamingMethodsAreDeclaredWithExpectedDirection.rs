@@ -44,9 +44,9 @@ fn Fn() {
 	}));
 
 	assert!(
-		Streams.iter().any(|(S, M, ..)| {
-			S == "RendererService" && M == "OpenStream"
-		})
+		Streams
+			.iter()
+			.any(|(S, M, ..)| { S == "RendererService" && M == "OpenStream" })
 	);
 
 	assert!(
@@ -56,6 +56,7 @@ fn Fn() {
 	);
 }
 
-use super::super::super::Query::Methods::Fn as Methods;
-
-use super::super::Support::Set::Fn as Set;
+use super::super::{
+	super::Query::Methods::Fn as Methods,
+	Support::Set::Fn as Set,
+};

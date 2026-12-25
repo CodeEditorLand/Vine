@@ -10,8 +10,8 @@
 //!   reaches `Limits::Attempt::Const`, and ignores a stale generation;
 //!   `UpdateSideCarActivity` resets the counter and marks the connection
 //!   healthy only for the matching generation.
-//! - Refuses an oversized payload in `Operations::ValidateMessageSize::Fn`
-//!   with `VineError::MessageTooLarge` (`Result`).
+//! - Refuses an oversized payload in `Operations::ValidateMessageSize::Fn` with
+//!   `VineError::MessageTooLarge` (`Result`).
 //!
 //! ## Limits
 //!

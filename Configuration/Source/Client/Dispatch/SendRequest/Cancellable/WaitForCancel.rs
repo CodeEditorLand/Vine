@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - A dropped sender parks the future instead of returning, so a closed
-//!   cancel channel is not mistaken for a cancellation.
+//! - A dropped sender parks the future instead of returning, so a closed cancel
+//!   channel is not mistaken for a cancellation.
 
 /// Resolve when `Signal` becomes `true`; a closed channel pends forever.
 pub(super) async fn Fn(mut Signal:watch::Receiver<bool>) {

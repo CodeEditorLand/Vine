@@ -4,8 +4,9 @@
 //!
 //! - `Fn() -> bool`: `true` when the `OutputCoalesce` environment variable is
 //!   `"0"` or `"false"`, `false` otherwise.
-//! - `MUST` make `OutputChannelCoalesce::Submit::Fn` return `Outcome::Enum::Disabled` and
-//!   `OutputChannelCoalesce::Fn` return `false`, so the caller flushes inline.
+//! - `MUST` make `OutputChannelCoalesce::Submit::Fn` return
+//!   `Outcome::Enum::Disabled` and `OutputChannelCoalesce::Fn` return `false`,
+//!   so the caller flushes inline.
 //!
 //! ## Limits
 //!

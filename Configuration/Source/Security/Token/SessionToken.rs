@@ -24,8 +24,4 @@ pub fn Fn() -> &'static str {
 	})
 }
 
-use super::GenerateToken;
-
-use super::Store;
-
-use super::super::Env::AuthTokenEnv;
+use super::{super::Env::AuthTokenEnv, GenerateToken, Store};

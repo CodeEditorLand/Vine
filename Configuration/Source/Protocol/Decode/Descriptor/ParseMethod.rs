@@ -37,7 +37,7 @@ pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<Method::Struct> {
 }
 
 use crate::Protocol::Contract::Method;
-
-use super::super::super::Reader;
-use super::super::super::Text::Text;
-use super::super::super::Text::TrimDot;
+use super::super::super::{
+	Reader,
+	Text::{Text, TrimDot},
+};

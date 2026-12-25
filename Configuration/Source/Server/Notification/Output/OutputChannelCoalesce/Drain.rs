@@ -5,8 +5,8 @@
 //! - `Fn() -> &'static Channel::Struct`: initialises (once per process) and
 //!   returns the queue handle; the spawned task collects batches with `MaxBytes
 //!   = 1 MiB`, `MaxDelay = Window::Const`, `MaxItems = 4096`.
-//! - `MUST` use a bounded mpsc channel of `Limit::Queue::Const` capacity; a full queue
-//!   never blocks the caller (it falls back to inline emit).
+//! - `MUST` use a bounded mpsc channel of `Limit::Queue::Const` capacity; a
+//!   full queue never blocks the caller (it falls back to inline emit).
 //! - `MUST` buffer per `(owner, channel)` and flush every non-empty buffer as
 //!   one `sky://output/append` per group in first-seen order.
 //! - `MUST` flush a channel immediately when its buffered text reaches
@@ -25,8 +25,9 @@
 /// call.
 pub(crate) fn Fn() -> &'static Channel::Struct {
 	State::Const.get_or_init(|| {
-		let (Tx, mut Rx) =
-			channel::<(Arc<dyn RendererEmitter>, Item::Struct)>(Limit::Queue::Const);
+		let (Tx, mut Rx) = channel::<(Arc<dyn RendererEmitter>, Item::Struct)>(
+			Limit::Queue::Const,
+		);
 
 		tokio::spawn(async move {
 			let Policy = Batch::Policy::Struct {
@@ -58,7 +59,8 @@ pub(crate) fn Fn() -> &'static Channel::Struct {
 				};
 
 				for (Emitter, Item) in Batch_ {
-					let Key = (Batch::OwnerKey::Fn(&Emitter), Item.Channel.clone());
+					let Key =
+						(Batch::OwnerKey::Fn(&Emitter), Item.Channel.clone());
 
 					if !Buffers.contains_key(&Key) {
 						Order.push(Key.clone());
@@ -110,6 +112,8 @@ use std::{collections::HashMap, sync::Arc};
 
 use tokio::sync::mpsc::channel;
 
-use crate::Host::RendererEmitter::Trait as RendererEmitter;
-use crate::Server::Notification::Support::Batch;
+use crate::{
+	Host::RendererEmitter::Trait as RendererEmitter,
+	Server::Notification::Support::Batch,
+};
 use super::{Channel, Flush, Item, Limit, State, Window};

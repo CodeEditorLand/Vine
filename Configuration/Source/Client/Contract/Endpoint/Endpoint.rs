@@ -33,7 +33,6 @@ pub mod URL;
 
 #[cfg(test)]
 mod Tests {
-
 	#[test]
 	fn ABareAuthorityIsPlaintext() {
 		let Parsed = Struct::Parse("[::1]:50052").expect("parses");
@@ -47,8 +46,7 @@ mod Tests {
 
 	#[test]
 	fn AnExplicitSchemeIsHonoured() {
-		let Parsed =
-			Struct::Parse("https://example.test:443").expect("parses");
+		let Parsed = Struct::Parse("https://example.test:443").expect("parses");
 
 		assert_eq!(Parsed.Scheme(), Scheme::Enum::HTTPS);
 
@@ -76,9 +74,7 @@ mod Tests {
 
 	#[test]
 	fn AnOversizeEndpointIsRefused() {
-		assert!(
-			Struct::Parse(&format!("http://{}", "a".repeat(300))).is_err()
-		);
+		assert!(Struct::Parse(&format!("http://{}", "a".repeat(300))).is_err());
 	}
 
 	#[test]
@@ -91,9 +87,7 @@ mod Tests {
 		assert!(Struct::Parse("http://").is_err());
 	}
 
-	use super::*;
-
-	use super::super::Scheme;
+	use super::{super::Scheme, *};
 }
 
 use super::Scheme;

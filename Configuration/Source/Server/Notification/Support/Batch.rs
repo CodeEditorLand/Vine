@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Collect::Fn(<Receiver>, <Policy>, <SizeOf>) -> Option<(Vec<Item>, Reason)>`:
-//!   waits for the first item, drains only items already queued with
+//! - `Collect::Fn(<Receiver>, <Policy>, <SizeOf>) -> Option<(Vec<Item>,
+//!   Reason)>`: waits for the first item, drains only items already queued with
 //!   `try_recv`, then waits until `MaxDelay`, `MaxItems`, `MaxBytes`, or a
 //!   closed channel; returns the batch and why it stopped.
 //! - `OwnerKey::Fn(<Emitter>) -> usize`: stable pointer identity for one

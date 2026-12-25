@@ -74,5 +74,4 @@ pub fn Fn(
 use std::net::SocketAddr;
 
 use crate::{Error::VineError::Enum as VineError, dev_log};
-
 use super::BindScope;

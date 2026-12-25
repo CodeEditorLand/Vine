@@ -78,8 +78,11 @@ pub async fn Fn(
 
 									PublishNotification::Fn(
 										&SideCarIdentifier,
+
 										&MethodForPublish,
+
 										&ParametersForPublish,
+
 		NotificationFrame::Direction::Enum::Outbound,
 									);
 
@@ -147,15 +150,16 @@ pub async fn Fn(
 						&SideCarIdentifier,
 						&MethodForPublish,
 						&Parameters,
-		NotificationFrame::Direction::Enum::Outbound,
+						NotificationFrame::Direction::Enum::Outbound,
 					);
 
 					Ok(())
 				},
 
 				Err(Status) => {
-					if crate::Error::Classification::IsTransportFailure::Fn(&Status)
-					{
+					if crate::Error::Classification::IsTransportFailure::Fn(
+						&Status,
+					) {
 						RecordSideCarFailure(&SideCarIdentifier, Generation);
 					}
 

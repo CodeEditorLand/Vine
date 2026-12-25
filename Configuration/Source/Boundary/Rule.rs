@@ -4,8 +4,8 @@
 //!
 //! - Declares `ForbiddenTokens`, `ForbiddenDeps`, `GeneratedMarkers`,
 //!   `Scan_Text`, `Deps_Of` and `Facades_Of`.
-//! - `MUST` keep the forbidden lists and scans as views of
-//!   `Common::Boundary` where it owns them.
+//! - `MUST` keep the forbidden lists and scans as views of `Common::Boundary`
+//!   where it owns them.
 //!
 //! ## Limits
 //!

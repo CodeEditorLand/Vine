@@ -56,8 +56,6 @@ fn Fn() {
 	}
 }
 
-use super::Clear_Env::Fn as Clear_Env;
-use super::EnvLock::ENV_LOCK;
 use Vine::{
 	Route::{
 		Guard::{
@@ -69,3 +67,5 @@ use Vine::{
 	},
 	Security::Env::EnableTLSEnv::Const as EnableTLSEnv,
 };
+
+use super::{Clear_Env::Fn as Clear_Env, EnvLock::ENV_LOCK};

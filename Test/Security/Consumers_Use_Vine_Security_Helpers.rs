@@ -30,7 +30,9 @@ fn Fn() {
 			.unwrap_or_else(|Error| panic!("read {Name}: {Error}"));
 
 		assert!(
-			Text.contains("Server::Security::SessionInterceptor::Struct::FromPolicy"),
+			Text.contains(
+				"Server::Security::SessionInterceptor::Struct::FromPolicy"
+			),
 			"{Name} must use Vine SessionInterceptor::Struct::FromPolicy"
 		);
 

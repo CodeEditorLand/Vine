@@ -62,10 +62,7 @@ fn Fn() {
 }
 
 use Vine::Route::{
-	Policy::{
-		DisabledPolicy::Const as Disabled_Policy,
-		Struct as Policy,
-	},
+	Policy::{DisabledPolicy::Const as Disabled_Policy, Struct as Policy},
 	PolicyResolve::{
 		Policy_By_Name::Fn as Policy_By_Name,
 		Policy_Of::Fn as Policy_Of,

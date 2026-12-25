@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Bytes>) -> Option<File::Struct>`: decodes one
-//!   `FileDescriptorProto`; `None` on a malformed field.
+//! - `Fn(<Bytes>) -> Option<File::Struct>`: decodes one `FileDescriptorProto`;
+//!   `None` on a malformed field.
 //!
 //! ## Limits
 //!
@@ -29,13 +29,18 @@ pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<File::Struct> {
 			},
 
 			(5, 2) => {
-				let Enumeration =
-					ParseEnumeration::Fn(Reader.BytesField()?, &File.Package, "")?;
+				let Enumeration = ParseEnumeration::Fn(
+					Reader.BytesField()?,
+					&File.Package,
+					"",
+				)?;
 
 				File.Enums.push(Enumeration);
 			},
 
-			(6, 2) => File.Services.push(ParseService::Fn(Reader.BytesField()?)?),
+			(6, 2) => {
+				File.Services.push(ParseService::Fn(Reader.BytesField()?)?)
+			},
 
 			(12, 2) => File.Syntax = Text::Fn(Reader.BytesField()?),
 
@@ -47,8 +52,11 @@ pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<File::Struct> {
 }
 
 use crate::Protocol::Contract::File;
-
-use super::super::super::Reader;
-use super::super::super::Text::Text;
-use super::super::Enums::ParseEnumeration;
-use super::{ParseMessage, ParseService};
+use super::{
+	super::{
+		super::{Reader, Text::Text},
+		Enums::ParseEnumeration,
+	},
+	ParseMessage,
+	ParseService,
+};

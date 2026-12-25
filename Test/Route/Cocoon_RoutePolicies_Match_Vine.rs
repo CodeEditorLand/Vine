@@ -16,10 +16,8 @@ fn Fn() {
 	let Text = std::fs::read_to_string(&Path)
 		.expect("read Cocoon Route/Value/RoutePolicies.ts");
 
-	let Section = Text
-		.split("const RoutePolicies")
-		.nth(1)
-		.expect("RoutePolicies table");
+	let Section =
+		Text.split("const RoutePolicies").nth(1).expect("RoutePolicies table");
 
 	let Body = Section.split("\n];").next().unwrap_or(Section);
 
@@ -76,7 +74,6 @@ fn Fn() {
 	assert_eq!(Vine, Cocoon, "Cocoon/Vine route policy table");
 }
 
-use super::Policy_Label::Fn as Policy_Label;
 use Vine::Route::{
 	Policy::{
 		BridgePolicy::Const as Bridge_Policy,
@@ -86,3 +83,5 @@ use Vine::Route::{
 	},
 	Table::Routes::Const as ROUTES,
 };
+
+use super::Policy_Label::Fn as Policy_Label;

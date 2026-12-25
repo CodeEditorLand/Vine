@@ -22,8 +22,4 @@ pub fn Fn(Policy:&Policy::Struct, Address:IpAddr) -> bool {
 
 use std::net::IpAddr;
 
-use super::super::Policy;
-
-use super::super::TLS;
-
-use super::super::Transport;
+use super::super::{Policy, TLS, Transport};

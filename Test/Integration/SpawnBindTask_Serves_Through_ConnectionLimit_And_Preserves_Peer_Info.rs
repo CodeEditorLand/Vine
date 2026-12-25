@@ -24,19 +24,21 @@ async fn Fn() {
 			.await
 			.expect("connect");
 
-	let Reply = Mountain
-		.process_cocoon_request(With_Token(GenericRequest {
-			request_identifier:21,
+	assert_eq!(
+		Mountain
+			.process_cocoon_request(With_Token(GenericRequest {
+				request_identifier:21,
 
-			method:"ping".to_string(),
+				method:"ping".to_string(),
 
-			parameter:b"{}".to_vec(),
-		}))
-		.await
-		.expect("authorized call through the bounded listener")
-		.into_inner();
-
-	assert_eq!(Reply.request_identifier, 21);
+				parameter:b"{}".to_vec(),
+			}))
+			.await
+			.expect("authorized call through the bounded listener")
+			.into_inner()
+			.request_identifier,
+		21
+	);
 
 	assert_eq!(
 		Mountain
@@ -56,14 +58,14 @@ async fn Fn() {
 	assert!(Completion.is_ok(), "server stops cleanly: {:?}", Completion);
 }
 
-use tonic::service::interceptor::InterceptedService;
-use tonic::transport::Server;
-use Vine::Generated::{
-	GenericRequest,
-	mountain_service_client::MountainServiceClient,
-	mountain_service_server::MountainServiceServer,
+use tonic::{service::interceptor::InterceptedService, transport::Server};
+use Vine::{
+	Generated::{
+		GenericRequest,
+		mountain_service_client::MountainServiceClient,
+		mountain_service_server::MountainServiceServer,
+	},
+	Server::Security::SessionInterceptor::Struct as SessionInterceptor,
 };
-use Vine::Server::Security::SessionInterceptor::Struct as SessionInterceptor;
 
-use super::MountainStub::MountainStub;
-use super::With_Token::Fn as With_Token;
+use super::{MountainStub::MountainStub, With_Token::Fn as With_Token};

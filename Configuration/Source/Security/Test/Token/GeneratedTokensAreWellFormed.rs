@@ -8,14 +8,13 @@ fn Fn() {
 	assert_eq!(Token.len(), TokenBytes * 2);
 
 	assert!(
-		Token
-			.chars()
-			.all(|C| C.is_ascii_hexdigit() && !C.is_ascii_uppercase())
+		Token.chars().all(|C| C.is_ascii_hexdigit() && !C.is_ascii_uppercase())
 	);
 
 	assert!(!Token.is_empty());
 }
 
-use super::super::super::Env::TokenBytes::Const as TokenBytes;
-
-use super::super::super::Token::GenerateToken::Fn as GenerateToken;
+use super::super::super::{
+	Env::TokenBytes::Const as TokenBytes,
+	Token::GenerateToken::Fn as GenerateToken,
+};

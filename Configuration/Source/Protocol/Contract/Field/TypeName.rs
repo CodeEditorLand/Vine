@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&self) -> &'static str`: the protobuf scalar type name for this
-//!   field, or `"message"` / `"enum"` for a resolved reference.
+//! - `Fn(&self) -> &'static str`: the protobuf scalar type name for this field,
+//!   or `"message"` / `"enum"` for a resolved reference.
 //!
 //! ## Limits
 //!

@@ -36,9 +36,9 @@ impl Struct {
 			)));
 		}
 
-		V!(Delivery_NotAdmitted(crate::Transfer::Envelope::ValidateMethod::Fn(
-			&Method
-		)))?;
+		V!(Delivery_NotAdmitted(
+			crate::Transfer::Envelope::ValidateMethod::Fn(&Method)
+		))?;
 
 		let Bytes =
 			V!(Delivery_Serialization(serde_json::to_vec(&Parameters)))?;
@@ -164,8 +164,7 @@ impl Struct {
 	}
 }
 
-use std::sync::atomic::Ordering;
-use std::time::Duration;
+use std::{sync::atomic::Ordering, time::Duration};
 
 use serde_json::Value;
 use tokio::sync::{oneshot, watch};
@@ -179,5 +178,4 @@ use crate::{
 		Support::{DecodeResponse, WaitForCancel},
 	},
 };
-
 use super::super::Struct;

@@ -8,7 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not cap the total connect time; `Policy::Transport::ConnectBudget::Const` owns that.
+//! - Does not cap the total connect time;
+//!   `Policy::Transport::ConnectBudget::Const` owns that.
 
 /// Backoff ceiling in milliseconds.
 pub const Const:u64 = 5000;

@@ -19,7 +19,9 @@ fn Fn() {
 		Status.message().contains(
 			"Surface_Mismatch:ExtHostRPC/ExtHostAiEmbeddingVectorShape:ExtHostRPC/OtherShape"
 		),
+
 		"{}",
+
 		Status.message()
 	);
 }
