@@ -146,7 +146,7 @@ mod Tests {
 	}
 
 	#[test]
-	fn Flat_Group_Id_Is_Used_When_No_Group_Handle() {
+	fn Flat_Group_ID_Is_Used_When_No_Group_Handle() {
 		let Fields = Resolve::Fn(&json!({
 			"groupId": "flat",
 			"providerId": "git",

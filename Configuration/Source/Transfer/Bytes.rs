@@ -57,7 +57,7 @@ mod Tests {
 
 	/// Binary that is not valid UTF-8 survives unchanged.
 	#[test]
-	fn BinaryThatIsNotUtf8Survives() {
+	fn BinaryThatIsNotUTF8Survives() {
 		// 0xFF is never valid UTF-8; a text path would replace it.
 		let Content = vec![0x00, 0x80, 0xFF, 0xC3, 0x28];
 

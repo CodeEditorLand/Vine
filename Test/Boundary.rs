@@ -23,7 +23,7 @@
 //! - The live test asserts the documented current state (172 generated rows,
 //!   172 shape-level `rpc` entries (per-method rpcs pruned) entries from
 //!   `Protocol.json` `shapeMethods`; `ExtHostChatAgentsShape2`'s 22 methods are
-//!   excluded because the shape is unobservable). Update `Proto_Rpcs` here when
+//!   excluded because the shape is unobservable). Update `Proto_RPCs` here when
 //!   Water Emit's row/method set changes.
 //! - Does not read the Water route partition or schema ledgers; only the switch
 //!   ledger and the generated tree.

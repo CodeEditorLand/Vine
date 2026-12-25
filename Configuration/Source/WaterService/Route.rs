@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Surface, Request) -> Result<Response<RpcResponse>, Status>`: resolves
+//! - `Fn(Surface, Request) -> Result<Response<RPCResponse>, Status>`: resolves
 //!   the exact `ExtHostRPC/<Shape>` surface through the generated
 //!   `WaterGenerated::RPC::Find` handler rows, returns `Status::not_found` for
 //!   an unknown surface and `Status::invalid_argument` naming
 //!   `Surface_Mismatch:<Method>:<Claimed>` when the request's own non-empty
 //!   `surface` field disagrees with the method's surface, and otherwise answers
-//!   with `Outcome::Fn(Row.Provider, Surface)` in `RpcResponse.error`.
+//!   with `Outcome::Fn(Row.Provider, Surface)` in `RPCResponse.error`.
 //!
 //! ## Limits
 //!

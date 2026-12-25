@@ -85,7 +85,7 @@ async fn Fn() {
 	assert_eq!(Cancels.load(Ordering::Relaxed), 1);
 
 	// OpenStream: one Request envelope yields one Response envelope on the
-	// same ChannelId with the request id echoed.
+	// same ChannelID with the request id echoed.
 	let Request_Frame = Envelope {
 		channel_id:9,
 

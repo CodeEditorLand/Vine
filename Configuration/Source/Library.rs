@@ -8,7 +8,7 @@
 //!   (`multiplexer`), `WaterGenerated` (`Water_Generated`, including
 //!   `Configuration/Generated/Module.rs` written by `Water Emit`) and
 //!   `WaterService` (`Water_Generated`, the generated `vine.water.rs` bindings
-//!   and the empty `ExtHostRpc` server trait impl scaffold).
+//!   and the empty `ExtHostRPC` server trait impl scaffold).
 //! - Declares the crate-root default constants: `ProtocolVersion`,
 //!   `DefaultMaxMessageSize`, `DefaultRequestTimeoutMs`,
 //!   `DefaultMountainAddress`, `DefaultCocoonAddress`, `DefaultAirAddress`. The

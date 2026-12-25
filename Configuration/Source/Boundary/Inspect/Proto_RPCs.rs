@@ -1,4 +1,4 @@
-//! # Vine::Boundary::Inspect::Proto_Rpcs: generated proto rpc reader
+//! # Vine::Boundary::Inspect::Proto_RPCs: generated proto rpc reader
 //!
 //! ## Contract
 //!

@@ -20,7 +20,7 @@
 //! - Does not authorize per-method capabilities; every authenticated caller may
 //!   call every service on the server.
 //! - Relies on tonic populating `TcpConnectInfo` (or
-//!   `TlsConnectInfo<TcpConnectInfo>`); a transport without peer address
+//!   `TLSConnectInfo<TcpConnectInfo>`); a transport without peer address
 //!   information is rejected fail-closed.
 //! - TLS is configured by the caller (`Security::TLS::ServerTLSFromEnv::Fn`),
 //!   not here; a `Remote` policy's TLS requirement is checked by

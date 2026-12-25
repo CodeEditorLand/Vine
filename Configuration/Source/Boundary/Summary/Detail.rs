@@ -31,7 +31,7 @@ impl Struct {
 			self.Unpromoted_Rows.len(),
 			self.Switch_ProductTiles,
 			self.Unemitted_ProductTiles.len(),
-			self.Proto_Rpcs,
+			self.Proto_RPCs,
 			self.Proto_Mismatches.len(),
 			self.Plane_Declared,
 		)

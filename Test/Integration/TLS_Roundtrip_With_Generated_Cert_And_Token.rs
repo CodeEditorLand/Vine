@@ -1,4 +1,4 @@
-//! # Integration::Tls_Roundtrip_With_Generated_Cert_And_Token
+//! # Integration::TLS_Roundtrip_With_Generated_Cert_And_Token
 
 #[tokio::test]
 async fn Fn() {
@@ -14,9 +14,9 @@ async fn Fn() {
 	])
 	.expect("generate cert");
 
-	let Cert_Pem = Certified.cert.pem();
+	let Cert_PEM = Certified.cert.pem();
 
-	let Key_Pem = Certified.signing_key.serialize_pem();
+	let Key_PEM = Certified.signing_key.serialize_pem();
 
 	let Dir =
 		std::env::temp_dir().join(format!("vine-tls-{}", std::process::id()));
@@ -29,11 +29,11 @@ async fn Fn() {
 
 	let Ca_Path = Dir.join("ca.pem");
 
-	std::fs::write(&Cert_Path, &Cert_Pem).expect("write cert");
+	std::fs::write(&Cert_Path, &Cert_PEM).expect("write cert");
 
-	std::fs::write(&Key_Path, &Key_Pem).expect("write key");
+	std::fs::write(&Key_Path, &Key_PEM).expect("write key");
 
-	std::fs::write(&Ca_Path, &Cert_Pem).expect("write ca");
+	std::fs::write(&Ca_Path, &Cert_PEM).expect("write ca");
 
 	// SAFETY: serialized by ENV_LOCK; this file's TLS test owns these vars.
 	unsafe {

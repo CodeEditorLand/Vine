@@ -63,7 +63,7 @@ fn Fn() {
 		Summary.Unemitted_ProductTiles
 	);
 
-	assert_eq!(Summary.Proto_Rpcs, 172, "generated proto rpc entries");
+	assert_eq!(Summary.Proto_RPCs, 172, "generated proto rpc entries");
 
 	assert!(
 		Summary.Proto_Mismatches.is_empty(),

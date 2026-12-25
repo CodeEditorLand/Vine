@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Declares the scan helpers `Marked_Generated`, `Named_Files`, `Rust_Files`,
-//!   `Manifest_Files`, `Row_Surfaces` and `Proto_Rpcs`.
+//!   `Manifest_Files`, `Row_Surfaces` and `Proto_RPCs`.
 //! - `MUST` keep the helpers private to the boundary module.
 //!
 //! ## Limits
@@ -19,7 +19,7 @@ pub mod Marked_Generated;
 
 pub mod Named_Files;
 
-pub mod Proto_Rpcs;
+pub mod Proto_RPCs;
 
 pub mod Row_Surfaces;
 

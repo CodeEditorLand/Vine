@@ -28,7 +28,7 @@
 //!   detectable; it only refuses numbers above the safe integer.
 //! - `FromJSON::Fn` does not accept JSON booleans, null, arrays, or objects.
 //!
-//! Because: `ChannelId`, request identifiers, `Size` and `Mtime` are `uint64`,
+//! Because: `ChannelID`, request identifiers, `Size` and `Mtime` are `uint64`,
 //! while a JavaScript `Number` holds only 53 bits exactly and silently rounds
 //! above `2^53-1`.
 //!

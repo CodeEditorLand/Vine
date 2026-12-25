@@ -242,9 +242,9 @@ pub fn Fn(VineRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 		format!("boundary: {}: {Error}", ProtoPath.display())
 	})?;
 
-	let RPCs = Proto_Rpcs::Fn(&ProtoText);
+	let RPCs = Proto_RPCs::Fn(&ProtoText);
 
-	Summary.Proto_Rpcs = RPCs.len();
+	Summary.Proto_RPCs = RPCs.len();
 
 	let Shapes:BBTreeSet<&str> = Rows
 		.iter()
@@ -289,7 +289,7 @@ use super::{
 		Manifest_Files,
 		Marked_Generated,
 		Named_Files,
-		Proto_Rpcs,
+		Proto_RPCs,
 		Row_Surfaces,
 		Rust_Files,
 	},

@@ -18,7 +18,7 @@
 //! - `Interceptor_New_Uses_Explicit_Token`: proves `SessionInterceptor::New`
 //!   accepts the explicit token and rejects the process session token.
 //! - `Cocoon_Security_Constants_Match_Vine`: reads Cocoon's
-//!   `Source/Configuration/Route/Value/TlsEnv.ts`,
+//!   `Source/Configuration/Route/Value/TLSEnv.ts`,
 //!   `Source/Protocol/Relay/Value/RelayTokenHeader.ts`,
 //!   `Source/Protocol/Relay/Function/Transport/CreateRelay.ts` and
 //!   `Source/Protocol/Relay/Function/Address/Connection.ts` and asserts the TS

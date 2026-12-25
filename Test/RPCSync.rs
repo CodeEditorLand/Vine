@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Shared_Rpc_Rows_Match_Mountain`: reads Vine's
+//! - `Shared_RPC_Rows_Match_Mountain`: reads Vine's
 //!   `Configuration/Generated/RPC.rs` and the sibling
 //!   `../Mountain/Configuration/Generated/Water/RPC.rs`, extracts the shared
 //!   `DIGEST` (SHA-256 over the `|`-joined handler row cells) and `COUNT`
@@ -54,7 +54,7 @@ fn Count_Of(Text:&str) -> Option<usize> {
 }
 
 #[test]
-fn Shared_Rpc_Rows_Match_Mountain() {
+fn Shared_RPC_Rows_Match_Mountain() {
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let VinePath = Root.join("Configuration").join("Generated").join("RPC.rs");

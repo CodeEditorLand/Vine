@@ -4,22 +4,22 @@
 //!
 //! - Includes `$OUT_DIR/vine.water.rs` - the prost/tonic output for
 //!   `Configuration/Generated/Water.proto` (messages and the required-method
-//!   `ExtHostRpc` server trait; no default bodies) - under
+//!   `ExtHostRPC` server trait; no default bodies) - under
 //!   `WaterService::Generated`.
 //! - `Outcome::Fn(Provider, Surface) -> String`: the provider-model outcome
 //!   shared with `Parity::Parity::Replay::Replay_One::Fn`: `""` for `Discard`,
 //!   `Relay:<Surface>` for `Relay`, `Native:<Surface>` for `Native`,
 //!   `Passthrough:<Surface>` otherwise.
-//! - `Route(Surface, Request) -> Result<Response<RpcResponse>, Status>`:
+//! - `Route(Surface, Request) -> Result<Response<RPCResponse>, Status>`:
 //!   resolves the exact `ExtHostRPC/<Shape>` surface through the generated
 //!   `WaterGenerated::RPC::Find` handler rows, returns `Status::not_found` for
 //!   an unknown surface and `Status::invalid_argument` naming
 //!   `Surface_Mismatch:<Method>:<Claimed>` when the request's own non-empty
 //!   `surface` field disagrees with the method's surface, and otherwise answers
-//!   with `Outcome::Fn(Row.Provider, Surface)` in `RpcResponse.error`
+//!   with `Outcome::Fn(Row.Provider, Surface)` in `RPCResponse.error`
 //!   (`payload` empty); the method name owns the surface.
 //! - Includes `$OUT_DIR/vine.water.service.rs`, derived by the build script
-//!   from the generated trait: one `ExtHostRpc` method per generated rpc, keyed
+//!   from the generated trait: one `ExtHostRPC` method per generated rpc, keyed
 //!   by the exact `ExtHostRPC/<Shape>` doc line, each calling `Route`.
 //! - `MUST NOT` be hand-edited into a real handler: overrides and manual impls
 //!   replace the generated dispatch, not this module's includes.

@@ -22,7 +22,7 @@
 //!   `ConnectionLimit`-wrapped listener) and proves a token-authenticated call
 //!   still sees the loopback peer address through the wrapper and a missing
 //!   token is rejected `Unauthenticated`.
-//! - `Tls_Roundtrip_With_Generated_Cert_And_Token`: generates a self-signed
+//! - `TLS_Roundtrip_With_Generated_Cert_And_Token`: generates a self-signed
 //!   certificate for `localhost`/`127.0.0.1` with `rcgen`, configures the
 //!   server/client through `ServerTLSFromEnv`/`ClientTLSFromEnv` with the
 //!   `MOUNTAIN_ENABLE_TLS`/`MOUNTAIN_TLS_*` env vars, and proves a real TLS
@@ -37,7 +37,7 @@
 //!   `Client::State::Shared::Limits::Message::Const` is refused client-side
 //!   with `VineError::Enum::MessageTooLarge` for both `SendRequest` and
 //!   `SendNotification` before any wire call.
-//! - `Vine_Client_Pool_Roundtrips_Over_Tls`: serves with
+//! - `Vine_Client_Pool_Roundtrips_Over_TLS`: serves with
 //!   `SessionInterceptor::FromPolicy(&Remote_Policy())` plus
 //!   `ServerTLSFromEnv`, then drives `ConnectToSideCar` /
 //!   `SendRequest` / `DisconnectFromSideCar` over `https://` so the client
@@ -46,7 +46,7 @@
 //!   `RendererService` behind the same `SessionInterceptor`, then drives
 //!   `RendererServiceClient`: token-attached `Call`/`Notify`/`Cancel` succeed,
 //!   `OpenStream` carries a `Request` envelope and answers with a `Response`
-//!   envelope on the same `ChannelId`, `Watch` answers with a `Notification`
+//!   envelope on the same `ChannelID`, `Watch` answers with a `Notification`
 //!   envelope, and a missing token is rejected `Unauthenticated`.
 //!
 //! ## Limits
@@ -90,12 +90,12 @@ mod Serve;
 mod Served;
 #[path = "Integration/SpawnBindTask_Serves_Through_ConnectionLimit_And_Preserves_Peer_Info.rs"]
 mod SpawnBindTask_Serves_Through_ConnectionLimit_And_Preserves_Peer_Info;
-#[path = "Integration/Tls_Roundtrip_With_Generated_Cert_And_Token.rs"]
-mod Tls_Roundtrip_With_Generated_Cert_And_Token;
+#[path = "Integration/TLS_Roundtrip_With_Generated_Cert_And_Token.rs"]
+mod TLS_Roundtrip_With_Generated_Cert_And_Token;
 #[path = "Integration/Vine_Client_Pool_Refuses_Oversized_Payload.rs"]
 mod Vine_Client_Pool_Refuses_Oversized_Payload;
-#[path = "Integration/Vine_Client_Pool_Roundtrips_Over_Tls.rs"]
-mod Vine_Client_Pool_Roundtrips_Over_Tls;
+#[path = "Integration/Vine_Client_Pool_Roundtrips_Over_TLS.rs"]
+mod Vine_Client_Pool_Roundtrips_Over_TLS;
 #[path = "Integration/Vine_Client_Pool_Roundtrips_With_Token.rs"]
 mod Vine_Client_Pool_Roundtrips_With_Token;
 #[path = "Integration/With_Token.rs"]

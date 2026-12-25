@@ -697,7 +697,7 @@ For extension sandboxing, see `Grove`. For renderer isolation, see `Mountain`.
 - `Vine` owns the proto contract, generated Rust bindings, route policy, and
   security scaffolding; the server-side gRPC-Web/CORS adapter and renderer
   endpoint/token injection live in `Mountain`
-  (`Element/Mountain/Configuration/Source/Vine/Server/GrpcWeb.rs`,
+  (`Element/Mountain/Configuration/Source/Vine/Server/gRPCWeb.rs`,
   `Element/Mountain/Configuration/Source/Binary/Build/Builder/WindowBuild/WindowBuild.rs`).
 - `ConnectWeb` is binary gRPC-Web only (`application/grpc-web-text` is refused
   with 415 by Mountain's adapter); its `OpenStream` fallback uses unary `Call`

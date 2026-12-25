@@ -62,7 +62,7 @@ pub struct Struct {
 	pub Unemitted_ProductTiles:Vec<String>,
 
 	/// `rpc` method entries in `Configuration/Generated/Water.proto`.
-	pub Proto_Rpcs:usize,
+	pub Proto_RPCs:usize,
 
 	/// Generated contract mismatches between `RPC.rs` shape rows and
 	/// `Water.proto` `rpc` entries.

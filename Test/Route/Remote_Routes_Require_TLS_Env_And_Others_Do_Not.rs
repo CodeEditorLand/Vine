@@ -1,4 +1,4 @@
-//! # Route::Remote_Routes_Require_Tls_Env_And_Others_Do_Not: TLS env gating
+//! # Route::Remote_Routes_Require_TLS_Env_And_Others_Do_Not: TLS env gating
 
 #[test]
 fn Fn() {

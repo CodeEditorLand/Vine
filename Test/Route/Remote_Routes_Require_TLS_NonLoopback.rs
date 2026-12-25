@@ -1,4 +1,4 @@
-//! # Route::Remote_Routes_Require_Tls_NonLoopback: remote routes require TLS
+//! # Route::Remote_Routes_Require_TLS_NonLoopback: remote routes require TLS
 
 #[test]
 fn Fn() {

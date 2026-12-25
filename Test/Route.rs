@@ -13,7 +13,7 @@
 //!   `GroveWASM`, `R1`, `R2`, `R4`, `R10`, `R11`, `R15`, `R17`, `R18`, `R19`,
 //!   `R34`, `R43` disable Vine gRPC; `Workbench=Server` and
 //!   `ExtensionHost=None|WebWorker|GroveWASM` infer `Disabled`.
-//! - `Remote_Routes_Require_Tls_NonLoopback`: `Remote`, `R12`, `R20`, `R28`,
+//! - `Remote_Routes_Require_TLS_NonLoopback`: `Remote`, `R12`, `R20`, `R28`,
 //!   `R38` are `Remote` with `TLS=Required`, `LoopbackOnly=false`;
 //!   `Workbench=RemoteWeb` infers `Remote`.
 //! - `Bridge_Routes_Use_Generic_Envelope`: `R24`, `R24-NodeBridge`,
@@ -23,7 +23,7 @@
 //!   `MultiWindow`, `MultiWorkspace`, `MultiHost` stay loopback with token.
 //! - `Allows_Bind_And_Peer_Follow_Policy`: loopback addresses always pass;
 //!   non-loopback passes only for a `Remote` policy.
-//! - `Assert_Bind_Refuses_NonLoopback_And_Requires_Tls_For_Remote`: loopback
+//! - `Assert_Bind_Refuses_NonLoopback_And_Requires_TLS_For_Remote`: loopback
 //!   policy refuses `0.0.0.0`; remote policy refuses while TLS is disabled and
 //!   accepts `0.0.0.0` when `MOUNTAIN_ENABLE_TLS` is enabled.
 //! - `Policy_From_Env_Reads_Route_Record`: `LandRoute`/`LandShell`/
@@ -58,7 +58,7 @@
 //!   `../Wind/Source/Configuration/RouteCatalog/Value/RouteCatalog.ts` and
 //!   asserts its `R1`-`R43` keys are exactly the 43 routes Vine's `ROUTES`
 //!   carries.
-//! - `Remote_Routes_Require_Tls_Env_And_Others_Do_Not`: with
+//! - `Remote_Routes_Require_TLS_Env_And_Others_Do_Not`: with
 //!   `MOUNTAIN_ENABLE_TLS` unset only `Remote` rows fail `Require_TLS` (naming
 //!   the env var) and `Assert_Bind("0.0.0.0:50051")` succeeds only for
 //!   `Remote`; with the env set every row passes both.
@@ -135,8 +135,8 @@ mod Bridge_Routes_Use_Generic_Envelope;
 mod Headless_And_Multi_Routes_Stay_Loopback;
 #[path = "Route/Allows_Bind_And_Peer_Follow_Policy.rs"]
 mod Allows_Bind_And_Peer_Follow_Policy;
-#[path = "Route/Assert_Bind_Refuses_NonLoopback_And_Requires_Tls_For_Remote.rs"]
-mod Assert_Bind_Refuses_NonLoopback_And_Requires_Tls_For_Remote;
+#[path = "Route/Assert_Bind_Refuses_NonLoopback_And_Requires_TLS_For_Remote.rs"]
+mod Assert_Bind_Refuses_NonLoopback_And_Requires_TLS_For_Remote;
 #[path = "Route/LandProfile_Selects_Policy_When_LandRoute_Is_Absent.rs"]
 mod LandProfile_Selects_Policy_When_LandRoute_Is_Absent;
 #[path = "Route/Mountain_Route_Source_Tables_Match_Vine.rs"]
@@ -145,10 +145,10 @@ mod Mountain_Route_Source_Tables_Match_Vine;
 mod Cocoon_RoutePolicies_Match_Vine;
 #[path = "Route/Wind_RouteCatalog_Matches_Vine.rs"]
 mod Wind_RouteCatalog_Matches_Vine;
-#[path = "Route/Remote_Routes_Require_Tls_NonLoopback.rs"]
-mod Remote_Routes_Require_Tls_NonLoopback;
-#[path = "Route/Remote_Routes_Require_Tls_Env_And_Others_Do_Not.rs"]
-mod Remote_Routes_Require_Tls_Env_And_Others_Do_Not;
+#[path = "Route/Remote_Routes_Require_TLS_NonLoopback.rs"]
+mod Remote_Routes_Require_TLS_NonLoopback;
+#[path = "Route/Remote_Routes_Require_TLS_Env_And_Others_Do_Not.rs"]
+mod Remote_Routes_Require_TLS_Env_And_Others_Do_Not;
 #[path = "Route/Mountain_Env_Names_Match_Vine.rs"]
 mod Mountain_Env_Names_Match_Vine;
 #[path = "Route/R19_And_R23_Are_Disabled_Static_Routes.rs"]
