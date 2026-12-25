@@ -1,8 +1,8 @@
-# Vine - gRPC Protocol Element
+# [Vine][Vine] 🌿 - gRPC Protocol Element
 
-Vine is the gRPC protocol definition and transport layer of CodeEditorLand. It
-defines the strongly-typed IPC contracts between Mountain and Cocoon, ships the
-shared Rust transport, route, and security scaffolding, and serves Air and Wind
+[Vine][Vine] 🌿 is the gRPC protocol definition and transport layer of CodeEditorLand. It
+defines the strongly-typed IPC contracts between [Mountain][Mountain] ⛰️ and [Cocoon][Cocoon] 🦋, ships the
+shared Rust transport, route, and security scaffolding, and serves [Air][Air] 🪁 and [Wind][Wind] 🍃
 as additional gRPC consumers.
 
 Refer to [Architecture.md](./Architecture.md) for protocol-layer diagrams,
@@ -23,7 +23,7 @@ and protocol inventory.
 
 ## Current Shape 🧭
 
-- **Protocol owner.** `Proto/Vine.proto` is `proto3` in package `Vine` with
+- **Protocol owner.** `Proto/Vine.proto` is `proto3` in package [`Vine`][Vine] 🌿 with
   three services (`MountainService`, `CocoonService`, `RendererService`), 13
   RPCs, 182 messages, and 3 enums.
 - **Rust bindings.** `Configuration/Build.rs` compiles `Proto/Vine.proto` with
@@ -36,11 +36,11 @@ and protocol inventory.
   `Configuration/Generated/.Water_Emit.json` complete the generated tree.
   `Water_Generated` is off by default and compiles the generated bindings and
   handler rows when enabled.
-- **TypeScript.** There is no generated TypeScript proto tree. Cocoon and Wind
-  use the shared Wind generic proto3 codec and gRPC framing over `node:http2` /
+- **TypeScript.** There is no generated TypeScript proto tree. [Cocoon][Cocoon] 🦋 and [Wind][Wind] 🍃
+  use the shared [Wind][Wind] 🍃 generic proto3 codec and gRPC framing over `node:http2` /
   `fetch`.
-- **Transport.** TCP loopback `[::1]` by default: Mountain on `50051`, Cocoon on
-  `50052`, Air on `50053`. Route policy (`LandRoute` / `LandProfile`) selects
+- **Transport.** TCP loopback `[::1]` by default: [Mountain][Mountain] ⛰️ on `50051`, [Cocoon][Cocoon] 🦋 on
+  `50052`, [Air][Air] 🪁 on `50053`. Route policy (`LandRoute` / `LandProfile`) selects
   `Disabled`, `Loopback`, `Bridge`, or `Remote`; `Remote` allows non-loopback
   only with `TLS=Required`.
 - **Security.** Per-session token `VINE_AUTH_TOKEN` sent as the
@@ -53,13 +53,13 @@ and protocol inventory.
   not retry.
 - **Binary.** `DescriptorMain` (`Configuration/Source/Bin/DescriptorMain.rs`)
   exposes `Export --Out <path>` to write the protocol descriptor as JSON.
-- **Consumers.** Mountain hosts the gRPC server; Cocoon is the client and
-  `CocoonService` server; Air hosts `AirService` on `50053`; Wind's
+- **Consumers.** [Mountain][Mountain] ⛰️ hosts the gRPC server; [Cocoon][Cocoon] 🦋 is the client and
+  `CocoonService` server; [Air][Air] 🪁 hosts `AirService` on `50053`; [Wind][Wind] 🍃's
   `GrpcChannelClient` calls `RendererService` on the `VineGRPC` / `VineGRPCWeb`
   routes.
-- **Telemetry.** Land telemetry is OTLP-only and dev opt-in; Vine carries no
+- **Telemetry.** Land telemetry is OTLP-only and dev opt-in; [Vine][Vine] 🌿 carries no
   telemetry emitter, only tag-gated debug logging (`LAND_DEV_LOG`).
-- **Build scripts.** Maintain owns the build/update/format CLI; Vine keeps its
+- **Build scripts.** [Maintain][Maintain] 💪🏻 owns the build/update/format CLI; [Vine][Vine] 🌿 keeps its
   own test gate script `Test/Run.sh`. Land builds a single Variant through
   `Maintain Build --Variant <name>` (with `--Profile <name>` selecting the
   profile).
@@ -71,7 +71,7 @@ and protocol inventory.
 | Path                                         | Purpose                                                                                                                                                                       |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Proto/Vine.proto`                           | Hand-authored gRPC schema                                                                                                                                                     |
-| `Configuration/Generated/`                   | Water Emit contract: `Configuration/Generated/Water.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs`, `Configuration/Generated/.Water_Emit.json` |
+| `Configuration/Generated/`                   | [Water][Water] 💧 Emit contract: `Configuration/Generated/Water.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs`, `Configuration/Generated/.Water_Emit.json` |
 | `Configuration/Build.rs`                     | Build script for `Proto/Vine.proto` and `Configuration/Generated/Water.proto`                                                                                                 |
 | `Configuration/Source/Library.rs`            | Crate root: module tree and default constants                                                                                                                                 |
 | `Configuration/Source/CLI.rs`                | `DescriptorMain` parser and dispatch                                                                                                                                          |
@@ -92,23 +92,23 @@ and protocol inventory.
 | `Configuration/Source/DevLog.rs`             | Tag-gated, debug-only logging                                                                                                                                                 |
 | `Configuration/Source/Assembly.rs`           | Composite assembly for the Element                                                                                                                                            |
 | `Test/`                                      | Gate, integration, route, security, and WaterService tests                                                                                                                    |
-| `Test/Run.sh`                                | Vine gate chain                                                                                                                                                               |
+| `Test/Run.sh`                                | [Vine][Vine] 🌿 gate chain                                                                                                                                                               |
 
 ---
 
 ## Boundaries 🚧
 
-- **Not the concrete services.** Mountain, Cocoon, and Air own the service
-  implementations; Vine owns the schema and the shared Rust scaffolding.
-- **Not the default renderer transport.** Tauri invoke is the default; Wind
+- **Not the concrete services.** [Mountain][Mountain] ⛰️, [Cocoon][Cocoon] 🦋, and [Air][Air] 🪁 own the service
+  implementations; [Vine][Vine] 🌿 owns the schema and the shared Rust scaffolding.
+- **Not the default renderer transport.** Tauri invoke is the default; [Wind][Wind] 🍃
   selects `Vine.RendererService` only for `VineGRPC` / `VineGRPCWeb`.
-- **Not a TypeScript proto generator.** The shared Wind generic codec is the one
+- **Not a TypeScript proto generator.** The shared [Wind][Wind] 🍃 generic codec is the one
   TypeScript wire implementation.
-- **Not the build driver.** Maintain owns build orchestration, profiles, and
-  variants; Vine keeps its own test gate script.
-- **Generated tree is Water Emit output.** `Configuration/Generated/` is
+- **Not the build driver.** [Maintain][Maintain] 💪🏻 owns build orchestration, profiles, and
+  variants; [Vine][Vine] 🌿 keeps its own test gate script.
+- **Generated tree is [Water][Water] 💧 Emit output.** `Configuration/Generated/` is
   generated; hand edits are refused by the boundary gate.
-- **Scope.** Vine does not edit `Documentation/Rust/**`,
+- **Scope.** [Vine][Vine] 🌿 does not edit `Documentation/Rust/**`,
   `Configuration/Generated/**`, `Source/Generated/**`, or `Target/**` as source;
   those are generated or build-artifact surfaces.
 
@@ -130,3 +130,27 @@ and protocol inventory.
 ([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
 [GitHub Repository](https://github.com/CodeEditorLand/Vine) |
 [Report an Issue](https://github.com/CodeEditorLand/Vine/issues)
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

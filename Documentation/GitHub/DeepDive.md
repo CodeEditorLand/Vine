@@ -1,8 +1,8 @@
-# Vine - Deep Dive
+# [Vine][Vine] 🌿 - Deep Dive
 
-Vine provides the gRPC protocol layer within the Land ecosystem. **Vine**
+[Vine][Vine] 🌿 provides the gRPC protocol layer within the Land ecosystem. [**Vine**][Vine] 🌿
 defines the strongly-typed inter-process communication contracts used between
-Mountain and Cocoon, with Air and Wind as additional gRPC consumers, and ships
+[Mountain][Mountain] ⛰️ and [Cocoon][Cocoon] 🦋, with [Air][Air] 🪁 and [Wind][Wind] 🍃 as additional gRPC consumers, and ships
 the shared Rust transport, route, and security scaffolding those embedders use.
 
 ---
@@ -21,9 +21,9 @@ the shared Rust transport, route, and security scaffolding those embedders use.
 
 ## Architecture 🏗️
 
-Vine is a contract-first protocol layer. `Proto/Vine.proto` is the source of
-truth; generated Rust code via `prost`/`tonic` is shared by Mountain, Air, and
-Cocoon. `Configuration/Build.rs` emits the generated bindings and the protocol
+[Vine][Vine] 🌿 is a contract-first protocol layer. `Proto/Vine.proto` is the source of
+truth; generated Rust code via `prost`/`tonic` is shared by [Mountain][Mountain] ⛰️, [Air][Air] 🪁, and
+[Cocoon][Cocoon] 🦋. `Configuration/Build.rs` emits the generated bindings and the protocol
 descriptor into `OUT_DIR`, and `Configuration/Source/` holds the runtime modules
 that embedders consume.
 
@@ -66,7 +66,7 @@ graph TB
 | Path                                         | Description                                                                                                                                                                   |
 | :------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Proto/Vine.proto`                           | Hand-authored gRPC schema (three services, 13 RPCs, 182 messages, 3 enums)                                                                                                    |
-| `Configuration/Generated/`                   | Water Emit contract: `Configuration/Generated/Water.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs`, `Configuration/Generated/.Water_Emit.json` |
+| `Configuration/Generated/`                   | [Water][Water] 💧 Emit contract: `Configuration/Generated/Water.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs`, `Configuration/Generated/.Water_Emit.json` |
 | `Configuration/Build.rs`                     | Build script: compiles `Proto/Vine.proto` and, under `Water_Generated`, `Configuration/Generated/Water.proto`                                                                 |
 | `Configuration/Source/Library.rs`            | Crate root: module tree, `ProtocolVersion`, default address/size/timeout views of `Policy`                                                                                    |
 | `Configuration/Source/Host.rs`               | `VineHost` + `ApplicationStateAccess` / `RendererEmitter` / `IPCProvider` embedder seam                                                                                       |
@@ -97,28 +97,28 @@ graph TB
 | `Configuration/Source/Boundary/`             | `Check`, `Inspect`, `Report`, `Rule`, `Scan`, and `Summary`                                                                                                                   |
 | `Configuration/Source/Policy/`               | `Capacity`, `Endpoint`, and `Transport` constants                                                                                                                             |
 | `Test/`                                      | Gate, integration, route, security, and WaterService test targets                                                                                                             |
-| `Test/Run.sh`                                | Vine gate chain: gate targets, multiplexer tests, library tests, builds                                                                                                       |
+| `Test/Run.sh`                                | [Vine][Vine] 🌿 gate chain: gate targets, multiplexer tests, library tests, builds                                                                                                       |
 
-The protocol implementation spans Mountain's
+The protocol implementation spans [Mountain][Mountain] ⛰️'s
 [Vine/Server](https://github.com/CodeEditorLand/Mountain/tree/Current/Configuration/Source/Vine/Server)
-(server), Air's
-[Vine](https://github.com/CodeEditorLand/Air/tree/Current/Configuration/Source/Vine)
-(server and client), and Cocoon's
+(server), [Air][Air] 🪁's
+[Vine](https://github.com/CodeEditorLand/Air/tree/Current/Configuration/Source/Vine) 🌿
+(server and client), and [Cocoon][Cocoon] 🦋's
 [Protocol/Relay.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Protocol/Relay.ts)
 (client) and
 [Protocol/Server.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Protocol/Server.ts)
-(server). The Vine Element owns the schema and shared Rust types; the
+(server). The [Vine][Vine] 🌿 Element owns the schema and shared Rust types; the
 `ExtHostRPC/*` handler rows and `Configuration/Generated/Water.proto` are
-generated by Water Emit from the resolved `RouteState` ProductTile rows and
+generated by [Water][Water] 💧 Emit from the resolved `RouteState` ProductTile rows and
 consumed by `WaterService`.
 
 ---
 
 ## Data Flow 🔄
 
-The following diagram shows how a renderer request travels from Wind through
-Mountain and the Vine protocol to Cocoon and back. The Tauri invoke transport is
-the default; Wind selects `Vine.RendererService` only for the `VineGRPC` and
+The following diagram shows how a renderer request travels from [Wind][Wind] 🍃 through
+[Mountain][Mountain] ⛰️ and the [Vine][Vine] 🌿 protocol to [Cocoon][Cocoon] 🦋 and back. The Tauri invoke transport is
+the default; [Wind][Wind] 🍃 selects `Vine.RendererService` only for the `VineGRPC` and
 `VineGRPCWeb` routes.
 
 ```mermaid
@@ -136,7 +136,7 @@ sequenceDiagram
     Mountain->>Wind: GenericResponse
 ```
 
-**Communication patterns supported by Vine:**
+**Communication patterns supported by [Vine][Vine] 🌿:**
 
 - **Unary RPC** - Request/response for commands and queries.
 - **Server streaming** - `RendererService.Watch` streams events filtered by
@@ -167,7 +167,7 @@ channel so subscribers observe the same flow concurrently.
   `Configuration/Build.rs` emits to `OUT_DIR`. It walks the protobuf wire format
   directly, so the inventory it reports is an independent witness of the
   compiled schema.
-- `Configuration/Source/WaterService.rs` includes the generated Water bindings
+- `Configuration/Source/WaterService.rs` includes the generated [Water][Water] 💧 bindings
   and the derived service dispatch file. `WaterService::Route` resolves the
   exact `ExtHostRPC/<Shape>` surface through the generated
   `WaterGenerated::RPC::Find` handler rows, returns `Status::not_found` for an
@@ -187,31 +187,31 @@ channel so subscribers observe the same flow concurrently.
 
 | Connecting Element | Direction       | Mechanism                                | Description                                                                             |
 | :----------------- | :-------------- | :--------------------------------------- | :-------------------------------------------------------------------------------------- |
-| **Mountain**       | Server          | tonic gRPC server                        | Hosts Vine on `50051`; mounts `MountainService`, `CocoonService`, and `RendererService` |
-| **Cocoon**         | Client + Server | Node.js `http2` + shared codec           | Calls Mountain on `50051` and hosts `CocoonService` on `50052`                          |
-| **Air**            | Server + Client | tonic gRPC                               | Hosts `AirService` on `50053`; also connects back to Mountain                           |
-| **Wind**           | Client          | shared codec (`NativeH2` / `ConnectWeb`) | Calls `Vine.RendererService` on the `VineGRPC` / `VineGRPCWeb` routes                   |
+| [**Mountain**][Mountain] ⛰️       | Server          | tonic gRPC server                        | Hosts [Vine][Vine] 🌿 on `50051`; mounts `MountainService`, `CocoonService`, and `RendererService` |
+| [**Cocoon**][Cocoon] 🦋         | Client + Server | Node.js `http2` + shared codec           | Calls [Mountain][Mountain] ⛰️ on `50051` and hosts `CocoonService` on `50052`                          |
+| [**Air**][Air] 🪁            | Server + Client | tonic gRPC                               | Hosts `AirService` on `50053`; also connects back to [Mountain][Mountain] ⛰️                           |
+| [**Wind**][Wind] 🍃           | Client          | shared codec (`NativeH2` / `ConnectWeb`) | Calls `Vine.RendererService` on the `VineGRPC` / `VineGRPCWeb` routes                   |
 
 **Listening addresses:**
 
 | Service       | Address       |
 | :------------ | :------------ |
-| Mountain Vine | `[::1]:50051` |
-| Cocoon Vine   | `[::1]:50052` |
-| Air Vine      | `[::1]:50053` |
+| [Mountain][Mountain] ⛰️ [Vine][Vine] 🌿 | `[::1]:50051` |
+| [Cocoon][Cocoon] 🦋 [Vine][Vine] 🌿   | `[::1]:50052` |
+| [Air][Air] 🪁 [Vine][Vine] 🌿      | `[::1]:50053` |
 
-- **Mountain** validates both the Mountain and Cocoon addresses before binding,
+- [**Mountain**][Mountain] ⛰️ validates both the [Mountain][Mountain] ⛰️ and [Cocoon][Cocoon] 🦋 addresses before binding,
   mounts the three services on one authenticated router with HTTP/1.1 and the
   gRPC-Web adapter, keeps the session-token interceptor and the 4 MB message
-  cap, and serves through `Vine::Server::SpawnBindTask::Fn`. The Cocoon address
-  is validated and logged; Cocoon starts its own server.
-- **Cocoon** binds its Vine server on `127.0.0.1:${COCOON_GRPC_PORT || 50052}`,
+  cap, and serves through `Vine::Server::SpawnBindTask::Fn`. The [Cocoon][Cocoon] 🦋 address
+  is validated and logged; [Cocoon][Cocoon] 🦋 starts its own server.
+- [**Cocoon**][Cocoon] 🦋 binds its [Vine][Vine] 🌿 server on `127.0.0.1:${COCOON_GRPC_PORT || 50052}`,
   validates `x-vine-auth-token` against `VINE_AUTH_TOKEN`, and implements the
-  four `Vine.CocoonService` RPCs. Its relay resolves Mountain's address from
+  four `Vine.CocoonService` RPCs. Its relay resolves [Mountain][Mountain] ⛰️'s address from
   `LAND_MOUNTAIN_GRPC`, or `MOUNTAIN_GRPC_HOST` / `MOUNTAIN_GRPC_PORT` (default
   `50051`).
-- **Air** speaks Vine through its own `AirService` in the Air Element.
-- **Wind** selects its `GrpcChannelClient` when
+- [**Air**][Air] 🪁 speaks [Vine][Vine] 🌿 through its own `AirService` in the [Air][Air] 🪁 Element.
+- [**Wind**][Wind] 🍃 selects its `GrpcChannelClient` when
   `SelectTransport(Route).MainProcessService === "GrpcChannelClient"`
   (`Transport=VineGRPC|VineGRPCWeb`); the Tauri invoke transport stays the
   default.
@@ -242,9 +242,9 @@ channel so subscribers observe the same flow concurrently.
 | `LAND_VINE_STREAMING`                    | Set to `1` to activate the multiplexer when the `multiplexer` feature is on |
 | `LAND_DEV_LOG`                           | Tag filter for debug-only `dev_log!` output                                 |
 
-Crate features: default `server` + `client`; `client` (Air and Cocoon Rust
+Crate features: default `server` + `client`; `client` ([Air][Air] 🪁 and [Cocoon][Cocoon] 🦋 Rust
 client); `multiplexer` (bidirectional envelope multiplexer, enables `client`);
-`server` (Mountain handler scaffolding); `Water_Generated` (compiles
+`server` ([Mountain][Mountain] ⛰️ handler scaffolding); `Water_Generated` (compiles
 `Configuration/Generated/Water.proto` and the generated handler rows).
 
 Addresses are listed in [Integration Points](#integration-points).
@@ -258,9 +258,9 @@ Addresses are listed in [Integration Points](#integration-points).
 - [Vine README](./README.md) - index, current shape, source map, and boundaries
 - [InterComponentProtocol](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/InterComponentProtocol.md) -
   full protocol specification
-- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) ⛰️ -
   `gRPC` server implementation
-- [Cocoon](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Cocoon](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md) 🦋 -
   `gRPC` client and server implementation
 
 ---
@@ -269,3 +269,27 @@ Addresses are listed in [Integration Points](#integration-points).
 ([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
 [GitHub Repository](https://github.com/CodeEditorLand/Vine) |
 [Report an Issue](https://github.com/CodeEditorLand/Vine/issues)
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker
