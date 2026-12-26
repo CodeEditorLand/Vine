@@ -2,8 +2,10 @@
 
 #[test]
 fn Fn() {
+
 	let Result = futures::executor::block_on(WaterService::Route(
 		"ExtHostRPC/UnknownShape",
+
 		tonic::Request::new(Generated::RpcRequest::default()),
 	));
 
@@ -13,7 +15,9 @@ fn Fn() {
 
 	assert!(
 		Status.message().contains("Unknown_Surface:ExtHostRPC/UnknownShape"),
+
 		"{}",
+
 		Status.message()
 	);
 }

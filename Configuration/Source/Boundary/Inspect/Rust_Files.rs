@@ -10,6 +10,7 @@
 
 /// Collects every `*.rs` under `Dir`, sorted.
 pub(in crate::Boundary) fn Fn(Dir:&Path, Out:&mut Vec<PathBuf>) {
+
 	Common::Boundary::Rust_Files(Dir, Out);
 }
 

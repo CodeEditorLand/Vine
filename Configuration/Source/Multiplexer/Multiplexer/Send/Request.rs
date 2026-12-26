@@ -13,6 +13,7 @@
 //! - Does not retry; a frame that may have reached the peer is never replayed.
 
 impl Struct {
+
 	/// Send a request and await the matching response.
 	///
 	/// One absolute deadline covers queue admission, serialisation and the
@@ -32,6 +33,7 @@ impl Struct {
 		if self.Closed.load(Ordering::Acquire) {
 			return Err(Delivery::StreamClosed(format!(
 				"multiplexer for '{}' is closed",
+
 				self.SideCarIdentifier
 			)));
 		}
@@ -45,6 +47,7 @@ impl Struct {
 
 		let Identifier = V!(Delivery_Required(
 			self.AllocateIdentifier(),
+
 			"request identifier space exhausted without a free slot"
 		))?;
 
@@ -55,6 +58,7 @@ impl Struct {
 			self.Pending.TryInsert(Identifier, Tx).ok_or_else(|| {
 				Delivery::NotAdmitted(format!(
 					"pending-request budget of {} is exhausted",
+
 					Limits::MaxPending::Const
 				))
 			})?;
@@ -74,6 +78,7 @@ impl Struct {
 		V!(Delivery_NotAdmitted(
 			crate::Transfer::Envelope::ValidateWholeMessage::Fn(
 				&Frame,
+
 				Limits::MaxFrameBytes::Const
 			)
 		))?;
@@ -134,6 +139,7 @@ impl Struct {
 				if Response.request_identifier != Identifier {
 					return Err(Delivery::ProtocolViolation(format!(
 						"response id {} does not match pending id {}",
+
 						Response.request_identifier, Identifier
 					)));
 				}
@@ -167,6 +173,7 @@ impl Struct {
 use std::{sync::atomic::Ordering, time::Duration};
 
 use serde_json::Value;
+
 use tokio::sync::{oneshot, watch};
 
 use crate::{
@@ -178,4 +185,5 @@ use crate::{
 		Support::{DecodeResponse, WaitForCancel},
 	},
 };
+
 use super::super::Struct;

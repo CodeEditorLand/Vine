@@ -10,6 +10,7 @@
 //! - Supports wire types 0, 1, 2 and 5 only.
 
 impl<'a> Struct<'a> {
+
 	/// Skip a value of wire type `Wire`; `None` on an unsupported wire type or
 	/// a truncated value.
 	pub(in crate::Protocol) fn Skip(&mut self, Wire:u8) -> Option<()> {

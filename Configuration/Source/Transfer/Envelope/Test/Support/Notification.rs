@@ -1,6 +1,7 @@
 //! # Vine::Transfer::Envelope::Test::Support::Notification: a notification envelope carrying a method and parameter
 
 pub(crate) fn Fn(Method:&str, Parameter:Vec<u8>) -> Envelope {
+
 	Envelope {
 		channel_id:0,
 

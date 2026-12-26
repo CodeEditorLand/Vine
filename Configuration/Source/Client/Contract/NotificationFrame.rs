@@ -17,6 +17,7 @@
 /// A single notification frame observed by a broadcast subscriber.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Which direction the frame crossed the boundary.
 	pub Direction:Direction::Enum,
 

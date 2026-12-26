@@ -12,5 +12,6 @@
 
 /// Forbidden dependency names declared in a Cargo manifest.
 pub fn Fn(Manifest:&str) -> Vec<String> {
+
 	crate::Boundary::Rule::Deps_Of::Fn(Manifest)
 }

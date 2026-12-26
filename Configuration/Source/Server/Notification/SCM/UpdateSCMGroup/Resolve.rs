@@ -15,6 +15,7 @@
 
 /// Resolves the `update_scm_group` payload without touching the host.
 pub fn Fn(Parameter:&Value) -> Resolved::Struct {
+
 	let SCMHandle = V!(Alias_Handle(Parameter, "scmHandle", "scm_handle"));
 
 	let GroupHandle =

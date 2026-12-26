@@ -12,6 +12,7 @@
 
 /// Reads `Configuration/Generated/.Water_Emit.json` into its sorted file list.
 pub(in crate::Boundary) fn Fn(Path:&Path) -> Result<Vec<String>, String> {
+
 	let Text = std::fs::read_to_string(Path)
 		.map_err(|Error| format!("boundary: {}: {Error}", Path.display()))?;
 

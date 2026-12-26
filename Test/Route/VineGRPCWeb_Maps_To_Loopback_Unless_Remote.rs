@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Case = |Shell:&str,
 
 	            Workbench:&str,
@@ -27,15 +28,22 @@ fn Fn() {
 
 	for (Shell, Workbench) in [
 		("Tauri", "Static"),
+
 		("Tauri", "Bundled"),
+
 		("Tauri", "Sky"),
+
 		("Browser", "Static"),
+
 		("Browser", "Bundled"),
+
 		("Browser", "Sky"),
 	] {
 		assert_eq!(
 			Case(Shell, Workbench, "CocoonNode", "VineGRPCWeb"),
+
 			Loopback_Policy,
+
 			"{Shell}/{Workbench} VineGRPCWeb must map to Loopback"
 		);
 	}
@@ -43,20 +51,26 @@ fn Fn() {
 	for Host in ["None", "WebWorker", "GroveWASM"] {
 		assert_eq!(
 			Case("Tauri", "Static", Host, "VineGRPCWeb"),
+
 			Disabled_Policy,
+
 			"VineGRPCWeb with ExtensionHost={Host} must map to Disabled"
 		);
 	}
 
 	assert_eq!(
 		Case("Tauri", "RemoteWeb", "ServerNode", "VineGRPCWeb"),
+
 		Remote_Policy,
+
 		"VineGRPCWeb under RemoteWeb must map to Remote"
 	);
 
 	assert_eq!(
 		Case("Tauri", "Server", "ServerNode", "VineGRPCWeb"),
+
 		Disabled_Policy,
+
 		"VineGRPCWeb under Server must map to Disabled"
 	);
 
@@ -84,6 +98,7 @@ fn Fn() {
 		.and_then(|Rest| Rest.split('}').next())
 		.unwrap_or("")
 		.contains("VineGRPCWeb"),
+
 		"Vine policy enum must not add VineGRPCWeb"
 	);
 }

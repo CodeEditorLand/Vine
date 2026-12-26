@@ -2,6 +2,7 @@
 
 /// The text of one `pub const <Name>... = [...];` table in a Rust source.
 pub(super) fn Fn(Text:&str, Name:&str) -> String {
+
 	let Needle = format!("pub const {Name}");
 
 	let Some((_, Rest)) = Text.split_once(&Needle) else {

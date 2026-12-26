@@ -10,6 +10,7 @@
 //! - Borrows the stored identifier; no allocation.
 
 impl Struct {
+
 	/// Borrow the side-car identifier that identifies which remote endpoint
 	/// this multiplexer is paired with.
 	pub fn SideCarIdentifierBorrow(&self) -> &str { &self.SideCarIdentifier }

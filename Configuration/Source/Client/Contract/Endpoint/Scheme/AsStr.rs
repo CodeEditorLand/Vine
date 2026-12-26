@@ -9,6 +9,7 @@
 //! - Lowercase only; no other spellings are produced.
 
 impl Enum {
+
 	/// The scheme as it appears in a URL.
 	pub fn AsStr(self) -> &'static str {
 		match self {

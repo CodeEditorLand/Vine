@@ -12,6 +12,7 @@
 /// The limits one coalescer applies.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Struct {
+
 	/// The largest number of items in one batch.
 	pub MaxItems:usize,
 

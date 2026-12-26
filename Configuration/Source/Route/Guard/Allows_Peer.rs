@@ -11,6 +11,7 @@
 
 /// Whether `Address` may connect under `Policy`.
 pub fn Fn(Policy:&Policy::Struct, Address:IpAddr) -> bool {
+
 	Allows_Bind::Fn(Policy, Address)
 }
 

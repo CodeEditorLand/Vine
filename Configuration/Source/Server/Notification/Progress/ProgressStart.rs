@@ -15,12 +15,14 @@
 /// Handles `progress.start` by emitting `sky://notification/progress-begin`
 /// with the handle, title and cancellable flag.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
+
 	let Handle = V!(Parameter |> Key("handle") |> Texted |> Or(""));
 
 	let Title = V!(Parameter |> Key("title") |> Texted |> Or(""));
 
 	Host.EmitToRenderer(
 		"sky://notification/progress-begin",
+
 		json!({
 			"cancellable": V!(Parameter |> Key("cancellable") |> Flagged |> Or(false)),
 			"id": Handle,

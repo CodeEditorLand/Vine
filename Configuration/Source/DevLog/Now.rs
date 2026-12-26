@@ -16,6 +16,7 @@
 /// Nanoseconds since the first call in this process; monotonic and
 /// process-relative.
 pub fn Fn() -> u64 {
+
 	static Start:once_cell::sync::Lazy<Instant> =
 		once_cell::sync::Lazy::new(Instant::now);
 

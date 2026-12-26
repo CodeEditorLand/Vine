@@ -9,6 +9,7 @@
 //! - Borrows the stored authority; no validation is repeated.
 
 impl Struct {
+
 	/// The authority (`host:port`).
 	pub fn Authority(&self) -> &str { &self.Authority }
 }

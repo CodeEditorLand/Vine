@@ -16,6 +16,7 @@
 /// Returns the process-wide registration queue, starting the coalescer on
 /// first call.
 pub(super) fn Fn() -> &'static Channel::Struct {
+
 	State::Const.get_or_init(|| {
 		let (Tx, mut Rx) = channel::<Channel::Item::Enum>(Queue::Const);
 
@@ -34,7 +35,9 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 			loop {
 				let Collected = Batch::Collect::Fn(
 					&mut Rx,
+
 					&Policy,
+
 					|Item:&Channel::Item::Enum| {
 						match Item {
 							Channel::Item::Enum::Registration {
@@ -68,6 +71,7 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 							match Groups
 								.iter_mut()
 								.find(|(Key, ..)| *Key == Owner)
+
 							{
 								Some((_, _, Descriptors)) => {
 									Descriptors.push(Descriptor);
@@ -76,7 +80,9 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 								None => {
 									Groups.push((
 										Owner,
+
 										Emitter,
+
 										vec![Descriptor],
 									))
 								},
@@ -96,6 +102,7 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 use std::{sync::Arc, time::Duration};
 
 use serde_json::{Value, json};
+
 use tokio::sync::mpsc::channel;
 
 use crate::{
@@ -103,4 +110,5 @@ use crate::{
 	Server::Notification::Support::{Batch, Queue},
 	dev_log,
 };
+
 use super::{Channel, FlushGroups, State, Window};

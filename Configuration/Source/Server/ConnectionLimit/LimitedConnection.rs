@@ -14,6 +14,7 @@
 
 /// One admitted TCP connection that owns a connection slot until dropped.
 pub struct Struct {
+
 	/// The accepted stream.
 	pub(in crate::Server::ConnectionLimit) Inner:TcpStream,
 

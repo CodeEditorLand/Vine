@@ -10,6 +10,7 @@
 //! - A classification only; the caller decides whether to retry.
 
 impl Enum {
+
 	/// Returns `true` when the error category is recoverable via a retry.
 	///
 	/// Recoverable variants include timeouts, connection failures,
@@ -26,6 +27,7 @@ impl Enum {
 	pub fn IsRecoverable(&self) -> bool {
 		matches!(
 			self,
+
 			Self::RequestTimeout { .. }
 				| Self::ConnectionFailed { .. }
 				| Self::ConnectionLost(_)

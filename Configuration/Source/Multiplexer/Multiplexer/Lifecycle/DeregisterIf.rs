@@ -10,6 +10,7 @@
 //! - A stale instance cannot remove a newer generation.
 
 impl Struct {
+
 	/// Drop the registry entry only if it is still `Instance`.
 	pub fn DeregisterIf(SideCarIdentifier:&str, Instance:&Arc<Self>) {
 		let IsSameInstance = Registry::Multiplexers::Const
@@ -27,4 +28,5 @@ impl Struct {
 use std::sync::Arc;
 
 use super::super::Struct;
+
 use crate::Multiplexer::Registry;

@@ -14,6 +14,7 @@
 /// (`{ scheme, authority, path, query, fragment }`). Returns `None` when
 /// the scheme field is absent or empty.
 pub(super) fn Fn(O:&serde_json::Map<String, Value>) -> Option<String> {
+
 	let Scheme = V!(O |> Key("scheme") |> Texted)?;
 
 	if Scheme.is_empty() {

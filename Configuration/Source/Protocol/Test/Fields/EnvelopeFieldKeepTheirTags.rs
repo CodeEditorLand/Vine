@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Files = Set();
 
 	let Envelope = Messages(&Files)
@@ -14,11 +15,16 @@ fn Fn() {
 
 	assert_eq!(
 		Tags,
+
 		vec![
 			("notification".to_string(), 1),
+
 			("request".to_string(), 2),
+
 			("response".to_string(), 3),
+
 			("cancel".to_string(), 4),
+
 			("ChannelId".to_string(), 5),
 		]
 	);

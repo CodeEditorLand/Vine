@@ -11,6 +11,7 @@
 /// What happened to a submitted append.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Enum {
+
 	/// The coalescer owns the item and will flush it within `Window::Const`.
 	Queued,
 

@@ -12,21 +12,27 @@
 /// The four fields `StatResponse` declares.
 pub const Const:&[Struct] = &[
 	Struct {
+
 		Semantic:"fileType is a regular file",
 
 		Unit:"bool",
 
 		Wire:"IsFile",
 	},
+
 	Struct {
+
 		Semantic:"fileType is a directory",
 
 		Unit:"bool",
 
 		Wire:"IsDirectory",
 	},
+
 	Struct { Semantic:"size", Unit:"bytes (u64, exact)", Wire:"Size" },
+
 	Struct {
+
 		Semantic:"modificationTime",
 
 		Unit:"milliseconds since the Unix epoch (u64, exact)",

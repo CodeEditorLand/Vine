@@ -3,6 +3,7 @@
 /// `"0"` is accepted as canonical zero.
 #[test]
 fn Fn() {
+
 	assert_eq!(Parse::Fn("0"), Ok(0));
 }
 

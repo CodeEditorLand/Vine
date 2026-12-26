@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Path_ = Root.join("Test").join("Run.sh");
@@ -10,6 +11,7 @@ fn Fn() {
 
 	assert!(
 		matches!(Name, "Run.sh" | "prepublishOnly.sh"),
+
 		"gate script must be allowlisted, got {Name}"
 	);
 
@@ -19,7 +21,9 @@ fn Fn() {
 			.lines()
 			.next()
 			.unwrap_or(""),
+
 		"#!/usr/bin/env sh",
+
 		"gate script shebang"
 	);
 }

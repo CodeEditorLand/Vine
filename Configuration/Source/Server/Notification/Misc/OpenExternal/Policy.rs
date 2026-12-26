@@ -19,6 +19,7 @@
 /// `MaxURIBytes::Const`, lacks a scheme or a body, uses a scheme outside
 /// `AllowedSchemes::Const`, or is an `http`/`https` URI without an authority.
 pub fn Fn(URI:&str) -> Result<(), String> {
+
 	if URI.is_empty() {
 		return Err("uri is empty".to_string());
 	}
@@ -36,6 +37,7 @@ pub fn Fn(URI:&str) -> Result<(), String> {
 
 	V!(Guard(
 		AllowedSchemes::Const.contains(&Scheme),
+
 		format!("scheme '{}' is not allowed", Scheme)
 	));
 
@@ -44,6 +46,7 @@ pub fn Fn(URI:&str) -> Result<(), String> {
 		if V!(URI.parse::<http::Uri>() |> Context("uri is not parseable"))?
 			.authority()
 			.is_none()
+
 		{
 			return Err("web uri has no authority".to_string());
 		}

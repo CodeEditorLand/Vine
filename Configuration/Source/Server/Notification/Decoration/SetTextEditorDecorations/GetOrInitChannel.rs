@@ -16,6 +16,7 @@
 /// Returns the process-wide decoration-range queue, starting the flusher on
 /// first call.
 pub(super) fn Fn() -> &'static Channel::Struct {
+
 	State::Const.get_or_init(|| {
 		let (Tx, mut Rx) =
 			channel::<(Arc<dyn RendererEmitter>, Value)>(Queue::Const);
@@ -32,7 +33,9 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 			loop {
 				let Collected = Batch::Collect::Fn(
 					&mut Rx,
+
 					&Policy,
+
 					|(_, Value):&(Arc<dyn RendererEmitter>, Value)| {
 						Batch::Estimate::Fn(Value)
 					},
@@ -45,7 +48,9 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 
 				let mut Groups:Vec<(
 					usize,
+
 					Arc<dyn RendererEmitter>,
+
 					Vec<Value>,
 				)> = Vec::new();
 
@@ -64,6 +69,7 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 
 					Emitter.Emit(
 						"sky://decoration/set-ranges",
+
 						json!({ "batch": Values }),
 					);
 
@@ -79,6 +85,7 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 use std::{sync::Arc, time::Duration};
 
 use serde_json::{Value, json};
+
 use tokio::sync::mpsc::channel;
 
 use crate::{
@@ -86,4 +93,5 @@ use crate::{
 	Server::Notification::Support::{Batch, Queue},
 	dev_log,
 };
+
 use super::{Channel, State, Window};

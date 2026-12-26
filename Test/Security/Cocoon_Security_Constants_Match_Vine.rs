@@ -2,10 +2,12 @@
 
 #[test]
 fn Fn() {
+
 	assert_eq!(Vine::Security::Env::AuthTokenEnv::Const, "VINE_AUTH_TOKEN");
 
 	assert_eq!(
 		Vine::Security::Env::AuthTokenMetadataKey::Const,
+
 		"x-vine-auth-token"
 	);
 
@@ -28,8 +30,10 @@ fn Fn() {
 		.expect("read Cocoon Route/Value/TlsEnv.ts")
 		.contains(&format!(
 			"export default \"{}\"",
+
 			Vine::Security::Env::EnableTLSEnv::Const
 		)),
+
 		"Cocoon TlsEnv must equal Vine EnableTLSEnv"
 	);
 
@@ -44,8 +48,10 @@ fn Fn() {
 		.expect("read Cocoon Relay/Value/RelayTokenHeader.ts")
 		.contains(&format!(
 			"export default \"{}\"",
+
 			Vine::Security::Env::AuthTokenMetadataKey::Const
 		)),
+
 		"Cocoon RelayTokenHeader must equal Vine AuthTokenMetadataKey"
 	);
 
@@ -61,8 +67,10 @@ fn Fn() {
 		.expect("read Cocoon Relay/Function/Transport/CreateRelay.ts")
 		.contains(&format!(
 			"process.env[\"{}\"]",
+
 			Vine::Security::Env::AuthTokenEnv::Const
 		)),
+
 		"Cocoon must read Vine AuthTokenEnv"
 	);
 
@@ -78,8 +86,10 @@ fn Fn() {
 		.expect("read Cocoon Relay/Function/Address/Connection.ts")
 		.contains(&format!(
 			"process.env[\"{}\"]",
+
 			Vine::Security::Env::TLSCaEnv::Const
 		)),
+
 		"Cocoon must read Vine TLSCaEnv"
 	);
 }

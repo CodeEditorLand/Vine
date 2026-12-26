@@ -3,6 +3,7 @@
 /// JSON null and non-integer numbers are refused.
 #[test]
 fn Fn() {
+
 	assert!(FromJSON::Fn(&Value::Null).is_err());
 
 	assert!(FromJSON::Fn(&serde_json::json!(1.5)).is_err());

@@ -10,9 +10,11 @@
 //! - The message includes the poison error text.
 
 impl<T> From<PoisonError<MutexGuard<'_, T>>> for Enum {
+
 	fn from(Error:PoisonError<MutexGuard<'_, T>>) -> Self {
 		Enum::InternalLockError(format!(
 			"Shared state lock poisoned: {}",
+
 			Error
 		))
 	}

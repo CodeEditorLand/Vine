@@ -3,6 +3,7 @@
 /// A generated token is 64 lowercase hex characters and never empty.
 #[test]
 fn Fn() {
+
 	let Token = GenerateToken();
 
 	assert_eq!(Token.len(), TokenBytes * 2);

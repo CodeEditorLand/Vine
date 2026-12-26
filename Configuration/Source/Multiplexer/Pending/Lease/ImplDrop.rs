@@ -9,6 +9,7 @@
 //! - A dropped lease removes its entry exactly once.
 
 impl Drop for Struct {
+
 	fn drop(&mut self) { self.Pending.Remove(self.Identifier); }
 }
 

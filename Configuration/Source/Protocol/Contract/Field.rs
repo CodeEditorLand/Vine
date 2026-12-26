@@ -12,6 +12,7 @@
 /// One `FieldDescriptorProto`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Field name as declared in the `.proto`.
 	pub Name:String,
 

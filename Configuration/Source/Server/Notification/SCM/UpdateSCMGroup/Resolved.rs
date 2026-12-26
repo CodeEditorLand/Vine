@@ -14,6 +14,7 @@
 /// The resolved `update_scm_group` fields, independent of the host.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Struct {
+
 	/// Numeric SCM handle from `scmHandle` or the `groupHandle` prefix.
 	pub SCMHandle:Option<u32>,
 

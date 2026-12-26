@@ -27,12 +27,16 @@ pub(in crate::Multiplexer) async fn Fn(
 
 	State:Arc<Multiplexer>,
 ) {
+
 	while let Some(FrameResult) = Stream.next().await {
 		let Frame = V!(Take_Ok(FrameResult, Frame, Status, {
 			dev_log!(
 				"grpc",
+
 				"[Vine::Multiplexer] read err on {}: {}",
+
 				State.SideCarIdentifier,
+
 				Status
 			);
 
@@ -42,6 +46,7 @@ pub(in crate::Multiplexer) async fn Fn(
 		let Payload = V!(Take_Some_Or(Frame.payload, Payload, {
 			dev_log!(
 				"grpc",
+
 				"warn: [Vine::Multiplexer] dropping envelope with no payload \
 				 sidecar={}",
 				State.SideCarIdentifier
@@ -58,15 +63,21 @@ pub(in crate::Multiplexer) async fn Fn(
 					} else {
 						V!(Take_Ok(
 							serde_json::from_slice(&Notification.parameter),
+
 							Value,
+
 							Error,
+
 							{
 								dev_log!(
 									"grpc",
+
 									"warn: [Vine::Multiplexer] malformed \
 								 notification method={} sidecar={}: {}",
 									Notification.method,
+
 									State.SideCarIdentifier,
+
 									Error
 								);
 
@@ -95,9 +106,11 @@ pub(in crate::Multiplexer) async fn Fn(
 					None => {
 						dev_log!(
 							"grpc",
+
 							"warn: [Vine::Multiplexer] response id={} has no \
 							 pending entry sidecar={}",
 							Response.request_identifier,
+
 							State.SideCarIdentifier
 						);
 					},
@@ -115,8 +128,11 @@ pub(in crate::Multiplexer) async fn Fn(
 				let Handler = V!(Let_Some(Handler, Handler, {
 					SendErrorResponse::Fn(
 						&State,
+
 						RequestIdentifier,
+
 						Codes::CodeUnimplemented::Const,
+
 						"no reverse request handler is installed",
 					);
 
@@ -125,13 +141,19 @@ pub(in crate::Multiplexer) async fn Fn(
 
 				let Permit = V!(Take_Ok_Or(
 					State.Reverse.clone().try_acquire_owned(),
+
 					Permit,
+
 					_,
+
 					{
 						SendErrorResponse::Fn(
 							&State,
+
 							RequestIdentifier,
+
 							Codes::CodeOverloaded::Const,
+
 							"reverse request budget is exhausted",
 						);
 
@@ -154,10 +176,12 @@ pub(in crate::Multiplexer) async fn Fn(
 					if Response.request_identifier != RequestIdentifier {
 						dev_log!(
 							"grpc",
+
 							"warn: [Vine::Multiplexer] handler returned id={} \
 							 for request id={}; refusing the mismatched \
 							 correlation",
 							Response.request_identifier,
+
 							RequestIdentifier
 						);
 
@@ -172,12 +196,15 @@ pub(in crate::Multiplexer) async fn Fn(
 						})
 						.await
 						.is_err()
+
 					{
 						dev_log!(
 							"grpc",
+
 							"[Vine::Multiplexer] sink closed before response \
 							 id={} sidecar={}",
 							RequestIdentifier,
+
 							SideCarIdentifier
 						);
 					}
@@ -186,6 +213,7 @@ pub(in crate::Multiplexer) async fn Fn(
 
 			Payload::Cancel(Cancel) => {
 				match State.Pending.Remove(Cancel.request_identifier_to_cancel)
+
 				{
 					Some(Sender) => {
 						let _ = Sender.send(GenericResponse {
@@ -207,9 +235,11 @@ pub(in crate::Multiplexer) async fn Fn(
 					None => {
 						dev_log!(
 							"grpc",
+
 							"warn: [Vine::Multiplexer] cancel id={} has no \
 							 pending entry sidecar={}",
 							Cancel.request_identifier_to_cancel,
+
 							State.SideCarIdentifier
 						);
 					},
@@ -227,7 +257,9 @@ pub(in crate::Multiplexer) async fn Fn(
 
 	dev_log!(
 		"grpc",
+
 		"[Vine::Multiplexer] closed sidecar={}",
+
 		State.SideCarIdentifier
 	);
 }
@@ -235,6 +267,7 @@ pub(in crate::Multiplexer) async fn Fn(
 use std::sync::{Arc, atomic::Ordering};
 
 use futures_util::StreamExt;
+
 use tonic::Streaming;
 
 use crate::{

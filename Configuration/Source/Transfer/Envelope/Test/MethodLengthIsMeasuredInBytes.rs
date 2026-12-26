@@ -3,6 +3,7 @@
 /// Method length is measured in bytes, not characters.
 #[test]
 fn Fn() {
+
 	// 65 characters, 130 bytes: a character count would accept it.
 	let Method = "e".repeat(65);
 
@@ -12,6 +13,7 @@ fn Fn() {
 
 	assert_eq!(
 		ValidateMethod::Fn(&Multibyte),
+
 		Err(TransferError::Enum::MethodLength(130))
 	);
 
@@ -21,4 +23,5 @@ fn Fn() {
 }
 
 use super::super::ValidateMethod;
+
 use crate::Transfer::TransferError;

@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Water = Root.join("..").join("Water").join("Target");
@@ -20,28 +21,37 @@ fn Fn() {
 
 	assert_eq!(
 		Summary.Generated_Manifest,
+
 		vec![
 			"Module.rs".to_string(),
+
 			"RPC.rs".to_string(),
+
 			"Water.proto".to_string(),
 		]
 	);
 
 	assert!(
 		Summary.Generated_Missing.is_empty(),
+
 		"{:?}",
+
 		Summary.Generated_Missing
 	);
 
 	assert!(
 		Summary.Generated_Untracked.is_empty(),
+
 		"{:?}",
+
 		Summary.Generated_Untracked
 	);
 
 	assert!(
 		Summary.Generated_Unmarked.is_empty(),
+
 		"{:?}",
+
 		Summary.Generated_Unmarked
 	);
 
@@ -51,7 +61,9 @@ fn Fn() {
 
 	assert!(
 		Summary.Unpromoted_Rows.is_empty(),
+
 		"{:?}",
+
 		Summary.Unpromoted_Rows
 	);
 
@@ -59,7 +71,9 @@ fn Fn() {
 
 	assert!(
 		Summary.Unemitted_ProductTiles.is_empty(),
+
 		"{:?}",
+
 		Summary.Unemitted_ProductTiles
 	);
 
@@ -67,7 +81,9 @@ fn Fn() {
 
 	assert!(
 		Summary.Proto_Mismatches.is_empty(),
+
 		"{:?}",
+
 		Summary.Proto_Mismatches
 	);
 
@@ -80,6 +96,7 @@ fn Fn() {
 	assert!(
 		Detail
 			.contains("generated manifest 3 missing 0 untracked 0 unmarked 0"),
+
 		"{Detail}"
 	);
 
@@ -87,6 +104,7 @@ fn Fn() {
 		Detail.contains(
 			"generated rows 172 unpromoted 0; productTiles 402 unemitted 0"
 		),
+
 		"{Detail}"
 	);
 

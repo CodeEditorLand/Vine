@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Old = Fixture("cocoon-main");
 
 	let New = Fixture("cocoon-main");
@@ -14,6 +15,7 @@ fn Fn() {
 		MULTIPLEXERS
 			.read("cocoon-main", |_, Entry| Arc::ptr_eq(Entry, &New))
 			.unwrap_or(false),
+
 		"the old instance removed the new generation"
 	);
 

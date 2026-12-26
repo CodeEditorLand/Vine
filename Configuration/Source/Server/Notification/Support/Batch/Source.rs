@@ -15,6 +15,7 @@
 /// A receiver the batch collector can read from: both the bounded and the
 /// unbounded tokio mpsc receivers implement it.
 pub trait Trait<Item> {
+
 	/// Wait for the next item; `None` when the channel is closed and empty.
 	fn Recv<'A>(
 		&'A mut self,

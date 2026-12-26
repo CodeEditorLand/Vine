@@ -2,12 +2,14 @@
 
 #[tokio::test]
 async fn Fn() {
+
 	let Server_ = Serve(None, SessionInterceptor::FromSession()).await;
 
 	let Identifier = "integration-cocoon".to_string();
 
 	ConnectToSideCar::Fn(
 		Identifier.clone(),
+
 		format!("http://{}", Server_.Addr),
 	)
 	.await
@@ -19,12 +21,15 @@ async fn Fn() {
 		SendRequest::Fn(&Identifier, "echo".to_string(), Parameters.clone(), 0)
 			.await
 			.expect("send request"),
+
 		Parameters
 	);
 
 	SendNotification::Fn(
 		Identifier.clone(),
+
 		"note".to_string(),
+
 		json!({ "n": 1 }),
 	)
 	.await
@@ -38,6 +43,7 @@ async fn Fn() {
 }
 
 use serde_json::json;
+
 use Vine::{
 	Client::{
 		Connection::{ConnectToSideCar, DisconnectFromSideCar},

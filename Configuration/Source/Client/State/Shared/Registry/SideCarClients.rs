@@ -22,6 +22,7 @@ lazy_static! {
 }
 
 use bbtree::BBTreeMap;
+
 use lazy_static::lazy_static;
 
 use super::super::Contract::CocoonClient;

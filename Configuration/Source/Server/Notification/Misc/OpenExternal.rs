@@ -34,14 +34,18 @@ pub mod Policy;
 
 /// Handles `openExternal`: validate, authorize, then launch off the runtime.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
+
 	let URI = V!(Parameter |> Key("uri") |> Texted |> Or(""));
 
 	match Policy::Fn(URI) {
 		Err(Reason) => {
 			dev_log!(
 				"grpc",
+
 				"warn: [OpenExternal] refused uri={} reason={}",
+
 				URI,
+
 				Reason
 			);
 
@@ -54,6 +58,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	if !Host.AuthorizeExternalURI(URI) {
 		dev_log!(
 			"grpc",
+
 			"warn: [OpenExternal] refused uri={} reason=host did not \
 			 authorize it",
 			URI
@@ -74,8 +79,11 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		Err(JoinError) => {
 			dev_log!(
 				"grpc",
+
 				"[OpenExternal] uri={} join err={}",
+
 				URI,
+
 				JoinError
 			)
 		},
@@ -88,8 +96,11 @@ mod Tests {
 	fn AllowedSchemesPass() {
 		for URI in [
 			"https://example.test/a",
+
 			"http://example.test",
+
 			"mailto:someone@example.test",
+
 			"vscode:extension/foo.bar",
 		] {
 			assert!(Policy(URI).is_ok(), "{}", URI);
@@ -118,6 +129,7 @@ mod Tests {
 		assert!(
 			Policy(&format!(
 				"https://example.test/{}",
+
 				"a".repeat(MaxURIBytes)
 			))
 			.is_err()

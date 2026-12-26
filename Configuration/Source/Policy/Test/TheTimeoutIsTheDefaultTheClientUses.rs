@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	assert_eq!(RequestTimeoutMs::Const, 5_000);
 }
 

@@ -16,6 +16,7 @@
 /// Returns `Ok(None)` when TLS is disabled. When enabled, both
 /// `MOUNTAIN_TLS_CERT` and `MOUNTAIN_TLS_KEY` must name readable PEM files.
 pub fn Fn() -> Result<Option<tonic::transport::ServerTlsConfig>, VineError> {
+
 	if !TLSEnabled::Fn() {
 		return Ok(None);
 	}
@@ -23,7 +24,9 @@ pub fn Fn() -> Result<Option<tonic::transport::ServerTlsConfig>, VineError> {
 	let CertPath = std::env::var(TLSCertEnv::Const).map_err(|_| {
 		VineError::RPCError(format!(
 			"{} is enabled but {} is not set",
+
 			EnableTLSEnv::Const,
+
 			TLSCertEnv::Const
 		))
 	})?;
@@ -31,7 +34,9 @@ pub fn Fn() -> Result<Option<tonic::transport::ServerTlsConfig>, VineError> {
 	let KeyPath = std::env::var(TLSKeyEnv::Const).map_err(|_| {
 		VineError::RPCError(format!(
 			"{} is enabled but {} is not set",
+
 			EnableTLSEnv::Const,
+
 			TLSKeyEnv::Const
 		))
 	})?;
@@ -39,6 +44,7 @@ pub fn Fn() -> Result<Option<tonic::transport::ServerTlsConfig>, VineError> {
 	let Cert = std::fs::read(&CertPath).map_err(|Error| {
 		VineError::RPCError(format!(
 			"failed to read TLS certificate {}: {}",
+
 			CertPath, Error
 		))
 	})?;
@@ -46,6 +52,7 @@ pub fn Fn() -> Result<Option<tonic::transport::ServerTlsConfig>, VineError> {
 	let Key = std::fs::read(&KeyPath).map_err(|Error| {
 		VineError::RPCError(format!(
 			"failed to read TLS private key {}: {}",
+
 			KeyPath, Error
 		))
 	})?;
@@ -60,4 +67,5 @@ use super::{
 	super::Env::{EnableTLSEnv, TLSCertEnv, TLSKeyEnv},
 	TLSEnabled,
 };
+
 use crate::Error::VineError::Enum as VineError;

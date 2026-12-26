@@ -16,6 +16,7 @@
 /// swap between the two with a single `use` change. Kept local to Vine to
 /// avoid pulling `Common` into the dependency graph.
 pub trait Trait: Send + Sync {
+
 	/// Sends a request on the named channel and waits for a JSON response.
 	fn SendRequest(
 		&self,

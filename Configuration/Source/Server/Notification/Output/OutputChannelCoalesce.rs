@@ -68,6 +68,7 @@ pub fn Fn(
 
 	Value:String,
 ) -> bool {
+
 	Submit::Fn(Emitter, Channel, Value) == Outcome::Enum::Queued
 }
 
@@ -87,12 +88,14 @@ mod Tests {
 
 		assert_eq!(
 			Send_To::Fn(&Tx, Emitter.clone(), "c".to_string(), "a".to_string()),
+
 			Outcome::Enum::Queued
 		);
 
 		// The bounded queue is full: the caller falls back to inline emit.
 		assert_eq!(
 			Send_To::Fn(&Tx, Emitter.clone(), "c".to_string(), "b".to_string()),
+
 			Outcome::Enum::Full
 		);
 
@@ -101,6 +104,7 @@ mod Tests {
 
 		assert_eq!(
 			Send_To::Fn(&Tx, Emitter.clone(), "c".to_string(), "c".to_string()),
+
 			Outcome::Enum::Queued
 		);
 
@@ -108,6 +112,7 @@ mod Tests {
 
 		assert_eq!(
 			Send_To::Fn(&Tx, Emitter, "c".to_string(), "d".to_string()),
+
 			Outcome::Enum::Closed
 		);
 	}
@@ -117,6 +122,7 @@ mod Tests {
 	fn QueueCapacityIsShared() {
 		assert_eq!(
 			super::Limit::Queue::Const,
+
 			crate::Server::Notification::Support::Queue::Const
 		);
 
@@ -139,6 +145,7 @@ mod Tests {
 				self.Count.fetch_add(1, Ordering::Relaxed);
 
 				if let Some(Text) = Payload.get("value").and_then(Value::as_str)
+
 				{
 					self.Bytes.fetch_add(Text.len(), Ordering::Relaxed);
 				}
@@ -164,7 +171,9 @@ mod Tests {
 
 			match Submit::Fn(
 				Emitter.clone(),
+
 				format!("c{}", Index % 4),
+
 				Text.clone(),
 			) {
 				Outcome::Enum::Queued => {
@@ -185,7 +194,9 @@ mod Tests {
 
 		assert_eq!(
 			Queued + Full,
+
 			1000,
+
 			"every append is either queued or reported full"
 		);
 
@@ -197,12 +208,15 @@ mod Tests {
 
 		assert_eq!(
 			Counter.Bytes.load(Ordering::Relaxed),
+
 			Queued_Bytes,
+
 			"no queued byte may be dropped"
 		);
 
 		assert!(
 			Emits < Queued,
+
 			"burst must coalesce ({Emits} emits for {Queued} appends)"
 		);
 
@@ -212,9 +226,11 @@ mod Tests {
 	use std::sync::Arc;
 
 	use serde_json::Value;
+
 	use tokio::sync::mpsc::channel;
 
 	use super::{Outcome, Send_To, Submit};
+
 	use crate::Host::RendererEmitter::Trait as RendererEmitter;
 }
 

@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Path = Root
@@ -42,11 +43,17 @@ fn Fn() {
 
 	let mut Vine:Vec<String> = [
 		EnvRoute,
+
 		EnvProfile,
+
 		EnvShell,
+
 		EnvWorkbench,
+
 		EnvExtensionHost,
+
 		EnvTransport,
+
 		EnvCompile,
 	]
 	.iter()

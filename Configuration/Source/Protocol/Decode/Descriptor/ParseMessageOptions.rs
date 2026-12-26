@@ -11,6 +11,7 @@
 
 /// Decode `MessageOptions` and return its `map_entry` flag (field 7).
 pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<bool> {
+
 	let mut Reader = Reader::Struct::New(Bytes);
 
 	let mut MapEntry = false;

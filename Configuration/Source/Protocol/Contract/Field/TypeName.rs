@@ -10,6 +10,7 @@
 //! - Test-only helper; does not validate the type number beyond the table.
 
 impl Struct {
+
 	/// The protobuf scalar type name for this field, or `"message"` /
 	/// `"enum"` for a resolved reference.
 	pub fn TypeName(&self) -> &'static str {

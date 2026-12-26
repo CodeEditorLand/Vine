@@ -2,11 +2,13 @@
 
 #[test]
 fn Fn() {
+
 	let Row =
 		RPC::Find("ExtHostRPC/ExtHostAiEmbeddingVectorShape").expect("row");
 
 	let Response = futures::executor::block_on(WaterService::Route(
 		Row.Surface,
+
 		tonic::Request::new(Generated::RpcRequest::default()),
 	))
 	.expect("route");

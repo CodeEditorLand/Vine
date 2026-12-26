@@ -16,6 +16,7 @@
 /// Returns `Ok(None)` when TLS is disabled. When enabled, uses the PEM CA at
 /// `MOUNTAIN_TLS_CA` when set; otherwise relies on native trust roots.
 pub fn Fn() -> Result<Option<tonic::transport::ClientTlsConfig>, VineError> {
+
 	if !TLSEnabled::Fn() {
 		return Ok(None);
 	}
@@ -29,6 +30,7 @@ pub fn Fn() -> Result<Option<tonic::transport::ClientTlsConfig>, VineError> {
 					std::fs::read(CaPath.trim()).map_err(|Error| {
 						VineError::RPCError(format!(
 							"failed to read TLS CA certificate {}: {}",
+
 							CaPath, Error
 						))
 					})?,
@@ -44,4 +46,5 @@ pub fn Fn() -> Result<Option<tonic::transport::ClientTlsConfig>, VineError> {
 }
 
 use super::{super::Env::TLSCaEnv, TLSEnabled};
+
 use crate::Error::VineError::Enum as VineError;

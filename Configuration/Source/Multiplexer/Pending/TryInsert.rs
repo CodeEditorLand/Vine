@@ -11,6 +11,7 @@
 //! - The caller refuses the request before anything is sent on `None`.
 
 impl Struct {
+
 	/// Reserve a slot and insert the sender.
 	///
 	/// Returns `None` when the budget is exhausted; the caller refuses the
@@ -43,4 +44,5 @@ use std::sync::{Arc, atomic::Ordering};
 use tokio::sync::oneshot;
 
 use crate::Generated::GenericResponse;
+
 use super::{Lease, Struct};

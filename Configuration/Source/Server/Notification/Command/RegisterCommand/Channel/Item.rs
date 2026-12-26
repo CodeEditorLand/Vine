@@ -11,6 +11,7 @@
 
 /// One queued item.
 pub enum Enum {
+
 	/// A registration descriptor from one owner.
 	Registration {
 		/// The renderer emitter that receives this owner's batch.

@@ -10,6 +10,7 @@
 //! - Delegates only; no buffering of its own.
 
 impl AsyncWrite for Struct {
+
 	fn poll_write(
 		self: Pin<&mut Self>,
 

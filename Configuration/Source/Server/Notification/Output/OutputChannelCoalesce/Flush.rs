@@ -21,8 +21,10 @@ pub(crate) fn Fn(
 
 	Payload:&str,
 ) {
+
 	Emitter.Emit(
 		"sky://output/append",
+
 		json!({
 			"channel": Channel,
 			"value": Payload,
@@ -30,7 +32,9 @@ pub(crate) fn Fn(
 	);
 
 	let IsGitFamily = Channel.eq_ignore_ascii_case("git")
+
 		|| Channel.eq_ignore_ascii_case("source control")
+
 		|| Channel.eq_ignore_ascii_case("scm");
 
 	let LineCount = Payload.matches('\n').count();
@@ -38,17 +42,25 @@ pub(crate) fn Fn(
 	if IsGitFamily {
 		dev_log!(
 			"grpc",
+
 			"[OutputChannel:{}] flush bytes={} lines~{}",
+
 			Channel,
+
 			Payload.len(),
+
 			LineCount
 		);
 	} else {
 		dev_log!(
 			"output-verbose",
+
 			"[OutputChannel] flush channel={} bytes={} lines~{}",
+
 			Channel,
+
 			Payload.len(),
+
 			LineCount
 		);
 	}

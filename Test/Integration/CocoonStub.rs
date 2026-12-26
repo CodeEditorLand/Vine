@@ -2,6 +2,7 @@
 
 /// `CocoonService` stub echoing request id and parameter bytes.
 pub(super) struct CocoonStub {
+
 	pub(super) Calls:Arc<AtomicUsize>,
 }
 

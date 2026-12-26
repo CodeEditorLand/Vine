@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Pending = Pending::New(1);
 
 	assert_eq!(Pending.Len(), 1);

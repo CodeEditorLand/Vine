@@ -2,6 +2,7 @@
 
 #[tonic::async_trait]
 impl MountainService for MountainStub {
+
 	async fn process_cocoon_request(
 		&self,
 
@@ -46,7 +47,9 @@ impl MountainService for MountainStub {
 }
 
 use futures::Stream;
+
 use tonic::{Request, Response, Status, Streaming};
+
 use Vine::Generated::{
 	CancelOperationRequest,
 	Empty,

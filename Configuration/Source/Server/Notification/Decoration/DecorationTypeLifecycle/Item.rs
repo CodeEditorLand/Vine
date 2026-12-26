@@ -12,6 +12,7 @@
 
 /// One queued decoration event.
 pub struct Struct {
+
 	/// The renderer emitter that receives the batch for this owner.
 	pub(crate) Emitter:Arc<dyn RendererEmitter>,
 

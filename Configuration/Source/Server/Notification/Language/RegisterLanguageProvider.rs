@@ -30,6 +30,7 @@
 /// `VineHost::RegisterLanguageProvider`. Returns `true` only when the embedder
 /// recognised and inserted the provider type.
 pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) -> bool {
+
 	let TypeName = MethodName
 		.strip_prefix("register_")
 		.map(|S| S.strip_suffix("_provider").unwrap_or(S))
@@ -38,6 +39,7 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) -> bool {
 	if TypeName.is_empty() {
 		dev_log!(
 			"provider-register",
+
 			"warn: [ProviderRegister] refused method={} reason=not a \
 			 register_ method",
 			MethodName
@@ -63,6 +65,7 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) -> bool {
 	let Handle = V!(Let_Some(Handle, Handle, {
 		dev_log!(
 			"provider-register",
+
 			"warn: [ProviderRegister] refused method={} reason=handle is \
 			 missing, non-numeric or above u32::MAX",
 			MethodName
@@ -73,10 +76,15 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) -> bool {
 
 	dev_log!(
 		"provider-register",
+
 		"[ProviderRegister] method={} type={} handle={} lang={}",
+
 		MethodName,
+
 		TypeName,
+
 		Handle,
+
 		V!(Parameter |> Key("languageSelector") |> Texted)
 			.or_else(|| V!(Parameter |> Key("language_selector") |> Texted))
 			.unwrap_or("*")

@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	for Name in ["R24", "R24-NodeBridge", "NodeBridge"] {
 		assert_eq!(Policy_By_Name(Name), Some(Bridge_Policy), "route {Name}");
 	}
@@ -24,6 +25,7 @@ fn Fn() {
 
 			Compile:vec!["Static".to_string()],
 		}),
+
 		Bridge_Policy
 	);
 }

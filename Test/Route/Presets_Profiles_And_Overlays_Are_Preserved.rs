@@ -2,30 +2,53 @@
 
 #[test]
 fn Fn() {
+
 	// The 23 canonical Mountain presets.
 	for (Name, Policy) in [
 		("Bundled", Loopback_Policy),
+
 		("BundledVineGRPCWeb", Loopback_Policy),
+
 		("Electron", Loopback_Policy),
+
 		("Embedded", Loopback_Policy),
+
 		("Grove", Disabled_Policy),
+
 		("GroveWeb", Disabled_Policy),
+
 		("Headless", Loopback_Policy),
+
 		("HeadlessWorker", Disabled_Policy),
+
 		("IPC", Loopback_Policy),
+
 		("Minimal", Disabled_Policy),
+
 		("Remote", Remote_Policy),
+
 		("Server", Disabled_Policy),
+
 		("ServerBrowser", Disabled_Policy),
+
 		("ServerNode", Disabled_Policy),
+
 		("Sidecar", Loopback_Policy),
+
 		("Sky", Loopback_Policy),
+
 		("SkyVineGRPCWeb", Loopback_Policy),
+
 		("Static", Disabled_Policy),
+
 		("VineGRPC", Loopback_Policy),
+
 		("VineGRPCWeb", Loopback_Policy),
+
 		("Worker", Disabled_Policy),
+
 		("WorkerBrowser", Disabled_Policy),
+
 		("WorkerVineGRPCWeb", Disabled_Policy),
 	] {
 		assert_eq!(Policy_By_Name(Name), Some(Policy), "preset {Name}");
@@ -36,12 +59,15 @@ fn Fn() {
 	for (Profile, Preset) in PROFILES {
 		assert!(
 			Policy_By_Name(Preset).is_some(),
+
 			"profile {Profile} preset {Preset}"
 		);
 
 		assert_eq!(
 			Profile_Policy(Profile),
+
 			Policy_By_Name(Preset),
+
 			"profile {Profile}"
 		);
 	}
@@ -58,16 +84,19 @@ fn Fn() {
 
 	assert_eq!(
 		OVERLAYS.iter().find(|(Name, _)| *Name == "Bundled"),
+
 		Some(&("Bundled", Some("Bundled")))
 	);
 
 	assert_eq!(
 		Vine::Route::PolicyResolve::Overlay_Policy::Fn("Bundled"),
+
 		Some(Loopback_Policy)
 	);
 
 	assert_eq!(
 		Vine::Route::PolicyResolve::Overlay_Policy::Fn("RustOnly"),
+
 		None
 	);
 

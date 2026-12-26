@@ -2,8 +2,10 @@
 
 #[test]
 fn Fn() {
+
 	assert!(!matches!(
 		DecodeResponse(ErrorResponse(1, 3, "bad arguments")),
+
 		Err(Delivery::ProtocolViolation(_))
 	));
 }
@@ -12,4 +14,5 @@ use super::super::{
 	super::Support::DecodeResponse::Fn as DecodeResponse,
 	Support::ErrorResponse::Fn as ErrorResponse,
 };
+
 use crate::Error::Delivery::Enum as Delivery;

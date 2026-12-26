@@ -24,6 +24,7 @@
 /// Returns the process-wide coalescing queue, starting the flusher on first
 /// call.
 pub(crate) fn Fn() -> &'static Channel::Struct {
+
 	State::Const.get_or_init(|| {
 		let (Tx, mut Rx) = channel::<(Arc<dyn RendererEmitter>, Item::Struct)>(
 			Limit::Queue::Const,
@@ -48,7 +49,9 @@ pub(crate) fn Fn() -> &'static Channel::Struct {
 			loop {
 				let Some((Batch_, _Reason)) = Batch::Collect::Fn(
 					&mut Rx,
+
 					&Policy,
+
 					|(_, Item):&(Arc<dyn RendererEmitter>, Item::Struct)| {
 						Item.Value.len()
 					},
@@ -116,4 +119,5 @@ use crate::{
 	Host::RendererEmitter::Trait as RendererEmitter,
 	Server::Notification::Support::Batch,
 };
+
 use super::{Channel, Flush, Item, Limit, State, Window};

@@ -44,10 +44,14 @@ pub async fn Fn(
 
 	Address:String,
 ) -> Result<(), VineError> {
+
 	dev_log!(
 		"grpc",
+
 		"[VineClient] Connecting to sidecar '{}' at '{}'...",
+
 		SideCarIdentifier,
+
 		Address
 	);
 
@@ -59,7 +63,9 @@ pub async fn Fn(
 
 		let _ = CONNECT_GATES.update_or_insert(
 			SideCarIdentifier.clone(),
+
 			std::sync::Arc::new(tokio::sync::Mutex::new(())),
+
 			|_, Existing, _| {
 				Gate = Some(Existing.clone());
 			},
@@ -73,7 +79,9 @@ pub async fn Fn(
 	if SIDECAR_CLIENTS.contains_key(&SideCarIdentifier) {
 		dev_log!(
 			"grpc",
+
 			"[VineClient] sidecar '{}' is already connected; reusing it",
+
 			SideCarIdentifier
 		);
 
@@ -96,6 +104,7 @@ pub async fn Fn(
 		// `Policy::Transport::ConnectBudget::Const`.
 		let Result = match tokio::time::timeout(
 			Remaining,
+
 			TryConnectSingle::FnWithEndpoint::Fn(&SideCarIdentifier, &Endpoint),
 		)
 		.await
@@ -122,6 +131,7 @@ pub async fn Fn(
 		if Result.is_ok() {
 			let _ = CONNECTION_METADATA.insert(
 				SideCarIdentifier.clone(),
+
 				ConnectionMetadata::Struct {
 					FailureCount:0,
 
@@ -135,7 +145,9 @@ pub async fn Fn(
 
 			dev_log!(
 				"grpc",
+
 				"[VineClient] Successfully connected to sidecar '{}'",
+
 				SideCarIdentifier
 			);
 
@@ -175,6 +187,7 @@ pub async fn Fn(
 use std::time::{Duration, Instant};
 
 use bbtree::BBTreeMap;
+
 use lazy_static::lazy_static;
 
 use crate::{

@@ -3,6 +3,7 @@
 /// TLS is off by default and both config builders return `Ok(None)`.
 #[test]
 fn Fn() {
+
 	let _Guard = TLS_ENV_LOCK.lock().unwrap_or_else(|Error| Error.into_inner());
 
 	// SAFETY: serialized by TLS_ENV_LOCK; no other test reads these vars.
