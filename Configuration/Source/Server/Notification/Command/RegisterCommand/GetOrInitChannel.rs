@@ -32,7 +32,7 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 				Vec::new();
 
 			loop {
-				let Collected = Batch::Collect::Fn(
+				let Some((Collected, _Reason)) = Batch::Collect::Fn(
 					&mut Rx,
 					&Policy,
 					|Item:&Channel::Item::Enum| {
@@ -46,9 +46,8 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 						}
 					},
 				)
-				.await;
-
-				let Some((Collected, _Reason)) = Collected else {
+				.await
+				else {
 					break;
 				};
 

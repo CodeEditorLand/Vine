@@ -30,16 +30,15 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 			};
 
 			loop {
-				let Collected = Batch::Collect::Fn(
+				let Some((Collected, _Reason)) = Batch::Collect::Fn(
 					&mut Rx,
 					&Policy,
 					|Item:&Item::Struct| {
 						Item.Message.len() + Item.ProgressHandle.len() + 32
 					},
 				)
-				.await;
-
-				let Some((Collected, _Reason)) = Collected else {
+				.await
+				else {
 					break;
 				};
 

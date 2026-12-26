@@ -27,12 +27,11 @@ impl Interceptor for Struct {
 			));
 		}
 
-		let Provided = Request_
+		let Some(Provided) = Request_
 			.metadata()
 			.get(Security::Env::AuthTokenMetadataKey::Const)
-			.and_then(|Value| Value.to_str().ok());
-
-		let Some(Provided) = Provided else {
+			.and_then(|Value| Value.to_str().ok())
+		else {
 			return Err(Status::unauthenticated(
 				"Vine gRPC request rejected: missing session token",
 			));

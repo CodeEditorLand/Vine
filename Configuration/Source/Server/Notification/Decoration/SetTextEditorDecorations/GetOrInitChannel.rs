@@ -30,16 +30,15 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 			};
 
 			loop {
-				let Collected = Batch::Collect::Fn(
+				let Some((Collected, _Reason)) = Batch::Collect::Fn(
 					&mut Rx,
 					&Policy,
 					|(_, Value):&(Arc<dyn RendererEmitter>, Value)| {
 						Batch::Estimate::Fn(Value)
 					},
 				)
-				.await;
-
-				let Some((Collected, _Reason)) = Collected else {
+				.await
+				else {
 					break;
 				};
 

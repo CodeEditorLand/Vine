@@ -31,14 +31,13 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 			};
 
 			loop {
-				let Collected = Batch::Collect::Fn(
+				let Some((Collected, _Reason)) = Batch::Collect::Fn(
 					&mut Rx,
 					&Policy,
 					|Item:&Item::Struct| Batch::Estimate::Fn(&Item.Payload),
 				)
-				.await;
-
-				let Some((Collected, _Reason)) = Collected else {
+				.await
+				else {
 					break;
 				};
 
