@@ -65,40 +65,40 @@ graph TB
 
 ## Key Modules 🗺️
 
-| Path                                         | Description                                                                                                                                                                              |
-| :------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Proto/Vine.proto`                           | Hand-authored gRPC schema (three services, 13 RPCs, 182 messages, 3 enums)                                                                                                               |
+| Path                                         | Description                                                                                                                                                                               |
+| :------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Proto/Vine.proto`                           | Hand-authored gRPC schema (three services, 13 RPCs, 182 messages, 3 enums)                                                                                                                |
 | `Configuration/Generated/`                   | [Water][Water] 💧 Emit contract: `Configuration/Generated/Water.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs`, `Configuration/Generated/.Water_Emit.json` |
-| `Configuration/Build.rs`                     | Build script: compiles `Proto/Vine.proto` and, under `Water_Generated`, `Configuration/Generated/Water.proto`                                                                            |
-| `Configuration/Source/Library.rs`            | Crate root: module tree, `ProtocolVersion`, default address/size/timeout views of `Policy`                                                                                               |
-| `Configuration/Source/Host.rs`               | `VineHost` + `ApplicationStateAccess` / `RendererEmitter` / `IPCProvider` embedder seam                                                                                                  |
-| `Configuration/Source/Generated.rs`          | Includes the generated `OUT_DIR` bindings: prost-built types + tonic clients/servers                                                                                                     |
-| `Configuration/Source/WaterService.rs`       | `WaterService::Route` / `Outcome` + generated `ExtHostRpc` trait dispatch into the `Configuration/Generated/RPC.rs` rows                                                                 |
-| `Configuration/Source/Boundary.rs`           | Product-plane boundary gate (`Report`, `Check`): generated tree == manifest, proto↔rows parity                                                                                           |
-| `Configuration/Source/Route.rs`              | Route-aware transport/security policy: `LandRoute*` record -> `Policy`; `ROUTES` maps R1-R43 and every profile name                                                                      |
-| `Configuration/Source/Policy.rs`             | One home for ports, addresses, timeouts, and capacity ceilings                                                                                                                           |
-| `Configuration/Source/Security.rs`           | Session token, loopback assertion, and optional TLS helpers                                                                                                                              |
-| `Configuration/Source/Protocol.rs`           | Decodes the embedded `FileDescriptorSet` and queries files, messages, and methods                                                                                                        |
-| `Configuration/Source/Transfer.rs`           | Declared representation transfers: `Bytes`, `Envelope`, `Stat`, `Uint64`, `TransferError`                                                                                                |
-| `Configuration/Source/Multiplexer.rs`        | Bidirectional streaming envelope multiplexer (`LAND_VINE_STREAMING=1`)                                                                                                                   |
-| `Configuration/Source/Client.rs`             | Client categories: `Connection`, `Contract`, `Dispatch`, `Lifecycle`, `State`                                                                                                            |
-| `Configuration/Source/Server.rs`             | Server scaffolding: `Constants`, `ConnectionLimit`, `ValidateSocketAddress`, `SpawnBindTask`, `Notification`, `Security`                                                                 |
-| `Configuration/Source/Error.rs`              | Canonical `VineError` variants and `Delivery` outcomes                                                                                                                                   |
-| `Configuration/Source/DevLog.rs`             | Tag-gated, debug-only logging (`LAND_DEV_LOG`)                                                                                                                                           |
-| `Configuration/Source/Assembly.rs`           | Composite assembly for the Element                                                                                                                                                       |
-| `Configuration/Source/CLI.rs`                | `DescriptorMain` parser and dispatch (`Export --Out`)                                                                                                                                    |
-| `Configuration/Source/Bin/DescriptorMain.rs` | `DescriptorMain` binary entry                                                                                                                                                            |
-| `Configuration/Source/Client/`               | Connection pool, dispatch, lifecycle, and contract types                                                                                                                                 |
-| `Configuration/Source/Server/`               | Connection limit, bind helpers, notification handlers, session interceptor                                                                                                               |
-| `Configuration/Source/Multiplexer/`          | `Core` and `State` categories for the streaming path                                                                                                                                     |
-| `Configuration/Source/Route/`                | `Environment` and `Security` categories: env names, tables, guards, policy resolution                                                                                                    |
-| `Configuration/Source/Security/`             | `Env`, `Loopback`, `TLS`, and `Token` modules                                                                                                                                            |
-| `Configuration/Source/Protocol/`             | `Artifact`, `Contract`, `Decode`, and `Query` modules                                                                                                                                    |
-| `Configuration/Source/Transfer/`             | Transfer validation for bytes, envelopes, stats, and uint64 values                                                                                                                       |
-| `Configuration/Source/WaterService/`         | `Generated`, `Outcome`, and `Route` modules                                                                                                                                              |
-| `Configuration/Source/Boundary/`             | `Check`, `Inspect`, `Report`, `Rule`, `Scan`, and `Summary`                                                                                                                              |
-| `Configuration/Source/Policy/`               | `Capacity`, `Endpoint`, and `Transport` constants                                                                                                                                        |
-| `Test/`                                      | Gate, integration, route, security, and WaterService test targets                                                                                                                        |
+| `Configuration/Build.rs`                     | Build script: compiles `Proto/Vine.proto` and, under `Water_Generated`, `Configuration/Generated/Water.proto`                                                                             |
+| `Configuration/Source/Library.rs`            | Crate root: module tree, `ProtocolVersion`, default address/size/timeout views of `Policy`                                                                                                |
+| `Configuration/Source/Host.rs`               | `VineHost` + `ApplicationStateAccess` / `RendererEmitter` / `IPCProvider` embedder seam                                                                                                   |
+| `Configuration/Source/Generated.rs`          | Includes the generated `OUT_DIR` bindings: prost-built types + tonic clients/servers                                                                                                      |
+| `Configuration/Source/WaterService.rs`       | `WaterService::Route` / `Outcome` + generated `ExtHostRpc` trait dispatch into the `Configuration/Generated/RPC.rs` rows                                                                  |
+| `Configuration/Source/Boundary.rs`           | Product-plane boundary gate (`Report`, `Check`): generated tree == manifest, proto↔rows parity                                                                                            |
+| `Configuration/Source/Route.rs`              | Route-aware transport/security policy: `LandRoute*` record -> `Policy`; `ROUTES` maps R1-R43 and every profile name                                                                       |
+| `Configuration/Source/Policy.rs`             | One home for ports, addresses, timeouts, and capacity ceilings                                                                                                                            |
+| `Configuration/Source/Security.rs`           | Session token, loopback assertion, and optional TLS helpers                                                                                                                               |
+| `Configuration/Source/Protocol.rs`           | Decodes the embedded `FileDescriptorSet` and queries files, messages, and methods                                                                                                         |
+| `Configuration/Source/Transfer.rs`           | Declared representation transfers: `Bytes`, `Envelope`, `Stat`, `Uint64`, `TransferError`                                                                                                 |
+| `Configuration/Source/Multiplexer.rs`        | Bidirectional streaming envelope multiplexer (`LAND_VINE_STREAMING=1`)                                                                                                                    |
+| `Configuration/Source/Client.rs`             | Client categories: `Connection`, `Contract`, `Dispatch`, `Lifecycle`, `State`                                                                                                             |
+| `Configuration/Source/Server.rs`             | Server scaffolding: `Constants`, `ConnectionLimit`, `ValidateSocketAddress`, `SpawnBindTask`, `Notification`, `Security`                                                                  |
+| `Configuration/Source/Error.rs`              | Canonical `VineError` variants and `Delivery` outcomes                                                                                                                                    |
+| `Configuration/Source/DevLog.rs`             | Tag-gated, debug-only logging (`LAND_DEV_LOG`)                                                                                                                                            |
+| `Configuration/Source/Assembly.rs`           | Composite assembly for the Element                                                                                                                                                        |
+| `Configuration/Source/CLI.rs`                | `DescriptorMain` parser and dispatch (`Export --Out`)                                                                                                                                     |
+| `Configuration/Source/Bin/DescriptorMain.rs` | `DescriptorMain` binary entry                                                                                                                                                             |
+| `Configuration/Source/Client/`               | Connection pool, dispatch, lifecycle, and contract types                                                                                                                                  |
+| `Configuration/Source/Server/`               | Connection limit, bind helpers, notification handlers, session interceptor                                                                                                                |
+| `Configuration/Source/Multiplexer/`          | `Core` and `State` categories for the streaming path                                                                                                                                      |
+| `Configuration/Source/Route/`                | `Environment` and `Security` categories: env names, tables, guards, policy resolution                                                                                                     |
+| `Configuration/Source/Security/`             | `Env`, `Loopback`, `TLS`, and `Token` modules                                                                                                                                             |
+| `Configuration/Source/Protocol/`             | `Artifact`, `Contract`, `Decode`, and `Query` modules                                                                                                                                     |
+| `Configuration/Source/Transfer/`             | Transfer validation for bytes, envelopes, stats, and uint64 values                                                                                                                        |
+| `Configuration/Source/WaterService/`         | `Generated`, `Outcome`, and `Route` modules                                                                                                                                               |
+| `Configuration/Source/Boundary/`             | `Check`, `Inspect`, `Report`, `Rule`, `Scan`, and `Summary`                                                                                                                               |
+| `Configuration/Source/Policy/`               | `Capacity`, `Endpoint`, and `Transport` constants                                                                                                                                         |
+| `Test/`                                      | Gate, integration, route, security, and WaterService test targets                                                                                                                         |
 | `Test/Run.sh`                                | [Vine][Vine] 🌿 gate chain: gate targets, multiplexer tests, library tests, builds                                                                                                        |
 
 The protocol implementation spans [Mountain][Mountain] ⛰️'s
@@ -188,20 +188,20 @@ channel so subscribers observe the same flow concurrently.
 
 ## Integration Points 🔌
 
-| Connecting Element          | Direction       | Mechanism                                | Description                                                                                       |
-| :-------------------------- | :-------------- | :--------------------------------------- | :------------------------------------------------------------------------------------------------ |
+| Connecting Element          | Direction       | Mechanism                                | Description                                                                                        |
+| :-------------------------- | :-------------- | :--------------------------------------- | :------------------------------------------------------------------------------------------------- |
 | [**Mountain**][Mountain] ⛰️ | Server          | tonic gRPC server                        | Hosts [Vine][Vine] 🌿 on `50051`; mounts `MountainService`, `CocoonService`, and `RendererService` |
-| [**Cocoon**][Cocoon] 🦋      | Client + Server | Node.js `http2` + shared codec           | Calls [Mountain][Mountain] ⛰️ on `50051` and hosts `CocoonService` on `50052`                     |
-| [**Air**][Air] 🪁            | Server + Client | tonic gRPC                               | Hosts `AirService` on `50053`; also connects back to [Mountain][Mountain] ⛰️                      |
-| [**Wind**][Wind] 🍃          | Client          | shared codec (`NativeH2` / `ConnectWeb`) | Calls `Vine.RendererService` on the `VineGRPC` / `VineGRPCWeb` routes                             |
+| [**Cocoon**][Cocoon] 🦋     | Client + Server | Node.js `http2` + shared codec           | Calls [Mountain][Mountain] ⛰️ on `50051` and hosts `CocoonService` on `50052`                      |
+| [**Air**][Air] 🪁           | Server + Client | tonic gRPC                               | Hosts `AirService` on `50053`; also connects back to [Mountain][Mountain] ⛰️                       |
+| [**Wind**][Wind] 🍃         | Client          | shared codec (`NativeH2` / `ConnectWeb`) | Calls `Vine.RendererService` on the `VineGRPC` / `VineGRPCWeb` routes                              |
 
 **Listening addresses:**
 
-| Service                                | Address       |
-| :------------------------------------- | :------------ |
+| Service                                 | Address       |
+| :-------------------------------------- | :------------ |
 | [Mountain][Mountain] ⛰️ [Vine][Vine] 🌿 | `[::1]:50051` |
-| [Cocoon][Cocoon] 🦋 [Vine][Vine] 🌿      | `[::1]:50052` |
-| [Air][Air] 🪁 [Vine][Vine] 🌿            | `[::1]:50053` |
+| [Cocoon][Cocoon] 🦋 [Vine][Vine] 🌿     | `[::1]:50052` |
+| [Air][Air] 🪁 [Vine][Vine] 🌿           | `[::1]:50053` |
 
 - [**Mountain**][Mountain] ⛰️ validates both the [Mountain][Mountain] ⛰️ and
   [Cocoon][Cocoon] 🦋 addresses before binding, mounts the three services on one
