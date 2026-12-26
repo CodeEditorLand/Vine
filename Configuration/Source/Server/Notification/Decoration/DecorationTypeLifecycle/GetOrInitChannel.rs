@@ -17,7 +17,6 @@
 /// Returns the process-wide decoration queue, starting the flusher on first
 /// call.
 pub(super) fn Fn() -> &'static Channel::Struct {
-
 	State::Const.get_or_init(|| {
 		let (Tx, mut Rx) =
 			tokio::sync::mpsc::channel::<Item::Struct>(Queue::Const);
@@ -34,9 +33,7 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 			loop {
 				let Collected = Batch::Collect::Fn(
 					&mut Rx,
-
 					&Policy,
-
 					|Item:&Item::Struct| Batch::Estimate::Fn(&Item.Payload),
 				)
 				.await;
@@ -49,9 +46,7 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 				// first-seen order, which a HashMap would not.
 				let mut Groups:Vec<(
 					(usize, String),
-
 					Arc<dyn RendererEmitter>,
-
 					Vec<Value>,
 				)> = Vec::new();
 
@@ -62,7 +57,6 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 					match Groups
 						.iter_mut()
 						.find(|(Existing, ..)| *Existing == Key)
-
 					{
 						Some((_, _, Payloads)) => Payloads.push(Item.Payload),
 
@@ -79,11 +73,8 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 
 					dev_log!(
 						"sky-emit",
-
 						"[SkyEmit] ok channel={} batch={}",
-
 						ChannelName,
-
 						Count
 					);
 				}
@@ -103,5 +94,4 @@ use crate::{
 	Server::Notification::Support::{Batch, Queue},
 	dev_log,
 };
-
 use super::{Channel, Item, State, Window};

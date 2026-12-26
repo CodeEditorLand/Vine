@@ -12,7 +12,6 @@
 
 /// A running server: the address it bound and its completion handle.
 pub struct Struct {
-
 	/// The address the OS actually bound. With port `0`, this is the assigned
 	/// ephemeral port.
 	pub Endpoint:SocketAddr,

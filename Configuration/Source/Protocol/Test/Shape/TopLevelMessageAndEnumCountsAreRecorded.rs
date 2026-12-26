@@ -2,14 +2,11 @@
 
 #[test]
 fn Fn() {
-
 	let Files = Set();
 
 	println!(
 		"top-level: messages={} enums={}",
-
 		Files[0].Messages.len(),
-
 		Files[0].Enums.len()
 	);
 

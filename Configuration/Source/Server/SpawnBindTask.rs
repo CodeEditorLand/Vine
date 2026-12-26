@@ -60,16 +60,12 @@ pub fn Fn(
 
 	Router:Router,
 ) -> Result<ServerHandle::Struct, VineError> {
-
 	let (Endpoint, Incoming) = Bind::Fn(Address)?;
 
 	dev_log!(
 		"grpc",
-
 		"[Vine::Server] Starting {} gRPC server on {}",
-
 		ServerName,
-
 		Endpoint
 	);
 
@@ -81,9 +77,7 @@ pub fn Fn(
 				Ok(()) => {
 					dev_log!(
 						"grpc",
-
 						"[Vine::Server] {} server shut down gracefully",
-
 						ServerName
 					);
 				},
@@ -91,11 +85,8 @@ pub fn Fn(
 				Err(Error) => {
 					dev_log!(
 						"grpc",
-
 						"error: [Vine::Server] {} gRPC server error: {}",
-
 						ServerName,
-
 						Error
 					);
 				},
@@ -115,9 +106,7 @@ mod Tests {
 		for Address in ["0.0.0.0:0", "[::]:0", "192.168.1.10:0"] {
 			assert!(
 				Bind::Fn(Address.parse().unwrap()).is_err(),
-
 				"{} must be refused by the loopback bind assertion",
-
 				Address
 			);
 		}

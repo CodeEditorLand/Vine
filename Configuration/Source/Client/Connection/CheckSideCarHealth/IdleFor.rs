@@ -14,7 +14,6 @@
 ///
 /// Idleness is reported separately from health: a quiet sidecar is still ready.
 pub fn Fn(SideCarIdentifier:&str) -> Option<Duration> {
-
 	CONNECTION_METADATA.read(SideCarIdentifier, |_, Connection| {
 		Instant::now().saturating_duration_since(Connection.LastActivity)
 	})

@@ -32,10 +32,8 @@
 /// Panics when `MethodName` is shorter than the `terminal.` prefix or the
 /// prefix boundary is not a UTF-8 character boundary.
 pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
-
 	Host.EmitToRenderer(
 		&format!("sky://terminal/{}", &MethodName["terminal.".len()..]),
-
 		Parameter.clone(),
 	);
 
@@ -54,11 +52,8 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 
 					dev_log!(
 						"grpc",
-
 						"[TerminalLifecycle] sendText id={} len={}",
-
 						TerminalID,
-
 						Text.len()
 					);
 
@@ -68,9 +63,7 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 				"terminal.dispose" => {
 					dev_log!(
 						"grpc",
-
 						"[TerminalLifecycle] dispose id={}",
-
 						TerminalID
 					);
 

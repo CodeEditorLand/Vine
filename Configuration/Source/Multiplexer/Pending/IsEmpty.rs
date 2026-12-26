@@ -9,7 +9,6 @@
 //! - Reads the map directly.
 
 impl Struct {
-
 	/// True when no request is waiting.
 	pub fn IsEmpty(&self) -> bool { self.Map.is_empty() }
 }

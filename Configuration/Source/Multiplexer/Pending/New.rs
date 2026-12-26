@@ -10,7 +10,6 @@
 //! - Does not preallocate; the map grows with live requests up to `Limit`.
 
 impl Struct {
-
 	/// Create a map that admits at most `Limit` live entries.
 	pub fn New(Limit:usize) -> Arc<Self> {
 		Arc::new(Self { Limit, Map:BBTreeMap::new(), Used:AtomicUsize::new(0) })

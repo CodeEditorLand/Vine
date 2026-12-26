@@ -1,7 +1,6 @@
 //! # Vine::Multiplexer::Test::Support::ErrorResponse: an error generic response
 
 pub(crate) fn Fn(Identifier:u64, Code:i32, Message:&str) -> GenericResponse {
-
 	GenericResponse {
 		error:Some(RpcError {
 			code:Code,

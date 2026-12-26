@@ -3,7 +3,6 @@
 /// `u64::MAX` formats and parses back unchanged.
 #[test]
 fn Fn() {
-
 	let Max = u64::MAX;
 
 	assert_eq!(Parse::Fn(&Format::Fn(Max)), Ok(Max));

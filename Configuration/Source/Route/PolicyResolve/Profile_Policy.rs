@@ -11,7 +11,6 @@
 
 /// Maps a build profile name onto its Vine policy.
 pub fn Fn(Profile:&str) -> Option<Policy::Struct> {
-
 	Profiles::Const
 		.iter()
 		.find(|(Name, _)| *Name == Profile)

@@ -14,7 +14,6 @@
 /// Monotonic per process; a subscriber can detect a gap even when the frame
 /// itself carries no identifier.
 pub fn Fn() -> u64 {
-
 	static Next:AtomicU64 = AtomicU64::new(1);
 
 	Next.fetch_add(1, Ordering::Relaxed)

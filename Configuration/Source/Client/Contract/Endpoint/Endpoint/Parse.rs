@@ -14,7 +14,6 @@
 //! - Does not resolve or validate the host or port.
 
 impl Struct {
-
 	/// Parse `Text` as an endpoint, accepting `host:port`, `http://host:port`
 	/// and `https://host:port`.
 	pub fn Parse(Text:&str) -> Result<Self, VineError> {
@@ -48,13 +47,11 @@ impl Struct {
 							return Err(VineError::InvalidMessageFormat(
 								format!(
 									"unsupported endpoint scheme '{}'",
-
 									Other
 								),
 							));
 						},
 					},
-
 					Rest,
 				)
 			},
@@ -79,5 +76,4 @@ impl Struct {
 }
 
 use super::{super::Scheme, Struct};
-
 use crate::Error::VineError::Enum as VineError;

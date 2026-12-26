@@ -12,7 +12,6 @@
 //!   only.
 
 impl Enum {
-
 	/// Classify a connection; returns `Ok(State::Absent)` when no metadata
 	/// entry is registered.
 	pub fn Of(SideCarIdentifier:&str) -> Result<Enum, VineError> {
@@ -20,7 +19,6 @@ impl Enum {
 			if !Connection.IsHealthy
 				|| (Connection.FailureCount
 					>= crate::Client::State::Shared::Limits::Attempt::Const)
-
 			{
 				Enum::Degraded
 			} else {
@@ -35,7 +33,6 @@ impl Enum {
 }
 
 use super::Enum;
-
 use crate::{
 	Client::State::Shared::Registry::ConnectionMetadataMap::Const as CONNECTION_METADATA,
 	Error::VineError::Enum as VineError,

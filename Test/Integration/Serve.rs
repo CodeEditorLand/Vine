@@ -6,7 +6,6 @@ pub(super) async fn Fn(
 
 	Interceptor:SessionInterceptor,
 ) -> Served {
-
 	let Listener = tokio::net::TcpListener::bind("127.0.0.1:0")
 		.await
 		.expect("bind loopback");
@@ -36,12 +35,10 @@ pub(super) async fn Fn(
 			Builder
 				.add_service(InterceptedService::new(
 					MountainServiceServer::new(MountainStub),
-
 					Interceptor.clone(),
 				))
 				.add_service(InterceptedService::new(
 					CocoonServiceServer::new(Cocoon_Task),
-
 					Interceptor,
 				))
 				.serve_with_incoming_shutdown(Incoming, async {
@@ -60,7 +57,6 @@ use tonic::{
 	service::interceptor::InterceptedService,
 	transport::{Server, ServerTlsConfig},
 };
-
 use Vine::{
 	Generated::{
 		cocoon_service_server::CocoonServiceServer,

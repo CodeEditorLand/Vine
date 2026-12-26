@@ -14,7 +14,6 @@
 pub(super) fn Fn(
 	Groups:&mut Vec<(usize, Arc<dyn RendererEmitter>, Vec<Value>)>,
 ) {
-
 	for (_, Emitter, Descriptors) in Groups.drain(..) {
 		let Count = Descriptors.len();
 

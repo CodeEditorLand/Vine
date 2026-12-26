@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	assert!(matches!(
 		DecodeResponse(GenericResponse {
 			error:None,
@@ -11,11 +10,9 @@ fn Fn() {
 
 			result:vec![0xFF, 0xFE],
 		}),
-
 		Err(Delivery::ProtocolViolation(_))
 	));
 }
 
 use super::super::super::Support::DecodeResponse::Fn as DecodeResponse;
-
 use crate::{Error::Delivery::Enum as Delivery, Generated::GenericResponse};

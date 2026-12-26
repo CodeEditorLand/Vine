@@ -2,7 +2,6 @@
 
 /// Bound loopback server address, shutdown trigger, join handle and call count.
 pub(super) struct Served {
-
 	pub(super) Addr:SocketAddr,
 
 	pub(super) Shutdown:tokio::sync::oneshot::Sender<()>,

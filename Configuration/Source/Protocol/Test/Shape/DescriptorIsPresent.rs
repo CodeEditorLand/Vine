@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	assert!(!Artifact.is_empty());
 }
 

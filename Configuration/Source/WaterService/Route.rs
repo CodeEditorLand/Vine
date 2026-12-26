@@ -15,7 +15,6 @@
 //! - `payload` is always empty; no row has a concrete implementation yet.
 
 impl WaterService {
-
 	/// Route one call to the generated handler row for its exact surface.
 	///
 	/// # Errors
@@ -33,7 +32,6 @@ impl WaterService {
 		if !Claimed.is_empty() && Claimed != Surface {
 			return Err(tonic::Status::invalid_argument(format!(
 				"Surface_Mismatch:{}:{}",
-
 				Surface, Claimed
 			)));
 		}
@@ -41,7 +39,6 @@ impl WaterService {
 		let Some(Row) = crate::WaterGenerated::RPC::Find(Surface) else {
 			return Err(tonic::Status::not_found(format!(
 				"Unknown_Surface:{}",
-
 				Surface
 			)));
 		};

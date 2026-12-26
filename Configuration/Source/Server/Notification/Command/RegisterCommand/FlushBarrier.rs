@@ -15,21 +15,17 @@
 /// `UnregisterCommand` calls this so a queued registration cannot be emitted
 /// after its unregister event.
 pub(crate) fn Fn() {
-
 	if GetOrInitChannel::Fn()
 		.Sender
 		.try_send(Channel::Item::Enum::Barrier)
 		.is_err()
-
 	{
 		dev_log!(
 			"commands",
-
 			"warn: [RegisterCommand] barrier dropped: queue full or closed"
 		);
 	}
 }
 
 use crate::dev_log;
-
 use super::{Channel, GetOrInitChannel};

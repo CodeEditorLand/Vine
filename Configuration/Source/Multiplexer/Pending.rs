@@ -25,7 +25,6 @@
 
 /// The pending-request correlation map.
 pub struct Struct {
-
 	/// Live requests: identifier to the sender that wakes the caller.
 	Map:BBTreeMap<u64, oneshot::Sender<GenericResponse>>,
 
@@ -64,7 +63,6 @@ mod Test;
 use std::sync::{Arc, atomic::AtomicUsize};
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::oneshot;
 
 use crate::Generated::GenericResponse;

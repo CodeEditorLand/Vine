@@ -35,7 +35,6 @@ pub async fn Fn(
 
 	Endpoint:&str,
 ) -> Result<(), VineError> {
-
 	let Parsed = Endpoint::Parse(Endpoint)?;
 
 	FnWithEndpoint::Fn(SideCarIdentifier, &Parsed).await

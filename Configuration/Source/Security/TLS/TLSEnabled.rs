@@ -11,12 +11,10 @@
 
 /// Whether optional TLS is enabled through `MOUNTAIN_ENABLE_TLS`.
 pub fn Fn() -> bool {
-
 	match std::env::var(EnableTLSEnv::Const) {
 		Ok(Value) => {
 			matches!(
 				Value.trim().to_ascii_lowercase().as_str(),
-
 				"1" | "true" | "yes" | "on"
 			)
 		},

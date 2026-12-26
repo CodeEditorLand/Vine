@@ -13,14 +13,11 @@
 
 /// Return the notifier for `SideCarIdentifier`, creating it on first use.
 pub fn Fn(SideCarIdentifier:&str) -> Arc<Notify> {
-
 	let Map = Const.get_or_init(BBTreeMap::new);
 
 	match Map.get_or_insert(
 		SideCarIdentifier.to_string(),
-
 		Arc::new(Notify::new()),
-
 		|_, Notifier| Notifier.clone(),
 	) {
 		Ok(Notifier) => Notifier,
@@ -32,7 +29,6 @@ pub fn Fn(SideCarIdentifier:&str) -> Arc<Notify> {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::Notify;
 
 use super::Const;

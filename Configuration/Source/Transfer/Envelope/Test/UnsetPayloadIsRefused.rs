@@ -4,18 +4,15 @@
 /// `Validate::Fn`.
 #[test]
 fn Fn() {
-
 	let Frame = Envelope { channel_id:0, payload:None };
 
 	assert_eq!(KindOf::Fn(&Frame), Err(TransferError::Enum::UnsetPayload));
 
 	assert_eq!(
 		Validate::Fn(&Frame, 1024),
-
 		Err(TransferError::Enum::UnsetPayload)
 	);
 }
 
 use super::super::{KindOf, Validate};
-
 use crate::{Generated::Envelope, Transfer::TransferError};

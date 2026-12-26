@@ -15,7 +15,6 @@
 
 /// Write one descriptor document under schema `Vine.Protocol.Descriptor/v1`.
 pub(super) fn Fn(Out:&Path) -> Result<(), String> {
-
 	let Files = Files::Fn();
 
 	let Service:Vec<Value> = Files
@@ -111,11 +110,8 @@ pub(super) fn Fn(Out:&Path) -> Result<(), String> {
 
 	println!(
 		"{}: {} services, {} methods, {} messages",
-
 		Out.display(),
-
 		Document["Service"].as_array().map(|Each| Each.len()).unwrap_or(0),
-
 		Document["Service"]
 			.as_array()
 			.map(|Each| {
@@ -129,7 +125,6 @@ pub(super) fn Fn(Out:&Path) -> Result<(), String> {
 					.sum::<usize>()
 			})
 			.unwrap_or(0),
-
 		Document["Message"].as_array().map(|Each| Each.len()).unwrap_or(0)
 	);
 

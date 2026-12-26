@@ -32,7 +32,6 @@ pub mod Interval;
 /// client. Returns `true` once the sidecar is connected, `false` on shutdown or
 /// budget expiry.
 pub async fn Fn(SideCarIdentifier:&str, BudgetMilliseconds:u64) -> bool {
-
 	if IsShuttingDown::Fn() {
 		return false;
 	}
@@ -67,7 +66,6 @@ pub async fn Fn(SideCarIdentifier:&str, BudgetMilliseconds:u64) -> bool {
 
 		let _ = tokio::time::timeout(
 			Remaining.min(Duration::from_millis(Interval::Const)),
-
 			Notifier.notified(),
 		)
 		.await;

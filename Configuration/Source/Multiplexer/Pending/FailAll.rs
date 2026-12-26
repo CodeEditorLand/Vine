@@ -10,7 +10,6 @@
 //! - The result is `Vec::new()` for every waiter.
 
 impl Struct {
-
 	/// Deliver one error response to every waiting caller and empty the map.
 	pub fn FailAll(&self, Code:i32, Message:&str) {
 		let mut Identifiers:Vec<u64> = Vec::new();

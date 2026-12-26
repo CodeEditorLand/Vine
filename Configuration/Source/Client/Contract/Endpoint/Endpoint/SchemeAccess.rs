@@ -9,7 +9,6 @@
 //! - Borrows the stored scheme.
 
 impl Struct {
-
 	/// The scheme.
 	pub fn Scheme(&self) -> Scheme::Enum { self.Scheme }
 }

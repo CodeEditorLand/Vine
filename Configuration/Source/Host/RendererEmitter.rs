@@ -19,7 +19,6 @@
 /// transport handle is needed (e.g. `tauri::AppHandle`), independent of the
 /// full [`super::VineHost::Trait`] surface.
 pub trait Trait: Send + Sync + 'static {
-
 	/// Emits `Payload` on the renderer's `Channel`. Embedders without a
 	/// renderer leave this a no-op.
 	fn Emit(&self, Channel:&str, Payload:Value);

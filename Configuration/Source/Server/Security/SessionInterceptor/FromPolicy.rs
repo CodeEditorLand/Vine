@@ -11,7 +11,6 @@
 //! - Copies the policy value; later policy changes do not affect it.
 
 impl Struct {
-
 	/// Build an interceptor for a route policy: peer admission is decided by
 	/// `Route::Guard::Allows_Peer::Fn`.
 	pub fn FromPolicy(Policy:&Route::Policy::Struct) -> Self {
@@ -24,5 +23,4 @@ impl Struct {
 }
 
 use super::Struct;
-
 use crate::{Route, Security};

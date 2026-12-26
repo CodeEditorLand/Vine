@@ -25,7 +25,6 @@
 /// Uses the explicit `handle` when sent; otherwise recomputes the DJB-31 hash
 /// of `scmId` that `RegisterSCMProvider` used when it registered the provider.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-
 	let SCMID = V!(Alias_Owned(Parameter, "scmId", "scm_id", ""));
 
 	let DirectHandle =
@@ -34,7 +33,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	if SCMID.is_empty() && DirectHandle.is_none() {
 		dev_log!(
 			"provider-register",
-
 			"[ProviderUnregister] scm skip: missing handle / scmId"
 		);
 
@@ -54,11 +52,8 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	dev_log!(
 		"provider-register",
-
 		"[ProviderUnregister] scm scm_id={} handle={}",
-
 		SCMID,
-
 		Handle
 	);
 }

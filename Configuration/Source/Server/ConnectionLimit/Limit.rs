@@ -22,7 +22,6 @@ pub fn Fn(
 
 	ConnectionTimeout:Duration,
 ) -> Incoming::Struct {
-
 	let Permits = Arc::new(tokio::sync::Semaphore::new(MaxConnections));
 
 	Incoming::Struct {
@@ -36,7 +35,6 @@ pub fn Fn(
 							Ok(Stream_) => {
 								match tokio::time::timeout(
 									ConnectionTimeout,
-
 									Permits.acquire_owned(),
 								)
 								.await
@@ -57,12 +55,10 @@ pub fn Fn(
 									Err(_) => {
 										dev_log!(
 											"grpc",
-
 											"warn: [Vine::Server] refusing a connection: \
 									 {} connection(s) are active and no slot freed \
 									 within {:?}",
 											MaxConnections,
-
 											ConnectionTimeout
 										);
 
@@ -94,12 +90,9 @@ mod Tests {
 
 		(
 			Address,
-
 			Limit(
 				TcpListenerStream::new(Listener),
-
 				MaxConnections,
-
 				ConnectionTimeout,
 			),
 		)
@@ -125,7 +118,6 @@ mod Tests {
 
 		assert!(
 			First.connect_info().remote_addr.is_some(),
-
 			"the wrapped stream preserves the peer address"
 		);
 
@@ -133,7 +125,6 @@ mod Tests {
 
 		assert!(
 			timeout(Duration::from_millis(100), Incoming.next()).await.is_err(),
-
 			"a second connection must not be admitted while the first is live"
 		);
 
@@ -171,9 +162,7 @@ mod Tests {
 				.await
 				.expect("the refused client observes the close")
 				.expect("read result"),
-
 			0,
-
 			"a refused connection is closed by the server"
 		);
 
@@ -187,9 +176,7 @@ mod Tests {
 		net::{TcpListener, TcpStream},
 		time::timeout,
 	};
-
 	use tokio_stream::{StreamExt, wrappers::TcpListenerStream};
-
 	use tonic::transport::server::Connected;
 
 	use super::{
@@ -203,5 +190,4 @@ use std::{sync::Arc, time::Duration};
 use tokio_stream::{StreamExt, wrappers::TcpListenerStream};
 
 use crate::dev_log;
-
 use super::{Incoming, LimitedConnection};

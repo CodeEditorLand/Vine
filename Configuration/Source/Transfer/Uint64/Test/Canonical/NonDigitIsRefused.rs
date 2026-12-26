@@ -3,7 +3,6 @@
 /// Scientific notation is refused as non-canonical.
 #[test]
 fn Fn() {
-
 	assert!(Parse::Fn("1e3").is_err());
 }
 

@@ -11,7 +11,6 @@
 
 /// Reads the route record from the environment with the Sidecar defaults.
 pub fn Fn() -> Struct {
-
 	let Compile = Env_Value::Fn(Env::EnvCompile::Const, "Static,ExtensionHost");
 
 	Struct {

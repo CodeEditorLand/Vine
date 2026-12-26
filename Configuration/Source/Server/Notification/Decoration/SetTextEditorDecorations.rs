@@ -38,7 +38,6 @@ pub mod Window;
 /// Handles `window.setTextEditorDecorations`: hand the payload to the drain
 /// task, or emit it inline when the bounded queue is full or closed.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-
 	let Ch = GetOrInitChannel::Fn();
 
 	let Emitter = Host.RendererEmitter();
@@ -46,13 +45,11 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	if Ch.Sender.try_send((Emitter.clone(), Parameter.clone())).is_err() {
 		Emitter.Emit(
 			"sky://decoration/set-ranges",
-
 			json!({ "batch": [Parameter] }),
 		);
 
 		dev_log!(
 			"sky-emit",
-
 			"warn: [DecoSet] queue full/closed; emitted inline"
 		);
 	}

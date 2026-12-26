@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Path = Root
@@ -41,7 +40,6 @@ fn Fn() {
 
 		Cocoon.push((
 			Name.to_string(),
-
 			Policy_Label(
 				&(match Rest
 					.trim_start_matches(|C:char| C == ',' || C.is_whitespace())

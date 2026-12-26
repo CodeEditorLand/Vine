@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Instance = Fixture("ids");
 
 	assert_eq!(Instance.AllocateIdentifier().expect("first"), 1);

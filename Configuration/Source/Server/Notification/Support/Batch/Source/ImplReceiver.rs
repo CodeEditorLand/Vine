@@ -10,7 +10,6 @@
 //! - Delegates only; no buffering policy of its own.
 
 impl<Item:Send + 'static> Trait<Item> for Receiver<Item> {
-
 	fn Recv<'A>(
 		&'A mut self,
 	) -> Pin<Box<dyn Future<Output = Option<Item>> + Send + 'A>> {

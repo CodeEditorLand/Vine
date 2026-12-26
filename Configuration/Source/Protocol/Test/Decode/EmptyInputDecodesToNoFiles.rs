@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	assert!(ParseSet(&[]).is_empty());
 }
 

@@ -15,6 +15,5 @@
 
 /// Returns `true` when `OutputCoalesce` is set to `"0"` or `"false"`.
 pub(crate) fn Fn() -> bool {
-
 	matches!(std::env::var("OutputCoalesce").as_deref(), Ok("0") | Ok("false"))
 }

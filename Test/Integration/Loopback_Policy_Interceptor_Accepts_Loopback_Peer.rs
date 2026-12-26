@@ -2,7 +2,6 @@
 
 #[tokio::test]
 async fn Fn() {
-
 	let Server_ =
 		Serve(None, SessionInterceptor::FromPolicy(&Loopback_Policy)).await;
 
@@ -24,7 +23,6 @@ async fn Fn() {
 			.expect("loopback authorized call")
 			.into_inner()
 			.request_identifier,
-
 		13
 	);
 
@@ -34,7 +32,6 @@ async fn Fn() {
 			.await
 			.expect_err("loopback missing token")
 			.code(),
-
 		tonic::Code::Unauthenticated
 	);
 
@@ -50,7 +47,6 @@ async fn Fn() {
 			.await
 			.expect_err("loopback wrong token")
 			.code(),
-
 		tonic::Code::Unauthenticated
 	);
 
@@ -60,7 +56,6 @@ async fn Fn() {
 }
 
 use tonic::Request;
-
 use Vine::{
 	Generated::{
 		GenericRequest,

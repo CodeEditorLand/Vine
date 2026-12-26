@@ -2,7 +2,6 @@
 
 #[tokio::test]
 async fn Fn() {
-
 	let Listener = tokio::net::TcpListener::bind("127.0.0.1:0")
 		.await
 		.expect("bind loopback");
@@ -31,7 +30,6 @@ async fn Fn() {
 		Server::builder()
 			.add_service(InterceptedService::new(
 				RendererServiceServer::new(Stub),
-
 				SessionInterceptor::FromSession(),
 			))
 			.serve_with_incoming_shutdown(Incoming, async {
@@ -163,7 +161,6 @@ async fn Fn() {
 			.await
 			.expect_err("missing token rejected")
 			.code(),
-
 		tonic::Code::Unauthenticated
 	);
 
@@ -178,7 +175,6 @@ use std::sync::{
 };
 
 use tonic::{service::interceptor::InterceptedService, transport::Server};
-
 use Vine::{
 	Generated::{
 		CancelOperationRequest,

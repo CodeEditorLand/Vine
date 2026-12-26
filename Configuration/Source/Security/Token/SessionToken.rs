@@ -15,7 +15,6 @@
 /// Reads `VINE_AUTH_TOKEN` when it is set and non-empty; otherwise generates
 /// and caches a token. The value is never logged.
 pub fn Fn() -> &'static str {
-
 	Store::Const.get_or_init(|| {
 		match std::env::var(AuthTokenEnv::Const) {
 			Ok(Value) if !Value.trim().is_empty() => Value.trim().to_string(),

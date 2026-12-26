@@ -22,7 +22,6 @@
 /// leading zero, and `TransferError::Enum::Overflow` for text longer than 20
 /// bytes or a value above `u64::MAX`.
 pub fn Fn(Text:&str) -> Result<u64, TransferError::Enum> {
-
 	if Text.is_empty() || Text.len() > 20 {
 		return if Text.is_empty() {
 			Err(TransferError::Enum::NotCanonical(Text.to_string()))
@@ -33,7 +32,6 @@ pub fn Fn(Text:&str) -> Result<u64, TransferError::Enum> {
 
 	V!(Guard(
 		Text.bytes().all(|Byte| Byte.is_ascii_digit()),
-
 		TransferError::Enum::NotCanonical(Text.to_string())
 	));
 

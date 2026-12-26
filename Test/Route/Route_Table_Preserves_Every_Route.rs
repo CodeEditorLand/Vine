@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	for Index in 1..=43 {
 		let Name = format!("R{Index}");
 
@@ -11,45 +10,25 @@ fn Fn() {
 
 	for Name in [
 		"Server",
-
 		"Static",
-
 		"Sidecar",
-
 		"IPC",
-
 		"Remote",
-
 		"NodeBridge",
-
 		"RustParent",
-
 		"Headless",
-
 		"MultiWindow",
-
 		"MultiWorkspace",
-
 		"MultiHost",
-
 		"Embedded",
-
 		"Minimal",
-
 		"Portable",
-
 		"Offline",
-
 		"HotReload",
-
 		"Smoke",
-
 		"Worker",
-
 		"WebWorker",
-
 		"GroveWASM",
-
 		"InProcess",
 	] {
 		assert!(Policy_By_Name(Name).is_some(), "missing profile {Name}");
@@ -67,16 +46,12 @@ fn Fn() {
 
 	for Mode in [
 		Transport::Disabled,
-
 		Transport::Loopback,
-
 		Transport::Bridge,
-
 		Transport::Remote,
 	] {
 		assert!(
 			ROUTES.iter().any(|(_, Policy)| Policy.Transport == Mode),
-
 			"no row for {Mode:?}"
 		);
 	}

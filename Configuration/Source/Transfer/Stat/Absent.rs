@@ -12,8 +12,6 @@
 /// Semantic attributes the typed reply cannot carry.
 pub const Const:&[&str] = &[
 	"creationTime (ctime)",
-
 	"fileType: symbolic link and dangling link",
-
 	"permissions",
 ];

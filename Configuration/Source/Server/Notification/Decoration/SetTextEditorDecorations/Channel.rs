@@ -17,7 +17,6 @@
 /// The sending half of the decoration queue: one emitter-tagged value per
 /// extension call.
 pub struct Struct {
-
 	/// Bounded queue sender paired with the emitter that produced each value.
 	pub(crate) Sender:Sender<(Arc<dyn RendererEmitter>, Value)>,
 }
@@ -25,7 +24,6 @@ pub struct Struct {
 use std::sync::Arc;
 
 use serde_json::Value;
-
 use tokio::sync::mpsc::Sender;
 
 use crate::Host::RendererEmitter::Trait as RendererEmitter;

@@ -3,7 +3,6 @@
 /// `Validate::Fn` returns the payload kind and the measured encoded size.
 #[test]
 fn Fn() {
-
 	let Frame = Notification("m", vec![1, 2, 3]);
 
 	let (Kind, Actual) = Validate::Fn(&Frame, 1024).expect("fits");

@@ -11,7 +11,6 @@
 
 /// Attach the session token to an outbound gRPC request.
 pub fn Fn<T>(Request:&mut tonic::Request<T>) -> Result<(), VineError> {
-
 	let Value = tonic::metadata::MetadataValue::try_from(SessionToken::Fn())
 		.map_err(|_| {
 			VineError::RPCError(
@@ -25,5 +24,4 @@ pub fn Fn<T>(Request:&mut tonic::Request<T>) -> Result<(), VineError> {
 }
 
 use super::{super::Env::AuthTokenMetadataKey, SessionToken};
-
 use crate::Error::VineError::Enum as VineError;

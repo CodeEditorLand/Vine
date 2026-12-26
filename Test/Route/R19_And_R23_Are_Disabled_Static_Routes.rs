@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Loopback:std::net::IpAddr = "127.0.0.1".parse().unwrap();
 
 	let Non_Loopback:std::net::IpAddr = "0.0.0.0".parse().unwrap();
@@ -25,7 +24,6 @@ fn Fn() {
 
 		assert!(
 			Expected_From_Dims(Workbench, ExtensionHost) == Disabled_Policy,
-
 			"{Name} dims rule"
 		);
 
@@ -33,7 +31,6 @@ fn Fn() {
 
 		assert!(
 			!Allows_Bind(&Policy, Non_Loopback),
-
 			"{Name} non-loopback bind"
 		);
 
@@ -41,7 +38,6 @@ fn Fn() {
 
 		assert!(
 			!Allows_Peer(&Policy, Non_Loopback),
-
 			"{Name} non-loopback peer"
 		);
 
@@ -65,26 +61,18 @@ fn Fn() {
 	for (Name, Expected) in [
 		(
 			"R19",
-
 			&[
 				"ExtensionHost: \"None\"",
-
 				"Compile: [\"Static\"]",
-
 				"Workbench: \"Static\"",
 			][..],
 		),
-
 		(
 			"R23",
-
 			&[
 				"ExtensionHost: \"WebWorker\"",
-
 				"Compile: [\"Static\", \"ExtensionHostWorker\"]",
-
 				"Workbench: \"Bundled\"",
-
 				"Transport: \"WebSocketDirect\"",
 			][..],
 		),
@@ -102,7 +90,6 @@ fn Fn() {
 		for Needle in Expected {
 			assert!(
 				Block.contains(Needle),
-
 				"{Name} catalog must keep `{Needle}`"
 			);
 		}

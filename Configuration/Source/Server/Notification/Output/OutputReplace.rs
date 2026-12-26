@@ -15,7 +15,6 @@
 /// Handles `output.replace` by emitting `sky://output/clear` followed by
 /// `sky://output/append` for the channel named by `channel`.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-
 	let Channel = V!(Parameter |> Key("channel") |> Texted |> Or(""));
 
 	let Text = V!(Parameter |> Key("text") |> Texted |> Or(""));
@@ -24,7 +23,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	Host.EmitToRenderer(
 		"sky://output/append",
-
 		json!({
 			"channel": Channel,
 			"text": Text,
@@ -33,11 +31,8 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	dev_log!(
 		"grpc",
-
 		"[Output] replace channel={} bytes={}",
-
 		Channel,
-
 		Text.len()
 	);
 }

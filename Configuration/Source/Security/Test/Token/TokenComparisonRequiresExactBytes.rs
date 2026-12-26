@@ -4,7 +4,6 @@
 /// value and non-ASCII input are all rejected.
 #[test]
 fn Fn() {
-
 	let Token = GenerateToken();
 
 	assert!(TokensMatch(&Token, &Token));

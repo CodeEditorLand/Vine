@@ -9,7 +9,6 @@
 //! - Does not copy the buffer.
 
 impl<'a> Struct<'a> {
-
 	/// A reader positioned at the start of `Bytes`.
 	pub(in crate::Protocol) fn New(Bytes:&'a [u8]) -> Self {
 		Self { Bytes, Offset:0 }

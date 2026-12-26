@@ -16,7 +16,6 @@
 /// Buffers are keyed by this so two hosts sharing a coalescer cannot have their
 /// events merged or routed to each other's emitter.
 pub fn Fn(Emitter:&Arc<dyn RendererEmitter>) -> usize {
-
 	Arc::as_ptr(Emitter) as *const () as usize
 }
 

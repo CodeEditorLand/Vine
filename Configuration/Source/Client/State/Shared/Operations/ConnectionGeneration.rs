@@ -11,7 +11,6 @@
 
 /// The generation currently owning `SideCarIdentifier`, if any.
 pub fn Fn(SideCarIdentifier:&str) -> Option<u64> {
-
 	CONNECTION_METADATA
 		.read(SideCarIdentifier, |_, Metadata| Metadata.Generation)
 }

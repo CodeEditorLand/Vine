@@ -16,14 +16,12 @@
 /// Handles `setStatusBarText` by emitting `sky://statusbar/set-entry` with the
 /// id, text and tooltip.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-
 	let ID = V!(Parameter |> Key("id") |> Texted |> Or(""));
 
 	let Text = V!(Parameter |> Key("text") |> Texted |> Or(""));
 
 	Host.EmitToRenderer(
 		"sky://statusbar/set-entry",
-
 		json!({
 			"id": ID,
 			"text": Text,

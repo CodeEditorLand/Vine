@@ -3,7 +3,6 @@
 /// An empty string is refused as non-canonical.
 #[test]
 fn Fn() {
-
 	assert!(Parse::Fn("").is_err());
 }
 

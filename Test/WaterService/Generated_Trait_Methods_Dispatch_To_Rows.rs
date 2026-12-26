@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Proto = std::fs::read_to_string(
 		Path::new(env!("CARGO_MANIFEST_DIR"))
 			.join("Configuration")
@@ -30,16 +29,13 @@ fn Fn() {
 	for Name in RPCs.iter() {
 		Surfaces.insert(format!(
 			"ExtHostRPC/{}",
-
 			Name.split("__").next().unwrap_or(Name)
 		));
 	}
 
 	assert_eq!(
 		Surfaces.len(),
-
 		RPC::COUNT,
-
 		"distinct rpc surfaces vs generated rows"
 	);
 
@@ -50,15 +46,12 @@ fn Fn() {
 		assert_eq!(
 			futures::executor::block_on(WaterService::Route(
 				Surface,
-
 				tonic::Request::new(Generated::RpcRequest::default()),
 			))
 			.expect("route")
 			.get_ref()
 			.error,
-
 			Outcome(Row.Provider, Surface),
-
 			"{Surface}"
 		);
 	}

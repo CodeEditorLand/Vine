@@ -14,7 +14,6 @@
 /// It counts the text and the structural overhead without serialising the value
 /// a second time.
 pub fn Fn(Value:&serde_json::Value) -> usize {
-
 	match Value {
 		serde_json::Value::Null => 4,
 

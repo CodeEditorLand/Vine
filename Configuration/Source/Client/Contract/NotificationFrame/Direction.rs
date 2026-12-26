@@ -12,7 +12,6 @@
 /// Which direction a frame crossed the boundary.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Enum {
-
 	/// Received from the peer.
 	Inbound,
 

@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Path = Root
@@ -49,9 +48,7 @@ fn Fn() {
 
 				assert_eq!(
 					Policy_By_Name(&ID),
-
 					Some(Expected_From_Dims(&Workbench, &ExtensionHost)),
-
 					"generated route {ID}"
 				);
 			},
@@ -73,9 +70,7 @@ fn Fn() {
 
 						Compile:Vec::new(),
 					}),
-
 					Expected_From_Dims(&Workbench, &ExtensionHost),
-
 					"combination {ID}"
 				);
 			},
@@ -90,9 +85,7 @@ fn Fn() {
 						.iter()
 						.find(|(Each, _)| *Each == Name)
 						.map(|(_, Mapped)| *Mapped),
-
 					Some(Preset.as_str()),
-
 					"profile {Name}"
 				);
 			},
@@ -112,9 +105,7 @@ fn Fn() {
 				} else {
 					assert_eq!(
 						Mapped,
-
 						Some(Some(Preset.as_str())),
-
 						"overlay {Name}"
 					);
 				}

@@ -2,7 +2,6 @@
 
 #[tokio::test]
 async fn Fn() {
-
 	let (Addr, Shutdown, Task) = Serve(SessionInterceptor::FromSession()).await;
 
 	let mut Client = MountainServiceClient::connect(format!("http://{}", Addr))
@@ -19,7 +18,6 @@ async fn Fn() {
 			.await
 			.expect("authorized call")
 			.into_inner(),
-
 		GenericResponse::default()
 	);
 
@@ -29,7 +27,6 @@ async fn Fn() {
 			.await
 			.expect_err("missing token rejected")
 			.code(),
-
 		tonic::Code::Unauthenticated
 	);
 
@@ -37,7 +34,6 @@ async fn Fn() {
 
 	Wrong.metadata_mut().insert(
 		AuthTokenMetadataKey,
-
 		"wrong-token".parse().expect("ascii token"),
 	);
 
@@ -47,7 +43,6 @@ async fn Fn() {
 			.await
 			.expect_err("wrong token rejected")
 			.code(),
-
 		tonic::Code::Unauthenticated
 	);
 
@@ -57,7 +52,6 @@ async fn Fn() {
 }
 
 use tonic::Request;
-
 use Vine::{
 	Generated::{
 		GenericRequest,

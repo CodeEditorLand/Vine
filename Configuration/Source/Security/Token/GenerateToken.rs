@@ -11,7 +11,6 @@
 
 /// Generate a fresh session token from 32 random bytes, hex-encoded.
 pub fn Fn() -> String {
-
 	let mut Bytes = [0u8; TokenBytes::Const];
 
 	ring::rand::SystemRandom::new()

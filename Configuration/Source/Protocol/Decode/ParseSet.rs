@@ -16,7 +16,6 @@
 /// A malformed byte sequence stops the walk at the last complete field; the
 /// caller sees what could be read rather than a fabricated record.
 pub fn Fn(Bytes:&[u8]) -> Vec<File::Struct> {
-
 	let mut Reader = Reader::Struct::New(Bytes);
 
 	let mut Files = Vec::new();
@@ -45,5 +44,4 @@ pub fn Fn(Bytes:&[u8]) -> Vec<File::Struct> {
 }
 
 use crate::Protocol::Contract::File;
-
 use super::{Descriptor::ParseFile, Reader};

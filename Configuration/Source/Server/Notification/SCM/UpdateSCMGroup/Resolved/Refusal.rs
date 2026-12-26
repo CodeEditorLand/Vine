@@ -11,7 +11,6 @@
 //! - Does not validate `resourceStates`.
 
 impl Struct {
-
 	/// The refusal reason, or `None` when the payload is actionable.
 	pub fn Refusal(&self) -> Option<&'static str> {
 		if self.SCMHandle.is_none() && self.ProviderID.is_empty() {

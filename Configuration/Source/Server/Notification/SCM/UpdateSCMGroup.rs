@@ -46,21 +46,15 @@ pub mod Resolved;
 /// (`scm_handle`, `group_handle`, `provider_id`, `group_id`, `resource_states`)
 /// as fallbacks.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-
 	let Fields = Resolve::Fn(Parameter);
 
 	if let Some(Reason) = Fields.Refusal() {
 		dev_log!(
 			"grpc",
-
 			"[SCMGroup] skip: {} (scm_handle={:?} group_handle={:?} group={:?})",
-
 			Reason,
-
 			Fields.SCMHandle,
-
 			Fields.GroupHandle,
-
 			Fields.GroupID
 		);
 
@@ -72,9 +66,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		Some(Handle) => {
 			Host.UpdateSCMGroupMarkers(
 				Handle,
-
 				&Fields.GroupID,
-
 				&Fields.ResourceStates,
 			);
 		},
@@ -84,7 +76,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	Host.EmitToRenderer(
 		"sky://scm/updateGroup",
-
 		json!({
 			"groupHandle": &Fields.GroupHandle,
 			"groupId": &Fields.GroupID,
@@ -96,13 +87,9 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	dev_log!(
 		"grpc",
-
 		"[SCMGroup] scm_handle={:?} group={} resources={}",
-
 		Fields.SCMHandle,
-
 		Fields.GroupID,
-
 		V!(Fields.ResourceStates.as_array() |> Map(Vec::len) |> Or(0))
 	);
 }
@@ -185,7 +172,6 @@ mod Tests {
 	fn Missing_Group_Refuses() {
 		assert_eq!(
 			Resolve::Fn(&json!({ "scmHandle": 3 })).Refusal(),
-
 			Some("Missing_Group")
 		);
 	}

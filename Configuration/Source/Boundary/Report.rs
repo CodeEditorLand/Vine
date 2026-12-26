@@ -17,7 +17,6 @@
 /// `RouteState.json` or a scanned source file is unreadable, or the manifest
 /// or switch ledger is malformed.
 pub fn Fn(VineRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
-
 	let Configuration = VineRoot.join("Configuration");
 
 	let mut Summary = Struct::default();
@@ -46,7 +45,6 @@ pub fn Fn(VineRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 		if std::fs::canonicalize(Path)
 			.ok()
 			.is_some_and(|Item| Some(&Item) == Own.as_ref())
-
 		{
 			continue;
 		}
@@ -60,14 +58,11 @@ pub fn Fn(VineRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 		for (Line, Token) in Scan_Text::Fn(&Text) {
 			Summary.Forbidden_Refs.push(format!(
 				"{}:{}: {}",
-
 				Path.strip_prefix(VineRoot)
 					.unwrap_or(Path)
 					.display()
 					.to_string(),
-
 				Line,
-
 				Token
 			));
 		}
@@ -77,7 +72,6 @@ pub fn Fn(VineRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 			.ok()
 			.and_then(|Rest| Rest.to_str())
 			.is_some_and(|Rest| Rest.starts_with("Source"))
-
 		{
 			let Relative = Path
 				.strip_prefix(VineRoot)
@@ -132,7 +126,6 @@ pub fn Fn(VineRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 				.file_name()
 				.and_then(|Item| Item.to_str())
 				.map(str::to_string)
-
 			else {
 				continue;
 			};
@@ -201,9 +194,7 @@ pub fn Fn(VineRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 			Other => {
 				return Err(format!(
 					"boundary: {}: unsupported schema {:?}",
-
 					RouteState_Path.display(),
-
 					Other
 				));
 			},
@@ -211,13 +202,11 @@ pub fn Fn(VineRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 
 		for (Key, Set) in [
 			("ProductTile", &mut Product_Tiles),
-
 			("Classified", &mut Classified),
 		] {
 			if let Some(Items) = Value
 				.pointer(&format!("/states/{}", Key))
 				.and_then(serde_json::Value::as_array)
-
 			{
 				for Item in Items {
 					if let Some(Name) = Item.as_str() {

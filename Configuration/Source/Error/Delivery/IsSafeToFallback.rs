@@ -10,7 +10,6 @@
 //!   outcome is terminal or ambiguous.
 
 impl Enum {
-
 	/// True only when no frame could have reached the peer.
 	///
 	/// A caller may retry on another transport in exactly this case. Every
