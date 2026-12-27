@@ -55,13 +55,11 @@ Water_Generated = []
 [dependencies]
 # --- Workspace crates ---
 Common = { workspace = true }
-Composite = { workspace = true }
 Compositional = { workspace = true }
 Hosted = { workspace = true }
 Lexeme = { workspace = true }
 
 # --- External crates ---
-async-trait = { workspace = true }
 bbtree = { workspace = true }
 bytes = { workspace = true, features = ["serde"] }
 clap = { workspace = true }
@@ -69,7 +67,6 @@ futures = { workspace = true }
 futures-util = { workspace = true }
 http = { workspace = true }
 lazy_static = { workspace = true }
-log = { workspace = true }
 once_cell = { workspace = true }
 open = { workspace = true }
 parking_lot = { workspace = true }
@@ -94,7 +91,6 @@ Identity = { workspace = true }
 # --- External crates ---
 proc-macro2 = { workspace = true }
 quote = { workspace = true }
-tonic-build = { workspace = true }
 tonic-prost-build = { workspace = true }
 
 [dev-dependencies]
