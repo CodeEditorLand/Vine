@@ -98,8 +98,7 @@ pub fn Fn(VineRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 	Summary.Research_Files = Research;
 
 	Summary.Research_Deps = Deps_Of::Fn(
-		&std::fs::read_to_string(VineRoot.join("Cargo.toml"))
-			.map_err(|Error| format!("boundary: Cargo.toml: {Error}"))?,
+		&V!((std::fs::read_to_string(VineRoot.join("Cargo.toml"))) |> Context("boundary: Cargo.toml"))?,
 	);
 
 	for Name in ["Classification.json", "RouteState.json"] {
@@ -156,8 +155,7 @@ pub fn Fn(VineRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 		}
 	}
 
-	let Readme = std::fs::read_to_string(VineRoot.join("README.md"))
-		.map_err(|Error| format!("boundary: README.md: {Error}"))?;
+	let Readme = V!((std::fs::read_to_string(VineRoot.join("README.md"))) |> Context("boundary: README.md"))?;
 
 	Summary.Plane_Declared =
 		Readme.contains("Product plane") && Readme.contains("owner `Vine`");

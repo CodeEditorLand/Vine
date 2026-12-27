@@ -102,11 +102,9 @@ pub(super) fn Fn(Out:&Path) -> Result<(), String> {
 		"Service": Service,
 	});
 
-	let Text = serde_json::to_string_pretty(&Document)
-		.map_err(|Cause| format!("descriptor serialize refused: {Cause}"))?;
+	let Text = V!((serde_json::to_string_pretty(&Document)) |> Context("descriptor serialize refused"))?;
 
-	std::fs::write(Out, format!("{Text}\n"))
-		.map_err(|Cause| format!("descriptor write refused: {Cause}"))?;
+	V!((std::fs::write(Out, format!("{Text}\n"))) |> Context("descriptor write refused"))?;
 
 	println!(
 		"{}: {} services, {} methods, {} messages",
