@@ -28,3 +28,25 @@
 // `vine.rs`), not after the protobuf package. The literal is verified by the
 // build: a rename fails to compile instead of silently including a stale file.
 include!(concat!(env!("OUT_DIR"), "/vine.rs"));
+
+/// Canonical first-party spellings of prost-generated message names whose
+/// acronym runs prost camel-cases (`RPCError` -> `RpcError`, `URI` -> `Uri`,
+/// `HTML` -> `Html`, `ID` -> `Id`, `SCM` -> `Scm`). Mountain imports the
+/// canonical names, so these aliases keep one vocabulary across both crates
+/// while the external prost output stays untouched.
+pub type RPCError = RpcError;
+
+/// Canonical spelling of the prost-generated `Uri` message.
+pub type URI = Uri;
+
+/// Canonical spelling of the prost-generated `SetWebviewHtmlRequest` message.
+pub type SetWebviewHTMLRequest = SetWebviewHtmlRequest;
+
+/// Canonical spelling of the prost-generated `TerminalProcessIdNotification` message.
+pub type TerminalProcessIDNotification = TerminalProcessIdNotification;
+
+/// Canonical spelling of the prost-generated `RegisterScmProviderRequest` message.
+pub type RegisterSCMProviderRequest = RegisterScmProviderRequest;
+
+/// Canonical spelling of the prost-generated `UpdateScmGroupRequest` message.
+pub type UpdateSCMGroupRequest = UpdateScmGroupRequest;
