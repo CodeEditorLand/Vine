@@ -55,6 +55,7 @@ Water_Generated = []
 [dependencies]
 # --- Workspace crates ---
 Common = { workspace = true }
+Composite = { workspace = true }
 Compositional = { workspace = true }
 Hosted = { workspace = true }
 Lexeme = { workspace = true }
@@ -67,6 +68,7 @@ futures = { workspace = true }
 futures-util = { workspace = true }
 http = { workspace = true }
 lazy_static = { workspace = true }
+log = { workspace = true }
 once_cell = { workspace = true }
 open = { workspace = true }
 parking_lot = { workspace = true }

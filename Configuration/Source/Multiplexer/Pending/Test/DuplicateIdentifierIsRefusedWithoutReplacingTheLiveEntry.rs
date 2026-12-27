@@ -8,7 +8,7 @@ fn Fn() {
 
 	let _First = Pending.TryInsert(1, FirstSender).expect("first admitted");
 
-	let (SecondSender, SecondReceiver) = oneshot::channel();
+	let (SecondSender, mut SecondReceiver) = oneshot::channel();
 
 	assert!(
 		Pending.TryInsert(1, SecondSender).is_none(),
