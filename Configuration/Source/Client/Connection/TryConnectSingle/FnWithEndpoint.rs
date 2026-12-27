@@ -82,7 +82,7 @@ pub async fn Fn(
 
 	#[cfg(feature = "multiplexer")]
 	{
-		if std::env::var("LAND_VINE_STREAMING").as_deref() == Ok("1") {
+		if crate::Client::Dispatch::StreamingEnabled::Fn() {
 			match crate::Multiplexer::Multiplexer::Struct::Open(
 				SideCarIdentifier.to_string(),
 				Client,
@@ -113,7 +113,7 @@ pub async fn Fn(
 
 	#[cfg(not(feature = "multiplexer"))]
 	{
-		if std::env::var("LAND_VINE_STREAMING").as_deref() == Ok("1") {
+		if crate::Client::Dispatch::StreamingEnabled::Fn() {
 			dev_log!(
 				"grpc",
 				"[VineClient] LAND_VINE_STREAMING=1 set but the `multiplexer` \
