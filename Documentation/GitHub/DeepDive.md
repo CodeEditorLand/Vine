@@ -121,8 +121,8 @@ rows and consumed by `WaterService`.
 The following diagram shows how a renderer request travels from [Wind][Wind] 🍃
 through [Mountain][Mountain] ⛰️ and the [Vine][Vine] 🌿 protocol to
 [Cocoon][Cocoon] 🦋 and back. The Tauri invoke transport is the default;
-[Wind][Wind] 🍃 selects `Vine.RendererService` only for the `VineGRPC` and
-`VineGRPCWeb` routes.
+[Wind][Wind] 🍃 selects `Vine.RendererService` only for the `VinegRPC` and
+`VinegRPCWeb` routes.
 
 ```mermaid
 sequenceDiagram
@@ -193,7 +193,7 @@ channel so subscribers observe the same flow concurrently.
 | [**Mountain**][Mountain] ⛰️ | Server          | tonic gRPC server                        | Hosts [Vine][Vine] 🌿 on `50051`; mounts `MountainService`, `CocoonService`, and `RendererService` |
 | [**Cocoon**][Cocoon] 🦋     | Client + Server | Node.js `http2` + shared codec           | Calls [Mountain][Mountain] ⛰️ on `50051` and hosts `CocoonService` on `50052`                      |
 | [**Air**][Air] 🪁           | Server + Client | tonic gRPC                               | Hosts `AirService` on `50053`; also connects back to [Mountain][Mountain] ⛰️                       |
-| [**Wind**][Wind] 🍃         | Client          | shared codec (`NativeH2` / `ConnectWeb`) | Calls `Vine.RendererService` on the `VineGRPC` / `VineGRPCWeb` routes                              |
+| [**Wind**][Wind] 🍃         | Client          | shared codec (`NativeH2` / `ConnectWeb`) | Calls `Vine.RendererService` on the `VinegRPC` / `VinegRPCWeb` routes                              |
 
 **Listening addresses:**
 
@@ -219,7 +219,7 @@ channel so subscribers observe the same flow concurrently.
   [Air][Air] 🪁 Element.
 - [**Wind**][Wind] 🍃 selects its `gRPCChannelClient` when
   `SelectTransport(Route).MainProcessService === "gRPCChannelClient"`
-  (`Transport=VineGRPC|VineGRPCWeb`); the Tauri invoke transport stays the
+  (`Transport=VinegRPC|VinegRPCWeb`); the Tauri invoke transport stays the
   default.
 
 ---

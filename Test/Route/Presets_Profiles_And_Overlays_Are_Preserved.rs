@@ -5,7 +5,7 @@ fn Fn() {
 	// The 23 canonical Mountain presets.
 	for (Name, Policy) in [
 		("Bundled", Loopback_Policy),
-		("BundledVineGRPCWeb", Loopback_Policy),
+		("BundledVinegRPCWeb", Loopback_Policy),
 		("Electron", Loopback_Policy),
 		("Embedded", Loopback_Policy),
 		("Grove", Disabled_Policy),
@@ -20,13 +20,13 @@ fn Fn() {
 		("ServerNode", Disabled_Policy),
 		("Sidecar", Loopback_Policy),
 		("Sky", Loopback_Policy),
-		("SkyVineGRPCWeb", Loopback_Policy),
+		("SkyVinegRPCWeb", Loopback_Policy),
 		("Static", Disabled_Policy),
-		("VineGRPC", Loopback_Policy),
-		("VineGRPCWeb", Loopback_Policy),
+		("VinegRPC", Loopback_Policy),
+		("VinegRPCWeb", Loopback_Policy),
 		("Worker", Disabled_Policy),
 		("WorkerBrowser", Disabled_Policy),
-		("WorkerVineGRPCWeb", Disabled_Policy),
+		("WorkerVinegRPCWeb", Disabled_Policy),
 	] {
 		assert_eq!(Policy_By_Name(Name), Some(Policy), "preset {Name}");
 	}

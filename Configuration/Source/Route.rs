@@ -28,8 +28,8 @@
 //!   `Sky`, `Static`, `Worker`, `WorkerBrowser`) and the route profile names
 //!   (`Static`, `IPC`, `NodeBridge`, `RustParent`, `MultiWindow`,
 //!   `MultiWorkspace`, `MultiHost`, `Portable`, `Offline`, `HotReload`,
-//!   `Smoke`, `WebWorker`, `GroveWASM`, `InProcess`, `VineGRPC`, `VineGRPCWeb`,
-//!   `SkyVineGRPCWeb`, `BundledVineGRPCWeb`, `WorkerVineGRPCWeb`); every
+//!   `Smoke`, `WebWorker`, `GroveWASM`, `InProcess`, `VinegRPC`, `VinegRPCWeb`,
+//!   `SkyVinegRPCWeb`, `BundledVinegRPCWeb`, `WorkerVinegRPCWeb`); every
 //!   configuration is preserved as a row, none deleted.
 //! - `Table::Profiles::Const` and `Table::Overlays::Const`: the build profile
 //!   and `.env.Land.*` overlay tables mirroring the canonical Route record (39

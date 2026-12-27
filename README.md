@@ -109,7 +109,7 @@ The components that speak [`Vine`][Vine] 🌿: [`Mountain`][Mountain] ⛰️
 bridge). [`Mountain`][Mountain] ⛰️ mounts `MountainService`, `CocoonService`,
 and `RendererService` on one authenticated router; [`Cocoon`][Cocoon] 🦋 serves
 `CocoonService` on `50052`; [`Air`][Air] 🪁 serves `AirService` on `50053`;
-[`Wind`][Wind] 🍃 selects `RendererService` for the `VineGRPC` / `VineGRPCWeb`
+[`Wind`][Wind] 🍃 selects `RendererService` for the `VinegRPC` / `VinegRPCWeb`
 routes.
 
 [Vine][Vine] 🌿 is what keeps the editor's parts in sync. The UI, the native
@@ -371,8 +371,8 @@ graph LR
     end
 
     subgraph COCOON["Cocoon"]
-        GRPCClient["Protocol/Relay.ts - Mountain client over shared Wind Codec"]:::cocoon
-        GRPCServer["Protocol/Server.ts - CocoonService impl on 50052"]:::cocoon
+        gRPCClient["Protocol/Relay.ts - Mountain client over shared Wind Codec"]:::cocoon
+        gRPCServer["Protocol/Server.ts - CocoonService impl on 50052"]:::cocoon
     end
 
     subgraph AIR["Air"]
@@ -384,10 +384,10 @@ graph LR
     end
 
     MountainSvc -.defines.-> VineServer
-    CocoonSvc -.defines.-> GRPCServer
+    CocoonSvc -.defines.-> gRPCServer
     RendererSvc -.defines.-> VineServer
-    VineServer <-- bidirectional gRPC :50051 --> GRPCClient
-    VineServer -- gRPC :50052 --> GRPCServer
+    VineServer <-- bidirectional gRPC :50051 --> gRPCClient
+    VineServer -- gRPC :50052 --> gRPCServer
     VineServer -- gRPC :50053 --> AirServer
     WindClient -- gRPC :50051 --> VineServer
     VineServer -- cargo dep --> VINE
@@ -445,7 +445,7 @@ graph LR
 | [Water][Water] 💧 Service Test | `Test/WaterService.rs`                                       | `Water_Generated`: outcome model, unknown surface `not_found`, surface mismatch `invalid_argument`, row provider outcome, generated trait dispatch                                                                                                                                                                                                                                                                                                                                                                                              |
 | RPC Sync Test                  | `Test/RPCSync.rs`                                            | Shared `DIGEST` + `COUNT` of `Configuration/Generated/RPC.rs` equal [Mountain][Mountain] ⛰️'s `Element/Mountain/Configuration/Generated/Water/RPC.rs` (172 rows)                                                                                                                                                                                                                                                                                                                                                                                |
 | Security Test                  | `Test/Security.rs`                                           | Real tonic `MountainService` loopback server with `SessionInterceptor`: token accept/refuse, explicit token, missing peer, policy parity across `Disabled`/`Loopback`/`Bridge`/`Remote`, [Cocoon][Cocoon] 🦋 TS env/header literal parity, consumer helper parity                                                                                                                                                                                                                                                                               |
-| Route Test                     | `Test/Route.rs`                                              | `LandRoute*` / `LandProfile` record → policy, R1-R43, 23 presets, 39 profiles, 13 overlays, Disabled/Loopback/Bridge/Remote selection, R19/R23 static disabled-route pins, every profile via `LandProfile` env, bind/peer/TLS rules, policy self-consistency, Remote TLS-env bind rules, generated [Mountain][Mountain] ⛰️ route table + source-table sync, [Mountain][Mountain] env-name parity, [Cocoon][Cocoon] 🦋 `RoutePolicies` parity, [Wind][Wind] 🍃 `RouteCatalog` R1-R43 parity, `VineGRPCWeb` policy mapping, four-way route parity |
+| Route Test                     | `Test/Route.rs`                                              | `LandRoute*` / `LandProfile` record → policy, R1-R43, 23 presets, 39 profiles, 13 overlays, Disabled/Loopback/Bridge/Remote selection, R19/R23 static disabled-route pins, every profile via `LandProfile` env, bind/peer/TLS rules, policy self-consistency, Remote TLS-env bind rules, generated [Mountain][Mountain] ⛰️ route table + source-table sync, [Mountain][Mountain] env-name parity, [Cocoon][Cocoon] 🦋 `RoutePolicies` parity, [Wind][Wind] 🍃 `RouteCatalog` R1-R43 parity, `VinegRPCWeb` policy mapping, four-way route parity |
 | Integration Test               | `Test/Integration.rs`                                        | `MountainService` + `CocoonService` on one authenticated router, [Vine][Vine] 🌿 client pool roundtrip, oversized payload refusal, loopback-policy interceptor over live loopback peer, TLS roundtrip with rcgen cert + `ServerTLSFromEnv`/`ClientTLSFromEnv` + token, client pool roundtrip over TLS under `Remote`, `SpawnBindTaskWithShutdown` serving through `ConnectionLimit`, `RendererService` surface and streams with token                                                                                                           |
 | Gate Test                      | `Test/Gate.rs`                                               | `Test/Run.sh` runs `--test` for every `[[test]]` target in `Cargo.toml`, the multiplexer library tests, `--features Water_Generated`, `--lib`, `cargo check -p Vine --offline` and `--all-features`; chain script is named `Run.sh` (ShellAllowlist) with the POSIX sh shebang                                                                                                                                                                                                                                                                  |
 | Gate Chain                     | `Test/Run.sh`                                                | Runs all [Vine][Vine] 🌿 gate targets (`Assembly`, `Boundary`, `Gate`, `Integration`, `Route`, `RPCSync`, `Security`, `WaterService` under `--features Water_Generated`), multiplexer library tests (`--no-default-features --features multiplexer`), library tests, default-feature build and all-features build from the Land workspace root; one receipt line per gate, non-zero on first failure                                                                                                                                            |
@@ -532,7 +532,7 @@ specification and the shared runtime that all implementations conform to:
 | [`Mountain`][Mountain] ⛰️ | Desktop shell; mounts `MountainService` (4 RPCs), `CocoonService` (4), `RendererService` (5) on one router | 50051 | `server` + `client` + `multiplexer` features          |
 | [`Cocoon`][Cocoon] 🦋     | `Node.js` extension host; hosts `CocoonService` (4 generic RPCs)                                           | 50052 | shared [Wind][Wind] 🍃 Codec (`node:http2`)           |
 | [`Air`][Air] 🪁           | Background daemon; hosts `AirService`                                                                      | 50053 | `Vine::Server` scaffolding (default features)         |
-| [`Wind`][Wind] 🍃         | Renderer bridge; calls `RendererService` on `VineGRPC` / `VineGRPCWeb`                                     | 50051 | shared [Wind][Wind] Codec (`NativeH2` / `ConnectWeb`) |
+| [`Wind`][Wind] 🍃         | Renderer bridge; calls `RendererService` on `VinegRPC` / `VinegRPCWeb`                                     | 50051 | shared [Wind][Wind] Codec (`NativeH2` / `ConnectWeb`) |
 
 [`Vine`][Vine] 🌿 is part of the [`Land`][Land] 🏞️ networking/IPC connectivity
 stack alongside [`Air`][Air] 🪁 (background daemon, hosts `AirService` on
@@ -553,7 +553,7 @@ by the same `Proto/Vine.proto` contract.
 | [**Mountain**][Mountain] ⛰️ | Mounts `MountainService`, `CocoonService`, and `RendererService` on 50051 and consumes `server`, `client`, and `multiplexer`; implements `VineHost` with `Tauri` renderer dispatch; compiles `Generated` from `OUT_DIR` |
 | [**Cocoon**][Cocoon] 🦋     | `Node.js` extension host; hosts `CocoonService` on 50052; its client/server use the shared `@codeeditorland/wind` `Element/Wind/Source/Transport/Codec.ts` over `node:http2`                                            |
 | [**Air**][Air] 🪁           | Hosts `AirService` on 50053 using [Vine][Vine] 🌿's server scaffolding (`Vine::Server`, `SessionInterceptor`, `SpawnBindTaskWithShutdown`)                                                                              |
-| [**Wind**][Wind] 🍃 🌬️      | Calls `Vine.RendererService` on the `VineGRPC` / `VineGRPCWeb` routes through the shared [Wind][Wind] codec (`NativeH2` / `ConnectWeb`)                                                                                 |
+| [**Wind**][Wind] 🍃 🌬️      | Calls `Vine.RendererService` on the `VinegRPC` / `VinegRPCWeb` routes through the shared [Wind][Wind] codec (`NativeH2` / `ConnectWeb`)                                                                                 |
 | [**Maintain**][Maintain] 💪🏻 | Owns the build/update/format CLI; collects `Source/Template.rs` for the Element index card                                                                                                                              |
 
 ---

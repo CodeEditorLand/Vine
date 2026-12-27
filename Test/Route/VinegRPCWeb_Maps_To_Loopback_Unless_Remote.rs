@@ -1,4 +1,4 @@
-//! # Route::VineGRPCWeb_Maps_To_Loopback_Unless_Remote: VineGRPCWeb policy mapping
+//! # Route::VinegRPCWeb_Maps_To_Loopback_Unless_Remote: VinegRPCWeb policy mapping
 
 #[test]
 fn Fn() {
@@ -34,43 +34,43 @@ fn Fn() {
 		("Browser", "Sky"),
 	] {
 		assert_eq!(
-			Case(Shell, Workbench, "CocoonNode", "VineGRPCWeb"),
+			Case(Shell, Workbench, "CocoonNode", "VinegRPCWeb"),
 			Loopback_Policy,
-			"{Shell}/{Workbench} VineGRPCWeb must map to Loopback"
+			"{Shell}/{Workbench} VinegRPCWeb must map to Loopback"
 		);
 	}
 
 	for Host in ["None", "WebWorker", "GroveWASM"] {
 		assert_eq!(
-			Case("Tauri", "Static", Host, "VineGRPCWeb"),
+			Case("Tauri", "Static", Host, "VinegRPCWeb"),
 			Disabled_Policy,
-			"VineGRPCWeb with ExtensionHost={Host} must map to Disabled"
+			"VinegRPCWeb with ExtensionHost={Host} must map to Disabled"
 		);
 	}
 
 	assert_eq!(
-		Case("Tauri", "RemoteWeb", "ServerNode", "VineGRPCWeb"),
+		Case("Tauri", "RemoteWeb", "ServerNode", "VinegRPCWeb"),
 		Remote_Policy,
-		"VineGRPCWeb under RemoteWeb must map to Remote"
+		"VinegRPCWeb under RemoteWeb must map to Remote"
 	);
 
 	assert_eq!(
-		Case("Tauri", "Server", "ServerNode", "VineGRPCWeb"),
+		Case("Tauri", "Server", "ServerNode", "VinegRPCWeb"),
 		Disabled_Policy,
-		"VineGRPCWeb under Server must map to Disabled"
+		"VinegRPCWeb under Server must map to Disabled"
 	);
 
-	assert_eq!(Policy_By_Name("VineGRPCWeb"), Some(Loopback_Policy));
+	assert_eq!(Policy_By_Name("VinegRPCWeb"), Some(Loopback_Policy));
 
-	assert_eq!(Policy_By_Name("SkyVineGRPCWeb"), Some(Loopback_Policy));
+	assert_eq!(Policy_By_Name("SkyVinegRPCWeb"), Some(Loopback_Policy));
 
-	assert_eq!(Policy_By_Name("BundledVineGRPCWeb"), Some(Loopback_Policy));
+	assert_eq!(Policy_By_Name("BundledVinegRPCWeb"), Some(Loopback_Policy));
 
-	assert_eq!(Policy_By_Name("VineGRPC"), Some(Loopback_Policy));
+	assert_eq!(Policy_By_Name("VinegRPC"), Some(Loopback_Policy));
 
-	assert_eq!(Policy_By_Name("WorkerVineGRPCWeb"), Some(Disabled_Policy));
+	assert_eq!(Policy_By_Name("WorkerVinegRPCWeb"), Some(Disabled_Policy));
 
-	// The Vine policy enum keeps its four variants; VineGRPCWeb is a record
+	// The Vine policy enum keeps its four variants; VinegRPCWeb is a record
 	// transport value, not a policy transport.
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
@@ -83,8 +83,8 @@ fn Fn() {
 		.nth(1)
 		.and_then(|Rest| Rest.split('}').next())
 		.unwrap_or("")
-		.contains("VineGRPCWeb"),
-		"Vine policy enum must not add VineGRPCWeb"
+		.contains("VinegRPCWeb"),
+		"Vine policy enum must not add VinegRPCWeb"
 	);
 }
 

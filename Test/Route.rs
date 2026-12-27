@@ -75,13 +75,13 @@
 //! - `Every_Profile_Resolves_Through_Env`: sets `LandProfile` to each of the 39
 //!   profiles in turn (no `LandRoute`) and asserts `From_Env().Route` is the
 //!   mapped preset and `Policy_From_Env()` equals `Profile_Policy(Profile)`.
-//! - `VineGRPCWeb_Maps_To_Loopback_Unless_Remote`: `VineGRPCWeb` maps to
+//! - `VinegRPCWeb_Maps_To_Loopback_Unless_Remote`: `VinegRPCWeb` maps to
 //!   `Loopback` for Tauri/Browser Static/Bundled/Sky routes, `Disabled` when
 //!   the extension host disables Vine, and `Remote` only for `RemoteWeb`; the
 //!   Vine policy enum keeps its four variants.
 //! - `Four_Way_Route_Parity_On_Generated_Combinations`: every generated
 //!   combination maps to the same policy in Vine/Cocoon and carries the
-//!   `VineGRPCWeb` vocabulary/validation in Mountain and Wind.
+//!   `VinegRPCWeb` vocabulary/validation in Mountain and Wind.
 //!
 //! ## Limits
 //!
@@ -155,7 +155,7 @@ mod Mountain_Env_Names_Match_Vine;
 mod R19_And_R23_Are_Disabled_Static_Routes;
 #[path = "Route/Every_Profile_Resolves_Through_Env.rs"]
 mod Every_Profile_Resolves_Through_Env;
-#[path = "Route/VineGRPCWeb_Maps_To_Loopback_Unless_Remote.rs"]
-mod VineGRPCWeb_Maps_To_Loopback_Unless_Remote;
+#[path = "Route/VinegRPCWeb_Maps_To_Loopback_Unless_Remote.rs"]
+mod VinegRPCWeb_Maps_To_Loopback_Unless_Remote;
 #[path = "Route/Four_Way_Route_Parity_On_Generated_Combinations.rs"]
 mod Four_Way_Route_Parity_On_Generated_Combinations;

@@ -57,7 +57,7 @@ and protocol inventory.
 - **Consumers.** [Mountain][Mountain] ⛰️ hosts the gRPC server;
   [Cocoon][Cocoon] 🦋 is the client and `CocoonService` server; [Air][Air] 🪁
   hosts `AirService` on `50053`; [Wind][Wind] 🍃's `gRPCChannelClient` calls
-  `RendererService` on the `VineGRPC` / `VineGRPCWeb` routes.
+  `RendererService` on the `VinegRPC` / `VinegRPCWeb` routes.
 - **Telemetry.** Land telemetry is OTLP-only and dev opt-in; [Vine][Vine] 🌿
   carries no telemetry emitter, only tag-gated debug logging (`LAND_DEV_LOG`).
 - **Build scripts.** [Maintain][Maintain] 💪🏻 owns the build/update/format CLI;
@@ -103,8 +103,8 @@ and protocol inventory.
   and [Air][Air] 🪁 own the service implementations; [Vine][Vine] 🌿 owns the
   schema and the shared Rust scaffolding.
 - **Not the default renderer transport.** Tauri invoke is the default;
-  [Wind][Wind] 🍃 selects `Vine.RendererService` only for `VineGRPC` /
-  `VineGRPCWeb`.
+  [Wind][Wind] 🍃 selects `Vine.RendererService` only for `VinegRPC` /
+  `VinegRPCWeb`.
 - **Not a TypeScript proto generator.** The shared [Wind][Wind] 🍃 generic codec
   is the one TypeScript wire implementation.
 - **Not the build driver.** [Maintain][Maintain] 💪🏻 owns build orchestration,

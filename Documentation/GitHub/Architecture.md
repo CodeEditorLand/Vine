@@ -7,8 +7,8 @@ strongly-typed IPC layer used for communication between:
 - [`Mountain`][Mountain] ⛰️ (`Rust` backend) - `gRPC` server
 - [`Cocoon`][Cocoon] 🦋 (`Node.js` extension host) - `gRPC` client and server
 - [`Air`][Air] 🪁 (background daemon) - `gRPC` server and client
-- [`Wind`][Wind] 🍃 (renderer bridge) - `gRPC` client for the `VineGRPC` /
-  `VineGRPCWeb` routes
+- [`Wind`][Wind] 🍃 (renderer bridge) - `gRPC` client for the `VinegRPC` /
+  `VinegRPCWeb` routes
 
 ---
 
@@ -182,7 +182,7 @@ message CancelOperationRequest { ... }
 `RendererService` exposes five. `MainContext` methods travel through
 `ProcessMountainRequest`/`OpenChannelFromMountain`; [Wind][Wind] 🍃's
 `gRPCChannelClient` selects `RendererService` only for
-`Transport=VineGRPC|VineGRPCWeb`, while the Tauri invoke transport stays the
+`Transport=VinegRPC|VinegRPCWeb`, while the Tauri invoke transport stays the
 default.
 
 [`Air`][Air] 🪁 speaks [`Vine`][Vine] 🌿 via its own `AirService` (see

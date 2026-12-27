@@ -54,29 +54,29 @@ fn Fn() {
 			Field(Block, "ID")
 		);
 
-		if Transport == "VineGRPCWeb" {
+		if Transport == "VinegRPCWeb" {
 			Web += 1;
 		}
 	}
 
 	assert_eq!(Combinations, 120, "generated valid combinations");
 
-	assert_eq!(Web, 24, "generated VineGRPCWeb combinations");
+	assert_eq!(Web, 24, "generated VinegRPCWeb combinations");
 
-	// Mountain: transport enum/validation and presets carry VineGRPCWeb.
+	// Mountain: transport enum/validation and presets carry VinegRPCWeb.
 	let Mountain_As_Str = std::fs::read_to_string(Root.join(
 		"../Mountain/Configuration/Source/Route/Dimension/Transport/As_Str.rs",
 	))
 	.expect("read Mountain Route/Dimension/Transport/As_Str.rs");
 
 	assert!(
-		Mountain_As_Str.contains("Enum::VineGRPCWeb => \"VineGRPCWeb\"")
+		Mountain_As_Str.contains("Enum::VinegRPCWeb => \"VinegRPCWeb\"")
 			&& std::fs::read_to_string(Root.join(
 				"../Mountain/Configuration/Source/Route/Resolution/Validate.rs"
 			),)
 			.expect("read Mountain Route/Resolution/Validate.rs")
-			.contains("Transport::Enum::Enum::VineGRPCWeb"),
-		"Mountain Transport enum must carry VineGRPCWeb"
+			.contains("Transport::Enum::Enum::VinegRPCWeb"),
+		"Mountain Transport enum must carry VinegRPCWeb"
 	);
 
 	let Mountain_Presets_Text = std::fs::read_to_string(
@@ -87,11 +87,11 @@ fn Fn() {
 	let Mountain_Presets = Section(&Mountain_Presets_Text, "Const");
 
 	for Name in [
-		"VineGRPC",
-		"VineGRPCWeb",
-		"SkyVineGRPCWeb",
-		"BundledVineGRPCWeb",
-		"WorkerVineGRPCWeb",
+		"VinegRPC",
+		"VinegRPCWeb",
+		"SkyVinegRPCWeb",
+		"BundledVinegRPCWeb",
+		"WorkerVinegRPCWeb",
 	] {
 		assert!(
 			Mountain_Presets.contains(&format!("\"{Name}\"")),
@@ -107,9 +107,9 @@ fn Fn() {
 	.expect("read Wind Route/Dimension/TransportValue.ts");
 
 	assert!(
-		Transport_Type.contains("\"VineGRPC\"")
-			&& Transport_Type.contains("\"VineGRPCWeb\""),
-		"Wind TransportValue must carry VineGRPC and VineGRPCWeb"
+		Transport_Type.contains("\"VinegRPC\"")
+			&& Transport_Type.contains("\"VinegRPCWeb\""),
+		"Wind TransportValue must carry VinegRPC and VinegRPCWeb"
 	);
 
 	let Validate =
@@ -119,8 +119,8 @@ fn Fn() {
 		.expect("read Wind Route/Validate/ValidateRoute.ts");
 
 	assert!(
-		Validate.contains("VineGRPCWeb") && Validate.contains("VineGRPC"),
-		"Wind ValidateRoute must validate VineGRPC and VineGRPCWeb"
+		Validate.contains("VinegRPCWeb") && Validate.contains("VinegRPC"),
+		"Wind ValidateRoute must validate VinegRPC and VinegRPCWeb"
 	);
 
 	let Select = std::fs::read_to_string(
@@ -129,8 +129,8 @@ fn Fn() {
 	.expect("read Wind Route/Plan/SelectTransport.ts");
 
 	assert!(
-		Select.contains("VineGRPCWeb") && Select.contains("\"VineGRPC\""),
-		"Wind SelectTransport must select VineGRPC and VineGRPCWeb"
+		Select.contains("VinegRPCWeb") && Select.contains("\"VinegRPC\""),
+		"Wind SelectTransport must select VinegRPC and VinegRPCWeb"
 	);
 
 	// Cocoon: record parsing stays transport-generic, PolicyOf stays
@@ -164,11 +164,11 @@ fn Fn() {
 		.expect("read Cocoon Route/Value/MountainPresets.ts");
 
 	for Name in [
-		"VineGRPC",
-		"VineGRPCWeb",
-		"SkyVineGRPCWeb",
-		"BundledVineGRPCWeb",
-		"WorkerVineGRPCWeb",
+		"VinegRPC",
+		"VinegRPCWeb",
+		"SkyVinegRPCWeb",
+		"BundledVinegRPCWeb",
+		"WorkerVinegRPCWeb",
 	] {
 		assert!(
 			Cocoon_RoutePolicies.contains(&format!("[\"{Name}\", ")),
