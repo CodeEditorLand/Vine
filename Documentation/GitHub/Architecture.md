@@ -181,7 +181,7 @@ message CancelOperationRequest { ... }
 `MountainService` and `CocoonService` expose four generic RPCs each, and
 `RendererService` exposes five. `MainContext` methods travel through
 `ProcessMountainRequest`/`OpenChannelFromMountain`; [Wind][Wind] 🍃's
-`GrpcChannelClient` selects `RendererService` only for
+`gRPCChannelClient` selects `RendererService` only for
 `Transport=VineGRPC|VineGRPCWeb`, while the Tauri invoke transport stays the
 default.
 
@@ -222,7 +222,7 @@ message Envelope {
     GenericResponse response = 3;
     CancelOperationRequest cancel = 4;
   }
-  uint64 ChannelId = 5;
+  uint64 ChannelID = 5;
 }
 
 message GenericRequest {
@@ -259,7 +259,7 @@ message CancelOperationRequest {
 message InitExtensionHostRequest {
   repeated WorkspaceFolder WorkSpaceFolders = 1;
   map<string, string> Configuration = 2;
-  string WorkspaceId = 3;
+  string WorkspaceID = 3;
 }
 ```
 
@@ -267,7 +267,7 @@ message InitExtensionHostRequest {
 
 ```protobuf
 message ExecuteCommandRequest {
-  string CommandId = 1;
+  string CommandID = 1;
   repeated Argument Arguments = 2;
 }
 
@@ -279,8 +279,8 @@ message ExecuteCommandResponse {
 }
 
 message RegisterCommandRequest {
-  string CommandId = 1;
-  string ExtensionId = 2;
+  string CommandID = 1;
+  string ExtensionID = 2;
   string Title = 3;
 }
 ```
@@ -289,7 +289,7 @@ message RegisterCommandRequest {
 
 ```protobuf
 message ProvideHoverRequest {
-  Uri Uri = 1;
+  URI URI = 1;
   Position Position = 2;
   uint32 ProviderHandle = 3;
 }
@@ -304,7 +304,7 @@ message ProvideHoverResponse {
 
 ```protobuf
 message StatRequest {
-  Uri Uri = 1;
+  URI URI = 1;
 }
 
 message StatResponse {
@@ -366,7 +366,7 @@ const Request = Frame(
 ```
 
 [Wind][Wind] 🍃's renderer client
-[GrpcChannelClient.ts](https://github.com/CodeEditorLand/Wind/tree/Current/Source/Service/GrpcChannelClient.ts)
+[gRPCChannelClient.ts](https://github.com/CodeEditorLand/Wind/tree/Current/Source/Service/gRPCChannelClient.ts)
 speaks `Vine.RendererService` over the same codec (`NativeH2` for Node,
 `ConnectWeb` for Browser/Tauri webviews).
 
@@ -523,7 +523,7 @@ graph LR
     BS --> DESC["OUT_DIR/VineDescriptor.bin<br/>read by Protocol/"]
     PROTO -.-> TS["Wind generic TS codec"]
     TS --> COCOON["Cocoon Protocol/Relay.ts + Server.ts"]
-    TS --> WIND["Wind GrpcChannelClient.ts"]
+    TS --> WIND["Wind gRPCChannelClient.ts"]
     WATER["Configuration/Generated/Water.proto"] --> WBS["Configuration/Build.rs<br/>Water_Generated"]
     WBS --> WRS["OUT_DIR/vine.water.rs<br/>+ vine.water.service.rs"]
 ```
@@ -561,7 +561,7 @@ There is no TypeScript proto codegen step. The [Wind][Wind] 🍃 Element's
 is the one hand-written proto3 codec and gRPC framing module for the generic
 `Proto/Vine.proto` messages; it compiles to the [Wind][Wind] 🍃 package's
 transport codec output and is imported by [Cocoon][Cocoon] 🦋's relay and server
-and by [Wind][Wind] 🍃's `GrpcChannelClient`. The generated
+and by [Wind][Wind] 🍃's `gRPCChannelClient`. The generated
 `Configuration/Generated/Water.proto` carries 172 shape-level `ExtHostRPC` RPCs.
 
 ### Binary and Tests 🧪

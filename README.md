@@ -380,7 +380,7 @@ graph LR
     end
 
     subgraph WIND["Wind"]
-        WindClient["GrpcChannelClient.ts - RendererService client over shared Wind Codec"]:::wind
+        WindClient["gRPCChannelClient.ts - RendererService client over shared Wind Codec"]:::wind
     end
 
     MountainSvc -.defines.-> VineServer

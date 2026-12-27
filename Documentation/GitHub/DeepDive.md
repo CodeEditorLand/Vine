@@ -47,7 +47,7 @@ graph TB
         CocoonClient["Cocoon relay<br/>Node.js http2 client"]
         CocoonServer["Cocoon Vine server<br/>Node.js http2:50052"]
         AirClient["Air<br/>AirService:50053"]
-        WindClient["Wind GrpcChannelClient<br/>RendererService"]
+        WindClient["Wind gRPCChannelClient<br/>RendererService"]
     end
 
     VineProto --> Generated
@@ -126,7 +126,7 @@ through [Mountain][Mountain] ⛰️ and the [Vine][Vine] 🌿 protocol to
 
 ```mermaid
 sequenceDiagram
-    participant Wind as Wind GrpcChannelClient
+    participant Wind as Wind gRPCChannelClient
     participant Mountain as Mountain gRPC Server
     participant Vine as Vine Protocol
     participant Cocoon as Cocoon Extension Host
@@ -217,8 +217,8 @@ channel so subscribers observe the same flow concurrently.
   `50051`).
 - [**Air**][Air] 🪁 speaks [Vine][Vine] 🌿 through its own `AirService` in the
   [Air][Air] 🪁 Element.
-- [**Wind**][Wind] 🍃 selects its `GrpcChannelClient` when
-  `SelectTransport(Route).MainProcessService === "GrpcChannelClient"`
+- [**Wind**][Wind] 🍃 selects its `gRPCChannelClient` when
+  `SelectTransport(Route).MainProcessService === "gRPCChannelClient"`
   (`Transport=VineGRPC|VineGRPCWeb`); the Tauri invoke transport stays the
   default.
 

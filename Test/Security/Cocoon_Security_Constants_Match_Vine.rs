@@ -23,14 +23,14 @@ fn Fn() {
 				.join("Configuration")
 				.join("Route")
 				.join("Value")
-				.join("TlsEnv.ts"),
+				.join("TLSEnv.ts"),
 		)
-		.expect("read Cocoon Route/Value/TlsEnv.ts")
+		.expect("read Cocoon Route/Value/TLSEnv.ts")
 		.contains(&format!(
 			"export default \"{}\"",
 			Vine::Security::Env::EnableTLSEnv::Const
 		)),
-		"Cocoon TlsEnv must equal Vine EnableTLSEnv"
+		"Cocoon TLSEnv must equal Vine EnableTLSEnv"
 	);
 
 	assert!(

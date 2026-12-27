@@ -19,7 +19,7 @@ fn Fn() {
 			("request".to_string(), 2),
 			("response".to_string(), 3),
 			("cancel".to_string(), 4),
-			("ChannelId".to_string(), 5),
+			("ChannelID".to_string(), 5),
 		]
 	);
 

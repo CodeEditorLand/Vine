@@ -56,7 +56,7 @@ and protocol inventory.
   exposes `Export --Out <path>` to write the protocol descriptor as JSON.
 - **Consumers.** [Mountain][Mountain] ⛰️ hosts the gRPC server;
   [Cocoon][Cocoon] 🦋 is the client and `CocoonService` server; [Air][Air] 🪁
-  hosts `AirService` on `50053`; [Wind][Wind] 🍃's `GrpcChannelClient` calls
+  hosts `AirService` on `50053`; [Wind][Wind] 🍃's `gRPCChannelClient` calls
   `RendererService` on the `VineGRPC` / `VineGRPCWeb` routes.
 - **Telemetry.** Land telemetry is OTLP-only and dev opt-in; [Vine][Vine] 🌿
   carries no telemetry emitter, only tag-gated debug logging (`LAND_DEV_LOG`).

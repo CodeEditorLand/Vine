@@ -46,10 +46,10 @@ client = []
 multiplexer = ["client"]
 # Server-side gRPC handler scaffolding (Mountain consumes this).
 server = []
-# Water-generated RPC handler rows (`Configuration/Generated/{Rpc,Module}.rs`,
+# Water-generated RPC handler rows (`Configuration/Generated/{RPC,Module}.rs`,
 # written by `Water Emit` from the shared ExtHostRPC surface rows). Off by
 # default so a missing or stale tree never breaks the build; turn it on to
-# compile `WaterGenerated::Rpc`.
+# compile `WaterGenerated::RPC`.
 Water_Generated = []
 
 [dependencies]
@@ -81,7 +81,7 @@ thiserror = { workspace = true }
 tokio = { workspace = true }
 tokio-stream = { workspace = true, features = ["net"] }
 # `tls-native-roots` exposes `ClientTlsConfig::with_native_roots`, which
-# `Security::ClientTlsFromEnv` calls when no explicit CA path is configured.
+# `Security::ClientTLSFromEnv` calls when no explicit CA path is configured.
 tonic = { workspace = true, features = ["tls-native-roots"] }
 tonic-prost = { workspace = true }
 
