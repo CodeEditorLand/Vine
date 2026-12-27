@@ -33,6 +33,13 @@ pub fn Fn(
 					async move {
 						match Accepted {
 							Ok(Stream_) => {
+								// The loopback gRPC session carries many tiny
+								// unary frames; Nagle would hold a frame until
+								// an ACK or more bytes arrive. Tonic ignores
+								// `tcp_nodelay` for `serve_with_incoming`, so
+								// set it on each admitted connection here.
+								let _ = Stream_.set_nodelay(true);
+
 								match tokio::time::timeout(
 									ConnectionTimeout,
 									Permits.acquire_owned(),

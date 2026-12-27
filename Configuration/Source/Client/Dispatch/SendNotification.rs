@@ -55,7 +55,7 @@ pub async fn Fn(
 
 	#[cfg(feature = "multiplexer")]
 	{
-		if std::env::var("LAND_VINE_STREAMING").as_deref() == Ok("1") {
+		if crate::Client::Dispatch::StreamingEnabled::Fn() {
 			match crate::Multiplexer::Multiplexer::Struct::Lookup(
 				&SideCarIdentifier,
 			) {

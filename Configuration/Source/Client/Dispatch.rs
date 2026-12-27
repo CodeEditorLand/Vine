@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Declares the dispatch modules: `PublishNotification`, `SendNotification`,
-//!   `SendRequest` and `SubscribeNotifications`.
+//!   `SendRequest`, `StreamingEnabled` and `SubscribeNotifications`.
 //! - `MUST NOT` hold a definition of its own; every item lives in a child
 //!   module.
 //!
@@ -16,5 +16,7 @@ pub mod PublishNotification;
 pub mod SendNotification;
 
 pub mod SendRequest;
+
+pub mod StreamingEnabled;
 
 pub mod SubscribeNotifications;

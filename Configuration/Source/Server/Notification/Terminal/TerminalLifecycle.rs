@@ -39,9 +39,7 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 
 	// Terminal handles from Extension Host may arrive as `"terminal:N"`; strip
 	// the prefix to recover the numeric id the provider expects.
-	let HandleNumeric = Parameter
-		.get("handle")
-		.and_then(|H| H.as_str())
+	let HandleNumeric = Hosted::JSON::Field::Str::Fn(&Parameter, "handle")
 		.and_then(|S| S.trim_start_matches("terminal:").parse::<u64>().ok());
 
 	match HandleNumeric {

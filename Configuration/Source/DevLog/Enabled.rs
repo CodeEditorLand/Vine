@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<Tag>) -> bool`: reads `LAND_DEV_LOG` on every call. Unset or empty is
-//!   `false`; `all`, `1` or `true` is `true`; otherwise the tag matches when it
-//!   equals (trimmed, ASCII case-insensitive) one comma-separated entry.
+//!   `false`; `all` or any `Hosted::Text::Truthy` token (`1`, `true`, `yes`,
+//!   `on`, `enabled`) is `true`; otherwise the tag matches when it equals
+//!   (trimmed, ASCII case-insensitive) one comma-separated entry.
 //!
 //! ## Limits
 //!
@@ -24,7 +25,7 @@ pub fn Fn(Tag:&str) -> bool {
 		return false;
 	}
 
-	if Filter == "all" || Filter == "1" || Filter == "true" {
+	if Filter == "all" || Hosted::Text::Truthy::Fn(&Filter) {
 		return true;
 	}
 
