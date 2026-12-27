@@ -188,7 +188,7 @@ pub fn Fn(VineRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 				format!("boundary: {}: {Error}", RouteState_Path.display())
 			})?;
 
-		match Value.get("schema").and_then(serde_json::Value::as_str) {
+		match V!(Value |> Key("schema") |> Texted) {
 			Some("RouteState/0.0.1") => {},
 
 			Other => {

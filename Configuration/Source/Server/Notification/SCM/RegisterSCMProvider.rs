@@ -95,7 +95,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 					O.get("path")
 						.and_then(Value::as_str)
 						.filter(|P| P.starts_with('/'))
-						.map(|P| format!("file://{}", P))
+						.map(Hosted::URL::File::Fn)
 				})
 				.unwrap_or_else(|| "file:///".to_string())
 		},

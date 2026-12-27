@@ -4,7 +4,8 @@
 //!
 //! - Declares the output handlers: `OutputAppendLine`, `OutputChannelAppend`,
 //!   `OutputChannelCoalesce`, `OutputChannelHide`, `OutputChannelReplace` and
-//!   `OutputReplace`.
+//!   `OutputReplace`, plus `OutputChannelFamily` for the git-family channel
+//!   classification shared by the append and coalesced-flush dev-log tags.
 //!
 //! ## Limits
 //!
@@ -19,6 +20,9 @@ pub mod OutputChannelAppend;
 
 #[path = "Output/OutputChannelCoalesce.rs"]
 pub mod OutputChannelCoalesce;
+
+#[path = "Output/OutputChannelFamily.rs"]
+pub mod OutputChannelFamily;
 
 #[path = "Output/OutputChannelHide.rs"]
 pub mod OutputChannelHide;

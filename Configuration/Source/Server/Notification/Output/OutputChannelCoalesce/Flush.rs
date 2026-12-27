@@ -29,9 +29,8 @@ pub(crate) fn Fn(
 		}),
 	);
 
-	let IsGitFamily = Channel.eq_ignore_ascii_case("git")
-		|| Channel.eq_ignore_ascii_case("source control")
-		|| Channel.eq_ignore_ascii_case("scm");
+	let IsGitFamily =
+		crate::Server::Notification::Output::OutputChannelFamily::Fn(Channel);
 
 	let LineCount = Payload.matches('\n').count();
 

@@ -18,10 +18,9 @@ pub(in crate::Boundary) fn Fn(Path:&Path) -> Result<Vec<String>, String> {
 	let Value:serde_json::Value = serde_json::from_str(&Text)
 		.map_err(|Error| format!("boundary: {}: {Error}", Path.display()))?;
 
-	let Files =
-		Value.get("files").and_then(serde_json::Value::as_array).ok_or_else(
-			|| format!("boundary: {}: missing files array", Path.display()),
-		)?;
+	let Files = V!(Value |> Key("files") |> Listed).ok_or_else(|| {
+		format!("boundary: {}: missing files array", Path.display())
+	})?;
 
 	let mut Out:Vec<String> = Files
 		.iter()

@@ -138,8 +138,7 @@ mod Tests {
 			fn Emit(&self, _Channel:&str, Payload:Value) {
 				self.Count.fetch_add(1, Ordering::Relaxed);
 
-				if let Some(Text) = Payload.get("value").and_then(Value::as_str)
-				{
+				if let Some(Text) = V!(Payload |> Key("value") |> Texted) {
 					self.Bytes.fetch_add(Text.len(), Ordering::Relaxed);
 				}
 			}

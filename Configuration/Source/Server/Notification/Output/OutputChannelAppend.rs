@@ -54,10 +54,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	// progress messages contain `•` which is 3 bytes); walk char
 	// boundaries instead.
 
-	match ChannelName.eq_ignore_ascii_case("git")
-		|| ChannelName.eq_ignore_ascii_case("source control")
-		|| ChannelName.eq_ignore_ascii_case("scm")
-	{
+	match super::OutputChannelFamily::Fn(ChannelName) {
 		true => {
 			dev_log!(
 				"grpc",
