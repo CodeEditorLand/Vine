@@ -148,9 +148,11 @@ pub async fn Fn(
 		LastError = Some(Result.unwrap_err());
 
 		if Attempt < Attempt::Const {
-			let DelayMilliseconds = Retry::Delay::Const
-				.saturating_mul(2_u64.saturating_pow((Attempt - 1) as u32))
-				.min(Retry::Ceiling::Const);
+			let DelayMilliseconds = Hosted::Backoff::Millis::Fn(
+				Attempt.saturating_sub(1) as u32,
+				Retry::Delay::Const,
+				Retry::Ceiling::Const,
+			);
 
 			let Remaining = Deadline.saturating_duration_since(Instant::now());
 

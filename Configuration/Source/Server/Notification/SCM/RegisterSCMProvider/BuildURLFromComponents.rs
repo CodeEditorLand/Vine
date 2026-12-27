@@ -28,21 +28,7 @@ pub(super) fn Fn(O:&serde_json::Map<String, Value>) -> Option<String> {
 
 	let Fragment = V!(O |> Key("fragment") |> Texted |> Or(""));
 
-	let mut URL = format!("{}://{}{}", Scheme, Authority, Path);
-
-	if !Query.is_empty() {
-		URL.push('?');
-
-		URL.push_str(Query);
-	}
-
-	if !Fragment.is_empty() {
-		URL.push('#');
-
-		URL.push_str(Fragment);
-	}
-
-	Some(URL)
+	Some(Hosted::URL::Build::Fn(Scheme, Authority, Path, Query, Fragment))
 }
 
 use serde_json::Value;
