@@ -6,9 +6,10 @@
 //!   non-empty text); returns without any side effect when it is empty.
 //!   Otherwise resolves the handle from `handle` / `scmHandle` / `scm_handle`
 //!   or a `SCMID`-derived fallback hash, reconstructs `rootUri` from `rootUri`
-//!   / `root_uri`, and runs three side effects: registers the provider via
-//!   `RegisterSCMInRegistry`, awaits `CreateSourceControl`, and emits
-//!   `sky://scm/register`.
+//!   / `root_uri`, carries the optional `parentHandle`, `iconPath` and
+//!   `inputBoxDocumentUri` (`inputBoxDocumentURI` alias) fields, and runs three
+//!   side effects: registers the provider via `RegisterSCMInRegistry`, awaits
+//!   `CreateSourceControl`, and emits `sky://scm/register`.
 //! - `MUST` preserve a handle sent on the wire verbatim, falling back to the
 //!   hash only when the field is absent or not a valid handle (mechanism:
 //!   `Option::unwrap_or_else`).
@@ -57,6 +58,20 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		"root_uri",
 		::serde_json::Value::Null
 	));
+
+	let IconPath = Parameter.get("iconPath").cloned().unwrap_or(Value::Null);
+
+	let InputBoxDocumentURI = Parameter
+		.get("inputBoxDocumentUri")
+		.or_else(|| Parameter.get("inputBoxDocumentURI"))
+		.cloned()
+		.unwrap_or(Value::Null);
+
+	let ParentHandle = Parameter
+		.get("parentHandle")
+		.or_else(|| Parameter.get("parent_handle"))
+		.and_then(Value::as_u64)
+		.and_then(|Handle| u32::try_from(Handle).ok());
 
 	if SCMID.is_empty() {
 		dev_log!(
@@ -111,7 +126,10 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let CreateData = json!({
 		"handle": Handle,
 		"id": &SCMID,
+		"iconPath": &IconPath,
+		"inputBoxDocumentUri": &InputBoxDocumentURI,
 		"label": &Label,
+		"parentHandle": ParentHandle,
 		"rootUri": RootURIString,
 	});
 
@@ -125,7 +143,10 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		json!({
 			"extensionId": &ExtensionID,
 			"handle": Handle,
+			"iconPath": &IconPath,
+			"inputBoxDocumentUri": &InputBoxDocumentURI,
 			"label": &Label,
+			"parentHandle": ParentHandle,
 			"rootUri": &RootURIString,
 			"scmId": &SCMID,
 		}),
