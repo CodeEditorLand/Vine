@@ -9,12 +9,14 @@
 //! ## Limits
 //!
 //! - The caller refuses the request before anything is sent on `None`.
+//! - An existing live sender for the same identifier is left untouched.
 
 impl Struct {
 	/// Reserve a slot and insert the sender.
 	///
-	/// Returns `None` when the budget is exhausted; the caller refuses the
-	/// request before anything is sent.
+	/// Returns `None` when the budget is exhausted or `Identifier` is already
+	/// live; a live sender under that identifier is left untouched. The caller
+	/// refuses the request before anything is sent.
 	pub fn TryInsert(
 		self: &Arc<Self>,
 
@@ -28,7 +30,16 @@ impl Struct {
 			})
 			.ok()?;
 
-		if self.Map.insert(Identifier, Sender).is_err() {
+		// `update_or_insert` replaces nothing: when the identifier is already
+		// present the closure runs with the live sender kept in the map and the
+		// new sender is dropped, so the original waiter is never orphaned.
+		let Inserted = self
+			.Map
+			.update_or_insert(Identifier, Sender, |_, _, _Rejected| {})
+			.map(|Existing| Existing.is_none())
+			.unwrap_or(false);
+
+		if !Inserted {
 			self.Used.fetch_sub(1, Ordering::AcqRel);
 
 			return None;

@@ -38,10 +38,10 @@ pub(crate) fn Fn() -> &'static Channel::Struct {
 				MaxItems:4096,
 			};
 
-			let mut Buffers:HashMap<
+			let mut Buffers:BBTreeMap<
 				(usize, String),
 				(Arc<dyn RendererEmitter>, String),
-			> = HashMap::new();
+			> = BBTreeMap::new();
 
 			let mut Order:Vec<(usize, String)> = Vec::new();
 
@@ -108,8 +108,9 @@ pub(crate) fn Fn() -> &'static Channel::Struct {
 	})
 }
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
+use bbtree::unsync::BBTreeMap;
 use tokio::sync::mpsc::channel;
 
 use crate::{

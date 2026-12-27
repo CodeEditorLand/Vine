@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Exercises `New`, `TryInsert`, `Remove`, `FailAll`, `Len` and the `Lease`
-//!   drop cleanup.
+//! - Exercises `New`, `TryInsert` (including duplicate refusal), `Remove`,
+//!   `FailAll`, `Len` and the `Lease` drop cleanup.
 //!
 //! ## Limits
 //!
@@ -17,6 +17,9 @@ mod AResponseCanBeDeliveredThroughTheLease;
 
 #[path = "Test/DroppingTheReceiverDoesNotLeakTheSlot.rs"]
 mod DroppingTheReceiverDoesNotLeakTheSlot;
+
+#[path = "Test/DuplicateIdentifierIsRefusedWithoutReplacingTheLiveEntry.rs"]
+mod DuplicateIdentifierIsRefusedWithoutReplacingTheLiveEntry;
 
 #[path = "Test/FailAllWakesEveryWaiterWithTheError.rs"]
 mod FailAllWakesEveryWaiterWithTheError;
