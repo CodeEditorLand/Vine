@@ -7,8 +7,9 @@
 //!   scheme in `AllowedSchemes::Const`, and - for `http`/`https` - a parseable
 //!   `http::Uri` with an authority.
 //! - `Fn(<Host>, <Parameter>)`: reads `uri`, validates it with `Policy::Fn`,
-//!   asks the embedder through `VineHost::AuthorizeExternalURI`, and only then
-//!   hands the URI to `open::that` on a blocking task.
+//!   asks the embedder through `VineHost::AuthorizeExternalURI`, evaluates the
+//!   answer through `Hosted::Authorization` (`Requirement::UserConsent`), and
+//!   only then hands the URI to `open::that` on a blocking task.
 //! - Refuses an empty URI, a URI without a scheme or body, an over-long URI, a
 //!   scheme outside `AllowedSchemes::Const`, an `http`/`https` URI without
 //!   authority (`Policy::Fn`, `Result`) and a URI the embedder does not
@@ -51,7 +52,29 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		Ok(_) => {},
 	}
 
-	if !Host.AuthorizeExternalURI(URI) {
+	// User consent is decided by the single authorization evaluator: the
+	// embedder hook maps to a consent state, and a refusal records the audit
+	// diagnostic before the same log line is emitted.
+	let Consent = if Host.AuthorizeExternalURI(URI) {
+		Hosted::Authorization::UserConsent::Granted
+	} else {
+		Hosted::Authorization::UserConsent::Denied
+	};
+
+	let Policy = Hosted::Authorization::Policy {
+		UserConsent:Consent,
+
+		..Default::default()
+	};
+
+	let Outcome = Hosted::Authorization::Evaluate(
+		&[Hosted::Authorization::Requirement::UserConsent],
+		&Policy,
+	);
+
+	if !Outcome.Decision.Is_Allowed() {
+		let _ = Outcome.Audit.Record();
+
 		dev_log!(
 			"grpc",
 			"warn: [OpenExternal] refused uri={} reason=host did not \
