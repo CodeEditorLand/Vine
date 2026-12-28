@@ -125,8 +125,8 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	// reference.
 	let CreateData = json!({
 		"handle": Handle,
-		"id": &SCMID,
 		"iconPath": &IconPath,
+		"id": &SCMID,
 		"inputBoxDocumentUri": &InputBoxDocumentURI,
 		"label": &Label,
 		"parentHandle": ParentHandle,

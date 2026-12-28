@@ -42,10 +42,12 @@ pub type URI = Uri;
 /// Canonical spelling of the prost-generated `SetWebviewHtmlRequest` message.
 pub type SetWebviewHTMLRequest = SetWebviewHtmlRequest;
 
-/// Canonical spelling of the prost-generated `TerminalProcessIdNotification` message.
+/// Canonical spelling of the prost-generated `TerminalProcessIdNotification`
+/// message.
 pub type TerminalProcessIDNotification = TerminalProcessIdNotification;
 
-/// Canonical spelling of the prost-generated `RegisterScmProviderRequest` message.
+/// Canonical spelling of the prost-generated `RegisterScmProviderRequest`
+/// message.
 pub type RegisterSCMProviderRequest = RegisterScmProviderRequest;
 
 /// Canonical spelling of the prost-generated `UpdateScmGroupRequest` message.
