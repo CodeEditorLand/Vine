@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Path = Root
@@ -31,6 +32,7 @@ fn Fn() {
 		};
 
 		if Key.starts_with('R') && Key[1..].chars().all(|C| C.is_ascii_digit())
+
 		{
 			IDs.push(Key.to_string());
 		}
@@ -50,6 +52,7 @@ fn Fn() {
 	for ID in &IDs {
 		assert!(
 			Policy_By_Name(ID).is_some(),
+
 			"Wind route {ID} missing from Vine ROUTES"
 		);
 	}

@@ -4,6 +4,7 @@
 /// and LAN addresses are refused.
 #[test]
 fn Fn() {
+
 	assert!(AssertLoopback("127.0.0.1:50051".parse().unwrap(), "Test").is_ok());
 
 	assert!(AssertLoopback("[::1]:50051".parse().unwrap(), "Test").is_ok());

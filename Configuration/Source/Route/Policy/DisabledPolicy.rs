@@ -10,6 +10,7 @@
 
 /// Disabled policy: Vine gRPC is not in the route path.
 pub const Const:Struct = Struct {
+
 	Transport:Transport::Enum::Disabled,
 
 	RequireToken:true,

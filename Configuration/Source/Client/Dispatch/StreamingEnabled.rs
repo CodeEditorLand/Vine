@@ -14,10 +14,12 @@
 
 /// Whether the streaming multiplexer gate is enabled for this process.
 pub fn Fn() -> bool {
+
 	static ENABLED:OnceLock<bool> = OnceLock::new();
 
 	*ENABLED.get_or_init(|| {
 		Hosted::Environment::Read::String("LAND_VINE_STREAMING").as_deref()
+
 			== Some("1")
 	})
 }

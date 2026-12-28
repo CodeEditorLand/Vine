@@ -12,6 +12,7 @@
 /// One `DescriptorProto`, flattened with its fully qualified name.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Message name without its package or parent prefix.
 	pub Name:String,
 

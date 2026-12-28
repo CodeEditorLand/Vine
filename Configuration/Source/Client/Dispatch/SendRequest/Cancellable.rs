@@ -40,6 +40,7 @@ pub async fn Fn(
 
 	CancelSignal:watch::Receiver<bool>,
 ) -> Result<Value, VineError> {
+
 	if IsShuttingDown::Fn() {
 		return Err(VineError::ClientNotConnected(
 			SideCarIdentifier.to_string(),
@@ -81,8 +82,11 @@ pub async fn Fn(
 							match Mux
 								.Request(
 									Method.clone(),
+
 									Parameters.clone(),
+
 									TimeoutDuration,
+
 									CancelSignal.clone(),
 								)
 								.await
@@ -90,6 +94,7 @@ pub async fn Fn(
 								Ok(Result_) => {
 									UpdateSideCarActivity(
 										SideCarIdentifier,
+
 										Generation,
 									);
 
@@ -99,14 +104,18 @@ pub async fn Fn(
 								// Nothing reached the peer: a unary attempt
 								// is the same request, not a replay.
 								Err(Delivery::NotAdmitted(Reason))
+
 								| Err(Delivery::NotSent(Reason)) => {
 									dev_log!(
 										"grpc",
+
 										"warn: [VineClient::SendRequest] \
 										 streaming attempt was not sent \
 										 for '{}::{}' ({}); trying unary",
 										SideCarIdentifier,
+
 										Method,
+
 										Reason
 									);
 								},
@@ -121,6 +130,7 @@ pub async fn Fn(
 								},
 
 								Err(Delivery::CanceledBeforeSend)
+
 								| Err(Delivery::CanceledAfterSend) => {
 									return Err(VineError::RequestCanceled {
 										MethodName:Method,
@@ -248,9 +258,11 @@ pub async fn Fn(
 
 			dev_log!(
 				"grpc",
+
 				"[VineClient] Request sent successfully to sidecar '{}': \
 				 method='{}'",
 				SideCarIdentifier,
+
 				MethodForLog
 			);
 
@@ -262,6 +274,7 @@ pub async fn Fn(
 				return Err(VineError::Delivery(Delivery::ProtocolViolation(
 					format!(
 						"response id {} does not match request id {}",
+
 						InnerResponse.request_identifier, RequestIdentifier
 					),
 				)));
@@ -316,6 +329,7 @@ pub async fn Fn(
 
 				if crate::Security::Token::AttachToken::Fn(&mut CancelRequest)
 					.is_err()
+
 				{
 					return;
 				}
@@ -324,10 +338,12 @@ pub async fn Fn(
 					Err(Status) => {
 						dev_log!(
 							"grpc",
+
 							"warn: [VineClient::SendRequest] \
 							 CancelOperation after timeout for request {} \
 							 failed: {}",
 							RequestIdentifier,
+
 							Status
 						);
 					},
@@ -348,6 +364,7 @@ pub async fn Fn(
 use std::time::Duration;
 
 use serde_json::{Value, from_slice, to_vec};
+
 use tokio::{sync::watch, time::timeout};
 
 use crate::{

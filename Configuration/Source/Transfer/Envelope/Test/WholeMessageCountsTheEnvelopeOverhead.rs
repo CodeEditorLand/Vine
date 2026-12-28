@@ -4,6 +4,7 @@
 /// the ceiling.
 #[test]
 fn Fn() {
+
 	let Payload = vec![0u8; 64];
 
 	let Frame = Notification("method", Payload.clone());
@@ -14,6 +15,7 @@ fn Fn() {
 	// ...but the encoded envelope does not.
 	assert_eq!(
 		ValidateWholeMessage::Fn(&Frame, 64),
+
 		Err(TransferError::Enum::WholeMessageTooLarge {
 			Actual:Frame.encoded_len(),
 			Max:64,
@@ -23,6 +25,7 @@ fn Fn() {
 	// At its actual size it passes, so the check is a ceiling, not a ban.
 	assert_eq!(
 		ValidateWholeMessage::Fn(&Frame, Frame.encoded_len()),
+
 		Ok(Frame.encoded_len())
 	);
 }
@@ -33,4 +36,5 @@ use super::{
 	super::ValidateWholeMessage,
 	Support::Notification::Fn as Notification,
 };
+
 use crate::Transfer::TransferError;

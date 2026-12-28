@@ -12,6 +12,7 @@
 /// `ValidateMessageSize` accepts the ceiling and refuses one byte above it.
 #[test]
 fn MessageSizeBoundaryIsExact() {
+
 	let Limit = Message::Const;
 
 	assert_eq!(Limit, crate::Policy::Transport::MaxMessageBytes::Const);
@@ -35,4 +36,5 @@ use super::{
 	Limits::Message,
 	Operations::ValidateMessageSize::Fn as ValidateMessageSize,
 };
+
 use crate::Error::VineError::Enum as VineError;

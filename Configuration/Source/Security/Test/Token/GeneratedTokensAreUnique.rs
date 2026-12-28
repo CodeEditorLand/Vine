@@ -3,6 +3,7 @@
 /// Two generated tokens differ (32 random bytes).
 #[test]
 fn Fn() {
+
 	assert_ne!(GenerateToken(), GenerateToken());
 }
 

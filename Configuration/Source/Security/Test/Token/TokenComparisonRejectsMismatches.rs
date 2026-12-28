@@ -4,6 +4,7 @@
 /// values.
 #[test]
 fn Fn() {
+
 	let Token = GenerateToken();
 
 	assert!(TokensMatch(&Token, &Token));

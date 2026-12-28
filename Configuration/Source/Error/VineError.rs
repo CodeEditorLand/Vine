@@ -21,6 +21,7 @@
 /// fallback, and surface-to-user strategies.
 #[derive(Debug, Error)]
 pub enum Enum {
+
 	/// A gRPC client channel for the specified sidecar could not be found or
 	/// is not ready in the connection pool.
 	#[error("SideCar '{0}' not found or its gRPC client channel is not ready.")]

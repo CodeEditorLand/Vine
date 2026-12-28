@@ -11,6 +11,7 @@
 
 /// Whether `Address` may be bound under `Policy`.
 pub fn Fn(Policy:&Policy::Struct, Address:IpAddr) -> bool {
+
 	if Address.is_loopback() {
 		return true;
 	}

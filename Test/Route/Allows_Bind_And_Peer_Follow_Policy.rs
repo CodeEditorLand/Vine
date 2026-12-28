@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	assert!(Allows_Bind(&Loopback_Policy, "127.0.0.1".parse().unwrap()));
 
 	assert!(Allows_Bind(&Loopback_Policy, "::1".parse().unwrap()));

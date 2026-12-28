@@ -2,6 +2,7 @@
 
 #[tokio::test]
 async fn Fn() {
+
 	let (Addr, Shutdown, Task) =
 		Serve(SessionInterceptor::New("explicit-test-token".to_string())).await;
 
@@ -13,6 +14,7 @@ async fn Fn() {
 
 	Explicit.metadata_mut().insert(
 		AuthTokenMetadataKey,
+
 		"explicit-test-token".parse().expect("ascii token"),
 	);
 
@@ -31,6 +33,7 @@ async fn Fn() {
 			.await
 			.expect_err("session token rejected by explicit interceptor")
 			.code(),
+
 		tonic::Code::Unauthenticated
 	);
 
@@ -42,6 +45,7 @@ async fn Fn() {
 }
 
 use tonic::Request;
+
 use Vine::{
 	Generated::{
 		GenericRequest,

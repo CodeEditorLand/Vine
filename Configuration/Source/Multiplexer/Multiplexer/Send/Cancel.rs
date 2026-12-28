@@ -11,6 +11,7 @@
 //! - Delivery of the cancel is not proof that the remote work stopped.
 
 impl Struct {
+
 	/// Send a Cancel frame asking the peer to abort an in-flight
 	/// request matching `RequestIdentifier`, and drop the local pending entry.
 	///
@@ -26,6 +27,7 @@ impl Struct {
 
 		match tokio::time::timeout(
 			Limits::CancelBudget::Const,
+
 			self.Sink.send(Envelope {
 				channel_id:0,
 
@@ -58,4 +60,5 @@ use crate::{
 	Generated::{CancelOperationRequest, Envelope, envelope::Payload},
 	Multiplexer::Limits,
 };
+
 use super::super::Struct;

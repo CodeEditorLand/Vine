@@ -18,6 +18,7 @@ pub fn Fn(
 
 	Value:String,
 ) -> Outcome::Enum {
+
 	if Disabled::Fn() {
 		return Outcome::Enum::Disabled;
 	}
@@ -30,4 +31,5 @@ pub fn Fn(
 use std::sync::Arc;
 
 use crate::Host::RendererEmitter::Trait as RendererEmitter;
+
 use super::{Disabled, Drain, Outcome, Send_To};

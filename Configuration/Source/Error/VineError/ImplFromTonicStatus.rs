@@ -15,6 +15,7 @@
 //! - Uses `"unknown"` placeholders for identifiers the status does not carry.
 
 impl From<tonic::Status> for Enum {
+
 	fn from(Status:tonic::Status) -> Self {
 		match Status.code() {
 			tonic::Code::DeadlineExceeded => {

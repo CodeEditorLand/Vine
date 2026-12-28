@@ -2,6 +2,7 @@
 
 /// Extracts `Name: "Value"` from one generated `Row { ... }` block.
 pub(super) fn Fn(Block:&str, Name:&str) -> String {
+
 	let Needle = format!("{Name}: \"");
 
 	let Some(Rest) = Block.split_once(&Needle).map(|(_, Rest)| Rest) else {

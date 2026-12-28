@@ -25,6 +25,7 @@
 ///
 /// Returns `VineError::MessageTooLarge` when the payload exceeds the limit.
 pub fn Fn(Data:&[u8]) -> Result<(), VineError> {
+
 	if Data.len() > Message::Const {
 		Err(VineError::MessageTooLarge {
 			ActualSize:Data.len(),

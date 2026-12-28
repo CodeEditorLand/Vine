@@ -12,6 +12,7 @@
 /// One `MethodDescriptorProto`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Method name.
 	pub Name:String,
 

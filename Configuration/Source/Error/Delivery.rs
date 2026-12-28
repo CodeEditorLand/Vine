@@ -18,6 +18,7 @@
 /// path fall back to unary after a request that had already executed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum {
+
 	/// Refused before the frame reached the queue: nothing was sent.
 	NotAdmitted(String),
 

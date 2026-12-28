@@ -2,22 +2,38 @@
 
 #[test]
 fn Fn() {
+
 	for Name in [
 		"Server",
+
 		"Static",
+
 		"Worker",
+
 		"WebWorker",
+
 		"GroveWASM",
+
 		"R1",
+
 		"R2",
+
 		"R4",
+
 		"R10",
+
 		"R11",
+
 		"R15",
+
 		"R17",
+
 		"R18",
+
 		"R19",
+
 		"R34",
+
 		"R43",
 	] {
 		assert_eq!(Policy_By_Name(Name), Some(Disabled_Policy), "route {Name}");
@@ -37,6 +53,7 @@ fn Fn() {
 
 			Compile:vec!["Server".to_string()],
 		}),
+
 		Disabled_Policy
 	);
 
@@ -55,7 +72,9 @@ fn Fn() {
 
 				Compile:vec!["Static".to_string()],
 			}),
+
 			Disabled_Policy,
+
 			"host {Host}"
 		);
 	}

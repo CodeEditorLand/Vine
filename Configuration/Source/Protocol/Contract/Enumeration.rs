@@ -12,6 +12,7 @@
 /// One `EnumDescriptorProto`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Struct {
+
 	/// Enum name without its package or parent prefix.
 	pub Name:String,
 

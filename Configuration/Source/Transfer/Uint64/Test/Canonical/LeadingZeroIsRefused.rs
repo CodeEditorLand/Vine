@@ -3,11 +3,14 @@
 /// A leading zero is refused as non-canonical.
 #[test]
 fn Fn() {
+
 	assert_eq!(
 		Parse::Fn("007"),
+
 		Err(TransferError::Enum::NotCanonical("007".to_string()))
 	);
 }
 
 use super::super::super::Parse;
+
 use crate::Transfer::TransferError;

@@ -7,5 +7,7 @@ pub(super) type EnvelopeStream =
 use std::pin::Pin;
 
 use futures::Stream;
+
 use tonic::Status;
+
 use Vine::Generated::Envelope;

@@ -4,6 +4,7 @@
 /// on every top-level message, enum, service and method name.
 #[test]
 fn Fn() {
+
 	let Source = include_str!("../../../../../Proto/Vine.proto");
 
 	let mut Messages:Vec<String> = Vec::new();
@@ -27,11 +28,13 @@ fn Fn() {
 			} else if let Some(Name) = Trim
 				.strip_prefix("enum ")
 				.and_then(|Rest| Rest.strip_suffix('{'))
+
 			{
 				Enums.push(Name.trim().to_string());
 			} else if let Some(Name) = Trim
 				.strip_prefix("service ")
 				.and_then(|Rest| Rest.strip_suffix('{'))
+
 			{
 				Services.push((Name.trim().to_string(), Vec::new()));
 			}
@@ -66,6 +69,7 @@ fn Fn() {
 		.map(|Service| {
 			(
 				Service.Name.clone(),
+
 				Service
 					.Methods
 					.iter()

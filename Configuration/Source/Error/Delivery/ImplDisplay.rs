@@ -10,6 +10,7 @@
 //!   `VineError::Enum::ToTonicStatus`.
 
 impl std::fmt::Display for Enum {
+
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		match self {
 			Enum::NotAdmitted(Reason) => {
@@ -23,7 +24,9 @@ impl std::fmt::Display for Enum {
 			Enum::RemoteRefused { Code, Message } => {
 				write!(
 					Formatter,
+
 					"remote error: code={} message={}",
+
 					Code, Message
 				)
 			},
@@ -33,7 +36,9 @@ impl std::fmt::Display for Enum {
 			Enum::Timeout { Milliseconds } => {
 				write!(
 					Formatter,
+
 					"deadline of {}ms elapsed with the outcome unknown",
+
 					Milliseconds
 				)
 			},

@@ -11,6 +11,7 @@
 
 /// Decode one `OneofDescriptorProto` into its name.
 pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<String> {
+
 	let mut Reader = Reader::Struct::New(Bytes);
 
 	let mut Name = String::new();

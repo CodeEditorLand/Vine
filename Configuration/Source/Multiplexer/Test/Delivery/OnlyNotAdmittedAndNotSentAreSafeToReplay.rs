@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	assert!(Delivery::NotAdmitted("full".into()).IsSafeToFallback());
 
 	assert!(Delivery::NotSent("closed".into()).IsSafeToFallback());

@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	for Name in ["Remote", "R12", "R20", "R28", "R38"] {
 		assert_eq!(Policy_By_Name(Name), Some(Remote_Policy), "route {Name}");
 	}
@@ -28,6 +29,7 @@ fn Fn() {
 
 			Compile:vec!["Static".to_string()],
 		}),
+
 		Remote_Policy
 	);
 }

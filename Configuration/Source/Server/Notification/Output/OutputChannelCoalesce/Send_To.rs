@@ -20,6 +20,7 @@ pub(crate) fn Fn(
 
 	Value:String,
 ) -> Outcome::Enum {
+
 	match Sender.try_send((Emitter, Item::Struct { Channel, Value })) {
 		Ok(()) => Outcome::Enum::Queued,
 
@@ -34,4 +35,5 @@ use std::sync::Arc;
 use tokio::sync::mpsc::{Sender, error::TrySendError};
 
 use crate::Host::RendererEmitter::Trait as RendererEmitter;
+
 use super::{Item, Outcome};

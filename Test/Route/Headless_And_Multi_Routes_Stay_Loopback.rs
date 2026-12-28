@@ -2,14 +2,22 @@
 
 #[test]
 fn Fn() {
+
 	for Name in [
 		"R33",
+
 		"R35",
+
 		"R36",
+
 		"R37",
+
 		"Headless",
+
 		"MultiWindow",
+
 		"MultiWorkspace",
+
 		"MultiHost",
 	] {
 		let Policy = Policy_By_Name(Name).unwrap_or_else(|| panic!("{Name}"));

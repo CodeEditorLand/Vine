@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	assert_eq!(Outcome("Discard", "X"), "");
 
 	assert_eq!(Outcome("Relay", "X"), "Relay:X");

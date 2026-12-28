@@ -11,6 +11,7 @@
 
 /// Decode one `EnumValueDescriptorProto` into its name and number.
 pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<(String, i32)> {
+
 	let mut Reader = Reader::Struct::New(Bytes);
 
 	let mut Name = String::new();

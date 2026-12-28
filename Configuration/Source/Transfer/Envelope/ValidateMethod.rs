@@ -16,6 +16,7 @@
 /// Returns `TransferError::Enum::MethodLength` when the length is `0` or above
 /// `MaxMethodBytes::Const`.
 pub fn Fn(Method:&str) -> Result<(), TransferError::Enum> {
+
 	let Length = Method.len();
 
 	if Length == 0 || Length > MaxMethodBytes::Const {
