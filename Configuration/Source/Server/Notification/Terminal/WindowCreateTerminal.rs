@@ -22,7 +22,6 @@
 /// `{ handle, id, name, pid }`. A `None` result logs a warning and returns
 /// without emitting.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-
 	let Handle = V!(Parameter |> Key("handle") |> Texted |> Or("") |> Genic);
 
 	let Options =
@@ -35,7 +34,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let Result = V!(Let_Some(Host.CreateTerminal(&Options).await, Result, {
 		dev_log!(
 			"grpc",
-
 			"warn: [WindowCreateTerminal] CreateTerminal returned None"
 		);
 
@@ -50,7 +48,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	Host.EmitToRenderer(
 		"sky://terminal/create",
-
 		json!({
 			"handle": Handle,
 			"id": ID,

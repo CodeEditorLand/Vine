@@ -77,10 +77,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	let WaterProto = "Configuration/Generated/Water.proto";
 
-	let WaterGenerated = Hosted::Environment::Read::Os(
-		"CARGO_FEATURE_WATER_GENERATED",
-	)
-	.is_some();
+	let WaterGenerated =
+		Hosted::Environment::Read::Os("CARGO_FEATURE_WATER_GENERATED")
+			.is_some();
 
 	if WaterGenerated {
 		if !std::path::Path::new(WaterProto).is_file() {

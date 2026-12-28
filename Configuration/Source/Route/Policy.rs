@@ -25,7 +25,6 @@ pub mod RemotePolicy;
 /// Resolved Vine transport and security policy for one route.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Struct {
-
 	/// Vine transport mode.
 	pub Transport:Transport::Enum,
 

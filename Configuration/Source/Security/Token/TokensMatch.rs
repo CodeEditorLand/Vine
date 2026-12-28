@@ -11,7 +11,6 @@
 
 /// Constant-time comparison of a provided token and the expected token.
 pub fn Fn(Provided:&str, Expected:&str) -> bool {
-
 	if Provided.is_empty() || Expected.is_empty() {
 		return false;
 	}

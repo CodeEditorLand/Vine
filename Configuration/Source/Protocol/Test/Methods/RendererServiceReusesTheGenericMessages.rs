@@ -4,7 +4,6 @@
 /// message, so no new typed message joins the protocol.
 #[test]
 fn Fn() {
-
 	let Files = Set();
 
 	let Renderer = Files[0]
@@ -21,25 +20,18 @@ fn Fn() {
 
 	assert_eq!(
 		Rows,
-
 		vec![
 			("Call", "Vine.GenericRequest", "Vine.GenericResponse"),
-
 			("Notify", "Vine.GenericNotification", "Vine.Empty"),
-
 			("Cancel", "Vine.CancelOperationRequest", "Vine.Empty"),
-
 			("OpenStream", "Vine.Envelope", "Vine.Envelope"),
-
 			("Watch", "Vine.GenericNotification", "Vine.Envelope"),
 		]
 	);
 
 	assert_eq!(
 		Files[0].Messages.len(),
-
 		182,
-
 		"no new typed message was added for the renderer surface"
 	);
 }

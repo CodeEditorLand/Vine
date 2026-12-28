@@ -28,7 +28,6 @@
 /// `value`). Channel-aware dev-log tagging routes the git family to `grpc`,
 /// everything else to `output-verbose`.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-
 	let ChannelName = V!(Alias_Text(Parameter, "channel", "name", "?"));
 
 	let Text = V!(Parameter |> Key("value") |> Texted);
@@ -40,9 +39,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	if Has_Value
 		&& OutputChannelCoalesce::Fn(
 			Host.RendererEmitter(),
-
 			ChannelName.to_string(),
-
 			Text.clone(),
 		) {
 		return;
@@ -50,7 +47,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	Host.EmitToRenderer(
 		"sky://output/append",
-
 		json!(OutputAppendDTO { channel:ChannelName.to_string(), value:Text }),
 	);
 
@@ -63,11 +59,8 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		true => {
 			dev_log!(
 				"grpc",
-
 				"[OutputChannel:{}] {}",
-
 				ChannelName,
-
 				V!(
 					Parameter
 						|> Key("value")
@@ -95,9 +88,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		false => {
 			dev_log!(
 				"output-verbose",
-
 				"[OutputChannel] append channel={}",
-
 				ChannelName
 			);
 		},
@@ -105,7 +96,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 }
 
 use serde_json::{Value, json};
-
 use Common::Generated::Contract::CrossLanguage::OutputAppendDTO;
 
 use crate::{

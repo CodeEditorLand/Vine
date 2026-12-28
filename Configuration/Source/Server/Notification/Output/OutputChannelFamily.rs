@@ -11,10 +11,7 @@
 
 /// Whether a channel name belongs to the git family.
 pub(crate) fn Fn(Channel:&str) -> bool {
-
 	Channel.eq_ignore_ascii_case("git")
-
 		|| Channel.eq_ignore_ascii_case("source control")
-
 		|| Channel.eq_ignore_ascii_case("scm")
 }

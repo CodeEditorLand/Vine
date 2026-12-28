@@ -12,7 +12,6 @@
 /// One `ServiceDescriptorProto`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Struct {
-
 	/// Service name.
 	pub Name:String,
 

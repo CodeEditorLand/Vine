@@ -11,7 +11,6 @@
 
 /// True only when the status is transport-level evidence.
 pub fn Fn(Status:&tonic::Status) -> bool {
-
 	Of::Fn(Status) == Class::Enum::Transport
 }
 

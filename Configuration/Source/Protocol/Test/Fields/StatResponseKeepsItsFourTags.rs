@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Files = Set();
 
 	let Stat = Messages(&Files)
@@ -18,14 +17,10 @@ fn Fn() {
 
 	assert_eq!(
 		Tags,
-
 		vec![
 			("IsFile".to_string(), 1, "bool"),
-
 			("IsDirectory".to_string(), 2, "bool"),
-
 			("Size".to_string(), 3, "uint64"),
-
 			("Mtime".to_string(), 4, "uint64"),
 		]
 	);

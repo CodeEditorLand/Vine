@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Pending = Pending::New(2);
 
 	let _First = Pending.TryInsert(1, oneshot::channel().0).expect("first");

@@ -12,7 +12,6 @@
 /// One resolved route record.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Struct {
-
 	/// Route name (`Server`, `Sidecar`, `IPC`, `Remote`, `NodeBridge`, ...).
 	pub Route:String,
 

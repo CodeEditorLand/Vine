@@ -12,7 +12,6 @@
 //! - An existing live sender for the same identifier is left untouched.
 
 impl Struct {
-
 	/// Reserve a slot and insert the sender.
 	///
 	/// Returns `None` when the budget is exhausted or `Identifier` is already
@@ -55,5 +54,4 @@ use std::sync::{Arc, atomic::Ordering};
 use tokio::sync::oneshot;
 
 use crate::Generated::GenericResponse;
-
 use super::{Lease, Struct};

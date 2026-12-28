@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let _Guard = ENV_LOCK.lock().unwrap_or_else(|Error| Error.into_inner());
 
 	Clear_Env();
@@ -17,13 +16,11 @@ fn Fn() {
 
 			assert!(
 				format!("{Error}").contains(EnableTLSEnv),
-
 				"{Name}: error names the env: {Error}"
 			);
 
 			assert!(
 				Assert_Bind(Bind, Name, Policy).is_err(),
-
 				"{Name}: non-loopback bind refused without tls"
 			);
 		} else {
@@ -31,7 +28,6 @@ fn Fn() {
 
 			assert!(
 				Assert_Bind(Bind, Name, Policy).is_err(),
-
 				"{Name}: non-loopback bind refused"
 			);
 		}
@@ -49,9 +45,7 @@ fn Fn() {
 
 		assert_eq!(
 			Assert_Bind(Bind, Name, Policy).is_ok(),
-
 			Is_Remote,
-
 			"{Name}: non-loopback bind with tls"
 		);
 	}

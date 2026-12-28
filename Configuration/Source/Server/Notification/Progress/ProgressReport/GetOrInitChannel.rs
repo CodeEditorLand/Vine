@@ -16,7 +16,6 @@
 /// Returns the process-wide progress queue, starting the flusher on first
 /// call.
 pub(super) fn Fn() -> &'static Channel::Struct {
-
 	State::Const.get_or_init(|| {
 		let (Tx, mut Rx) =
 			tokio::sync::mpsc::channel::<Item::Struct>(Queue::Const);
@@ -33,9 +32,7 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 			loop {
 				let Some((Collected, _Reason)) = Batch::Collect::Fn(
 					&mut Rx,
-
 					&Policy,
-
 					|Item:&Item::Struct| {
 						Item.Message.len() + Item.ProgressHandle.len() + 32
 					},
@@ -47,25 +44,20 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 
 				let mut Groups:Vec<(
 					(usize, String),
-
 					Arc<dyn RendererEmitter>,
-
 					String,
-
 					f64,
 				)> = Vec::new();
 
 				for Item in Collected {
 					let Key = (
 						Batch::OwnerKey::Fn(&Item.Emitter),
-
 						Item.ProgressHandle,
 					);
 
 					match Groups
 						.iter_mut()
 						.find(|(Existing, ..)| *Existing == Key)
-
 					{
 						Some((_, _, Message, Increment)) => {
 							if !Item.Message.is_empty() {
@@ -78,11 +70,8 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 						None => {
 							Groups.push((
 								Key,
-
 								Item.Emitter,
-
 								Item.Message,
-
 								Item.Increment,
 							))
 						},
@@ -91,11 +80,9 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 
 				for ((_, ProgressHandleID), Emitter, Message, Increment) in
 					Groups.drain(..)
-
 				{
 					Emitter.Emit(
 						"sky://notification/progress-update",
-
 						json!({
 							"id": ProgressHandleID,
 							"increment": Increment,
@@ -105,11 +92,8 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 
 					dev_log!(
 						"sky-emit",
-
 						"[ProgressReport] emit handle={} increment={}",
-
 						ProgressHandleID,
-
 						Increment
 					);
 				}
@@ -129,5 +113,4 @@ use crate::{
 	Server::Notification::Support::{Batch, Queue},
 	dev_log,
 };
-
 use super::{Channel, Item, State, Window};

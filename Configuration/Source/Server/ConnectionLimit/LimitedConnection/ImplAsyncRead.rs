@@ -9,7 +9,6 @@
 //! - Delegates only; no buffering of its own.
 
 impl AsyncRead for Struct {
-
 	fn poll_read(
 		self: Pin<&mut Self>,
 

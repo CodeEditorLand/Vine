@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Instance = Fixture("ids");
 
 	Instance.NextRequestIdentifier.store(u64::MAX, Ordering::Release);

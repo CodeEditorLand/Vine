@@ -27,7 +27,6 @@ pub async fn Fn<Item, R:SourceTrait<Item>>(
 
 	SizeOf:impl Fn(&Item) -> usize,
 ) -> Option<(Vec<Item>, Reason::Enum)> {
-
 	let First = Receiver.Recv().await?;
 
 	let Deadline = tokio::time::Instant::now() + Policy.MaxDelay;
@@ -291,7 +290,6 @@ mod Tests {
 		super::{OwnerKey, Policy, Reason},
 		Fn as Collect,
 	};
-
 	use crate::Host::RendererEmitter::Trait as RendererEmitter;
 }
 

@@ -3,7 +3,6 @@
 /// `creationTime`, symbolic links, and permissions are declared absent.
 #[test]
 fn Fn() {
-
 	assert!(Absent::Const.iter().any(|Name| Name.contains("creationTime")));
 
 	assert!(Absent::Const.iter().any(|Name| Name.contains("symbolic link")));

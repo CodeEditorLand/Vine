@@ -2,10 +2,8 @@
 
 #[test]
 fn Fn() {
-
 	let Result = futures::executor::block_on(WaterService::Route(
 		"ExtHostRPC/ExtHostAiEmbeddingVectorShape",
-
 		tonic::Request::new(Generated::RpcRequest {
 			surface:"ExtHostRPC/OtherShape".to_string(),
 

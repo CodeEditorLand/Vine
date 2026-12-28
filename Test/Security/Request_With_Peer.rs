@@ -6,7 +6,6 @@ pub(super) fn Fn(
 
 	Token:Option<&str>,
 ) -> Request<()> {
-
 	let mut Request_ = Request::new(());
 
 	Request_.extensions_mut().insert(
@@ -27,5 +26,4 @@ pub(super) fn Fn(
 }
 
 use tonic::Request;
-
 use Vine::Security::Env::AuthTokenMetadataKey::Const as AuthTokenMetadataKey;

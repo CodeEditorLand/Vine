@@ -17,7 +17,6 @@
 pub(in crate::Multiplexer) fn Fn(
 	Response:GenericResponse,
 ) -> Result<Value, Delivery> {
-
 	match Response.error {
 		Some(Error) => {
 			return Err(match Error.code {

@@ -23,7 +23,6 @@ pub(in crate::Protocol) fn Fn(
 
 	Parent:&str,
 ) -> Option<Message::Struct> {
-
 	let mut Reader = Reader::Struct::New(Bytes);
 
 	let mut Message = Message::Struct::default();
@@ -64,7 +63,6 @@ pub(in crate::Protocol) fn Fn(
 		} else {
 			format!("{}.{}", Package, Parent)
 		}),
-
 		&Message.Name,
 	);
 
@@ -83,9 +81,7 @@ pub(in crate::Protocol) fn Fn(
 	for Encoded in EnumsRaw {
 		Message.Enums.push(ParseEnumeration::Fn(
 			Encoded,
-
 			Package,
-
 			&ChildParent,
 		)?);
 	}
@@ -94,7 +90,6 @@ pub(in crate::Protocol) fn Fn(
 }
 
 use crate::Protocol::Contract::Message;
-
 use super::{
 	super::{
 		super::{

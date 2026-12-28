@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Files = Set();
 
 	let Methods = Methods(&Files);
@@ -32,17 +31,11 @@ fn Fn() {
 		"descriptor: files={} methods={} mountain={} cocoon={} \
 		 renderer={} messages={} enums={}",
 		Files.len(),
-
 		Methods.len(),
-
 		Mountain,
-
 		Cocoon,
-
 		Renderer,
-
 		Messages(&Files).len(),
-
 		Files[0].Enums.len()
 	);
 

@@ -28,11 +28,9 @@ pub fn Fn(
 
 	Scope:BindScope::Enum,
 ) -> Result<SocketAddr, VineError> {
-
 	if AddressString.is_empty() {
 		return Err(VineError::InvalidMessageFormat(format!(
 			"{} address cannot be empty",
-
 			ServerName
 		)));
 	}
@@ -40,7 +38,6 @@ pub fn Fn(
 	if AddressString.len() > 256 {
 		return Err(VineError::InvalidMessageFormat(format!(
 			"{} address exceeds maximum length (256 characters)",
-
 			ServerName
 		)));
 	}
@@ -50,7 +47,6 @@ pub fn Fn(
 	if Scope == BindScope::Enum::Loopback && !Address.ip().is_loopback() {
 		return Err(VineError::InvalidMessageFormat(format!(
 			"{} may only bind a loopback address, got {}",
-
 			ServerName, Address
 		)));
 	}
@@ -58,7 +54,6 @@ pub fn Fn(
 	if Address.port() == 0 {
 		dev_log!(
 			"grpc",
-
 			"[Vine::Server] {} requested an ephemeral port; the bound address \
 			 is published after bind",
 			ServerName
@@ -66,11 +61,9 @@ pub fn Fn(
 	} else if Address.port() < 1024 {
 		dev_log!(
 			"grpc",
-
 			"warn: [Vine::Server] {} using privileged port {}, this may \
 			 require elevated privileges",
 			ServerName,
-
 			Address.port()
 		);
 	}
@@ -81,5 +74,4 @@ pub fn Fn(
 use std::net::SocketAddr;
 
 use crate::{Error::VineError::Enum as VineError, dev_log};
-
 use super::BindScope;

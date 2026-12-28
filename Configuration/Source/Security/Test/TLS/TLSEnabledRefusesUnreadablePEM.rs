@@ -4,7 +4,6 @@
 /// path-naming error.
 #[test]
 fn Fn() {
-
 	let _Guard = TLS_ENV_LOCK.lock().unwrap_or_else(|Error| Error.into_inner());
 
 	// SAFETY: serialized by TLS_ENV_LOCK; no other test reads these vars.
@@ -22,13 +21,11 @@ fn Fn() {
 
 	assert!(
 		matches!(Error, VineError::RPCError(_)),
-
 		"unexpected error: {Error}"
 	);
 
 	assert!(
 		format!("{Error}").contains("/nonexistent/vine-cert.pem"),
-
 		"{Error}"
 	);
 
@@ -54,5 +51,4 @@ use super::super::{
 	},
 	Support::TLSEnvLock::TLS_ENV_LOCK,
 };
-
 use crate::Error::VineError::Enum as VineError;

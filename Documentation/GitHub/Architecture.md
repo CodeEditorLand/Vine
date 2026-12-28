@@ -44,7 +44,7 @@ files:
 | --------------- | ----------------------------------------------------------------------------------------------------- |
 | Language        | `protobuf` (`.proto`)                                                                                 |
 | Rust impl       | `tonic` (server) + built `prost` types; `tonic-prost-build` at compile time                           |
-| TypeScript impl | shared [Wind][Wind] 🍃 generic codec over `node:http2` / `fetch`                                       |
+| TypeScript impl | shared [Wind][Wind] 🍃 generic codec over `node:http2` / `fetch`                                      |
 | Transport       | TCP loopback (`[::1]` by default); route policy selects `Disabled`, `Loopback`, `Bridge`, or `Remote` |
 | Security        | Per-session token auth (`VINE_AUTH_TOKEN`) + optional TLS (`MOUNTAIN_ENABLE_TLS`)                     |
 
@@ -93,14 +93,14 @@ graph TB
 
 ### Protocol Files 📋
 
-| File                                                                                  | Origin                             | Defines                                                                          |
-| ------------------------------------------------------------------------------------- | ---------------------------------- | -------------------------------------------------------------------------------- |
-| `Proto/Vine.proto`                                                                    | Source                             | Core [`Mountain`][Mountain] ⛰️<->[`Cocoon`][Cocoon] 🦋 and renderer gRPC services |
-| `Configuration/Generated/Water.proto`                                                 | Generated ([Water][Water] 💧 Emit)  | Generated `ExtHostRPC` service/method entries                                    |
-| `Configuration/Generated/RPC.rs`                                                      | Generated ([Water][Water] 💧 Emit)  | Generated handler rows (`HANDLERS`) for the `ExtHostRPC` shapes                  |
-| `Configuration/Generated/Module.rs`                                                   | Generated ([Water][Water] 💧 Emit)  | Generated module for the [Water][Water] Emit tree                                |
-| `Configuration/Generated/.Water_Emit.json`                                            | Generated manifest                 | Manifest of the generated [Water][Water] 💧 Emit files                            |
-| [Proto/Air.proto](https://github.com/CodeEditorLand/Air/tree/Current/Proto/Air.proto) | Source in the [Air][Air] 🪁 Element | `AirService` background daemon services                                          |
+| File                                                                                  | Origin                              | Defines                                                                           |
+| ------------------------------------------------------------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------- |
+| `Proto/Vine.proto`                                                                    | Source                              | Core [`Mountain`][Mountain] ⛰️<->[`Cocoon`][Cocoon] 🦋 and renderer gRPC services |
+| `Configuration/Generated/Water.proto`                                                 | Generated ([Water][Water] 💧 Emit)  | Generated `ExtHostRPC` service/method entries                                     |
+| `Configuration/Generated/RPC.rs`                                                      | Generated ([Water][Water] 💧 Emit)  | Generated handler rows (`HANDLERS`) for the `ExtHostRPC` shapes                   |
+| `Configuration/Generated/Module.rs`                                                   | Generated ([Water][Water] 💧 Emit)  | Generated module for the [Water][Water] Emit tree                                 |
+| `Configuration/Generated/.Water_Emit.json`                                            | Generated manifest                  | Manifest of the generated [Water][Water] 💧 Emit files                            |
+| [Proto/Air.proto](https://github.com/CodeEditorLand/Air/tree/Current/Proto/Air.proto) | Source in the [Air][Air] 🪁 Element | `AirService` background daemon services                                           |
 
 ---
 
@@ -152,8 +152,8 @@ message CancelOperationRequest { ... }
 
 ### `MountainService` ([`Cocoon`][Cocoon] 🦋 -> [`Mountain`][Mountain] ⛰️) 🌐
 
-| RPC                      | Direction                                         | Purpose                     |
-| ------------------------ | ------------------------------------------------- | --------------------------- |
+| RPC                      | Direction                                          | Purpose                     |
+| ------------------------ | -------------------------------------------------- | --------------------------- |
 | `ProcessCocoonRequest`   | [`Cocoon`][Cocoon] 🦋 -> [`Mountain`][Mountain] ⛰️ | Generic request-response    |
 | `SendCocoonNotification` | [`Cocoon`][Cocoon] 🦋 -> [`Mountain`][Mountain] ⛰️ | Fire-and-forget event       |
 | `CancelOperation`        | [`Cocoon`][Cocoon] 🦋 -> [`Mountain`][Mountain] ⛰️ | Cancel an in-flight request |
@@ -161,8 +161,8 @@ message CancelOperationRequest { ... }
 
 ### `CocoonService` ([`Mountain`][Mountain] ⛰️ -> [`Cocoon`][Cocoon] 🦋) 🌐
 
-| RPC                        | Direction                                         | Purpose                      |
-| -------------------------- | ------------------------------------------------- | ---------------------------- |
+| RPC                        | Direction                                          | Purpose                      |
+| -------------------------- | -------------------------------------------------- | ---------------------------- |
 | `ProcessMountainRequest`   | [`Mountain`][Mountain] ⛰️ -> [`Cocoon`][Cocoon] 🦋 | Generic request-response     |
 | `SendMountainNotification` | [`Mountain`][Mountain] ⛰️ -> [`Cocoon`][Cocoon] 🦋 | Fire-and-forget notification |
 | `CancelOperation`          | [`Mountain`][Mountain] ⛰️ -> [`Cocoon`][Cocoon] 🦋 | Cancel an in-flight request  |
@@ -423,7 +423,7 @@ graph LR
 
 | Transport  | Meaning                                                                                                                            |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `Disabled` | [Vine][Vine] 🌿 gRPC is not in the route path                                                                                       |
+| `Disabled` | [Vine][Vine] 🌿 gRPC is not in the route path                                                                                      |
 | `Loopback` | gRPC over loopback (Sidecar, IPC, static, embedded, headless, multi-window, workspace, host, portable, offline, hot-reload, smoke) |
 | `Bridge`   | Generic `ProcessCocoonRequest` envelope hop (R24 NodeBridge)                                                                       |
 | `Remote`   | Non-loopback gRPC (R12/R20/R28/R38); requires TLS                                                                                  |
@@ -495,11 +495,11 @@ The crate features are:
 
 ## Port Allocation ⚙️
 
-| Service                                | Port  | Default address | Components                                                      |
-| -------------------------------------- | ----- | --------------- | --------------------------------------------------------------- |
-| [Mountain][Mountain] ⛰️ [Vine][Vine] 🌿 | 50051 | `[::1]:50051`   | [`Mountain`][Mountain] (server), [`Cocoon`][Cocoon] 🦋 (client)  |
-| [Cocoon][Cocoon] 🦋 [Vine][Vine] 🌿      | 50052 | `[::1]:50052`   | [`Cocoon`][Cocoon] (server), [`Mountain`][Mountain] ⛰️ (client) |
-| [Air][Air] 🪁 [Vine][Vine] 🌿            | 50053 | `[::1]:50053`   | [`Air`][Air] (server)                                           |
+| Service                                 | Port  | Default address | Components                                                      |
+| --------------------------------------- | ----- | --------------- | --------------------------------------------------------------- |
+| [Mountain][Mountain] ⛰️ [Vine][Vine] 🌿 | 50051 | `[::1]:50051`   | [`Mountain`][Mountain] (server), [`Cocoon`][Cocoon] 🦋 (client) |
+| [Cocoon][Cocoon] 🦋 [Vine][Vine] 🌿     | 50052 | `[::1]:50052`   | [`Cocoon`][Cocoon] (server), [`Mountain`][Mountain] ⛰️ (client) |
+| [Air][Air] 🪁 [Vine][Vine] 🌿           | 50053 | `[::1]:50053`   | [`Air`][Air] (server)                                           |
 
 The ports and addresses are defaults declared in
 `Configuration/Source/Policy/Endpoint/`; a caller may bind another port, and

@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	// A truncated descriptor may decode fewer files; it must never panic
 	// and must never produce a file it could not read.
 	assert!(ParseSet(&Artifact[..Artifact.len() / 2]).len() <= 1);

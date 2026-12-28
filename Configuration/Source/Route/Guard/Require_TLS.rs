@@ -16,16 +16,12 @@
 /// Returns `VineError::RPCError` naming `MOUNTAIN_ENABLE_TLS` when TLS is
 /// required but not enabled.
 pub fn Fn(Policy:&Policy::Struct) -> Result<(), VineError> {
-
 	if Policy.TLS == TLS::Enum::Required
 		&& !crate::Security::TLS::TLSEnabled::Fn()
-
 	{
 		return Err(VineError::RPCError(format!(
 			"route transport {:?} requires TLS; set {} to enable it",
-
 			Policy.Transport,
-
 			crate::Security::Env::EnableTLSEnv::Const
 		)));
 	}
@@ -34,5 +30,4 @@ pub fn Fn(Policy:&Policy::Struct) -> Result<(), VineError> {
 }
 
 use super::super::{Policy, TLS};
-
 use crate::Error::VineError::Enum as VineError;
