@@ -91,7 +91,6 @@ pub trait Trait: Send + Sync {
 
 		Payload:&Value,
 	) -> bool;
-
 }
 
 use std::sync::Arc;

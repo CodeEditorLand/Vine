@@ -5,12 +5,12 @@
 //! - Declares the category map for extension host -> Mountain notification
 //!   handlers with non-trivial logic (payload reshape, coalescers, multiple
 //!   side effects, non-obvious sky-event mapping): `Support`, `Output`,
-//!   `Progress`, `Webview`, `StatusBar`, `Decoration`, `Command`,
-//!   `Language`, `Terminal` and `Misc`.
+//!   `Progress`, `Webview`, `StatusBar`, `Decoration`, `Command`, `Language`,
+//!   `Terminal` and `Misc`.
 //! - Declares the `UI` category (`Decoration`, `Output`, `Progress`,
 //!   `StatusBar`, `Webview`) and the `Actions` category (`Command`, `Language`,
-//!   `Misc`, `Support`, `Terminal`); each category router declares its
-//!   children from `Notification/<Child>.rs`.
+//!   `Misc`, `Support`, `Terminal`); each category router declares its children
+//!   from `Notification/<Child>.rs`.
 //! - Public re-export contract: `pub use UI::*;`, `pub use Actions::*;`
 //!   preserve every old path `Notification::<Child>`.
 //!
