@@ -2,12 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Const: &str = "[::1]:50052"`: default Extension Host bind address
-//!   (loopback).
+//! - `Const: &str`: default Extension Host bind address (loopback), projected
+//!   from `Common::Generated::Endpoint::CocoonGRPC_LoopbackV6Address`.
 //!
 //! ## Limits
 //!
 //! - A default; route policy may refuse a non-loopback override.
 
 /// Default Extension Host bind address (loopback).
-pub const Const:&str = "[::1]:50052";
+pub const Const:&str =
+	Common::Generated::Endpoint::CocoonGRPC_LoopbackV6Address;

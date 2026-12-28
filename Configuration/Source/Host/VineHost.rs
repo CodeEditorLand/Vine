@@ -74,41 +74,6 @@ pub trait Trait: Send + Sync {
 		Options:&'a Value,
 	) -> futures::future::BoxFuture<'a, Option<Value>>;
 
-	// --- SCM operations ---
-
-	/// Registers an SCM provider in the embedder's `ProviderRegistration`
-	/// table. Called once per `vscode.scm.createSourceControl(...)`
-	/// invocation.
-	fn RegisterSCMInRegistry(
-		&self,
-
-		Handle:u32,
-
-		SCMID:&str,
-
-		Label:&str,
-
-		ExtID:&str,
-	);
-
-	/// Forwards a `CreateSourceControl` call to the embedder's
-	/// `SourceControlManagementProvider`. Errors are logged internally.
-	fn CreateSourceControl<'a>(
-		&'a self,
-
-		Payload:Value,
-	) -> futures::future::BoxFuture<'a, ()>;
-
-	/// Forwards an `UpdateSourceControlGroup` call to the embedder's
-	/// `SourceControlManagementProvider`. Errors are logged internally.
-	fn UpdateSourceControlGroup<'a>(
-		&'a self,
-
-		SCMHandle:u32,
-
-		Payload:Value,
-	) -> futures::future::BoxFuture<'a, ()>;
-
 	// --- Language-feature provider registration ---
 
 	/// Registers a language-feature provider by normalised type name.
@@ -127,20 +92,6 @@ pub trait Trait: Send + Sync {
 		Payload:&Value,
 	) -> bool;
 
-	/// Persists a resource-state snapshot for an SCM group in the embedder's
-	/// SCM marker registry. `SCMHandle` is the provider handle,
-	/// `GroupID` identifies the group within that provider, and
-	/// `ResourceStates` is the raw JSON array of resource state objects.
-	/// No-op for embedders without SCM marker support.
-	fn UpdateSCMGroupMarkers(
-		&self,
-
-		SCMHandle:u32,
-
-		GroupID:&str,
-
-		ResourceStates:&Value,
-	);
 }
 
 use std::sync::Arc;

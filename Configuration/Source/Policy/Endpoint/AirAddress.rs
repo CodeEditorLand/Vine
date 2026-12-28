@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Const: &str = "[::1]:50053"`: default Air bind address (loopback).
+//! - `Const: &str`: default Air bind address (loopback), projected from
+//!   `Common::Generated::Endpoint::AirGRPC_DefaultAddress`.
 //!
 //! ## Limits
 //!
 //! - A default; route policy may refuse a non-loopback override.
 
 /// Default Air bind address (loopback).
-pub const Const:&str = "[::1]:50053";
+pub const Const:&str = Common::Generated::Endpoint::AirGRPC_DefaultAddress;

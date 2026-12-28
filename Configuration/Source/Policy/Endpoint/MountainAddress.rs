@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Const: &str = "[::1]:50051"`: default Mountain bind address (loopback).
+//! - `Const: &str`: default Mountain bind address (loopback), projected from
+//!   `Common::Generated::Endpoint::MountainGRPC_LoopbackV6Address`.
 //!
 //! ## Limits
 //!
 //! - A default; route policy may refuse a non-loopback override.
 
 /// Default Mountain bind address (loopback).
-pub const Const:&str = "[::1]:50051";
+pub const Const:&str =
+	Common::Generated::Endpoint::MountainGRPC_LoopbackV6Address;
