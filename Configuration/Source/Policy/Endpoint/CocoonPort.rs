@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Const: u16 = 50052`: default port for the Extension Host gRPC server.
+//! - `Const: u16`: default port for the Extension Host gRPC server, read from
+//!   `Common::Generated::Endpoint::CocoonGRPC_DefaultPort` (`50052`).
 //!
 //! ## Limits
 //!
 //! - A default; a caller may bind another port.
 
 /// Default port for the Extension Host gRPC server.
-pub const Const:u16 = 50052;
+pub const Const:u16 = Common::Generated::Endpoint::CocoonGRPC_DefaultPort;
