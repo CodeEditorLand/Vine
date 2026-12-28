@@ -14,4 +14,5 @@
 //!   or a logged drop.
 
 /// Maximum pending items in one notification coalescer queue.
-pub(crate) const Const:usize = 1024;
+pub(crate) const Const:usize =
+	Common::Generated::TransportPolicy::GRPC_NOTIFICATION_QUEUE_CAPACITY;

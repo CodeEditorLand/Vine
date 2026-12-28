@@ -16,4 +16,5 @@
 /// Enforced by `Server::ConnectionLimit::Limit::Fn`, which
 /// `Server::SpawnBindTask::Bind::Fn` applies to every listener it binds. An
 /// embedder that binds its own listener applies it through the same helper.
-pub const Const:usize = 100;
+pub const Const:usize =
+	Common::Generated::TransportPolicy::GRPC_MAX_CONNECTIONS;

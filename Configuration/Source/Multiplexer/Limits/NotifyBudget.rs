@@ -9,6 +9,8 @@
 //! - A budget, not a guarantee of delivery.
 
 /// How long a notification may wait for queue capacity.
-pub(in crate::Multiplexer) const Const:Duration = Duration::from_secs(5);
+pub(in crate::Multiplexer) const Const:Duration = Duration::from_millis(
+	Common::Generated::TransportPolicy::GRPC_NOTIFY_BUDGET_MILLISECONDS,
+);
 
 use std::time::Duration;

@@ -10,4 +10,5 @@
 //! - A ceiling; it does not reserve or allocate the bytes.
 
 /// The largest encoded message either side admits, in bytes.
-pub const Const:usize = 4 * 1024 * 1024;
+pub const Const:usize =
+	Common::Generated::TransportPolicy::GRPC_MAX_MESSAGE_BYTES;
