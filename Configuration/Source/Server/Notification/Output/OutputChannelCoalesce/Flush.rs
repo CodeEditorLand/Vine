@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<Emitter>, <Channel>, <Payload>)`: emits one `sky://output/append`
-//!   with `{ "channel": <Channel>, "value": <Payload> }` and logs the channel,
-//!   byte count and newline count.
+//!   with the generated `OutputAppendDTO` `{ channel: <Channel>, value:
+//!   <Payload> }` and logs the channel, byte count and newline count.
 //! - `MUST` log at `grpc` for the git family (`git`, `source control`, `scm`,
 //!   ASCII-case-insensitive) and at `output-verbose` otherwise.
 //!
@@ -23,9 +23,9 @@ pub(crate) fn Fn(
 ) {
 	Emitter.Emit(
 		"sky://output/append",
-		json!({
-			"channel": Channel,
-			"value": Payload,
+		json!(OutputAppendDTO {
+			channel:Channel.to_string(),
+			value:Payload.to_string(),
 		}),
 	);
 
@@ -56,5 +56,6 @@ pub(crate) fn Fn(
 use std::sync::Arc;
 
 use serde_json::json;
+use Common::Generated::Contract::CrossLanguage::OutputAppendDTO;
 
 use crate::{Host::RendererEmitter::Trait as RendererEmitter, dev_log};

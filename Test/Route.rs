@@ -40,11 +40,12 @@
 //!   the same Vine policy (`Disabled` for `Workbench=Server` or
 //!   `ExtensionHost=None|WebWorker|ExtensionHostWorker|GroveWASM`, `Remote` for
 //!   `Workbench=RemoteWeb`, else `Loopback`).
-//! - `Mountain_Route_Source_Tables_Match_Vine`: reads
-//!   `../Mountain/Configuration/Source/Route/Table/{Profiles,Overlays,Presets}.
-//!   rs` (`Const` tables: 23 presets, 39 profiles, 13 overlays) and asserts
-//!   Vine's `ROUTES` (80), `PROFILES` and `OVERLAYS` carry the same names and
-//!   mappings, with each preset resolving to the same policy.
+//! - `Mountain_Route_Source_Tables_Match_Vine`: reads Common's `Domain::Route`
+//!   tables under `../Common/Configuration/Source/Domain/Route/`
+//!   (`Profiles.rs`, `Overlays.rs`, `Presets.rs`; re-exported by Mountain's
+//!   `Route::Table`; `Const` tables: 23 presets, 39 profiles, 13 overlays) and
+//!   asserts Vine's `ROUTES` (80), `PROFILES` and `OVERLAYS` carry the same
+//!   names and mappings, with each preset resolving to the same policy.
 //! - `Policies_Are_Self_Consistent`: for every row in `ROUTES` the policy
 //!   requires a token, `Remote` iff `TLS=Required` and not loopback-only, the
 //!   other transports are loopback-only with optional TLS, and

@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Host>, <Parameter>)`: emits `sky://output/show` with `{ "channel":
-//!   <Channel>, "visible": false }`, reading `<Channel>` from `channel`, else
-//!   `name`, else `handle`, defaulting to `""`, and logs the channel.
+//! - `Fn(<Host>, <Parameter>)`: emits `sky://output/show` with the generated
+//!   `OutputShowDTO` `{ channel: <Channel>, visible: false }`, reading
+//!   `<Channel>` from `channel`, else `name`, else `handle`, defaulting to
+//!   `""`, and logs the channel.
 //!
 //! ## Limits
 //!
@@ -18,9 +19,10 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	Host.EmitToRenderer(
 		"sky://output/show",
-		json!({
-			"channel": Channel,
-			"visible": false,
+		json!(OutputShowDTO {
+			channel:Channel.to_string(),
+			preserve_focus:None,
+			visible:Some(false),
 		}),
 	);
 
@@ -28,5 +30,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 }
 
 use serde_json::{Value, json};
+use Common::Generated::Contract::CrossLanguage::OutputShowDTO;
 
 use crate::{Host::VineHost::Trait as VineHost, dev_log};

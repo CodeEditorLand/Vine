@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<Host>, <Parameter>)`: reads `channel` and `text`, appends a newline
-//!   to `text`, and emits `sky://output/append` with `{"channel", "text"}`,
-//!   keeping one append code path in Sky.
+//!   to `text`, and emits `sky://output/append` with the generated
+//!   `OutputAppendDTO` `{ channel, value }`, keeping one append code path in
+//!   Sky.
 //!
 //! ## Limits
 //!
@@ -20,9 +21,9 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	Host.EmitToRenderer(
 		"sky://output/append",
-		json!({
-			"channel": Channel,
-			"text": format!("{}\n", Text),
+		json!(OutputAppendDTO {
+			channel:Channel.to_string(),
+			value:format!("{}\n", Text),
 		}),
 	);
 
@@ -35,5 +36,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 }
 
 use serde_json::{Value, json};
+use Common::Generated::Contract::CrossLanguage::OutputAppendDTO;
 
 use crate::{Host::VineHost::Trait as VineHost, dev_log};

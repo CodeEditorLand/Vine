@@ -80,9 +80,9 @@ fn Fn() {
 	);
 
 	let Mountain_Presets_Text = std::fs::read_to_string(
-		Root.join("../Mountain/Configuration/Source/Route/Table/Presets.rs"),
+		Root.join("../Common/Configuration/Source/Domain/Route/Presets.rs"),
 	)
-	.expect("read Mountain Route/Table/Presets.rs");
+	.expect("read Common Domain/Route/Presets.rs");
 
 	let Mountain_Presets = Section(&Mountain_Presets_Text, "Const");
 

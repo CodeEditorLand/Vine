@@ -6,8 +6,9 @@
 //!   else `?`) and the `value`; tries the per-channel coalescer
 //!   (`OutputChannelCoalesce::Fn`) first and returns when it enqueued the text.
 //! - `MUST` fall back to an inline per-append emit on `sky://output/append`
-//!   when the coalescer is disabled (`OutputCoalesce=0`), its bounded queue is
-//!   full, the flusher is closed, or the payload has no `value` field.
+//!   carrying the generated `OutputAppendDTO` `{ channel, value }` when the
+//!   coalescer is disabled (`OutputCoalesce=0`), its bounded queue is full, or
+//!   the flusher is closed; a payload without `value` emits an empty value.
 //! - `MUST` tag the dev log by channel: the git family (`git`, `source
 //!   control`, `scm`) logs at `grpc` with the value truncated at a char
 //!   boundary past 200 chars; everything else logs at `output-verbose`.
@@ -23,31 +24,31 @@
 /// Tries the per-channel coalescer first; falls back to an inline per-append
 /// emit on `sky://output/append` when the coalescer is disabled
 /// (`OutputCoalesce=0`), its bounded queue is full, the flusher is closed, or
-/// the payload has no `value` field. Channel-aware dev-log tagging routes the
-/// git family to `grpc`, everything else to `output-verbose`.
+/// the payload has no `value` field (the typed fallback then carries an empty
+/// `value`). Channel-aware dev-log tagging routes the git family to `grpc`,
+/// everything else to `output-verbose`.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let ChannelName = V!(Alias_Text(Parameter, "channel", "name", "?"));
 
-	match V!(
-		Parameter
-			|> Key("value")
-			|> Texted
-			|> Map(|Text| {
-				OutputChannelCoalesce::Fn(
-					Host.RendererEmitter(),
+	let Text = V!(Parameter |> Key("value") |> Texted);
 
-					ChannelName.to_string(),
+	let Has_Value = Text.is_some();
 
-					Text.to_string(),
-				)
-			})
-	) {
-		Some(true) => return,
+	let Text = Text.unwrap_or("").to_string();
 
-		_ => {},
+	if Has_Value
+		&& OutputChannelCoalesce::Fn(
+			Host.RendererEmitter(),
+			ChannelName.to_string(),
+			Text.clone(),
+		) {
+		return;
 	}
 
-	Host.EmitToRenderer("sky://output/append", Parameter.clone());
+	Host.EmitToRenderer(
+		"sky://output/append",
+		json!(OutputAppendDTO { channel:ChannelName.to_string(), value:Text }),
+	);
 
 	// Char-aware truncation. Slicing at `&S[..200]` panics when byte
 	// 200 lands inside a multi-byte UTF-8 codepoint (vscode.git's
@@ -94,7 +95,8 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	}
 }
 
-use serde_json::Value;
+use serde_json::{Value, json};
+use Common::Generated::Contract::CrossLanguage::OutputAppendDTO;
 
 use crate::{
 	Host::{

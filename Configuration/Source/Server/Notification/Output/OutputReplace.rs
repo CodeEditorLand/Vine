@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Host>, <Parameter>)`: emits `sky://output/clear` with the channel,
-//!   then `sky://output/append` with `{ "channel": <Channel>, "text": <Text>
-//!   }`, where both fields default to `""`; logs the channel and byte count.
+//! - `Fn(<Host>, <Parameter>)`: emits `sky://output/clear` with the generated
+//!   `OutputClearDTO`, then `sky://output/append` with the generated
+//!   `OutputAppendDTO` `{ channel, value }`, where both fields default to `""`;
+//!   logs the channel and byte count.
 //!
 //! ## Limits
 //!
@@ -19,13 +20,16 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	let Text = V!(Parameter |> Key("text") |> Texted |> Or(""));
 
-	Host.EmitToRenderer("sky://output/clear", json!({ "channel": Channel }));
+	Host.EmitToRenderer(
+		"sky://output/clear",
+		json!(OutputClearDTO { channel:Channel.to_string() }),
+	);
 
 	Host.EmitToRenderer(
 		"sky://output/append",
-		json!({
-			"channel": Channel,
-			"text": Text,
+		json!(OutputAppendDTO {
+			channel:Channel.to_string(),
+			value:Text.to_string(),
 		}),
 	);
 
@@ -38,5 +42,9 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 }
 
 use serde_json::{Value, json};
+use Common::Generated::Contract::CrossLanguage::{
+	OutputAppendDTO,
+	OutputClearDTO,
+};
 
 use crate::{Host::VineHost::Trait as VineHost, dev_log};
