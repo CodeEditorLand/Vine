@@ -14,12 +14,12 @@ pub fn Fn() -> Struct {
 	let Compile = Env_Value::Fn(Env::EnvCompile::Const, "Static,ExtensionHost");
 
 	Struct {
-		Route:match std::env::var(Env::EnvRoute::Const) {
-			Ok(Value) if !Value.trim().is_empty() => Value.trim().to_string(),
+		Route:match Hosted::Environment::Read::String(Env::EnvRoute::Const) {
+			Some(Value) if !Value.trim().is_empty() => Value.trim().to_string(),
 
 			_ => {
-				match std::env::var(Env::EnvProfile::Const) {
-					Ok(Profile) if !Profile.trim().is_empty() => {
+				match Hosted::Environment::Read::String(Env::EnvProfile::Const) {
+					Some(Profile) if !Profile.trim().is_empty() => {
 						let Profile = Profile.trim();
 
 						Preset_Of_Profile::Fn(Profile)

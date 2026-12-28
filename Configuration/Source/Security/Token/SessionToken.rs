@@ -16,8 +16,8 @@
 /// and caches a token. The value is never logged.
 pub fn Fn() -> &'static str {
 	Store::Const.get_or_init(|| {
-		match std::env::var(AuthTokenEnv::Const) {
-			Ok(Value) if !Value.trim().is_empty() => Value.trim().to_string(),
+		match Hosted::Environment::Read::String(AuthTokenEnv::Const) {
+			Some(Value) if !Value.trim().is_empty() => Value.trim().to_string(),
 
 			_ => GenerateToken::Fn(),
 		}

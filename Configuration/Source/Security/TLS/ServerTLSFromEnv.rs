@@ -20,21 +20,23 @@ pub fn Fn() -> Result<Option<tonic::transport::ServerTlsConfig>, VineError> {
 		return Ok(None);
 	}
 
-	let CertPath = std::env::var(TLSCertEnv::Const).map_err(|_| {
-		VineError::RPCError(format!(
+	let CertPath = Hosted::Environment::Read::String(TLSCertEnv::Const)
+		.ok_or_else(|| {
+			VineError::RPCError(format!(
 			"{} is enabled but {} is not set",
 			EnableTLSEnv::Const,
 			TLSCertEnv::Const
 		))
-	})?;
+		})?;
 
-	let KeyPath = std::env::var(TLSKeyEnv::Const).map_err(|_| {
-		VineError::RPCError(format!(
+	let KeyPath = Hosted::Environment::Read::String(TLSKeyEnv::Const)
+		.ok_or_else(|| {
+			VineError::RPCError(format!(
 			"{} is enabled but {} is not set",
 			EnableTLSEnv::Const,
 			TLSKeyEnv::Const
 		))
-	})?;
+		})?;
 
 	let Cert = std::fs::read(&CertPath).map_err(|Error| {
 		VineError::RPCError(format!(

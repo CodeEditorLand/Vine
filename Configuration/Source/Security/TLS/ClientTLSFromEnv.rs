@@ -22,7 +22,7 @@ pub fn Fn() -> Result<Option<tonic::transport::ClientTlsConfig>, VineError> {
 
 	let mut Config = tonic::transport::ClientTlsConfig::new();
 
-	if let Ok(CaPath) = std::env::var(TLSCaEnv::Const) {
+	if let Some(CaPath) = Hosted::Environment::Read::String(TLSCaEnv::Const) {
 		if !CaPath.trim().is_empty() {
 			Config =
 				Config.ca_certificate(tonic::transport::Certificate::from_pem(

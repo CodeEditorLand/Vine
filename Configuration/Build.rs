@@ -77,8 +77,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	let WaterProto = "Configuration/Generated/Water.proto";
 
-	let WaterGenerated =
-		std::env::var_os("CARGO_FEATURE_WATER_GENERATED").is_some();
+	let WaterGenerated = Hosted::Environment::Read::Os(
+		"CARGO_FEATURE_WATER_GENERATED",
+	)
+	.is_some();
 
 	if WaterGenerated {
 		if !std::path::Path::new(WaterProto).is_file() {
@@ -94,7 +96,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	Directives.Emit()?;
 
 	let OutDir = std::path::PathBuf::from(
-		std::env::var_os("OUT_DIR").ok_or("OUT_DIR is not set")?,
+		Hosted::Environment::Typed::ReadOutDirectory()
+			.ok_or("OUT_DIR is not set")?,
 	);
 
 	tonic_prost_build::configure()

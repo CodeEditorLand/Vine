@@ -17,7 +17,8 @@ pub fn Fn() -> bool {
 	static ENABLED:OnceLock<bool> = OnceLock::new();
 
 	*ENABLED.get_or_init(|| {
-		std::env::var("LAND_VINE_STREAMING").as_deref() == Ok("1")
+		Hosted::Environment::Read::String("LAND_VINE_STREAMING").as_deref()
+			== Some("1")
 	})
 }
 

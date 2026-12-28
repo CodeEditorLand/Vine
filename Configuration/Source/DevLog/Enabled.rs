@@ -18,8 +18,10 @@
 ///
 /// An unset variable is `false`, so an unconfigured build logs nothing.
 pub fn Fn(Tag:&str) -> bool {
-	let Filter =
-		V!(Take_Ok_Or(std::env::var("LAND_DEV_LOG"), Value, _, return false));
+	let Some(Filter) = Hosted::Environment::Read::String("LAND_DEV_LOG")
+	else {
+		return false;
+	};
 
 	if Filter.is_empty() {
 		return false;

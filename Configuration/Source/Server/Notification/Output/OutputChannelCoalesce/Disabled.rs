@@ -15,5 +15,8 @@
 
 /// Returns `true` when `OutputCoalesce` is set to `"0"` or `"false"`.
 pub(crate) fn Fn() -> bool {
-	matches!(std::env::var("OutputCoalesce").as_deref(), Ok("0") | Ok("false"))
+	matches!(
+		Hosted::Environment::Read::String("OutputCoalesce").as_deref(),
+		Some("0") | Some("false")
+	)
 }

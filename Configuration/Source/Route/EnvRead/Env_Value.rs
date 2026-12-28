@@ -11,8 +11,8 @@
 
 /// Reads one environment value, trimmed, or `Fallback` when absent or empty.
 pub(super) fn Fn(Name:&str, Fallback:&str) -> String {
-	match std::env::var(Name) {
-		Ok(Value) if !Value.trim().is_empty() => Value.trim().to_string(),
+	match Hosted::Environment::Read::String(Name) {
+		Some(Value) if !Value.trim().is_empty() => Value.trim().to_string(),
 
 		_ => Fallback.to_string(),
 	}

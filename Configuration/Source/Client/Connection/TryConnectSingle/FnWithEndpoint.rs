@@ -40,7 +40,9 @@ pub async fn Fn(
 		Endpoint.URL()
 	};
 
-	let UseTuned = std::env::var("LAND_TONIC_TUNED").as_deref() != Ok("0");
+	let UseTuned = Hosted::Environment::Read::String("LAND_TONIC_TUNED")
+		.as_deref()
+		!= Some("0");
 
 	let mut Channel = V!(RPC_Error(
 		tonic::transport::Channel::from_shared(EndpointURL),
