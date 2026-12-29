@@ -19,7 +19,8 @@
 //!   declared under `[dependencies]`, `[build-dependencies]` or
 //!   `[dev-dependencies]`.
 //! - `Rule::Facades_Of::Fn(Text) -> Vec<(usize, String)>`: `pub use` facade
-//!   lines found in product source; a facade crossing a plane is refused.
+//!   lines found in product source that cross a plane; a facade crossing a
+//!   plane is refused, while local barrel re-exports are not facades.
 //! - `Scan::Scan_Text::Fn` / `Scan::Deps_Of::Fn` / `Scan::Facades_Of::Fn`: the
 //!   `Common::Boundary_Helper_Tests!` shape, delegating to
 //!   `Rule::Scan_Text::Fn`, `Rule::Deps_Of::Fn` and `Rule::Facades_Of::Fn`.
@@ -33,6 +34,12 @@
 //!   plane, and checks the generated contract: each `RPC.rs` shape row has a
 //!   shape-level `rpc` in `Protocol.proto`, and every `rpc` is `<Shape>` or
 //!   `<Shape>__<method>` for a generated shape.
+//! - `Report::Fn` excludes the Boundary implementation
+//!   (`Configuration/Source/Boundary.rs` and the
+//!   `Configuration/Source/Boundary` subtree) from the forbidden-token and
+//!   cross-plane facade scan, skips `Common::Boundary::Rule::TokenAllowed` and
+//!   `FacadeAllowed` product-owned sites, and collects `Keys`/`Research` files
+//!   through `Common::Boundary::Files::Research_Files::Fn`.
 //! - `Summary::Struct`: `Passed::Fn` is true when no forbidden references,
 //!   files, dependencies, local ledgers or facades, the generated tree is
 //!   non-empty with every file marked generated, `Generated_Rows > 0`,

@@ -4,6 +4,12 @@
 //!
 //! - `Fn(VineRoot) -> Result<Summary::Struct, String>`: scans the Vine tree
 //!   into the boundary report.
+//! - Excludes the Boundary implementation (`Configuration/Source/Boundary.rs`
+//!   and the `Configuration/Source/Boundary` subtree) from the forbidden-token
+//!   and cross-plane facade scan, skips product-owned
+//!   `Common::Boundary::Rule::TokenAllowed` and `FacadeAllowed` sites, and
+//!   collects `Keys`/`Research` files through
+//!   `Common::Boundary::Files::Research_Files::Fn`.
 //!
 //! ## Limits
 //!
@@ -37,15 +43,21 @@ pub fn Fn(VineRoot:&Path) -> Result<Struct, String> {
 
 	Files.sort();
 
+	let Own_Directory =
+		std::fs::canonicalize(Configuration.join("Source").join("Boundary"))
+			.ok();
+
 	let Own =
 		std::fs::canonicalize(Configuration.join("Source").join("Boundary.rs"))
 			.ok();
 
 	for Path in Files.iter() {
-		if std::fs::canonicalize(Path)
-			.ok()
-			.is_some_and(|Item| Some(&Item) == Own.as_ref())
-		{
+		if std::fs::canonicalize(Path).ok().is_some_and(|Item| {
+			Some(&Item) == Own.as_ref()
+				|| Own_Directory
+					.as_ref()
+					.is_some_and(|Directory| Item.starts_with(Directory))
+		}) {
 			continue;
 		}
 
@@ -55,16 +67,20 @@ pub fn Fn(VineRoot:&Path) -> Result<Struct, String> {
 
 		Summary.Files_Scanned += 1;
 
+		let Relative = Path
+			.strip_prefix(VineRoot)
+			.unwrap_or(Path)
+			.to_string_lossy()
+			.replace('\\', "/");
+
 		for (Line, Token) in Scan_Text::Fn(&Text) {
-			Summary.Forbidden_Refs.push(format!(
-				"{}:{}: {}",
-				Path.strip_prefix(VineRoot)
-					.unwrap_or(Path)
-					.display()
-					.to_string(),
-				Line,
-				Token
-			));
+			if Common::Boundary::Rule::TokenAllowed::Fn(&Relative, Token) {
+				continue;
+			}
+
+			Summary
+				.Forbidden_Refs
+				.push(format!("{}:{}: {}", Relative, Line, Token));
 		}
 
 		if Path
@@ -73,13 +89,17 @@ pub fn Fn(VineRoot:&Path) -> Result<Struct, String> {
 			.and_then(|Rest| Rest.to_str())
 			.is_some_and(|Rest| Rest.starts_with("Source"))
 		{
-			let Relative = Path
-				.strip_prefix(VineRoot)
-				.unwrap_or(Path)
-				.display()
-				.to_string();
-
 			for (Line, Text) in Facades_Of::Fn(&Text) {
+				if let Some(Root) =
+					Common::Boundary::Rule::FacadeRoot::Fn(&Text)
+				{
+					if Common::Boundary::Rule::FacadeAllowed::Fn(
+						&Relative, &Root,
+					) {
+						continue;
+					}
+				}
+
 				Summary
 					.Facades
 					.push(format!("{}:{}: {}", Relative, Line, Text));
@@ -89,9 +109,7 @@ pub fn Fn(VineRoot:&Path) -> Result<Struct, String> {
 
 	let mut Research:Vec<String> = Vec::new();
 
-	for Dir in [Configuration.clone(), VineRoot.join("Source")] {
-		Named_Files::Fn(&Dir, &["Keys.json", "Keys.rs"], &mut Research);
-	}
+	Common::Boundary::Files::Research_Files::Fn(VineRoot, &mut Research);
 
 	Research.sort();
 
@@ -141,8 +159,9 @@ pub fn Fn(VineRoot:&Path) -> Result<Struct, String> {
 
 	let Readme = V!((std::fs::read_to_string(VineRoot.join("README.md"))) |> Context("boundary: README.md"))?;
 
-	Summary.Plane_Declared =
-		Readme.contains("Product plane") && Readme.contains("owner `Vine`");
+	Summary.Plane_Declared = Readme.contains("Product plane")
+		&& (Readme.contains("owner `Vine`")
+			|| Readme.contains("owner [`Vine`]"));
 
 	let RPCPath = Generated.join("RPC.rs");
 
@@ -204,7 +223,6 @@ use bbtree::unsync::BBTreeSet;
 use super::{
 	Inspect::{
 		Marked_Generated,
-		Named_Files,
 		Proto_RPCs,
 		Row_Surfaces,
 		Rust_Files,

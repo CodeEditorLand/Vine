@@ -24,7 +24,9 @@ pub struct Struct {
 	/// `file:line: token` rows where a code line references a forbidden token.
 	pub Forbidden_Refs:Vec<String>,
 
-	/// `Keys`/`Research` files found under `Configuration` or `Source`.
+	/// `Keys`/`Research` files found under `Configuration` or `Source` by
+	/// `Common::Boundary::Files::Research_Files::Fn`, excluding product source
+	/// modules and product-owned allowed paths.
 	pub Research_Files:Vec<String>,
 
 	/// Forbidden dependency names declared in `Cargo.toml`.

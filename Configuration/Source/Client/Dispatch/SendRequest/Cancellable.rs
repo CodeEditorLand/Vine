@@ -282,7 +282,11 @@ pub async fn Fn(
 			}
 
 			if InnerResponse.result.is_empty() {
-				return Ok(Value::Null);
+				return Store::Foundation::Discard::Ack_With::Fn::<VineError>(
+					Store::Foundation::Discard::Reason::Struct::New(
+						"Vine:SendRequest:EmptyResult",
+					),
+				);
 			}
 
 			Ok({

@@ -33,7 +33,11 @@ pub(in crate::Multiplexer) fn Fn(
 	}
 
 	if Response.result.is_empty() {
-		return Ok(Value::Null);
+		return Store::Foundation::Discard::Ack_With::Fn::<Delivery>(
+			Store::Foundation::Discard::Reason::Struct::New(
+				"Vine:DecodeResponse:EmptyResult",
+			),
+		);
 	}
 
 	serde_json::from_slice::<Value>(&Response.result).map_err(|Error| {
