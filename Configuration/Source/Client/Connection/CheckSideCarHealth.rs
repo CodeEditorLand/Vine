@@ -59,7 +59,7 @@ mod Tests {
 
 				IsHealthy:Healthy,
 
-				LastActivity:Instant::now() - Idle,
+				LastActivity:Hosted::Time::System_Clock::Instant_Now() - Idle,
 			},
 		);
 	}
@@ -121,7 +121,7 @@ mod Tests {
 
 	use std::{
 		sync::atomic::{AtomicUsize, Ordering},
-		time::{Duration, Instant},
+		time::Duration,
 	};
 
 	use super::{Fn, IdleFor, State::Enum as HealthState};

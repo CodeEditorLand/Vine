@@ -80,12 +80,14 @@ pub async fn Fn(
 		return Ok(());
 	}
 
-	let Deadline = Instant::now() + ConnectBudget::Const;
+	let Clock = Hosted::Time::System_Clock::New();
+
+	let Deadline = Clock.Uptime() + ConnectBudget::Const;
 
 	let mut LastError = None;
 
 	for Attempt in 1..=Attempt::Const {
-		let Remaining = Deadline.saturating_duration_since(Instant::now());
+		let Remaining = Deadline.saturating_sub(Clock.Uptime());
 
 		if Remaining.is_zero() {
 			break;
@@ -129,7 +131,7 @@ pub async fn Fn(
 
 					IsHealthy:true,
 
-					LastActivity:Instant::now(),
+					LastActivity:Hosted::Time::System_Clock::Instant_Now(),
 				},
 			);
 
@@ -154,7 +156,7 @@ pub async fn Fn(
 				Retry::Ceiling::Const,
 			);
 
-			let Remaining = Deadline.saturating_duration_since(Instant::now());
+			let Remaining = Deadline.saturating_sub(Clock.Uptime());
 
 			if Remaining.is_zero() {
 				break;
@@ -174,7 +176,7 @@ pub async fn Fn(
 	}))
 }
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use bbtree::BBTreeMap;
 use lazy_static::lazy_static;

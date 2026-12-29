@@ -26,14 +26,12 @@ pub fn Fn(SideCarIdentifier:&str, Generation:Option<u64>) {
 			return;
 		}
 
-		Connection.LastActivity = Instant::now();
+		Connection.LastActivity = Hosted::Time::System_Clock::Instant_Now();
 
 		Connection.FailureCount = 0;
 
 		Connection.IsHealthy = true;
 	});
 }
-
-use std::time::Instant;
 
 use crate::Client::State::Shared::Registry::ConnectionMetadataMap::Const as CONNECTION_METADATA;

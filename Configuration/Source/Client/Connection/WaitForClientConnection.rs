@@ -43,8 +43,9 @@ pub async fn Fn(SideCarIdentifier:&str, BudgetMilliseconds:u64) -> bool {
 	let Notifier =
 		crate::Client::State::Shared::Notify::Get::Fn(SideCarIdentifier);
 
-	let Deadline =
-		tokio::time::Instant::now() + Duration::from_millis(BudgetMilliseconds);
+	let Clock = Hosted::Time::System_Clock::New();
+
+	let Deadline = Clock.Uptime() + Duration::from_millis(BudgetMilliseconds);
 
 	loop {
 		if IsClientConnected::Fn(SideCarIdentifier) {
@@ -55,8 +56,7 @@ pub async fn Fn(SideCarIdentifier:&str, BudgetMilliseconds:u64) -> bool {
 			return false;
 		}
 
-		let Remaining =
-			Deadline.saturating_duration_since(tokio::time::Instant::now());
+		let Remaining = Deadline.saturating_sub(Clock.Uptime());
 
 		if Remaining.is_zero() {
 			// Budget expired - do a final check in case the connection

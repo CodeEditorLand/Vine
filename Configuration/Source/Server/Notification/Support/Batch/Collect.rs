@@ -29,7 +29,9 @@ pub async fn Fn<Item, R:SourceTrait<Item>>(
 ) -> Option<(Vec<Item>, Reason::Enum)> {
 	let First = Receiver.Recv().await?;
 
-	let Deadline = tokio::time::Instant::now() + Policy.MaxDelay;
+	let Deadline = tokio::time::sleep(Policy.MaxDelay);
+
+	tokio::pin!(Deadline);
 
 	let mut Buffer:Vec<Item> = Vec::with_capacity(Policy.MaxItems.min(64));
 
@@ -71,7 +73,7 @@ pub async fn Fn<Item, R:SourceTrait<Item>>(
 		tokio::select! {
 			biased;
 
-			_ = tokio::time::sleep_until(Deadline) => break Reason::Enum::Deadline,
+			_ = &mut Deadline => break Reason::Enum::Deadline,
 
 			Received = Receiver.Recv() => match Received {
 				Some(Item) => {
@@ -113,7 +115,7 @@ mod Tests {
 
 		Tx.send(1).expect("sent");
 
-		let Started = tokio::time::Instant::now();
+		let Started = Hosted::Time::System_Clock::Instant_Now();
 
 		let (Batch, Reason) =
 			Collect(&mut Rx, &TestPolicy(), |_| 0).await.expect("one batch");
@@ -148,7 +150,7 @@ mod Tests {
 			MaxItems:4096,
 		};
 
-		let Started = tokio::time::Instant::now();
+		let Started = Hosted::Time::System_Clock::Instant_Now();
 
 		let (Batch, Reason) =
 			Collect(&mut Rx, &Slow, |_| 0).await.expect("batch");

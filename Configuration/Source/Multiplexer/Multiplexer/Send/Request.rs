@@ -83,10 +83,9 @@ impl Struct {
 		}
 
 		// One pinned timer for both the admission wait and the response wait:
-		// `timeout_at` plus a separate `sleep_until` registered two timers for
-		// the same deadline.
-		let DeadlineTimer =
-			tokio::time::sleep_until(tokio::time::Instant::now() + Timeout);
+		// `timeout_at` plus a separate timer registered two timers for the same
+		// deadline.
+		let DeadlineTimer = tokio::time::sleep(Timeout);
 
 		tokio::pin!(DeadlineTimer);
 
