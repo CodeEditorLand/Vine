@@ -35,7 +35,7 @@ strongly-typed IPC layer used for communication between:
 files:
 
 - These are the source of truth for inter-component communication
-- `Rust` code is produced via `prost`/`tonic-build` at compile time
+- `Rust` code is produced via `prost`/`tonic-prost-build` at compile time
 - `TypeScript` uses the shared hand-written generic proto3 codec and gRPC
   framing module in [`Wind`][Wind] 🍃; there is no generated TypeScript proto
   tree

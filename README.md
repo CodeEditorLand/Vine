@@ -660,7 +660,7 @@ cargo run -p Vine --bin DescriptorMain -- Export --Out <OutPath>
 | ---------------------------------- | --------------------------------------------------------------------------------------- |
 | `tonic`, `tonic-prost`             | `gRPC` server/client runtime and protobuf codec                                         |
 | `prost`                            | Message types generated from `Proto/Vine.proto`                                         |
-| `tonic-build`, `tonic-prost-build` | Build-time codegen and `FileDescriptorSet` emission into `OUT_DIR`                      |
+| `tonic-prost-build`                | Build-time codegen and `FileDescriptorSet` emission into `OUT_DIR`                      |
 | `tokio`, `tokio-stream`            | Async runtime, `watch` cancellation, `mpsc`/`oneshot` channels for the multiplexer      |
 | `bbtree`                           | Concurrent `BBTreeMap` for `SIDECAR_CLIENTS` and `CONNECTION_METADATA`                  |
 | `parking_lot`                      | Low-overhead mutexes around the client and multiplexer registries                       |

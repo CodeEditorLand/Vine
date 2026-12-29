@@ -64,9 +64,8 @@ Store = { workspace = true }
 
 # --- External crates ---
 bbtree = { workspace = true }
-bytes = { workspace = true, features = ["serde"] }
 clap = { workspace = true }
-futures = { workspace = true }
+futures = { workspace = true, features = ["executor"] }
 futures-util = { workspace = true }
 http = { workspace = true }
 lazy_static = { workspace = true }
@@ -79,7 +78,7 @@ ring = { workspace = true }
 serde_json = { workspace = true }
 subtle = { workspace = true }
 thiserror = { workspace = true }
-tokio = { workspace = true }
+tokio = { workspace = true, features = ["macros", "net", "rt", "sync", "time"] }
 tokio-stream = { workspace = true, features = ["net"] }
 # `tls-native-roots` exposes `ClientTlsConfig::with_native_roots`, which
 # `Security::ClientTLSFromEnv` calls when no explicit CA path is configured.
