@@ -8,12 +8,9 @@
 //! - `Current_Tree_Reports_Boundary_State`: proves the live Vine tree has no
 //!   forbidden references, research files, forbidden dependencies, local
 //!   ledgers or facades, the generated tree has every file marked generated,
-//!   `README.md` declares the Product
-//!   plane, every generated `RPC.rs` handler row is a `ProductTile` in Water
-//!   `RouteState.json`, no `ExtHostRPC/*` `ProductTile` is missing from the
-//!   generated rows, the generated contract agrees (`RPC.rs` shape rows ↔
-//!   `Water.proto` `rpc` entries, 0 mismatches), and `Summary::Struct::Passed`
-//!   / `Check::Fn` are true.
+//!   `README.md` declares the Product plane, the generated contract agrees
+//!   (`RPC.rs` shape rows ↔ `Water.proto` `rpc` entries, 0 mismatches), and
+//!   `Summary::Struct::Passed` / `Check::Fn` are true.
 //! - `DebugLifecycle_Strips_Debug_Prefix`: `Server/Notification/Misc/
 //!   DebugLifecycle.rs` validates the `debug.` prefix with `strip_prefix` and
 //!   returns without emitting or fanning back when the prefix is absent.
@@ -21,12 +18,10 @@
 //! ## Limits
 //!
 //! - The live test asserts the documented current state (172 generated rows,
-//!   172 shape-level `rpc` entries (per-method rpcs pruned) entries from
-//!   `Protocol.json` `shapeMethods`; `ExtHostChatAgentsShape2`'s 22 methods are
-//!   excluded because the shape is unobservable). Update `Proto_RPCs` here when
-//!   Water Emit's row/method set changes.
-//! - Does not read the Water route partition or schema ledgers; only the switch
-//!   ledger and the generated tree.
+//!   172 shape-level `rpc` entries; per-method rpcs are pruned). Maintain
+//!   Codegen Protocol owns the row/method set; update `Proto_RPCs` here when
+//!   that generated set changes.
+//! - Reads only the Vine tree and its generated tree; no external ledger.
 
 #![allow(
 	non_snake_case,

@@ -33,13 +33,6 @@
 //!   Loopback).
 //! - `Presets_Profiles_And_Overlays_Are_Preserved`: all 23 canonical presets,
 //!   39 profiles and 13 overlays are mapped; tier-only overlays return `None`.
-//! - `Generated_Route_Table_Matches_Vine_Mirror`: reads Water Emit's
-//!   `../Mountain/Configuration/Generated/Water/Route.rs` (176 rows: 4 Route,
-//!   120 Combination, 39 Profile, 13 Overlay) and asserts every generated
-//!   preset, profile mapping, overlay mapping and valid combination resolves to
-//!   the same Vine policy (`Disabled` for `Workbench=Server` or
-//!   `ExtensionHost=None|WebWorker|ExtensionHostWorker|GroveWASM`, `Remote` for
-//!   `Workbench=RemoteWeb`, else `Loopback`).
 //! - `Mountain_Route_Source_Tables_Match_Vine`: reads Common's `Domain::Route`
 //!   tables under `../Common/Configuration/Source/Domain/Route/`
 //!   (`Profiles.rs`, `Overlays.rs`, `Presets.rs`; re-exported by Mountain's
@@ -80,15 +73,15 @@
 //!   `Loopback` for Tauri/Browser Static/Bundled/Sky routes, `Disabled` when
 //!   the extension host disables Vine, and `Remote` only for `RemoteWeb`; the
 //!   Vine policy enum keeps its four variants.
-//! - `Four_Way_Route_Parity_On_Generated_Combinations`: every generated
-//!   combination maps to the same policy in Vine/Cocoon and carries the
-//!   `VinegRPCWeb` vocabulary/validation in Mountain and Wind.
+//! - `Four_Way_Route_Parity`: Mountain, Wind and Cocoon carry the
+//!   `VinegRPC`/`VinegRPCWeb` transport vocabulary, validation and presets
+//!   that Vine's route policy mirrors; no generated route table is read.
 //!
 //! ## Limits
 //!
 //! - Env-mutating tests serialize on one mutex and restore the variables.
-//! - Mirrors the canonical `Mountain::Route` tables until the record moves to a
-//!   shared Substrate owner (Vine cannot depend on another Element crate).
+//! - Mirrors the canonical Common `Domain::Route` tables (Vine cannot depend on
+//!   another Element crate).
 //! - Does not resolve profiles/overlays itself for overlays and does not start
 //!   a server (see `Test/Security.rs` for the live interceptor test).
 
@@ -110,10 +103,6 @@ mod Default_Record_Is_Sidecar_Loopback;
 mod EnvLock;
 #[path = "Route/Expected_From_Dims.rs"]
 mod Expected_From_Dims;
-#[path = "Route/Field.rs"]
-mod Field;
-#[path = "Route/Generated_Route_Table_Matches_Vine_Mirror.rs"]
-mod Generated_Route_Table_Matches_Vine_Mirror;
 #[path = "Route/Policy_From_Env_Reads_Route_Record.rs"]
 mod Policy_From_Env_Reads_Route_Record;
 #[path = "Route/Policy_Label.rs"]
@@ -158,5 +147,5 @@ mod R19_And_R23_Are_Disabled_Static_Routes;
 mod Every_Profile_Resolves_Through_Env;
 #[path = "Route/VinegRPCWeb_Maps_To_Loopback_Unless_Remote.rs"]
 mod VinegRPCWeb_Maps_To_Loopback_Unless_Remote;
-#[path = "Route/Four_Way_Route_Parity_On_Generated_Combinations.rs"]
-mod Four_Way_Route_Parity_On_Generated_Combinations;
+#[path = "Route/Four_Way_Route_Parity.rs"]
+mod Four_Way_Route_Parity;

@@ -31,10 +31,10 @@ and protocol inventory.
   `tonic_prost_build` into the build output directory (included by
   `Configuration/Source/Generated.rs`) and emits the protocol descriptor
   (decoded by `Configuration/Source/Protocol/`).
-- **Water-generated handlers.** `Configuration/Generated/Water.proto` carries
+- **Maintain-generated handlers.** `Configuration/Generated/Water.proto` carries
   172 shape-level `ExtHostRPC` RPCs; `Configuration/Generated/RPC.rs` and
    `Configuration/Generated/Module.rs` complete the generated tree.
-   `Water_Generated` is off by default and compiles the
+   Maintain Codegen Protocol writes all three. `Water_Generated` is off by default and compiles the
   generated bindings and handler rows when enabled.
 - **TypeScript.** There is no generated TypeScript proto tree.
   [Cocoon][Cocoon] 🦋 and [Wind][Wind] 🍃 use the shared [Wind][Wind] 🍃 generic
@@ -71,8 +71,8 @@ and protocol inventory.
 | Path                                         | Purpose                                                                                                                                       |
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Proto/Vine.proto`                           | Hand-authored gRPC schema                                                                                                                     |
-| `Configuration/Generated/`                   | [Water][Water] 💧 Emit contract: `Configuration/Generated/Water.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs` |
-| `Configuration/Build.rs`                     | Build script for `Proto/Vine.proto` and `Configuration/Generated/Water.proto`                                                                 |
+| `Configuration/Generated/`                   | Maintain Codegen Protocol output: `Configuration/Generated/Water.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs` |
+| `Configuration/Build.rs`                     | Build script for `Proto/Vine.proto` and the Maintain Codegen Protocol `Configuration/Generated/Water.proto`                                                                 |
 | `Configuration/Source/Library.rs`            | Crate root: module tree and default constants                                                                                                 |
 | `Configuration/Source/CLI.rs`                | `DescriptorMain` parser and dispatch                                                                                                          |
 | `Configuration/Source/Bin/DescriptorMain.rs` | `DescriptorMain` binary entry                                                                                                                 |
@@ -108,7 +108,7 @@ and protocol inventory.
   is the one TypeScript wire implementation.
 - **Not the build driver.** [Maintain][Maintain] 💪🏻 owns build orchestration,
   profiles, and variants; [Vine][Vine] 🌿 keeps its own test gate script.
-- **Generated tree is [Water][Water] 💧 Emit output.**
+- **Generated tree is Maintain Codegen Protocol output.**
   `Configuration/Generated/` is generated; hand edits are refused by the
   boundary gate.
 - **Scope.** [Vine][Vine] 🌿 does not edit `Documentation/Rust/**`,
@@ -154,6 +154,5 @@ and protocol inventory.
 [SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
 [Sky]: https://GitHub.Com/CodeEditorLand/Sky
 [Vine]: https://GitHub.Com/CodeEditorLand/Vine
-[Water]: https://GitHub.Com/CodeEditorLand/Water
 [Wind]: https://GitHub.Com/CodeEditorLand/Wind
 [Worker]: https://GitHub.Com/CodeEditorLand/Worker

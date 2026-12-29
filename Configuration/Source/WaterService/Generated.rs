@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Includes `$OUT_DIR/vine.water.rs`, the prost/tonic output for
-//!   `Configuration/Generated/Water.proto`.
+//! - Includes `$OUT_DIR/vine.water.rs`, the prost/tonic output for the
+//!   Maintain Codegen Protocol file `Configuration/Generated/Water.proto`.
 //!
 //! ## Limits
 //!

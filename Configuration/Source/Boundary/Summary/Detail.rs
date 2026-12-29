@@ -13,7 +13,7 @@ impl Struct {
 	pub fn Detail(&self) -> String {
 		format!(
 			"{}; generated files {} unmarked {}; \
-			 generated rows {} unpromoted {}; productTiles {} unemitted {}; \
+			 generated rows {}; \
 			 proto rpcs {} mismatches {}; plane {}",
 			Common::Boundary::Detail_Prefix(
 				self.Files_Scanned,
@@ -26,9 +26,6 @@ impl Struct {
 			self.Generated_Files.len(),
 			self.Generated_Unmarked.len(),
 			self.Generated_Rows,
-			self.Unpromoted_Rows.len(),
-			self.Switch_ProductTiles,
-			self.Unemitted_ProductTiles.len(),
 			self.Proto_RPCs,
 			self.Proto_Mismatches.len(),
 			self.Plane_Declared,

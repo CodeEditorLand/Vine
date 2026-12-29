@@ -8,16 +8,17 @@
 //!   clients and servers, included by `crate::Generated`) and
 //!   `VineDescriptor.bin` (the `FileDescriptorSet`, read by `crate::Protocol`)
 //!   into `OUT_DIR`.
-//! - Under `CARGO_FEATURE_WATER_GENERATED`, also compiles
-//!   `Configuration/Generated/Water.proto` without default trait bodies,
-//!   writing `vine.water.rs` (messages and the `ExtHostRPC` server trait,
-//!   included by `crate::WaterService::Generated`) into `OUT_DIR`, then derives
-//!   `vine.water.service.rs` from the generated trait: one `ExtHostRPC` method
-//!   per generated rpc, keyed by the exact `ExtHostRPC/<Shape>` surface named
-//!   in the trait doc comment, each dispatching to `WaterService::Route`
-//!   (included by `crate::WaterService`). No default stubs exist, so a trait
-//!   method the dispatch does not implement fails the build instead of
-//!   returning `unimplemented`.
+//! - Under `CARGO_FEATURE_WATER_GENERATED`, also compiles the
+//!   Maintain Codegen Protocol output `Configuration/Generated/Water.proto`
+//!   without default trait bodies, writing `vine.water.rs` (messages and the
+//!   `ExtHostRPC` server trait, included by
+//!   `crate::WaterService::Generated`) into `OUT_DIR`, then derives
+//!   `vine.protocol.service.rs` from the generated trait: one `ExtHostRPC`
+//!   method per generated rpc, keyed by the exact `ExtHostRPC/<Shape>`
+//!   surface named in the trait doc comment, each dispatching to
+//!   `WaterService::Route` (included by `crate::WaterService`). No default
+//!   stubs exist, so a trait method the dispatch does not implement fails the
+//!   build instead of returning `unimplemented`.
 //! - `MUST` write all artifacts under `OUT_DIR`; no path outside the build
 //!   directory is written.
 //! - `MUST` build the dispatch impl as `quote!` tokens rendered by
@@ -32,8 +33,8 @@
 //!
 //! - Does not validate the `.proto` beyond what `prost` and `tonic` accept, and
 //!   does not check that a consumer includes the emitted files.
-//! - `Water.proto` is generated input: `Water Emit` must run before a
-//!   `Water_Generated` build; the build script never generates it.
+//! - `Water.proto` is generated input: `Maintain Codegen Protocol` must run
+//!   before a `Water_Generated` build; the build script never generates it.
 //! - The dispatch file is derived from the trait text (`/// ExtHostRPC/<Shape>`
 //!   doc line + `async fn <method>(`); a tonic output without those doc lines
 //!   fails the build instead of emitting an incomplete impl. A per-method doc
@@ -84,7 +85,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	if WaterGenerated {
 		if !std::path::Path::new(WaterProto).is_file() {
 			return Err(
-				"Water_Generated requires Configuration/Generated/Water.proto; run `Water Emit`"
+				"Water_Generated requires Configuration/Generated/Water.proto; run `Maintain Codegen Protocol`"
 					.into(),
 			);
 		}
@@ -186,7 +187,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		}
 
 		std::fs::write(
-			OutDir.join("vine.water.service.rs"),
+			OutDir.join("vine.protocol.service.rs"),
 			Hosted::Code::Pretty::Fn(
 				quote! {
 					#[tonic::async_trait]

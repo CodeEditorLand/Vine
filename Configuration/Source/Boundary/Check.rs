@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(VineRoot, WaterDir) -> Result<String, String>`: hard gate; returns the
-//!   exact counts when green, refuses otherwise.
+//! - `Fn(VineRoot) -> Result<String, String>`: hard gate; returns the exact
+//!   counts when green, refuses otherwise.
 //!
 //! ## Limits
 //!
@@ -14,8 +14,8 @@
 /// # Errors
 ///
 /// Returns the `Report::Fn` error or the refusal detail with every count.
-pub fn Fn(VineRoot:&Path, WaterDir:&Path) -> Result<String, String> {
-	let Summary = Report::Fn(VineRoot, WaterDir)?;
+pub fn Fn(VineRoot:&Path) -> Result<String, String> {
+	let Summary = Report::Fn(VineRoot)?;
 
 	if Summary.Passed() {
 		Ok(Summary.Detail())

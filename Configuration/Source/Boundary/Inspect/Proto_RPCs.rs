@@ -2,13 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Text) -> Vec<String>`: `rpc` method names from `Water.proto`, sorted.
+//! - `Fn(Text) -> Vec<String>`: `rpc` method names from the generated
+//!   `Configuration/Generated/Water.proto`, sorted.
 //!
 //! ## Limits
 //!
 //! - Text scan only; a line without an `rpc ` prefix is ignored.
 
-/// `rpc` method names from `Water.proto`, sorted.
+/// `rpc` method names from the generated `Water.proto`, sorted.
 pub(in crate::Boundary) fn Fn(Text:&str) -> Vec<String> {
 	let mut Out:Vec<String> = Vec::new();
 

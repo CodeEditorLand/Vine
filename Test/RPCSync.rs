@@ -12,8 +12,8 @@
 //!
 //! - Reads the sibling Mountain generated file as text; it is not a build
 //!   dependency of Vine.
-//! - Checks the shared digest and count only: Water Emit owns both files and
-//!   writes them from the same sorted `ExtHostRPC/*` rows.
+//! - Checks the shared digest and count only: Maintain Codegen Protocol owns
+//!   both files and writes them from the same row set and digest.
 //! - Mountain's file also carries per-method and dispatch tables beyond the
 //!   shared handler rows; those are not compared here.
 

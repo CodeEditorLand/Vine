@@ -23,8 +23,6 @@ impl Struct {
 		) && !self.Generated_Files.is_empty()
 			&& self.Generated_Unmarked.is_empty()
 			&& self.Generated_Rows > 0
-			&& self.Unpromoted_Rows.is_empty()
-			&& self.Unemitted_ProductTiles.is_empty()
 			&& self.Proto_RPCs > 0
 			&& self.Proto_Mismatches.is_empty()
 	}

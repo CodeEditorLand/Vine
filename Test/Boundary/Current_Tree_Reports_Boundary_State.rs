@@ -4,9 +4,7 @@
 fn Fn() {
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
-	let Water = Root.join("..").join("Water").join("Target");
-
-	let Summary = Report::Fn(Root, &Water).expect("vine boundary report");
+	let Summary = Report::Fn(Root).expect("vine boundary report");
 
 	assert!(Summary.Forbidden_Refs.is_empty(), "{:?}", Summary.Forbidden_Refs);
 
@@ -37,20 +35,6 @@ fn Fn() {
 
 	assert_eq!(Summary.Generated_Rows, 172, "generated RPC handler rows");
 
-	assert!(
-		Summary.Unpromoted_Rows.is_empty(),
-		"{:?}",
-		Summary.Unpromoted_Rows
-	);
-
-	assert_eq!(Summary.Switch_ProductTiles, 402, "RouteState ProductTiles");
-
-	assert!(
-		Summary.Unemitted_ProductTiles.is_empty(),
-		"{:?}",
-		Summary.Unemitted_ProductTiles
-	);
-
 	assert_eq!(Summary.Proto_RPCs, 172, "generated proto rpc entries");
 
 	assert!(
@@ -70,12 +54,7 @@ fn Fn() {
 		"{Detail}"
 	);
 
-	assert!(
-		Detail.contains(
-			"generated rows 172 unpromoted 0; productTiles 402 unemitted 0"
-		),
-		"{Detail}"
-	);
+	assert!(Detail.contains("generated rows 172"), "{Detail}");
 
 	assert!(Detail.contains("proto rpcs 172 mismatches 0"), "{Detail}");
 
@@ -83,7 +62,7 @@ fn Fn() {
 
 	assert!(Summary.Passed(), "{Detail}");
 
-	assert_eq!(Check::Fn(Root, &Water).expect("vine boundary gate"), Detail);
+	assert_eq!(Check::Fn(Root).expect("vine boundary gate"), Detail);
 }
 
 use std::path::Path;

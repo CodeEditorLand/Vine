@@ -31,7 +31,7 @@
 //! - Requires `Water_Generated`; compiled out of the default feature set.
 //! - Asserts the current provider model only: every row is `Passthrough` today,
 //!   so the trait call asserts `Passthrough:<Surface>`; it follows the row
-//!   provider once Water promotes concrete providers.
+//!   provider once the typed protocol policy promotes concrete providers.
 
 #![cfg(feature = "Water_Generated")]
 #![allow(

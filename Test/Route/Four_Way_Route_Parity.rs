@@ -1,67 +1,8 @@
-//! # Route::Four_Way_Route_Parity_On_Generated_Combinations: Vine/Cocoon/Mountain/Wind parity
+//! # Route::Four_Way_Route_Parity: Vine/Cocoon/Mountain/Wind transport vocabulary
 
 #[test]
 fn Fn() {
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-
-	let Generated =
-		Root.join("../Mountain/Configuration/Generated/Water/Route.rs");
-
-	let Text = std::fs::read_to_string(&Generated)
-		.expect("read Mountain Generated/Water/Route.rs");
-
-	let Blocks:Vec<&str> = Text
-		.split("\n    Row {")
-		.skip(1)
-		.map(|Block| Block.split("},").next().unwrap_or(Block))
-		.collect();
-
-	let mut Combinations = 0usize;
-
-	let mut Web = 0usize;
-
-	for Block in Blocks {
-		if Field(Block, "Kind") != "Combination" {
-			continue;
-		}
-
-		Combinations += 1;
-
-		let Shell = Field(Block, "Shell");
-
-		let Workbench = Field(Block, "Workbench");
-
-		let ExtensionHost = Field(Block, "ExtensionHost");
-
-		let Transport = Field(Block, "Transport");
-
-		assert_eq!(
-			Policy_Of(&Record {
-				Route:"Combination".to_string(),
-
-				Shell:Shell.clone(),
-
-				Workbench:Workbench.clone(),
-
-				ExtensionHost:ExtensionHost.clone(),
-
-				Transport:Transport.clone(),
-
-				Compile:Vec::new(),
-			}),
-			Expected_From_Dims(&Workbench, &ExtensionHost),
-			"Vine policy for generated combination {}",
-			Field(Block, "ID")
-		);
-
-		if Transport == "VinegRPCWeb" {
-			Web += 1;
-		}
-	}
-
-	assert_eq!(Combinations, 120, "generated valid combinations");
-
-	assert_eq!(Web, 24, "generated VinegRPCWeb combinations");
 
 	// Mountain: transport enum/validation and presets carry VinegRPCWeb.
 	let Mountain_As_Str = std::fs::read_to_string(Root.join(
@@ -182,13 +123,4 @@ fn Fn() {
 	}
 }
 
-use Vine::Route::{
-	PolicyResolve::Policy_Of::Fn as Policy_Of,
-	Record::Struct as Record,
-};
-
-use super::{
-	Expected_From_Dims::Fn as Expected_From_Dims,
-	Field::Fn as Field,
-	Section::Fn as Section,
-};
+use super::Section::Fn as Section;

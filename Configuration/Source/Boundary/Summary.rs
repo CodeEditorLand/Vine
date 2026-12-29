@@ -30,7 +30,7 @@ pub struct Struct {
 	/// Forbidden dependency names declared in `Cargo.toml`.
 	pub Research_Deps:Vec<String>,
 
-	/// Local classification ledgers that must live in Water instead.
+	/// Local classification ledgers that must never live in the product tree.
 	pub Local_Ledgers:Vec<String>,
 
 	/// `pub use` facade lines under `Configuration/Source` (must be none).
@@ -45,16 +45,6 @@ pub struct Struct {
 
 	/// `ExtHostRPC/<Shape>` handler rows in `Configuration/Generated/RPC.rs`.
 	pub Generated_Rows:usize,
-
-	/// Generated handler rows whose surface is not a `ProductTile` or
-	/// `Classified` row in `RouteState.json`.
-	pub Unpromoted_Rows:Vec<String>,
-
-	/// `states.ProductTile` count in the Water switch ledger.
-	pub Switch_ProductTiles:usize,
-
-	/// `ExtHostRPC/*` `ProductTile` surfaces with no generated handler row.
-	pub Unemitted_ProductTiles:Vec<String>,
 
 	/// `rpc` method entries in `Configuration/Generated/Water.proto`.
 	pub Proto_RPCs:usize,

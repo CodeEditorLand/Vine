@@ -2,21 +2,21 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(VineRoot, WaterDir) -> Result<Summary::Struct, String>`: scans the
-//!   Vine tree and the Water switch ledger into the boundary report.
+//! - `Fn(VineRoot) -> Result<Summary::Struct, String>`: scans the Vine tree
+//!   into the boundary report.
 //!
 //! ## Limits
 //!
 //! - Text scans and generated-tree markers only; it does not resolve or author
 //!   rows.
 
-/// Builds the boundary report for `VineRoot` against `WaterDir`.
+/// Builds the boundary report for `VineRoot`.
 ///
 /// # Errors
 ///
-/// Returns an error when `Cargo.toml`, `README.md`, `RouteState.json` or a
-/// scanned source file is unreadable, or the switch ledger is malformed.
-pub fn Fn(VineRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
+/// Returns an error when `Cargo.toml`, `README.md`, the generated `RPC.rs` or
+/// `Water.proto`, or a scanned source file is unreadable.
+pub fn Fn(VineRoot:&Path) -> Result<Struct, String> {
 	let Configuration = VineRoot.join("Configuration");
 
 	let mut Summary = Struct::default();
@@ -152,71 +152,6 @@ pub fn Fn(VineRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 	let Rows = Row_Surfaces::Fn(&RPCText);
 
 	Summary.Generated_Rows = Rows.len();
-
-	let mut Product_Tiles:BBTreeSet<String> = BBTreeSet::new();
-
-	let mut Classified:BBTreeSet<String> = BBTreeSet::new();
-
-	let RouteState_Path = WaterDir.join("RouteState.json");
-
-	if RouteState_Path.is_file() {
-		let Text =
-			std::fs::read_to_string(&RouteState_Path).map_err(|Error| {
-				format!("boundary: {}: {Error}", RouteState_Path.display())
-			})?;
-
-		let Value:serde_json::Value =
-			serde_json::from_str(&Text).map_err(|Error| {
-				format!("boundary: {}: {Error}", RouteState_Path.display())
-			})?;
-
-		match V!(Value |> Key("schema") |> Texted) {
-			Some("RouteState/0.0.1") => {},
-
-			Other => {
-				return Err(format!(
-					"boundary: {}: unsupported schema {:?}",
-					RouteState_Path.display(),
-					Other
-				));
-			},
-		}
-
-		for (Key, Set) in [
-			("ProductTile", &mut Product_Tiles),
-			("Classified", &mut Classified),
-		] {
-			if let Some(Items) = Value
-				.pointer(&format!("/states/{}", Key))
-				.and_then(serde_json::Value::as_array)
-			{
-				for Item in Items {
-					if let Some(Name) = Item.as_str() {
-						Set.insert(Name.to_string());
-					}
-				}
-			}
-		}
-	}
-
-	Summary.Switch_ProductTiles = Product_Tiles.len();
-
-	Summary.Unpromoted_Rows = Rows
-		.iter()
-		.filter(|Surface| {
-			!Product_Tiles.contains(*Surface) && !Classified.contains(*Surface)
-		})
-		.cloned()
-		.collect();
-
-	let Emitted:BBTreeSet<&str> = Rows.iter().map(String::as_str).collect();
-
-	Summary.Unemitted_ProductTiles = Product_Tiles
-		.iter()
-		.filter(|Surface| Surface.starts_with("ExtHostRPC/"))
-		.filter(|Surface| !Emitted.contains(Surface.as_str()))
-		.cloned()
-		.collect();
 
 	let ProtoPath = Generated.join("Water.proto");
 
