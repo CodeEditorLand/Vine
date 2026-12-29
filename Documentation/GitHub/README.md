@@ -35,9 +35,8 @@ and protocol inventory.
   172 shape-level `ExtHostRPC` RPCs; `Configuration/Generated/RPC.rs` and
   `Configuration/Generated/Module.rs` complete the generated tree; the
   incremental emit state is typed `WaterEmitState` rows in
-  `Target/Knowledge.redb`.
-  `Water_Generated` is off by default and compiles the generated bindings and
-  handler rows when enabled.
+  `Target/Knowledge.redb`. `Water_Generated` is off by default and compiles the
+  generated bindings and handler rows when enabled.
 - **TypeScript.** There is no generated TypeScript proto tree.
   [Cocoon][Cocoon] 🦋 and [Wind][Wind] 🍃 use the shared [Wind][Wind] 🍃 generic
   proto3 codec and gRPC framing over `node:http2` / `fetch`.
@@ -70,31 +69,31 @@ and protocol inventory.
 
 ## Source Map 🗺️
 
-| Path                                         | Purpose                                                                                                                                                                                   |
-| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Proto/Vine.proto`                           | Hand-authored gRPC schema                                                                                                                                                                 |
-| `Configuration/Generated/`                   | [Water][Water] 💧 Emit contract: `Configuration/Generated/Water.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs`                                          |
-| `Configuration/Build.rs`                     | Build script for `Proto/Vine.proto` and `Configuration/Generated/Water.proto`                                                                                                             |
-| `Configuration/Source/Library.rs`            | Crate root: module tree and default constants                                                                                                                                             |
-| `Configuration/Source/CLI.rs`                | `DescriptorMain` parser and dispatch                                                                                                                                                      |
-| `Configuration/Source/Bin/DescriptorMain.rs` | `DescriptorMain` binary entry                                                                                                                                                             |
-| `Configuration/Source/Host.rs`               | Embedder seam (`VineHost`, `ApplicationStateAccess`, `RendererEmitter`, `IPCProvider`)                                                                                                    |
-| `Configuration/Source/Generated.rs`          | Includes the generated `OUT_DIR` bindings                                                                                                                                                 |
-| `Configuration/Source/WaterService.rs`       | Generated `ExtHostRpc` dispatch into `Configuration/Generated/RPC.rs` rows                                                                                                                |
-| `Configuration/Source/Protocol/`             | Decodes the embedded descriptor and queries files, messages, methods                                                                                                                      |
-| `Configuration/Source/Transfer/`             | Bytes, envelope, stat, and uint64 transfers                                                                                                                                               |
-| `Configuration/Source/Route/`                | Route environment, tables, guards, and policy resolution                                                                                                                                  |
-| `Configuration/Source/Security/`             | Session token, loopback assertion, and TLS helpers                                                                                                                                        |
-| `Configuration/Source/Policy/`               | Ports, addresses, timeouts, and capacity ceilings                                                                                                                                         |
-| `Configuration/Source/Server/`               | Bind helpers, connection limit, notification handlers, session interceptor                                                                                                                |
-| `Configuration/Source/Client/`               | Connection pool, dispatch, lifecycle, and contract types                                                                                                                                  |
-| `Configuration/Source/Multiplexer/`          | Bidirectional streaming multiplexer                                                                                                                                                       |
-| `Configuration/Source/Boundary/`             | Product-plane boundary gate                                                                                                                                                               |
-| `Configuration/Source/Error.rs`              | `VineError` and `Delivery`                                                                                                                                                                |
-| `Configuration/Source/DevLog.rs`             | Tag-gated, debug-only logging                                                                                                                                                             |
-| `Configuration/Source/Assembly.rs`           | Composite assembly for the Element                                                                                                                                                        |
-| `Test/`                                      | Gate, integration, route, security, and WaterService tests                                                                                                                                |
-| `Test/Run.sh`                                | [Vine][Vine] 🌿 gate chain                                                                                                                                                                |
+| Path                                         | Purpose                                                                                                                                       |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Proto/Vine.proto`                           | Hand-authored gRPC schema                                                                                                                     |
+| `Configuration/Generated/`                   | [Water][Water] 💧 Emit contract: `Configuration/Generated/Water.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs` |
+| `Configuration/Build.rs`                     | Build script for `Proto/Vine.proto` and `Configuration/Generated/Water.proto`                                                                 |
+| `Configuration/Source/Library.rs`            | Crate root: module tree and default constants                                                                                                 |
+| `Configuration/Source/CLI.rs`                | `DescriptorMain` parser and dispatch                                                                                                          |
+| `Configuration/Source/Bin/DescriptorMain.rs` | `DescriptorMain` binary entry                                                                                                                 |
+| `Configuration/Source/Host.rs`               | Embedder seam (`VineHost`, `ApplicationStateAccess`, `RendererEmitter`, `IPCProvider`)                                                        |
+| `Configuration/Source/Generated.rs`          | Includes the generated `OUT_DIR` bindings                                                                                                     |
+| `Configuration/Source/WaterService.rs`       | Generated `ExtHostRpc` dispatch into `Configuration/Generated/RPC.rs` rows                                                                    |
+| `Configuration/Source/Protocol/`             | Decodes the embedded descriptor and queries files, messages, methods                                                                          |
+| `Configuration/Source/Transfer/`             | Bytes, envelope, stat, and uint64 transfers                                                                                                   |
+| `Configuration/Source/Route/`                | Route environment, tables, guards, and policy resolution                                                                                      |
+| `Configuration/Source/Security/`             | Session token, loopback assertion, and TLS helpers                                                                                            |
+| `Configuration/Source/Policy/`               | Ports, addresses, timeouts, and capacity ceilings                                                                                             |
+| `Configuration/Source/Server/`               | Bind helpers, connection limit, notification handlers, session interceptor                                                                    |
+| `Configuration/Source/Client/`               | Connection pool, dispatch, lifecycle, and contract types                                                                                      |
+| `Configuration/Source/Multiplexer/`          | Bidirectional streaming multiplexer                                                                                                           |
+| `Configuration/Source/Boundary/`             | Product-plane boundary gate                                                                                                                   |
+| `Configuration/Source/Error.rs`              | `VineError` and `Delivery`                                                                                                                    |
+| `Configuration/Source/DevLog.rs`             | Tag-gated, debug-only logging                                                                                                                 |
+| `Configuration/Source/Assembly.rs`           | Composite assembly for the Element                                                                                                            |
+| `Test/`                                      | Gate, integration, route, security, and WaterService tests                                                                                    |
+| `Test/Run.sh`                                | [Vine][Vine] 🌿 gate chain                                                                                                                    |
 
 ---
 

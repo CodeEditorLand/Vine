@@ -78,8 +78,7 @@ fn Fn() {
 	assert!(Detail.contains("facades 0"), "{Detail}");
 
 	assert!(
-		Detail
-			.contains("generated files 3 missing 0 untracked 0 unmarked 0"),
+		Detail.contains("generated files 3 missing 0 untracked 0 unmarked 0"),
 		"{Detail}"
 	);
 

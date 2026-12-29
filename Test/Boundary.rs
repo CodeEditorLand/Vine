@@ -8,10 +8,10 @@
 //! - `Current_Tree_Reports_Boundary_State`: proves the live Vine tree has no
 //!   forbidden references, research files, forbidden dependencies, local
 //!   ledgers or facades, the generated tree equals its typed `WaterEmitState`
-//!   rows with every file marked generated, `README.md` declares the
-//!   Product plane, every generated `RPC.rs` handler row is a `ProductTile` in
-//!   Water `RouteState.json`, no `ExtHostRPC/*` `ProductTile` is missing from
-//!   the generated rows, the generated contract agrees (`RPC.rs` shape rows ↔
+//!   rows with every file marked generated, `README.md` declares the Product
+//!   plane, every generated `RPC.rs` handler row is a `ProductTile` in Water
+//!   `RouteState.json`, no `ExtHostRPC/*` `ProductTile` is missing from the
+//!   generated rows, the generated contract agrees (`RPC.rs` shape rows ↔
 //!   `Water.proto` `rpc` entries, 0 mismatches), and `Summary::Struct::Passed`
 //!   / `Check::Fn` are true.
 //! - `DebugLifecycle_Strips_Debug_Prefix`: `Server/Notification/Misc/
