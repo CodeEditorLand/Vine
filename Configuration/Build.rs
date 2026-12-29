@@ -78,7 +78,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let WaterProto = "Configuration/Generated/Water.proto";
 
 	let WaterGenerated =
-		Hosted::Environment::Read::Os("CARGO_FEATURE_WATER_GENERATED")
+		Hosted::Environment::Read::OS("CARGO_FEATURE_WATER_GENERATED")
 			.is_some();
 
 	if WaterGenerated {
