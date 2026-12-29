@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Const: &str`: default Mountain bind address (loopback), projected from
-//!   `Common::Generated::Endpoint::MountainGRPC_LoopbackV6Address`.
+//!   `Common::Generated::Endpoint::MountaingRPC_LoopbackV6Address`.
 //!
 //! ## Limits
 //!
@@ -11,4 +11,4 @@
 
 /// Default Mountain bind address (loopback).
 pub const Const:&str =
-	Common::Generated::Endpoint::MountainGRPC_LoopbackV6Address;
+	Common::Generated::Endpoint::MountaingRPC_LoopbackV6Address;

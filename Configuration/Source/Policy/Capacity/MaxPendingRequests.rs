@@ -11,4 +11,4 @@
 
 /// The largest number of concurrently pending multiplexed requests.
 pub const Const:usize =
-	Common::Generated::TransportPolicy::GRPC_MAX_PENDING_REQUESTS;
+	Common::Generated::TransportPolicy::gRPC_MAX_PENDING_REQUESTS;

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Const: &str`: default Extension Host bind address (loopback), projected
-//!   from `Common::Generated::Endpoint::CocoonGRPC_LoopbackV6Address`.
+//!   from `Common::Generated::Endpoint::CocoongRPC_LoopbackV6Address`.
 //!
 //! ## Limits
 //!
@@ -11,4 +11,4 @@
 
 /// Default Extension Host bind address (loopback).
 pub const Const:&str =
-	Common::Generated::Endpoint::CocoonGRPC_LoopbackV6Address;
+	Common::Generated::Endpoint::CocoongRPC_LoopbackV6Address;

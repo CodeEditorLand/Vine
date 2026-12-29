@@ -11,4 +11,4 @@
 
 /// The largest number of concurrent inbound reverse-RPC tasks.
 pub const Const:usize =
-	Common::Generated::TransportPolicy::GRPC_MAX_REVERSE_TASKS;
+	Common::Generated::TransportPolicy::gRPC_MAX_REVERSE_TASKS;

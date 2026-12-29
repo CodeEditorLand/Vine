@@ -10,7 +10,7 @@
 
 /// How long a cancellation frame may wait for queue capacity.
 pub(in crate::Multiplexer) const Const:Duration = Duration::from_millis(
-	Common::Generated::TransportPolicy::GRPC_CANCEL_BUDGET_MILLISECONDS,
+	Common::Generated::TransportPolicy::gRPC_CANCEL_BUDGET_MILLISECONDS,
 );
 
 use std::time::Duration;

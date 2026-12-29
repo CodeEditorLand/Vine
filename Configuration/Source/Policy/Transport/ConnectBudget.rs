@@ -11,7 +11,7 @@
 
 /// The total wall-clock budget for one connect, including every retry.
 pub const Const:Duration = Duration::from_millis(
-	Common::Generated::TransportPolicy::GRPC_CONNECT_BUDGET_MILLISECONDS,
+	Common::Generated::TransportPolicy::gRPC_CONNECT_BUDGET_MILLISECONDS,
 );
 
 use std::time::Duration;

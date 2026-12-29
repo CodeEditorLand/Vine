@@ -12,4 +12,4 @@
 
 /// The request timeout used when a caller passes `0` milliseconds.
 pub const Const:u64 =
-	Common::Generated::TransportPolicy::GRPC_DEFAULT_REQUEST_TIMEOUT_MILLISECONDS;
+	Common::Generated::TransportPolicy::gRPC_DEFAULT_REQUEST_TIMEOUT_MILLISECONDS;

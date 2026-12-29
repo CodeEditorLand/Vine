@@ -15,4 +15,4 @@
 
 /// Maximum pending items in one notification coalescer queue.
 pub(crate) const Const:usize =
-	Common::Generated::TransportPolicy::GRPC_NOTIFICATION_QUEUE_CAPACITY;
+	Common::Generated::TransportPolicy::gRPC_NOTIFICATION_QUEUE_CAPACITY;

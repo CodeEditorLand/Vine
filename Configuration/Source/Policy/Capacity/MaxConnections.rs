@@ -17,4 +17,4 @@
 /// `Server::SpawnBindTask::Bind::Fn` applies to every listener it binds. An
 /// embedder that binds its own listener applies it through the same helper.
 pub const Const:usize =
-	Common::Generated::TransportPolicy::GRPC_MAX_CONNECTIONS;
+	Common::Generated::TransportPolicy::gRPC_MAX_CONNECTIONS;

@@ -3,11 +3,11 @@
 //! ## Contract
 //!
 //! - `Const: &str`: default Air bind address (loopback), projected from
-//!   `Common::Generated::Endpoint::AirGRPC_DefaultAddress`.
+//!   `Common::Generated::Endpoint::AirgRPC_DefaultAddress`.
 //!
 //! ## Limits
 //!
 //! - A default; route policy may refuse a non-loopback override.
 
 /// Default Air bind address (loopback).
-pub const Const:&str = Common::Generated::Endpoint::AirGRPC_DefaultAddress;
+pub const Const:&str = Common::Generated::Endpoint::AirgRPC_DefaultAddress;

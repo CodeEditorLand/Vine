@@ -11,4 +11,4 @@
 
 /// The largest encoded message either side admits, in bytes.
 pub const Const:usize =
-	Common::Generated::TransportPolicy::GRPC_MAX_MESSAGE_BYTES;
+	Common::Generated::TransportPolicy::gRPC_MAX_MESSAGE_BYTES;
