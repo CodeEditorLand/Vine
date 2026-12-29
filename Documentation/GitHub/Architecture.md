@@ -75,13 +75,13 @@ communication:
 graph TB
     subgraph Vine["Vine gRPC Protocol Layer"]
         VINEPROTO["Proto/Vine.proto<br/>MountainService / CocoonService / RendererService"]
-        WATERPROTO["Configuration/Generated/Water.proto<br/>Maintain Codegen Protocol ExtHostRPC entries"]
+        PROTOCOLPROTO["Configuration/Generated/Protocol.proto<br/>Maintain Codegen Protocol ExtHostRPC entries"]
         AIRPROTO["Air.proto (Air Element)<br/>AirService"]
     end
 
     VINEPROTO -->|"tonic_prost_build"| RUST["OUT_DIR/vine.rs<br/>(tonic + prost)"]
     VINEPROTO -->|"FileDescriptorSet"| DESC["OUT_DIR/VineDescriptor.bin<br/>decoded by Protocol/"]
-    WATERPROTO -->|"Water_Generated feature"| WATER["OUT_DIR/vine.water.rs<br/>+ vine.protocol.service.rs"]
+    PROTOCOLPROTO -->|"Protocol_Generated feature"| PROTOCOL["OUT_DIR/vine.protocol.rs<br/>+ vine.protocol.service.rs"]
     VINEPROTO -.->|"shared Wind codec"| TS["generic TS codec<br/>(node:http2 + fetch)"]
     AIRPROTO --> RUST
 
@@ -96,7 +96,7 @@ graph TB
 | File                                                                                  | Origin                              | Defines                                                                           |
 | ------------------------------------------------------------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------- |
 | `Proto/Vine.proto`                                                                    | Source                              | Core [`Mountain`][Mountain] ⛰️<->[`Cocoon`][Cocoon] 🦋 and renderer gRPC services |
-| `Configuration/Generated/Water.proto`                                                 | Generated (Maintain Codegen Protocol)  | Generated `ExtHostRPC` service/method entries                                     |
+| `Configuration/Generated/Protocol.proto`                                                 | Generated (Maintain Codegen Protocol)  | Generated `ExtHostRPC` service/method entries                                     |
 | `Configuration/Generated/RPC.rs`                                                      | Generated (Maintain Codegen Protocol)  | Generated handler rows (`HANDLERS`) for the `ExtHostRPC` shapes                   |
 | `Configuration/Generated/Module.rs`                                                   | Generated (Maintain Codegen Protocol)  | Generated module for the Maintain Codegen Protocol tree                                 |
 | [Proto/Air.proto](https://github.com/CodeEditorLand/Air/tree/Current/Proto/Air.proto) | Source in the [Air][Air] 🪁 Element | `AirService` background daemon services                                           |
@@ -488,7 +488,7 @@ The crate features are:
 | ------------------ | ----------------------------------------------------------------------------- |
 | `server`, `client` | Default; server scaffolding and client wrappers                               |
 | `multiplexer`      | Bidirectional envelope multiplexer (enables `client`)                         |
-| `Water_Generated`  | Compiles the Maintain Codegen Protocol `Configuration/Generated/Water.proto` and the generated handler rows |
+| `Protocol_Generated`  | Compiles the Maintain Codegen Protocol `Configuration/Generated/Protocol.proto` and the generated handler rows |
 
 ---
 
@@ -523,9 +523,9 @@ graph LR
     PROTO -.-> TS["Wind generic TS codec"]
     TS --> COCOON["Cocoon Protocol/Relay.ts + Server.ts"]
     TS --> WIND["Wind gRPCChannelClient.ts"]
-    MAINTAIN["Maintain Codegen Protocol"] --> WATER["Configuration/Generated/Water.proto"]
-    WATER --> WBS["Configuration/Build.rs<br/>Water_Generated"]
-    WBS --> WRS["OUT_DIR/vine.water.rs<br/>+ vine.protocol.service.rs"]
+    MAINTAIN["Maintain Codegen Protocol"] --> PROTOCOL["Configuration/Generated/Protocol.proto"]
+    PROTOCOL --> WBS["Configuration/Build.rs<br/>Protocol_Generated"]
+    WBS --> WRS["OUT_DIR/vine.protocol.rs<br/>+ vine.protocol.service.rs"]
 ```
 
 ### `Rust` (compile-time via `Configuration/Build.rs`) ⚙️
@@ -546,14 +546,14 @@ tonic_prost_build::configure()
     .compile_protos(&["Proto/Vine.proto"], &["Proto"])?;
 ```
 
-Under the `Water_Generated` feature, the build script also compiles the
-Maintain Codegen Protocol output `Configuration/Generated/Water.proto` without
+Under the `Protocol_Generated` feature, the build script also compiles the
+Maintain Codegen Protocol output `Configuration/Generated/Protocol.proto` without
 default trait bodies, writing the generated bindings (messages and the
 `ExtHostRPC` server trait, included by
-`Configuration/Source/WaterService/Generated.rs`) into `OUT_DIR`, then derives
+`Configuration/Source/ProtocolService/Generated.rs`) into `OUT_DIR`, then derives
 the `vine.protocol.service.rs` dispatch file from the generated trait: one
 `ExtHostRpc` method per generated RPC, keyed by the exact `ExtHostRPC/<Shape>`
-surface, each dispatching to `WaterService::Route`.
+surface, each dispatching to `ProtocolService::Route`.
 
 ### `TypeScript` (shared generic codec) ⚙️
 
@@ -563,7 +563,7 @@ is the one hand-written proto3 codec and gRPC framing module for the generic
 `Proto/Vine.proto` messages; it compiles to the [Wind][Wind] 🍃 package's
 transport codec output and is imported by [Cocoon][Cocoon] 🦋's relay and server
 and by [Wind][Wind] 🍃's `gRPCChannelClient`. The generated
-`Configuration/Generated/Water.proto` carries 172 shape-level `ExtHostRPC` RPCs.
+`Configuration/Generated/Protocol.proto` carries 172 shape-level `ExtHostRPC` RPCs.
 
 ### Binary and Tests 🧪
 
@@ -572,7 +572,7 @@ entry. Its verb surface is `Export --Out <path>`, which writes the protocol
 descriptor as a JSON document (`Configuration/Source/CLI/`).
 
 [Vine][Vine] 🌿 keeps its own test gate script `Test/Run.sh`; it runs the gate
-targets with `--features Water_Generated`, the multiplexer library tests, the
+targets with `--features Protocol_Generated`, the multiplexer library tests, the
 library tests, and the default and all-features builds.
 
 ---

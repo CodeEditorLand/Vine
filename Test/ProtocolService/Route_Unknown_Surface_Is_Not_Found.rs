@@ -1,8 +1,8 @@
-//! # WaterService::Route_Unknown_Surface_Is_Not_Found
+//! # ProtocolService::Route_Unknown_Surface_Is_Not_Found
 
 #[test]
 fn Fn() {
-	let Result = futures::executor::block_on(WaterService::Route(
+	let Result = futures::executor::block_on(ProtocolService::Route(
 		"ExtHostRPC/UnknownShape",
 		tonic::Request::new(Generated::RpcRequest::default()),
 	));
@@ -18,4 +18,4 @@ fn Fn() {
 	);
 }
 
-use Vine::WaterService::{Generated, WaterService};
+use Vine::ProtocolService::{Generated, ProtocolService};

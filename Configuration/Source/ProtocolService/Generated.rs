@@ -1,9 +1,9 @@
-//! # Vine::WaterService::Generated: generated prost/tonic bindings
+//! # Vine::ProtocolService::Generated: generated prost/tonic bindings
 //!
 //! ## Contract
 //!
-//! - Includes `$OUT_DIR/vine.water.rs`, the prost/tonic output for the
-//!   Maintain Codegen Protocol file `Configuration/Generated/Water.proto`.
+//! - Includes `$OUT_DIR/vine.protocol.rs`, the prost/tonic output for the
+//!   Maintain Codegen Protocol file `Configuration/Generated/Protocol.proto`.
 //!
 //! ## Limits
 //!
@@ -22,4 +22,4 @@
 	unused_assignments
 )]
 
-include!(concat!(env!("OUT_DIR"), "/vine.water.rs"));
+include!(concat!(env!("OUT_DIR"), "/vine.protocol.rs"));

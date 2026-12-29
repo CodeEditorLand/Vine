@@ -13,7 +13,7 @@ cd "$Workspace"
 
 echo "[Gate] Workspace: $Workspace"
 
-cargo test -p Vine --offline --no-fail-fast --features Water_Generated \
+cargo test -p Vine --offline --no-fail-fast --features Protocol_Generated \
 	--test Assembly \
 	--test Boundary \
 	--test Gate \
@@ -21,9 +21,9 @@ cargo test -p Vine --offline --no-fail-fast --features Water_Generated \
 	--test Route \
 	--test RPCSync \
 	--test Security \
-	--test WaterService
+	--test ProtocolService
 
-echo "[Gate] Gate targets (--features Water_Generated): EXIT=0"
+echo "[Gate] Gate targets (--features Protocol_Generated): EXIT=0"
 
 cargo test -p Vine --offline --no-default-features --features multiplexer --lib
 

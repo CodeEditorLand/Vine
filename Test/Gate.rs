@@ -7,7 +7,7 @@
 //!
 //! - `GateChainCoversEveryTestTarget`: reads `Cargo.toml` `[[test]]` entries
 //!   and asserts `Test/Run.sh` runs `--test <Name>` for every one of them (plus
-//!   `--features Water_Generated`, the multiplexer feature library tests,
+//!   `--features Protocol_Generated`, the multiplexer feature library tests,
 //!   `--lib`, `cargo check -p Vine --offline` and the `--all-features` build),
 //!   so a new test target or feature surface cannot silently escape the chain.
 //! - `GateScriptIsAllowlisted`: asserts the chain script is named `Run.sh` (the

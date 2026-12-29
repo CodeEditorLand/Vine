@@ -24,7 +24,7 @@ fn Fn() {
 		);
 	}
 
-	assert!(Script.contains("--features Water_Generated"));
+	assert!(Script.contains("--features Protocol_Generated"));
 
 	assert!(Script.contains("--lib"));
 

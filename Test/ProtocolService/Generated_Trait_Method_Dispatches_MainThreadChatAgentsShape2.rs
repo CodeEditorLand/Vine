@@ -1,10 +1,10 @@
-//! # WaterService::Generated_Trait_Method_Dispatches_MainThreadChatAgentsShape2
+//! # ProtocolService::Generated_Trait_Method_Dispatches_MainThreadChatAgentsShape2
 
 #[test]
 fn Fn() {
 	let Response = futures::executor::block_on(
-		<WaterService as Generated::ext_host_rpc_server::ExtHostRpc>::main_thread_chat_agents_shape2(
-			&WaterService,
+		<ProtocolService as Generated::ext_host_rpc_server::ExtHostRpc>::main_thread_chat_agents_shape2(
+			&ProtocolService,
 
 			tonic::Request::new(Generated::RpcRequest::default()),
 		),
@@ -17,6 +17,6 @@ fn Fn() {
 }
 
 use Vine::{
-	WaterGenerated::RPC,
-	WaterService::{Generated, Outcome::Fn as Outcome, WaterService},
+	ProtocolGenerated::RPC,
+	ProtocolService::{Generated, Outcome::Fn as Outcome, ProtocolService},
 };

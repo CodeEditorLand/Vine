@@ -1,4 +1,4 @@
-//! # WaterService::Generated_Trait_Methods_Dispatch_To_Rows
+//! # ProtocolService::Generated_Trait_Methods_Dispatch_To_Rows
 
 #[test]
 fn Fn() {
@@ -6,9 +6,9 @@ fn Fn() {
 		Path::new(env!("CARGO_MANIFEST_DIR"))
 			.join("Configuration")
 			.join("Generated")
-			.join("Water.proto"),
+			.join("Protocol.proto"),
 	)
-	.expect("read Water.proto");
+	.expect("read Protocol.proto");
 
 	let RPCs:Vec<String> = Proto
 		.lines()
@@ -44,7 +44,7 @@ fn Fn() {
 			.unwrap_or_else(|| panic!("missing row for {Surface}"));
 
 		assert_eq!(
-			futures::executor::block_on(WaterService::Route(
+			futures::executor::block_on(ProtocolService::Route(
 				Surface,
 				tonic::Request::new(Generated::RpcRequest::default()),
 			))
@@ -57,8 +57,8 @@ fn Fn() {
 	}
 
 	let Response = futures::executor::block_on(
-		<WaterService as Generated::ext_host_rpc_server::ExtHostRpc>::ext_host_ai_embedding_vector_shape(
-			&WaterService,
+		<ProtocolService as Generated::ext_host_rpc_server::ExtHostRpc>::ext_host_ai_embedding_vector_shape(
+			&ProtocolService,
 
 			tonic::Request::new(Generated::RpcRequest::default()),
 		),
@@ -74,6 +74,6 @@ fn Fn() {
 use std::path::Path;
 
 use Vine::{
-	WaterGenerated::RPC,
-	WaterService::{Generated, Outcome::Fn as Outcome, WaterService},
+	ProtocolGenerated::RPC,
+	ProtocolService::{Generated, Outcome::Fn as Outcome, ProtocolService},
 };

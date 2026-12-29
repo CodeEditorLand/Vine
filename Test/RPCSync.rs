@@ -4,7 +4,7 @@
 //!
 //! - `Shared_RPC_Rows_Match_Mountain`: reads Vine's
 //!   `Configuration/Generated/RPC.rs` and the sibling
-//!   `../Mountain/Configuration/Generated/Water/RPC.rs`, extracts the shared
+//!   `../Mountain/Configuration/Generated/Surface/RPC.rs`, extracts the shared
 //!   `DIGEST` (SHA-256 over the `|`-joined handler row cells) and `COUNT`
 //!   constants from both, and asserts they are equal and non-empty.
 //!
@@ -64,7 +64,7 @@ fn Shared_RPC_Rows_Match_Mountain() {
 		.join("Mountain")
 		.join("Configuration")
 		.join("Generated")
-		.join("Water")
+		.join("Surface")
 		.join("RPC.rs");
 
 	let VineText =

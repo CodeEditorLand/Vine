@@ -49,8 +49,8 @@ server = []
 # Maintain Codegen Protocol RPC handler rows
 # (`Configuration/Generated/{RPC,Module}.rs`, written from the shared
 # ExtHostRPC surface rows). Off by default so a missing or stale tree never
-# breaks the build; turn it on to compile `WaterGenerated::RPC`.
-Water_Generated = []
+# breaks the build; turn it on to compile `ProtocolGenerated::RPC`.
+Protocol_Generated = []
 
 [dependencies]
 # --- Workspace crates ---
@@ -132,6 +132,6 @@ path = "Test/Security.rs"
 required-features = ["server"]
 
 [[test]]
-name = "WaterService"
-path = "Test/WaterService.rs"
-required-features = ["Water_Generated"]
+name = "ProtocolService"
+path = "Test/ProtocolService.rs"
+required-features = ["Protocol_Generated"]

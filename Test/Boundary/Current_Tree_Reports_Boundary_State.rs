@@ -21,7 +21,7 @@ fn Fn() {
 		vec![
 			"Module.rs".to_string(),
 			"RPC.rs".to_string(),
-			"Water.proto".to_string(),
+			"Protocol.proto".to_string(),
 		]
 	);
 

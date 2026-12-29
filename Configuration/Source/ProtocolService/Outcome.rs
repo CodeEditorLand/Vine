@@ -1,4 +1,4 @@
-//! # Vine::WaterService::Outcome: provider-model outcome
+//! # Vine::ProtocolService::Outcome: provider-model outcome
 //!
 //! ## Contract
 //!

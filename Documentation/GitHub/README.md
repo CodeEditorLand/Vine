@@ -31,10 +31,10 @@ and protocol inventory.
   `tonic_prost_build` into the build output directory (included by
   `Configuration/Source/Generated.rs`) and emits the protocol descriptor
   (decoded by `Configuration/Source/Protocol/`).
-- **Maintain-generated handlers.** `Configuration/Generated/Water.proto` carries
+- **Maintain-generated handlers.** `Configuration/Generated/Protocol.proto` carries
   172 shape-level `ExtHostRPC` RPCs; `Configuration/Generated/RPC.rs` and
    `Configuration/Generated/Module.rs` complete the generated tree.
-   Maintain Codegen Protocol writes all three. `Water_Generated` is off by default and compiles the
+   Maintain Codegen Protocol writes all three. `Protocol_Generated` is off by default and compiles the
   generated bindings and handler rows when enabled.
 - **TypeScript.** There is no generated TypeScript proto tree.
   [Cocoon][Cocoon] 🦋 and [Wind][Wind] 🍃 use the shared [Wind][Wind] 🍃 generic
@@ -71,14 +71,14 @@ and protocol inventory.
 | Path                                         | Purpose                                                                                                                                       |
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Proto/Vine.proto`                           | Hand-authored gRPC schema                                                                                                                     |
-| `Configuration/Generated/`                   | Maintain Codegen Protocol output: `Configuration/Generated/Water.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs` |
-| `Configuration/Build.rs`                     | Build script for `Proto/Vine.proto` and the Maintain Codegen Protocol `Configuration/Generated/Water.proto`                                                                 |
+| `Configuration/Generated/`                   | Maintain Codegen Protocol output: `Configuration/Generated/Protocol.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs` |
+| `Configuration/Build.rs`                     | Build script for `Proto/Vine.proto` and the Maintain Codegen Protocol `Configuration/Generated/Protocol.proto`                                                                 |
 | `Configuration/Source/Library.rs`            | Crate root: module tree and default constants                                                                                                 |
 | `Configuration/Source/CLI.rs`                | `DescriptorMain` parser and dispatch                                                                                                          |
 | `Configuration/Source/Bin/DescriptorMain.rs` | `DescriptorMain` binary entry                                                                                                                 |
 | `Configuration/Source/Host.rs`               | Embedder seam (`VineHost`, `ApplicationStateAccess`, `RendererEmitter`, `IPCProvider`)                                                        |
 | `Configuration/Source/Generated.rs`          | Includes the generated `OUT_DIR` bindings                                                                                                     |
-| `Configuration/Source/WaterService.rs`       | Generated `ExtHostRpc` dispatch into `Configuration/Generated/RPC.rs` rows                                                                    |
+| `Configuration/Source/ProtocolService.rs`       | Generated `ExtHostRpc` dispatch into `Configuration/Generated/RPC.rs` rows                                                                    |
 | `Configuration/Source/Protocol/`             | Decodes the embedded descriptor and queries files, messages, methods                                                                          |
 | `Configuration/Source/Transfer/`             | Bytes, envelope, stat, and uint64 transfers                                                                                                   |
 | `Configuration/Source/Route/`                | Route environment, tables, guards, and policy resolution                                                                                      |
@@ -91,7 +91,7 @@ and protocol inventory.
 | `Configuration/Source/Error.rs`              | `VineError` and `Delivery`                                                                                                                    |
 | `Configuration/Source/DevLog.rs`             | Tag-gated, debug-only logging                                                                                                                 |
 | `Configuration/Source/Assembly.rs`           | Composite assembly for the Element                                                                                                            |
-| `Test/`                                      | Gate, integration, route, security, and WaterService tests                                                                                    |
+| `Test/`                                      | Gate, integration, route, security, and ProtocolService tests                                                                                    |
 | `Test/Run.sh`                                | [Vine][Vine] 🌿 gate chain                                                                                                                    |
 
 ---

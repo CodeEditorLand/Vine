@@ -1,11 +1,11 @@
-//! # WaterService::Route_Generated_Row_Returns_Provider_Outcome
+//! # ProtocolService::Route_Generated_Row_Returns_Provider_Outcome
 
 #[test]
 fn Fn() {
 	let Row =
 		RPC::Find("ExtHostRPC/ExtHostAiEmbeddingVectorShape").expect("row");
 
-	let Response = futures::executor::block_on(WaterService::Route(
+	let Response = futures::executor::block_on(ProtocolService::Route(
 		Row.Surface,
 		tonic::Request::new(Generated::RpcRequest::default()),
 	))
@@ -17,6 +17,6 @@ fn Fn() {
 }
 
 use Vine::{
-	WaterGenerated::RPC,
-	WaterService::{Generated, Outcome::Fn as Outcome, WaterService},
+	ProtocolGenerated::RPC,
+	ProtocolService::{Generated, Outcome::Fn as Outcome, ProtocolService},
 };

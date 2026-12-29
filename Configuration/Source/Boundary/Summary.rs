@@ -46,11 +46,11 @@ pub struct Struct {
 	/// `ExtHostRPC/<Shape>` handler rows in `Configuration/Generated/RPC.rs`.
 	pub Generated_Rows:usize,
 
-	/// `rpc` method entries in `Configuration/Generated/Water.proto`.
+	/// `rpc` method entries in `Configuration/Generated/Protocol.proto`.
 	pub Proto_RPCs:usize,
 
 	/// Generated contract mismatches between `RPC.rs` shape rows and
-	/// `Water.proto` `rpc` entries.
+	/// `Protocol.proto` `rpc` entries.
 	pub Proto_Mismatches:Vec<String>,
 
 	/// Whether `README.md` declares the Product plane.

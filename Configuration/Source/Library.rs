@@ -5,11 +5,11 @@
 //! - Declares the module tree: `Template`, `Assembly`, `DevLog`, `Error`,
 //!   `Generated`, `Host`, `Policy`, `Protocol`, `Transfer`, plus the
 //!   feature-gated `Client` (`client`), `Server` (`server`), `Multiplexer`
-//!   (`multiplexer`), `WaterGenerated` (`Water_Generated`, including
+//!   (`multiplexer`), `ProtocolGenerated` (`Protocol_Generated`, including
 //!   `Configuration/Generated/Module.rs` written by `Maintain Codegen
-//!   Protocol`) and `WaterService` (`Water_Generated`, the generated
-//!   `vine.water.rs` bindings compiled from the Maintain-generated
-//!   `Configuration/Generated/Water.proto` and the `ExtHostRPC` server trait
+//!   Protocol`) and `ProtocolService` (`Protocol_Generated`, the generated
+//!   `vine.protocol.rs` bindings compiled from the Maintain-generated
+//!   `Configuration/Generated/Protocol.proto` and the `ExtHostRPC` server trait
 //!   impl scaffold).
 //! - Declares the crate-root default constants: `ProtocolVersion`,
 //!   `DefaultMaxMessageSize`, `DefaultRequestTimeoutMs`,
@@ -59,15 +59,15 @@ pub mod Generated;
 
 /// Maintain Codegen Protocol RPC handler rows (`Configuration/Generated/`):
 /// `Module.rs` and `RPC.rs` written from the shared `ExtHostRPC/*` rows.
-#[cfg(feature = "Water_Generated")]
+#[cfg(feature = "Protocol_Generated")]
 #[path = "../Generated/Module.rs"]
-pub mod WaterGenerated;
+pub mod ProtocolGenerated;
 
-/// Generated gRPC bindings (`vine.water.rs` compiled from the
-/// Maintain-generated `Configuration/Generated/Water.proto`) and the
+/// Generated gRPC bindings (`vine.protocol.rs` compiled from the
+/// Maintain-generated `Configuration/Generated/Protocol.proto`) and the
 /// `ExtHostRPC` server trait impl scaffold.
-#[cfg(feature = "Water_Generated")]
-pub mod WaterService;
+#[cfg(feature = "Protocol_Generated")]
+pub mod ProtocolService;
 
 pub mod Boundary;
 

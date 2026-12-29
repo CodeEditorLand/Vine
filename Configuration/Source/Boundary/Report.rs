@@ -15,7 +15,7 @@
 /// # Errors
 ///
 /// Returns an error when `Cargo.toml`, `README.md`, the generated `RPC.rs` or
-/// `Water.proto`, or a scanned source file is unreadable.
+/// `Protocol.proto`, or a scanned source file is unreadable.
 pub fn Fn(VineRoot:&Path) -> Result<Struct, String> {
 	let Configuration = VineRoot.join("Configuration");
 
@@ -153,7 +153,7 @@ pub fn Fn(VineRoot:&Path) -> Result<Struct, String> {
 
 	Summary.Generated_Rows = Rows.len();
 
-	let ProtoPath = Generated.join("Water.proto");
+	let ProtoPath = Generated.join("Protocol.proto");
 
 	let ProtoText = std::fs::read_to_string(&ProtoPath).map_err(|Error| {
 		format!("boundary: {}: {Error}", ProtoPath.display())

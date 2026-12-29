@@ -1,18 +1,18 @@
-//! # Vine::WaterService: generated protocol gRPC bindings and handler-row dispatch
+//! # Vine::ProtocolService: generated protocol gRPC bindings and handler-row dispatch
 //!
 //! ## Contract
 //!
-//! - Includes `$OUT_DIR/vine.water.rs` - the prost/tonic output for the
-//!   Maintain Codegen Protocol file `Configuration/Generated/Water.proto`
+//! - Includes `$OUT_DIR/vine.protocol.rs` - the prost/tonic output for the
+//!   Maintain Codegen Protocol file `Configuration/Generated/Protocol.proto`
 //!   (messages and the required-method `ExtHostRPC` server trait; no default
-//!   bodies) - under `WaterService::Generated`.
+//!   bodies) - under `ProtocolService::Generated`.
 //! - `Outcome::Fn(Provider, Surface) -> String`: the provider-model outcome
 //!   shared with `Parity::Parity::Replay::Replay_One::Fn`: `""` for `Discard`,
 //!   `Relay:<Surface>` for `Relay`, `Native:<Surface>` for `Native`,
 //!   `Passthrough:<Surface>` otherwise.
 //! - `Route(Surface, Request) -> Result<Response<RPCResponse>, Status>`:
 //!   resolves the exact `ExtHostRPC/<Shape>` surface through the generated
-//!   `WaterGenerated::RPC::Find` handler rows, returns `Status::not_found` for
+//!   `ProtocolGenerated::RPC::Find` handler rows, returns `Status::not_found` for
 //!   an unknown surface and `Status::invalid_argument` naming
 //!   `Surface_Mismatch:<Method>:<Claimed>` when the request's own non-empty
 //!   `surface` field disagrees with the method's surface, and otherwise answers
@@ -30,8 +30,8 @@
 //!   text; no row has a concrete implementation in this tree yet (precedence
 //!   manual -> Override -> Generated -> wildcard relay is not wired; overrides
 //!   live in the Mountain Override tree).
-//! - Compiled only with the `Water_Generated` feature and requires the
-//!   Maintain-generated `Configuration/Generated/Water.proto` to exist before
+//! - Compiled only with the `Protocol_Generated` feature and requires the
+//!   Maintain-generated `Configuration/Generated/Protocol.proto` to exist before
 //!   the build.
 
 #![allow(
@@ -49,10 +49,10 @@
 
 /// `ExtHostRPC` server dispatching every generated method to its handler row.
 ///
-/// The type name stays `WaterService` because the generated
+/// The type name stays `ProtocolService` because the generated
 /// `vine.protocol.service.rs` include names it; its method lives in `Route`.
 #[derive(Clone, Copy, Debug, Default)]
-pub struct WaterService;
+pub struct ProtocolService;
 
 pub mod Generated;
 

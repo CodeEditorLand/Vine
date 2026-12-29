@@ -9,7 +9,7 @@
 //!   forbidden references, research files, forbidden dependencies, local
 //!   ledgers or facades, the generated tree has every file marked generated,
 //!   `README.md` declares the Product plane, the generated contract agrees
-//!   (`RPC.rs` shape rows ↔ `Water.proto` `rpc` entries, 0 mismatches), and
+//!   (`RPC.rs` shape rows ↔ `Protocol.proto` `rpc` entries, 0 mismatches), and
 //!   `Summary::Struct::Passed` / `Check::Fn` are true.
 //! - `DebugLifecycle_Strips_Debug_Prefix`: `Server/Notification/Misc/
 //!   DebugLifecycle.rs` validates the `debug.` prefix with `strip_prefix` and

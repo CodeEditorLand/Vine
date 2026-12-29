@@ -1,4 +1,4 @@
-//! # WaterService::Outcome_Matches_Provider_Model
+//! # ProtocolService::Outcome_Matches_Provider_Model
 
 #[test]
 fn Fn() {
@@ -13,4 +13,4 @@ fn Fn() {
 	assert_eq!(Outcome("Other", "X"), "Passthrough:X");
 }
 
-use Vine::WaterService::Outcome::Fn as Outcome;
+use Vine::ProtocolService::Outcome::Fn as Outcome;

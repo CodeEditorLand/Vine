@@ -31,7 +31,7 @@
 //!   `Configuration/RouteState.json`), `pub use` facades and the generated
 //!   tree for generated markers, checks that `README.md` declares the Product
 //!   plane, and checks the generated contract: each `RPC.rs` shape row has a
-//!   shape-level `rpc` in `Water.proto`, and every `rpc` is `<Shape>` or
+//!   shape-level `rpc` in `Protocol.proto`, and every `rpc` is `<Shape>` or
 //!   `<Shape>__<method>` for a generated shape.
 //! - `Summary::Struct`: `Passed::Fn` is true when no forbidden references,
 //!   files, dependencies, local ledgers or facades, the generated tree is

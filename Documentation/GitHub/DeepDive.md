@@ -33,7 +33,7 @@ that embedders consume.
 graph TB
     subgraph "Vine - Protocol Layer"
         VineProto["Proto/Vine.proto<br/>Mountain / Cocoon / Renderer services"]
-        WaterProto["Configuration/Generated/Water.proto<br/>Maintain Codegen Protocol ExtHostRPC entries"]
+        ProtocolProto["Configuration/Generated/Protocol.proto<br/>Maintain Codegen Protocol ExtHostRPC entries"]
         Generated["Configuration/Source/Generated.rs<br/>prost + tonic output"]
         Protocol["Configuration/Source/Protocol/<br/>decoded descriptor"]
         Host["Configuration/Source/Host.rs<br/>VineHost embedder seam"]
@@ -52,7 +52,7 @@ graph TB
 
     VineProto --> Generated
     VineProto --> Protocol
-    WaterProto --> Generated
+    ProtocolProto --> Generated
     Generated --> VineServer
     Generated --> AirClient
     VineProto --> CocoonClient
@@ -68,12 +68,12 @@ graph TB
 | Path                                         | Description                                                                                                                                   |
 | :------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Proto/Vine.proto`                           | Hand-authored gRPC schema (three services, 13 RPCs, 182 messages, 3 enums)                                                                    |
-| `Configuration/Generated/`                   | Maintain Codegen Protocol output: `Configuration/Generated/Water.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs` |
-| `Configuration/Build.rs`                     | Build script: compiles `Proto/Vine.proto` and, under `Water_Generated`, the Maintain Codegen Protocol `Configuration/Generated/Water.proto`                                 |
+| `Configuration/Generated/`                   | Maintain Codegen Protocol output: `Configuration/Generated/Protocol.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs` |
+| `Configuration/Build.rs`                     | Build script: compiles `Proto/Vine.proto` and, under `Protocol_Generated`, the Maintain Codegen Protocol `Configuration/Generated/Protocol.proto`                                 |
 | `Configuration/Source/Library.rs`            | Crate root: module tree, `ProtocolVersion`, default address/size/timeout views of `Policy`                                                    |
 | `Configuration/Source/Host.rs`               | `VineHost` + `ApplicationStateAccess` / `RendererEmitter` / `IPCProvider` embedder seam                                                       |
 | `Configuration/Source/Generated.rs`          | Includes the generated `OUT_DIR` bindings: prost-built types + tonic clients/servers                                                          |
-| `Configuration/Source/WaterService.rs`       | `WaterService::Route` / `Outcome` + generated `ExtHostRpc` trait dispatch into the `Configuration/Generated/RPC.rs` rows                      |
+| `Configuration/Source/ProtocolService.rs`       | `ProtocolService::Route` / `Outcome` + generated `ExtHostRpc` trait dispatch into the `Configuration/Generated/RPC.rs` rows                      |
 | `Configuration/Source/Boundary.rs`           | Product-plane boundary gate (`Report`, `Check`): generated-tree markers, `README.md` Product plane, proto↔rows parity                                                |
 | `Configuration/Source/Route.rs`              | Route-aware transport/security policy: `LandRoute*` record -> `Policy`; `ROUTES` maps R1-R43 and every profile name                           |
 | `Configuration/Source/Policy.rs`             | One home for ports, addresses, timeouts, and capacity ceilings                                                                                |
@@ -95,10 +95,10 @@ graph TB
 | `Configuration/Source/Security/`             | `Env`, `Loopback`, `TLS`, and `Token` modules                                                                                                 |
 | `Configuration/Source/Protocol/`             | `Artifact`, `Contract`, `Decode`, and `Query` modules                                                                                         |
 | `Configuration/Source/Transfer/`             | Transfer validation for bytes, envelopes, stats, and uint64 values                                                                            |
-| `Configuration/Source/WaterService/`         | `Generated`, `Outcome`, and `Route` modules                                                                                                   |
+| `Configuration/Source/ProtocolService/`         | `Generated`, `Outcome`, and `Route` modules                                                                                                   |
 | `Configuration/Source/Boundary/`             | `Check`, `Inspect`, `Report`, `Rule`, `Scan`, and `Summary`                                                                                   |
 | `Configuration/Source/Policy/`               | `Capacity`, `Endpoint`, and `Transport` constants                                                                                             |
-| `Test/`                                      | Gate, integration, route, security, and WaterService test targets                                                                             |
+| `Test/`                                      | Gate, integration, route, security, and ProtocolService test targets                                                                             |
 | `Test/Run.sh`                                | [Vine][Vine] 🌿 gate chain: gate targets, multiplexer tests, library tests, builds                                                            |
 
 The protocol implementation spans [Mountain][Mountain] ⛰️'s
@@ -110,9 +110,9 @@ The protocol implementation spans [Mountain][Mountain] ⛰️'s
 (client) and
 [Protocol/Server.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Protocol/Server.ts)
 (server). The [Vine][Vine] 🌿 Element owns the schema and shared Rust types; the
-`ExtHostRPC/*` handler rows and `Configuration/Generated/Water.proto` are
+`ExtHostRPC/*` handler rows and `Configuration/Generated/Protocol.proto` are
 generated by Maintain Codegen Protocol from the Rest `Upstream.VSCodeProtocol`
-facts and the typed protocol policy, and consumed by `WaterService`.
+facts and the typed protocol policy, and consumed by `ProtocolService`.
 
 ---
 
@@ -162,18 +162,18 @@ channel so subscribers observe the same flow concurrently.
 | `Proto/Vine.proto` services                        | 3 (`MountainService`, `CocoonService`, `RendererService`)                                                    |
 | `Proto/Vine.proto` RPCs                            | 13                                                                                                           |
 | `Proto/Vine.proto` messages / enums                | 182 / 3                                                                                                      |
-| `Configuration/Generated/Water.proto` `ExtHostRPC` | 172 shape-level RPCs                                                                                         |
+| `Configuration/Generated/Protocol.proto` `ExtHostRPC` | 172 shape-level RPCs                                                                                         |
 | Route matrix                                       | R1-R43; canonical presets and route profiles; 39 profiles, 13 overlays                                       |
-| Generated tree                                     | `Configuration/Generated/Water.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs` |
+| Generated tree                                     | `Configuration/Generated/Protocol.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs` |
 
 - `Configuration/Source/Protocol/` decodes the embedded `FileDescriptorSet` that
   `Configuration/Build.rs` emits to `OUT_DIR`. It walks the protobuf wire format
   directly, so the inventory it reports is an independent witness of the
   compiled schema.
-- `Configuration/Source/WaterService.rs` includes the generated bindings and
+- `Configuration/Source/ProtocolService.rs` includes the generated bindings and
   the derived `vine.protocol.service.rs` dispatch file.
-  `WaterService::Route` resolves the exact `ExtHostRPC/<Shape>` surface through
-  the generated `WaterGenerated::RPC::Find` handler rows, returns
+  `ProtocolService::Route` resolves the exact `ExtHostRPC/<Shape>` surface through
+  the generated `ProtocolGenerated::RPC::Find` handler rows, returns
   `Status::not_found` for an unknown surface, returns `Status::invalid_argument`
   when the request's own surface disagrees with the method's surface, and
   otherwise answers with the row's provider outcome.
@@ -181,7 +181,7 @@ channel so subscribers observe the same flow concurrently.
   source, build script, proto, and generated tree for forbidden references,
   forbidden dependencies, and facades; checks the generated-tree markers; and
   checks that every generated handler row matches a shape-level `rpc` in
-  `Configuration/Generated/Water.proto`.
+  `Configuration/Generated/Protocol.proto`.
 
 ---
 
@@ -250,8 +250,8 @@ channel so subscribers observe the same flow concurrently.
 Crate features: default `server` + `client`; `client` ([Air][Air] 🪁 and
 [Cocoon][Cocoon] 🦋 Rust client); `multiplexer` (bidirectional envelope
 multiplexer, enables `client`); `server` ([Mountain][Mountain] ⛰️ handler
-scaffolding); `Water_Generated` (compiles the Maintain Codegen Protocol
-`Configuration/Generated/Water.proto` and the generated handler rows).
+scaffolding); `Protocol_Generated` (compiles the Maintain Codegen Protocol
+`Configuration/Generated/Protocol.proto` and the generated handler rows).
 
 Addresses are listed in [Integration Points](#integration-points).
 

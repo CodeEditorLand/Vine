@@ -1,8 +1,8 @@
-//! # WaterService::Route_Refuses_Surface_Mismatch
+//! # ProtocolService::Route_Refuses_Surface_Mismatch
 
 #[test]
 fn Fn() {
-	let Result = futures::executor::block_on(WaterService::Route(
+	let Result = futures::executor::block_on(ProtocolService::Route(
 		"ExtHostRPC/ExtHostAiEmbeddingVectorShape",
 		tonic::Request::new(Generated::RpcRequest {
 			surface:"ExtHostRPC/OtherShape".to_string(),
@@ -26,4 +26,4 @@ fn Fn() {
 	);
 }
 
-use Vine::WaterService::{Generated, WaterService};
+use Vine::ProtocolService::{Generated, ProtocolService};
