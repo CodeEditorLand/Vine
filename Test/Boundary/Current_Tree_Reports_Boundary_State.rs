@@ -79,7 +79,7 @@ fn Fn() {
 
 	assert!(
 		Detail
-			.contains("generated manifest 3 missing 0 untracked 0 unmarked 0"),
+			.contains("generated files 3 missing 0 untracked 0 unmarked 0"),
 		"{Detail}"
 	);
 

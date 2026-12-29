@@ -12,7 +12,7 @@ impl Struct {
 	/// Deterministic one-line detail with every count.
 	pub fn Detail(&self) -> String {
 		format!(
-			"{}; generated manifest {} missing {} untracked {} unmarked {}; \
+			"{}; generated files {} missing {} untracked {} unmarked {}; \
 			 generated rows {} unpromoted {}; productTiles {} unemitted {}; \
 			 proto rpcs {} mismatches {}; plane {}",
 			Common::Boundary::Detail_Prefix(

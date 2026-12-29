@@ -68,7 +68,7 @@ graph TB
 | Path                                         | Description                                                                                                                                                                               |
 | :------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Proto/Vine.proto`                           | Hand-authored gRPC schema (three services, 13 RPCs, 182 messages, 3 enums)                                                                                                                |
-| `Configuration/Generated/`                   | [Water][Water] 💧 Emit contract: `Configuration/Generated/Water.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs`, `Configuration/Generated/.Water_Emit.json` |
+| `Configuration/Generated/`                   | [Water][Water] 💧 Emit contract: `Configuration/Generated/Water.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs`                                          |
 | `Configuration/Build.rs`                     | Build script: compiles `Proto/Vine.proto` and, under `Water_Generated`, `Configuration/Generated/Water.proto`                                                                             |
 | `Configuration/Source/Library.rs`            | Crate root: module tree, `ProtocolVersion`, default address/size/timeout views of `Policy`                                                                                                |
 | `Configuration/Source/Host.rs`               | `VineHost` + `ApplicationStateAccess` / `RendererEmitter` / `IPCProvider` embedder seam                                                                                                   |
@@ -164,7 +164,7 @@ channel so subscribers observe the same flow concurrently.
 | `Proto/Vine.proto` messages / enums                | 182 / 3                                                                                                                                                  |
 | `Configuration/Generated/Water.proto` `ExtHostRPC` | 172 shape-level RPCs                                                                                                                                     |
 | Route matrix                                       | R1-R43; canonical presets and route profiles; 39 profiles, 13 overlays                                                                                   |
-| Generated tree                                     | `Configuration/Generated/Water.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs`, `Configuration/Generated/.Water_Emit.json` |
+| Generated tree                                     | `Configuration/Generated/Water.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs`                                              |
 
 - `Configuration/Source/Protocol/` decodes the embedded `FileDescriptorSet` that
   `Configuration/Build.rs` emits to `OUT_DIR`. It walks the protobuf wire format
@@ -179,8 +179,8 @@ channel so subscribers observe the same flow concurrently.
   otherwise answers with the row's provider outcome.
 - `Configuration/Source/Boundary.rs` is the product-plane gate. It scans the
   source, build script, proto, and generated tree for forbidden references,
-  forbidden dependencies, and facades; checks the generated tree against
-  `Configuration/Generated/.Water_Emit.json`; and checks that every generated
+  forbidden dependencies, and facades; checks the generated tree against the
+  typed `WaterEmitState` rows in `Target/Knowledge.redb`; and checks that every generated
   handler row matches a shape-level `rpc` in
   `Configuration/Generated/Water.proto`.
 

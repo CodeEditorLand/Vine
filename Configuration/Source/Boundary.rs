@@ -29,9 +29,10 @@
 //!   forbidden references, `Keys`/`Research` files, forbidden dependencies,
 //!   local classification ledgers (`Configuration/Classification.json`,
 //!   `Configuration/RouteState.json`), `pub use` facades, the generated tree
-//!   against `Configuration/Generated/.Water_Emit.json` (every manifest entry
-//!   present, no untracked file, every file carries a generated marker), checks
-//!   that `README.md` declares the Product plane, and consumes the Water switch
+//!   against the typed `Store::Derived::Kind::WaterEmitState` rows of
+//!   `Vine/Configuration/Generated` in `Target/Knowledge.redb` (every recorded
+//!   file present, no untracked file, every file carries a generated marker),
+//!   checks that `README.md` declares the Product plane, and consumes the Water switch
 //!   ledger `<WaterDir>/RouteState.json` (`RouteState/0.0.1`): every generated
 //!   `RPC.rs` handler row must be a `ProductTile` or `Classified` surface,
 //!   every `ExtHostRPC/*` `ProductTile` surface must have a generated handler
@@ -45,7 +46,7 @@
 //!   and `Plane_Declared`.
 //! - `Check::Fn(VineRoot, WaterDir) -> Result<String, String>`: hard gate.
 //! - `MUST NOT` read a source key to decide: the only external inputs are the
-//!   generated manifest Water Emit writes and the Water switch ledger.
+//!   typed emit-state rows Water Emit writes and the Water switch ledger.
 //!
 //! ## Limits
 //!

@@ -99,7 +99,7 @@ graph TB
 | `Configuration/Generated/Water.proto`                                                 | Generated ([Water][Water] 💧 Emit)  | Generated `ExtHostRPC` service/method entries                                     |
 | `Configuration/Generated/RPC.rs`                                                      | Generated ([Water][Water] 💧 Emit)  | Generated handler rows (`HANDLERS`) for the `ExtHostRPC` shapes                   |
 | `Configuration/Generated/Module.rs`                                                   | Generated ([Water][Water] 💧 Emit)  | Generated module for the [Water][Water] Emit tree                                 |
-| `Configuration/Generated/.Water_Emit.json`                                            | Generated manifest                  | Manifest of the generated [Water][Water] 💧 Emit files                            |
+| `Target/Knowledge.redb#DerivedWaterEmitState`                                         | Runtime redb rows                   | Typed `Tree`/`File` emit-state rows of the generated [Water][Water] 💧 Emit files |
 | [Proto/Air.proto](https://github.com/CodeEditorLand/Air/tree/Current/Proto/Air.proto) | Source in the [Air][Air] 🪁 Element | `AirService` background daemon services                                           |
 
 ---

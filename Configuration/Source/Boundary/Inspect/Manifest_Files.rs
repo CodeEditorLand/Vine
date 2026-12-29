@@ -1,35 +1,58 @@
-//! # Vine::Boundary::Inspect::Manifest_Files: generated-manifest reader
+//! # Vine::Boundary::Inspect::Manifest_Files: typed emitted-file state reader
 //!
 //! ## Contract
 //!
-//! - `Fn(Path) -> Result<Vec<String>, String>`: reads
-//!   `Configuration/Generated/.Water_Emit.json` into its sorted file list.
+//! - `Fn(Store_Path:&Path, Tree:&str) -> Result<Vec<String>, String>`: reads
+//!   the `Store::Derived::Kind::WaterEmitState` rows of one generated tree from
+//!   `Store_Path` into its sorted `File` list; a missing or unreadable store is
+//!   refused.
 //!
 //! ## Limits
 //!
-//! - Returns an error when the manifest is unreadable, malformed, or lacks a
-//!   `files` array.
+//! - Returns an error when the store is absent/unreadable or a row is
+//!   malformed; a kind with no rows for the tree yields an empty list.
 
-/// Reads `Configuration/Generated/.Water_Emit.json` into its sorted file list.
-pub(in crate::Boundary) fn Fn(Path:&Path) -> Result<Vec<String>, String> {
-	let Text = std::fs::read_to_string(Path)
-		.map_err(|Error| format!("boundary: {}: {Error}", Path.display()))?;
+/// Reads the typed emitted-file state of one generated tree into its sorted
+/// file list.
+pub(in crate::Boundary) fn Fn(
+	Store_Path:&Path,
 
-	let Value:serde_json::Value = serde_json::from_str(&Text)
-		.map_err(|Error| format!("boundary: {}: {Error}", Path.display()))?;
+	Tree:&str,
+) -> Result<Vec<String>, String> {
+	let Rows = Store::Derived::Read::Fn(
+		Store_Path,
+		Store::Derived::Kind::Enum::WaterEmitState,
+	)
+	.map_err(|Cause| format!("boundary: {}: {Cause}", Store_Path.display()))?;
 
-	let Files = V!(Value |> Key("files") |> Listed).ok_or_else(|| {
-		format!("boundary: {}: missing files array", Path.display())
-	})?;
-
-	let mut Out:Vec<String> = Files
+	let mut Out:Vec<String> = Rows
 		.iter()
-		.filter_map(|Item| Item.as_str().map(str::to_string))
+		.filter_map(|Row| {
+			if Text_Of(Row, "Tree").as_deref() != Some(Tree) {
+				return None;
+			}
+
+			Text_Of(Row, "File")
+		})
 		.collect();
 
 	Out.sort();
 
 	Ok(Out)
+}
+
+fn Text_Of(Row:&Store::Derived::Row::Type, Name:&str) -> Option<String> {
+	Row.Values.iter().find_map(|Column| {
+		if Column.Name != Name {
+			return None;
+		}
+
+		match &Column.Value {
+			Store::Derived::Value::Enum::Text(Text) => Some(Text.clone()),
+
+			_ => None,
+		}
+	})
 }
 
 use std::path::Path;

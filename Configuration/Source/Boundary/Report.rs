@@ -7,14 +7,15 @@
 //!
 //! ## Limits
 //!
-//! - Text scans only; it does not resolve or author rows.
+//! - Text scans and typed emit-state rows only; it does not resolve or author
+//!   rows.
 
 /// Builds the boundary report for `VineRoot` against `WaterDir`.
 ///
 /// # Errors
 ///
-/// Returns an error when `Cargo.toml`, `README.md`, the generated manifest,
-/// `RouteState.json` or a scanned source file is unreadable, or the manifest
+/// Returns an error when `Cargo.toml`, `README.md`, the typed emit state,
+/// `RouteState.json` or a scanned source file is unreadable, or the emit state
 /// or switch ledger is malformed.
 pub fn Fn(VineRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 	let Configuration = VineRoot.join("Configuration");
@@ -109,8 +110,18 @@ pub fn Fn(VineRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 
 	let Generated = Configuration.join("Generated");
 
+	let Land_Root = VineRoot
+		.parent()
+		.and_then(|Parent| Parent.parent())
+		.unwrap_or_else(|| Path::new(""));
+
+	let Store_Path =
+		Land_Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+	let Tree = Spatial::Path::Relative_Or::Fn(Land_Root, &Generated);
+
 	Summary.Generated_Manifest =
-		Manifest_Files::Fn(&Generated.join(".Water_Emit.json"))?;
+		Manifest_Files::Fn(&Store_Path, &Tree)?;
 
 	let Listed:BBTreeSet<String> =
 		Summary.Generated_Manifest.iter().cloned().collect();

@@ -32,9 +32,10 @@ and protocol inventory.
   `Configuration/Source/Generated.rs`) and emits the protocol descriptor
   (decoded by `Configuration/Source/Protocol/`).
 - **Water-generated handlers.** `Configuration/Generated/Water.proto` carries
-  172 shape-level `ExtHostRPC` RPCs; `Configuration/Generated/RPC.rs`,
-  `Configuration/Generated/Module.rs`, and
-  `Configuration/Generated/.Water_Emit.json` complete the generated tree.
+  172 shape-level `ExtHostRPC` RPCs; `Configuration/Generated/RPC.rs` and
+  `Configuration/Generated/Module.rs` complete the generated tree; the
+  incremental emit state is typed `WaterEmitState` rows in
+  `Target/Knowledge.redb`.
   `Water_Generated` is off by default and compiles the generated bindings and
   handler rows when enabled.
 - **TypeScript.** There is no generated TypeScript proto tree.
@@ -72,7 +73,7 @@ and protocol inventory.
 | Path                                         | Purpose                                                                                                                                                                                   |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Proto/Vine.proto`                           | Hand-authored gRPC schema                                                                                                                                                                 |
-| `Configuration/Generated/`                   | [Water][Water] 💧 Emit contract: `Configuration/Generated/Water.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs`, `Configuration/Generated/.Water_Emit.json` |
+| `Configuration/Generated/`                   | [Water][Water] 💧 Emit contract: `Configuration/Generated/Water.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs`                                          |
 | `Configuration/Build.rs`                     | Build script for `Proto/Vine.proto` and `Configuration/Generated/Water.proto`                                                                                                             |
 | `Configuration/Source/Library.rs`            | Crate root: module tree and default constants                                                                                                                                             |
 | `Configuration/Source/CLI.rs`                | `DescriptorMain` parser and dispatch                                                                                                                                                      |
