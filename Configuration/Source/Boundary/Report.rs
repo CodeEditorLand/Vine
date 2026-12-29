@@ -118,9 +118,8 @@ pub fn Fn(VineRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 	let Store_Path =
 		Land_Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
-	let Tree = Spatial::Path::Relative_Or::Fn(Land_Root, &Generated);
 
-	Summary.Generated_Manifest = Manifest_Files::Fn(&Store_Path, &Tree)?;
+	Summary.Generated_Manifest = Manifest_Files::Fn(&Store_Path, &Spatial::Path::Relative_Or::Fn(Land_Root, &Generated))?;
 
 	let Listed:BBTreeSet<String> =
 		Summary.Generated_Manifest.iter().cloned().collect();
