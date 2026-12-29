@@ -179,9 +179,8 @@ channel so subscribers observe the same flow concurrently.
   otherwise answers with the row's provider outcome.
 - `Configuration/Source/Boundary.rs` is the product-plane gate. It scans the
   source, build script, proto, and generated tree for forbidden references,
-  forbidden dependencies, and facades; checks the generated tree against the
-  typed `WaterEmitState` rows in `Target/Knowledge.redb`; and checks that every
-  generated handler row matches a shape-level `rpc` in
+  forbidden dependencies, and facades; checks the generated-tree markers; and
+  checks that every generated handler row matches a shape-level `rpc` in
   `Configuration/Generated/Water.proto`.
 
 ---

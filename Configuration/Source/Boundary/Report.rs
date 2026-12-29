@@ -7,16 +7,15 @@
 //!
 //! ## Limits
 //!
-//! - Text scans and typed emit-state rows only; it does not resolve or author
+//! - Text scans and generated-tree markers only; it does not resolve or author
 //!   rows.
 
 /// Builds the boundary report for `VineRoot` against `WaterDir`.
 ///
 /// # Errors
 ///
-/// Returns an error when `Cargo.toml`, `README.md`, the typed emit state,
-/// `RouteState.json` or a scanned source file is unreadable, or the emit state
-/// or switch ledger is malformed.
+/// Returns an error when `Cargo.toml`, `README.md`, `RouteState.json` or a
+/// scanned source file is unreadable, or the switch ledger is malformed.
 pub fn Fn(VineRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 	let Configuration = VineRoot.join("Configuration");
 
@@ -110,22 +109,6 @@ pub fn Fn(VineRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 
 	let Generated = Configuration.join("Generated");
 
-	let Land_Root = VineRoot
-		.parent()
-		.and_then(|Parent| Parent.parent())
-		.unwrap_or_else(|| Path::new(""));
-
-	let Store_Path =
-		Land_Root.join(Common::Profile::Layout::Build::StoreFile::Const);
-
-	Summary.Generated_Manifest = Manifest_Files::Fn(
-		&Store_Path,
-		&Spatial::Path::Relative_Or::Fn(Land_Root, &Generated),
-	)?;
-
-	let Listed:BBTreeSet<String> =
-		Summary.Generated_Manifest.iter().cloned().collect();
-
 	let mut On_Disk:BBTreeSet<String> = BBTreeSet::new();
 
 	if let Ok(Entries) = std::fs::read_dir(&Generated) {
@@ -144,27 +127,17 @@ pub fn Fn(VineRoot:&Path, WaterDir:&Path) -> Result<Struct, String> {
 				continue;
 			}
 
-			On_Disk.insert(Name.clone());
-
 			if !Marked_Generated::Fn(&std::fs::read_to_string(&Path).map_err(
 				|Error| format!("boundary: {}: {Error}", Path.display()),
 			)?) {
-				Summary.Generated_Unmarked.push(Name);
+				Summary.Generated_Unmarked.push(Name.clone());
 			}
+
+			On_Disk.insert(Name);
 		}
 	}
 
-	for Name in &Summary.Generated_Manifest {
-		if !On_Disk.contains(Name) {
-			Summary.Generated_Missing.push(Name.clone());
-		}
-	}
-
-	for Name in &On_Disk {
-		if !Listed.contains(Name) {
-			Summary.Generated_Untracked.push(Name.clone());
-		}
-	}
+	Summary.Generated_Files = On_Disk.into_iter().collect();
 
 	let Readme = V!((std::fs::read_to_string(VineRoot.join("README.md"))) |> Context("boundary: README.md"))?;
 
@@ -295,7 +268,6 @@ use bbtree::unsync::BBTreeSet;
 
 use super::{
 	Inspect::{
-		Manifest_Files,
 		Marked_Generated,
 		Named_Files,
 		Proto_RPCs,

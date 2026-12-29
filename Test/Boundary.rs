@@ -7,8 +7,8 @@
 //!   `Boundary::Scan::Deps_Of::Fn`, `Boundary::Scan::Facades_Of::Fn`).
 //! - `Current_Tree_Reports_Boundary_State`: proves the live Vine tree has no
 //!   forbidden references, research files, forbidden dependencies, local
-//!   ledgers or facades, the generated tree equals its typed `WaterEmitState`
-//!   rows with every file marked generated, `README.md` declares the Product
+//!   ledgers or facades, the generated tree has every file marked generated,
+//!   `README.md` declares the Product
 //!   plane, every generated `RPC.rs` handler row is a `ProductTile` in Water
 //!   `RouteState.json`, no `ExtHostRPC/*` `ProductTile` is missing from the
 //!   generated rows, the generated contract agrees (`RPC.rs` shape rows ↔

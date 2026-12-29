@@ -29,9 +29,7 @@
 //!   forbidden references, `Keys`/`Research` files, forbidden dependencies,
 //!   local classification ledgers (`Configuration/Classification.json`,
 //!   `Configuration/RouteState.json`), `pub use` facades, the generated tree
-//!   against the typed `Store::Derived::Kind::WaterEmitState` rows of
-//!   `Vine/Configuration/Generated` in `Target/Knowledge.redb` (every recorded
-//!   file present, no untracked file, every file carries a generated marker),
+//!   for generated markers,
 //!   checks that `README.md` declares the Product plane, and consumes the Water
 //!   switch ledger `<WaterDir>/RouteState.json` (`RouteState/0.0.1`): every
 //!   generated `RPC.rs` handler row must be a `ProductTile` or `Classified`
@@ -40,13 +38,13 @@
 //!   row has a shape-level `rpc` in `Water.proto`, and every `rpc` is `<Shape>`
 //!   or `<Shape>__<method>` for an emitted shape.
 //! - `Summary::Struct`: `Passed::Fn` is true when no forbidden references,
-//!   files, dependencies, local ledgers or facades, the generated tree equals
-//!   its manifest with every file marked generated, `Generated_Rows > 0`,
+//!   files, dependencies, local ledgers or facades, the generated tree is
+//!   non-empty with every file marked generated, `Generated_Rows > 0`,
 //!   `Unpromoted_Rows`, `Unemitted_ProductTiles` and `Proto_Mismatches` empty,
 //!   and `Plane_Declared`.
 //! - `Check::Fn(VineRoot, WaterDir) -> Result<String, String>`: hard gate.
-//! - `MUST NOT` read a source key to decide: the only external inputs are the
-//!   typed emit-state rows Water Emit writes and the Water switch ledger.
+//! - `MUST NOT` read a source key to decide: the only external input is the
+//!   Water switch ledger.
 //!
 //! ## Limits
 //!

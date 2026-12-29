@@ -36,15 +36,9 @@ pub struct Struct {
 	/// `pub use` facade lines under `Configuration/Source` (must be none).
 	pub Facades:Vec<String>,
 
-	/// File names recorded in the typed `WaterEmitState` rows for the Vine
-	/// generated tree (`Vine/Configuration/Generated`).
-	pub Generated_Manifest:Vec<String>,
-
-	/// Recorded emit-state entries with no file on disk.
-	pub Generated_Missing:Vec<String>,
-
-	/// Files in `Configuration/Generated` not recorded in the emit state.
-	pub Generated_Untracked:Vec<String>,
+	/// Sorted file names in the Vine generated tree
+	/// (`Vine/Configuration/Generated`).
+	pub Generated_Files:Vec<String>,
 
 	/// Generated files that do not carry a generated marker.
 	pub Generated_Unmarked:Vec<String>,

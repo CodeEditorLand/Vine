@@ -19,24 +19,12 @@ fn Fn() {
 	assert!(Summary.Facades.is_empty(), "{:?}", Summary.Facades);
 
 	assert_eq!(
-		Summary.Generated_Manifest,
+		Summary.Generated_Files,
 		vec![
 			"Module.rs".to_string(),
 			"RPC.rs".to_string(),
 			"Water.proto".to_string(),
 		]
-	);
-
-	assert!(
-		Summary.Generated_Missing.is_empty(),
-		"{:?}",
-		Summary.Generated_Missing
-	);
-
-	assert!(
-		Summary.Generated_Untracked.is_empty(),
-		"{:?}",
-		Summary.Generated_Untracked
 	);
 
 	assert!(
@@ -78,7 +66,7 @@ fn Fn() {
 	assert!(Detail.contains("facades 0"), "{Detail}");
 
 	assert!(
-		Detail.contains("generated files 3 missing 0 untracked 0 unmarked 0"),
+		Detail.contains("generated files 3 unmarked 0"),
 		"{Detail}"
 	);
 

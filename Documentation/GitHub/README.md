@@ -33,9 +33,8 @@ and protocol inventory.
   (decoded by `Configuration/Source/Protocol/`).
 - **Water-generated handlers.** `Configuration/Generated/Water.proto` carries
   172 shape-level `ExtHostRPC` RPCs; `Configuration/Generated/RPC.rs` and
-  `Configuration/Generated/Module.rs` complete the generated tree; the
-  incremental emit state is typed `WaterEmitState` rows in
-  `Target/Knowledge.redb`. `Water_Generated` is off by default and compiles the
+   `Configuration/Generated/Module.rs` complete the generated tree.
+   `Water_Generated` is off by default and compiles the
   generated bindings and handler rows when enabled.
 - **TypeScript.** There is no generated TypeScript proto tree.
   [Cocoon][Cocoon] 🦋 and [Wind][Wind] 🍃 use the shared [Wind][Wind] 🍃 generic

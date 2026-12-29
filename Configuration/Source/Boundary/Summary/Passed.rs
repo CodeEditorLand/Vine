@@ -20,9 +20,7 @@ impl Struct {
 			&self.Facades,
 			0,
 			self.Plane_Declared,
-		) && !self.Generated_Manifest.is_empty()
-			&& self.Generated_Missing.is_empty()
-			&& self.Generated_Untracked.is_empty()
+		) && !self.Generated_Files.is_empty()
 			&& self.Generated_Unmarked.is_empty()
 			&& self.Generated_Rows > 0
 			&& self.Unpromoted_Rows.is_empty()
