@@ -42,7 +42,7 @@
 **Plane / Owner** - Product plane, owner [`Vine`][Vine] 🌿: consumes
 Maintain-generated protocol contracts (`Configuration/Generated/`); never reads
 `Research/Keys`, driver crates or `Research/` artifacts; boundary audited by
-`Maintain::Boundary` (`MaintainBoundary` / `ElementBoundary` gates).
+`Boundary` (`MaintainBoundary` / `ElementBoundary` gates).
 
 The `gRPC` Protocol Layer for [`Land`][Land] 🏞️ 🌿
 

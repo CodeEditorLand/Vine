@@ -96,6 +96,7 @@ quote = { workspace = true }
 tonic-prost-build = { workspace = true }
 
 [dev-dependencies]
+TestSupport = { workspace = true }
 futures = { workspace = true, features = ["executor"] }
 rcgen = { workspace = true }
 rustls = { workspace = true }

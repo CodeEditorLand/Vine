@@ -16,22 +16,13 @@ async fn Fn() {
 
 	let Key_PEM = Certified.signing_key.serialize_pem();
 
-	let Dir = std::env::temp_dir()
-		.join(format!("vine-tls-pool-{}", std::process::id()));
+	let Dir = TestSupport::Scratch::Dir::Fn("vine-tls-pool", "certs");
 
-	std::fs::create_dir_all(&Dir).expect("create tls dir");
+	let Cert_Path = TestSupport::Scratch::Write::Fn(&Dir, "cert.pem", &Cert_PEM);
 
-	let Cert_Path = Dir.join("cert.pem");
+	let Key_Path = TestSupport::Scratch::Write::Fn(&Dir, "key.pem", &Key_PEM);
 
-	let Key_Path = Dir.join("key.pem");
-
-	let Ca_Path = Dir.join("ca.pem");
-
-	std::fs::write(&Cert_Path, &Cert_PEM).expect("write cert");
-
-	std::fs::write(&Key_Path, &Key_PEM).expect("write key");
-
-	std::fs::write(&Ca_Path, &Cert_PEM).expect("write ca");
+	let Ca_Path = TestSupport::Scratch::Write::Fn(&Dir, "ca.pem", &Cert_PEM);
 
 	// SAFETY: serialized by ENV_LOCK; this file's TLS tests own these vars.
 	unsafe {
@@ -89,7 +80,7 @@ async fn Fn() {
 		std::env::remove_var(TLSCaEnv);
 	}
 
-	let _ = std::fs::remove_dir_all(&Dir);
+	TestSupport::Scratch::Clean::Fn(&Dir);
 }
 
 use serde_json::json;
