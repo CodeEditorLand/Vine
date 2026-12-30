@@ -11,7 +11,6 @@
 //! - Idempotent: a second call returns immediately.
 
 impl Struct {
-
 	/// Close this multiplexer: stop the read pump, settle every waiting
 	/// request with a typed `StreamClosed`, and remove the registry entry only
 	/// if it is still this instance.
@@ -30,7 +29,6 @@ impl Struct {
 
 		self.Pending.FailAll(
 			Codes::CodeLocalClose::Const,
-
 			"multiplexer closed locally",
 		);
 
@@ -38,9 +36,7 @@ impl Struct {
 
 		dev_log!(
 			"grpc",
-
 			"[Vine::Multiplexer] closed locally sidecar={}",
-
 			self.SideCarIdentifier
 		);
 	}
@@ -49,5 +45,4 @@ impl Struct {
 use std::sync::{Arc, atomic::Ordering};
 
 use crate::{Multiplexer::Codes, dev_log};
-
 use super::super::Struct;

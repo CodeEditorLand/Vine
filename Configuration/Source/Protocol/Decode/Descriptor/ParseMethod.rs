@@ -13,7 +13,6 @@
 /// Decode one `MethodDescriptorProto`, trimming the leading dot from its input
 /// and output type names.
 pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<Method::Struct> {
-
 	let mut Reader = Reader::Struct::New(Bytes);
 
 	let mut Method = Method::Struct::default();
@@ -38,7 +37,6 @@ pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<Method::Struct> {
 }
 
 use crate::Protocol::Contract::Method;
-
 use super::super::super::{
 	Reader,
 	Text::{Text, TrimDot},

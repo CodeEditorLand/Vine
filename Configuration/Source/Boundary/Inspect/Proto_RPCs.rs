@@ -11,7 +11,6 @@
 
 /// `rpc` method names from the generated `Protocol.proto`, sorted.
 pub(in crate::Boundary) fn Fn(Text:&str) -> Vec<String> {
-
 	let mut Out:Vec<String> = Vec::new();
 
 	for Line in Text.lines() {

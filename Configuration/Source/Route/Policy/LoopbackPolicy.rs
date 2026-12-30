@@ -10,7 +10,6 @@
 
 /// Loopback policy: token required, TLS optional, loopback only.
 pub const Const:Struct = Struct {
-
 	Transport:Transport::Enum::Loopback,
 
 	RequireToken:true,

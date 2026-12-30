@@ -10,7 +10,6 @@
 //! - Stops at the first malformed varint.
 
 impl<'a> Struct<'a> {
-
 	/// Read a field key and split it into `(Field, Wire)`; `None` at the end of
 	/// the buffer or on field number `0`.
 	pub(in crate::Protocol) fn Tag(&mut self) -> Option<(u32, u8)> {

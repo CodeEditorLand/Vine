@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Response = futures::executor::block_on(
 		<ProtocolService as Generated::ext_host_rpc_server::ExtHostRpc>::main_thread_chat_agents_shape2(
 			&ProtocolService,

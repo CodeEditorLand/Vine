@@ -10,7 +10,6 @@
 //! - Delegates only.
 
 impl Stream for Struct {
-
 	type Item = Result<LimitedConnection::Struct, io::Error>;
 
 	fn poll_next(

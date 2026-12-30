@@ -92,7 +92,7 @@ and protocol inventory.
 | `Configuration/Source/DevLog.rs`             | Tag-gated, debug-only logging                                                                                                                     |
 | `Configuration/Source/Assembly.rs`           | Composite assembly for the Element                                                                                                                |
 | `Test/`                                      | Gate, integration, route, security, and ProtocolService tests                                                                                     |
-| `Test/Run.sh`                                | [Vine][Vine] 🌿 gate chain                                                                                                                         |
+| `Test/Run.sh`                                | [Vine][Vine] 🌿 gate chain                                                                                                                        |
 
 ---
 

@@ -11,7 +11,6 @@
 
 /// Whether `Text` carries one of the generated-file markers.
 pub(in crate::Boundary) fn Fn(Text:&str) -> bool {
-
 	GENERATED_MARKERS.iter().any(|Marker| Text.contains(Marker))
 }
 

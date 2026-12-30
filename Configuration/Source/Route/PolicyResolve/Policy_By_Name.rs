@@ -11,7 +11,6 @@
 
 /// The policy row for a named route, if the table declares one.
 pub fn Fn(Name:&str) -> Option<Policy::Struct> {
-
 	Routes::Const
 		.iter()
 		.find(|(Each, _)| *Each == Name)

@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Files = Set();
 
 	let Names:Vec<String> =
@@ -10,7 +9,6 @@ fn Fn() {
 
 	assert_eq!(
 		Names,
-
 		vec!["MountainService", "CocoonService", "RendererService"]
 	);
 }

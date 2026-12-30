@@ -11,7 +11,6 @@
 
 /// Decode one `ServiceDescriptorProto` and its methods.
 pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<Service::Struct> {
-
 	let mut Reader = Reader::Struct::New(Bytes);
 
 	let mut Service = Service::Struct::default();
@@ -32,7 +31,6 @@ pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<Service::Struct> {
 }
 
 use crate::Protocol::Contract::Service;
-
 use super::{
 	super::super::{Reader, Text::Text},
 	ParseMethod,

@@ -21,10 +21,8 @@ pub(crate) fn Fn(
 
 	Payload:&str,
 ) {
-
 	Emitter.Emit(
 		"sky://output/append",
-
 		json!(OutputAppendDTO {
 			channel:Channel.to_string(),
 			value:Payload.to_string(),
@@ -39,25 +37,17 @@ pub(crate) fn Fn(
 	if IsGitFamily {
 		dev_log!(
 			"grpc",
-
 			"[OutputChannel:{}] flush bytes={} lines~{}",
-
 			Channel,
-
 			Payload.len(),
-
 			LineCount
 		);
 	} else {
 		dev_log!(
 			"output-verbose",
-
 			"[OutputChannel] flush channel={} bytes={} lines~{}",
-
 			Channel,
-
 			Payload.len(),
-
 			LineCount
 		);
 	}
@@ -66,7 +56,6 @@ pub(crate) fn Fn(
 use std::sync::Arc;
 
 use serde_json::json;
-
 use Common::Generated::Contract::CrossLanguage::OutputAppendDTO;
 
 use crate::{Host::RendererEmitter::Trait as RendererEmitter, dev_log};

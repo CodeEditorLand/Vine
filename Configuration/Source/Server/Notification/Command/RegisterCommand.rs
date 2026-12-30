@@ -55,7 +55,6 @@ pub mod Window;
 /// Handles `registerCommand`: register synchronously, then queue for the
 /// batched Sky emit.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-
 	let CommandID = V!(Parameter |> Key("commandId") |> Texted |> Or(""));
 
 	dev_log!("command-register", "[RegisterCommand] id={}", CommandID);
@@ -85,19 +84,15 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 			Emitter:Emitter.clone(),
 		})
 		.is_err()
-
 	{
 		Emitter.Emit(
 			"sky://command/register",
-
 			json!({ "commands": [Descriptor] }),
 		);
 
 		dev_log!(
 			"commands",
-
 			"warn: [RegisterCommand] queue full/closed; emitted inline id={}",
-
 			CommandID
 		);
 	}

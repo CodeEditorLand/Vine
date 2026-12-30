@@ -26,7 +26,6 @@ pub fn Fn(
 
 	Direction:NotificationFrame::Direction::Enum,
 ) {
-
 	let _ = Shared::Registry::NotificationBroadcast::Const.send(
 		NotificationFrame::Struct {
 			Direction,

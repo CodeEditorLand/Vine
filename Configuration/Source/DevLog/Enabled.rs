@@ -18,7 +18,6 @@
 ///
 /// An unset variable is `false`, so an unconfigured build logs nothing.
 pub fn Fn(Tag:&str) -> bool {
-
 	let Some(Filter) = Hosted::Environment::Read::String("LAND_DEV_LOG") else {
 		return false;
 	};

@@ -10,7 +10,6 @@
 //! - One process-wide handler; per-instance handlers take precedence.
 
 impl Struct {
-
 	/// Install the process-wide handler for inbound reverse-RPC
 	/// `Request` frames. The Multiplexer cannot depend on the
 	/// embedder's dispatch tree, so the embedder injects it here
@@ -22,5 +21,4 @@ impl Struct {
 }
 
 use crate::Multiplexer::{Registry, RequestHandlerFn};
-
 use super::super::Struct;

@@ -9,7 +9,6 @@
 //! - A diagnostic, not a snapshot taken under the counter.
 
 impl Struct {
-
 	/// The number of live entries.
 	pub fn Len(&self) -> usize {
 		let mut Count = 0usize;

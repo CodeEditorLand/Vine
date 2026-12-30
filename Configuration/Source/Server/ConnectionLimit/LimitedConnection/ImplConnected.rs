@@ -10,7 +10,6 @@
 //! - Does not alter the peer/local address reported to interceptors.
 
 impl Connected for Struct {
-
 	type ConnectInfo = TcpConnectInfo;
 
 	fn connect_info(&self) -> Self::ConnectInfo {

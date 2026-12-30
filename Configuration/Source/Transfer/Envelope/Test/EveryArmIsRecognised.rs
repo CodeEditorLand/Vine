@@ -3,10 +3,8 @@
 /// Each oneof arm maps to its matching `PayloadKind::Enum`.
 #[test]
 fn Fn() {
-
 	assert_eq!(
 		KindOf::Fn(&Notification("m", Vec::new())),
-
 		Ok(PayloadKind::Enum::Notification)
 	);
 
@@ -22,7 +20,6 @@ fn Fn() {
 				request_identifier:1,
 			})),
 		}),
-
 		Ok(PayloadKind::Enum::Request)
 	);
 
@@ -38,7 +35,6 @@ fn Fn() {
 				result:Vec::new(),
 			})),
 		}),
-
 		Ok(PayloadKind::Enum::Response)
 	);
 
@@ -50,7 +46,6 @@ fn Fn() {
 				request_identifier_to_cancel:1,
 			})),
 		}),
-
 		Ok(PayloadKind::Enum::Cancel)
 	);
 }
@@ -59,7 +54,6 @@ use super::{
 	super::{KindOf, PayloadKind},
 	Support::Notification::Fn as Notification,
 };
-
 use crate::Generated::{
 	CancelOperationRequest,
 	Envelope,

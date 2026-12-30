@@ -14,7 +14,6 @@
 //! - The message is the `Display` text of the error.
 
 impl Enum {
-
 	/// Maps the error to a `tonic::Status` for use as a gRPC error response.
 	///
 	/// Each `VineError` variant maps to an appropriate gRPC status code:
@@ -52,9 +51,7 @@ impl Enum {
 			},
 
 			Self::SerializationError(_)
-
 			| Self::InternalLockError(_)
-
 			| Self::InvalidState(_) => tonic::Status::internal(self.to_string()),
 
 			Self::MessageTooLarge { .. } => {
@@ -62,9 +59,7 @@ impl Enum {
 			},
 
 			Self::InvalidMessageFormat(_)
-
 			| Self::InvalidURI(_)
-
 			| Self::AddressParseError(_) => {
 				tonic::Status::invalid_argument(self.to_string())
 			},
@@ -90,7 +85,6 @@ impl Enum {
 					},
 
 					Delivery::Enum::NotAdmitted(_)
-
 					| Delivery::Enum::NotSent(_) => {
 						tonic::Status::unavailable(self.to_string())
 					},
@@ -117,5 +111,4 @@ impl Enum {
 }
 
 use super::Enum;
-
 use crate::Error::Delivery;

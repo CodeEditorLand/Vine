@@ -2,16 +2,12 @@
 
 #[test]
 fn Fn() {
-
 	for Message in Messages(&Set()) {
 		for Field in &Message.Field {
 			assert!(
 				Field.Number > 0,
-
 				"{}::{} has field number 0",
-
 				Message.FullName,
-
 				Field.Name
 			);
 		}

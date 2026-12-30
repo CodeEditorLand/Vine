@@ -26,7 +26,6 @@
 /// Returns `VineError::ClientNotConnected` when no metadata entry is
 /// registered for `SideCarIdentifier`.
 pub fn Fn(SideCarIdentifier:&str) -> Result<bool, VineError> {
-
 	match HealthState::Of(SideCarIdentifier)? {
 		HealthState::Ready => Ok(true),
 
@@ -53,7 +52,6 @@ mod Tests {
 	fn Install(Name:&str, Failures:usize, Healthy:bool, Idle:Duration) {
 		let _ = CONNECTION_METADATA.insert(
 			Name.to_string(),
-
 			ConnectionMetadata::Struct {
 				FailureCount:Failures,
 
@@ -70,7 +68,6 @@ mod Tests {
 	fn AnAbsentConnectionIsAbsent() {
 		assert_eq!(
 			HealthState::Of(&Identifier()).ok(),
-
 			Some(HealthState::Absent)
 		);
 
@@ -105,11 +102,8 @@ mod Tests {
 
 		Install(
 			&Name,
-
 			crate::Client::State::Shared::Limits::Attempt::Const - 1,
-
 			true,
-
 			Duration::from_secs(1),
 		);
 
@@ -117,11 +111,8 @@ mod Tests {
 
 		Install(
 			&Name,
-
 			crate::Client::State::Shared::Limits::Attempt::Const,
-
 			true,
-
 			Duration::from_secs(1),
 		);
 
@@ -134,7 +125,6 @@ mod Tests {
 	};
 
 	use super::{Fn, IdleFor, State::Enum as HealthState};
-
 	use crate::Client::State::Shared::{
 		Operations::NextGeneration::Fn as NextGeneration,
 		Registry::{

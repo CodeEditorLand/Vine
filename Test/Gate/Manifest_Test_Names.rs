@@ -2,7 +2,6 @@
 
 /// Reads the `name` of every `[[test]]` entry in a Cargo manifest.
 pub(super) fn Fn(Manifest:&str) -> Vec<String> {
-
 	let mut Names = Vec::new();
 
 	let mut In_Test = false;

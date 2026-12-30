@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Pending = Pending::New(1);
 
 	let (Sender, Receiver) = oneshot::channel();

@@ -23,11 +23,9 @@ pub fn Fn(
 
 	Policy:&Policy::Struct,
 ) -> Result<(), VineError> {
-
 	if !Allows_Bind::Fn(Policy, Address.ip()) {
 		return Err(VineError::InvalidMessageFormat(format!(
 			"{} may only bind a loopback address on this route, got {}",
-
 			ServerName, Address
 		)));
 	}
@@ -36,5 +34,4 @@ pub fn Fn(
 }
 
 use super::{super::Policy, Allows_Bind, Require_TLS};
-
 use crate::Error::VineError::Enum as VineError;
