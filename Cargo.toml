@@ -59,7 +59,6 @@ Composite = { workspace = true }
 Compositional = { workspace = true }
 Hosted = { workspace = true }
 Lexeme = { workspace = true }
-Spatial = { workspace = true }
 Store = { workspace = true }
 
 # --- External crates ---
