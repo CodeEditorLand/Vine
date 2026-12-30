@@ -12,6 +12,7 @@
 /// One `FileDescriptorProto`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Struct {
+
 	/// File name as the compiler recorded it.
 	pub Name:String,
 

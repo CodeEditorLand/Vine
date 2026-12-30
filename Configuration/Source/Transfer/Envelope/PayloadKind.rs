@@ -11,6 +11,7 @@
 /// Which arm an envelope carries.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Enum {
+
 	/// A notification payload.
 	Notification,
 

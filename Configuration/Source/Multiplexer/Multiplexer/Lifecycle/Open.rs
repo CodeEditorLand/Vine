@@ -13,6 +13,7 @@
 //! - Spawns a detached task; `Close` aborts it.
 
 impl Struct {
+
 	/// Open a bidirectional streaming channel against an existing
 	/// `CocoonServiceClient`. Spawns the read pump as a detached
 	/// tokio task and registers the multiplexer in the global
@@ -32,6 +33,7 @@ impl Struct {
 
 		let Response = V!(RPC_Error(
 			Client.open_channel_from_mountain(Request).await,
+
 			"OpenChannelFromMountain failed"
 		))?;
 
@@ -77,8 +79,11 @@ use std::sync::{
 };
 
 use parking_lot::Mutex;
+
 use tokio::sync::{Semaphore, mpsc};
+
 use tokio_stream::wrappers::ReceiverStream;
+
 use tonic::Streaming;
 
 use crate::{
@@ -86,4 +91,5 @@ use crate::{
 	Generated::{Envelope, cocoon_service_client::CocoonServiceClient},
 	Multiplexer::{Limits, Pending, Registry, Support::ReadPump},
 };
+
 use super::super::Struct;

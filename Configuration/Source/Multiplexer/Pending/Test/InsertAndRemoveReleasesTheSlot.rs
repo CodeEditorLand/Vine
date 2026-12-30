@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Pending = Pending::New(1);
 
 	let Lease = Pending.TryInsert(1, oneshot::channel().0).expect("admitted");

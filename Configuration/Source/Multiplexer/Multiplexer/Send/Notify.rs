@@ -14,6 +14,7 @@
 //!   returns `NotSent`.
 
 impl Struct {
+
 	/// Send a notification frame (fire-and-forget).
 	///
 	/// Success means the frame was accepted by the local queue. It is not proof
@@ -28,6 +29,7 @@ impl Struct {
 		if self.Closed.load(Ordering::Acquire) {
 			return Err(Delivery::StreamClosed(format!(
 				"multiplexer for '{}' is closed",
+
 				self.SideCarIdentifier
 			)));
 		}
@@ -51,6 +53,7 @@ impl Struct {
 		V!(Delivery_NotAdmitted(
 			crate::Transfer::Envelope::ValidateWholeMessage::Fn(
 				&Frame,
+
 				Limits::MaxFrameBytes::Const
 			)
 		))?;
@@ -70,6 +73,7 @@ impl Struct {
 			Err(mpsc::error::TrySendError::Full(Frame)) => {
 				match tokio::time::timeout(
 					Limits::NotifyBudget::Const,
+
 					self.Sink.send(Frame),
 				)
 				.await
@@ -98,6 +102,7 @@ impl Struct {
 use std::sync::atomic::Ordering;
 
 use serde_json::Value;
+
 use tokio::sync::mpsc;
 
 use crate::{
@@ -105,4 +110,5 @@ use crate::{
 	Generated::{Envelope, GenericNotification, envelope::Payload},
 	Multiplexer::Limits,
 };
+
 use super::super::Struct;

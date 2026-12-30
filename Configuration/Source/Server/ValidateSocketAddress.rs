@@ -43,6 +43,7 @@ pub fn Fn(
 
 	ServerName:&str,
 ) -> Result<SocketAddr, VineError> {
+
 	FnScoped::Fn(AddressString, ServerName, BindScope::Enum::Loopback)
 }
 
@@ -55,6 +56,7 @@ mod Tests {
 			Fn("127.0.0.1:50051", "MountainService")
 				.map(|Address| Address.port())
 				.ok(),
+
 			Some(50051)
 		);
 
@@ -84,6 +86,7 @@ mod Tests {
 	fn AnEphemeralPortIsAllowed() {
 		assert_eq!(
 			Fn("127.0.0.1:0", "AirService").map(|Address| Address.port()).ok(),
+
 			Some(0)
 		);
 	}

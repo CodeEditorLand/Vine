@@ -41,12 +41,16 @@ pub fn Fn<S>(
 ) -> Result<ServerHandle::Struct, VineError>
 where
 	S: Future<Output = ()> + Send + 'static, {
+
 	let (Endpoint, Incoming) = crate::Server::SpawnBindTask::Bind::Fn(Address)?;
 
 	dev_log!(
 		"grpc",
+
 		"[Vine::Server] Starting {} gRPC server on {} (with shutdown signal)",
+
 		ServerName,
+
 		Endpoint
 	);
 
@@ -60,7 +64,9 @@ where
 				Ok(()) => {
 					dev_log!(
 						"grpc",
+
 						"[Vine::Server] {} server stopped cleanly",
+
 						ServerName
 					);
 				},
@@ -68,8 +74,11 @@ where
 				Err(Error) => {
 					dev_log!(
 						"grpc",
+
 						"error: [Vine::Server] {} gRPC server error: {}",
+
 						ServerName,
+
 						Error
 					);
 				},

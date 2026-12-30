@@ -11,6 +11,7 @@
 /// Why a batch stopped collecting.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Enum {
+
 	/// The delay window elapsed.
 	Deadline,
 

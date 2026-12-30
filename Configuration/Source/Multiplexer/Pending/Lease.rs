@@ -11,6 +11,7 @@
 
 /// One live pending entry. Dropping it removes the entry and frees its slot.
 pub struct Struct {
+
 	/// The map the entry was inserted into.
 	pub(super) Pending:Arc<Pending>,
 

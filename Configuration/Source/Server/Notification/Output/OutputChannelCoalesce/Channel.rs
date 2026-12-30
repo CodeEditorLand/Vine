@@ -15,6 +15,7 @@
 
 /// Sending half of the coalescing queue; each entry carries its emitter.
 pub(crate) struct Struct {
+
 	/// Bounded queue into the flusher task (`Limit::Queue::Const` capacity).
 	pub(crate) Sender:Sender<(Arc<dyn RendererEmitter>, Item::Struct)>,
 }
@@ -24,4 +25,5 @@ use std::sync::Arc;
 use tokio::sync::mpsc::Sender;
 
 use crate::Host::RendererEmitter::Trait as RendererEmitter;
+
 use super::Item;

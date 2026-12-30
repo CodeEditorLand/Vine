@@ -28,6 +28,7 @@
 /// Returns `TransferError::Enum::Codec` when decoding the encoded
 /// `ReadFileResponse` fails.
 pub fn Fn(Content:&[u8]) -> Result<Vec<u8>, Enum> {
+
 	let Frame =
 		ReadFileResponse { content:Content.to_vec(), encoding:String::new() };
 
@@ -98,4 +99,5 @@ mod Tests {
 use prost::Message;
 
 use super::TransferError::Enum;
+
 use crate::Generated::ReadFileResponse;

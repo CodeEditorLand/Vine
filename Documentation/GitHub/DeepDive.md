@@ -99,7 +99,7 @@ graph TB
 | `Configuration/Source/Boundary/`             | `Check`, `Inspect`, `Report`, `Rule`, `Scan`, and `Summary`                                                                                       |
 | `Configuration/Source/Policy/`               | `Capacity`, `Endpoint`, and `Transport` constants                                                                                                 |
 | `Test/`                                      | Gate, integration, route, security, and ProtocolService test targets                                                                              |
-| `Test/Run.sh`                                | [Vine][Vine] 🌿 gate chain: gate targets, multiplexer tests, library tests, builds                                                                |
+| `Test/Run.sh`                                | [Vine][Vine] 🌿 gate chain: gate targets, multiplexer tests, library tests, builds                                                                 |
 
 The protocol implementation spans [Mountain][Mountain] ⛰️'s
 [Vine/Server](https://github.com/CodeEditorLand/Mountain/tree/Current/Configuration/Source/Vine/Server)
@@ -187,20 +187,20 @@ channel so subscribers observe the same flow concurrently.
 
 ## Integration Points 🔌
 
-| Connecting Element          | Direction       | Mechanism                                | Description                                                                                        |
-| :-------------------------- | :-------------- | :--------------------------------------- | :------------------------------------------------------------------------------------------------- |
+| Connecting Element          | Direction       | Mechanism                                | Description                                                                                       |
+| :-------------------------- | :-------------- | :--------------------------------------- | :------------------------------------------------------------------------------------------------ |
 | [**Mountain**][Mountain] ⛰️ | Server          | tonic gRPC server                        | Hosts [Vine][Vine] 🌿 on `50051`; mounts `MountainService`, `CocoonService`, and `RendererService` |
-| [**Cocoon**][Cocoon] 🦋     | Client + Server | Node.js `http2` + shared codec           | Calls [Mountain][Mountain] ⛰️ on `50051` and hosts `CocoonService` on `50052`                      |
-| [**Air**][Air] 🪁           | Server + Client | tonic gRPC                               | Hosts `AirService` on `50053`; also connects back to [Mountain][Mountain] ⛰️                       |
-| [**Wind**][Wind] 🍃         | Client          | shared codec (`NativeH2` / `ConnectWeb`) | Calls `Vine.RendererService` on the `VinegRPC` / `VinegRPCWeb` routes                              |
+| [**Cocoon**][Cocoon] 🦋      | Client + Server | Node.js `http2` + shared codec           | Calls [Mountain][Mountain] ⛰️ on `50051` and hosts `CocoonService` on `50052`                     |
+| [**Air**][Air] 🪁            | Server + Client | tonic gRPC                               | Hosts `AirService` on `50053`; also connects back to [Mountain][Mountain] ⛰️                      |
+| [**Wind**][Wind] 🍃          | Client          | shared codec (`NativeH2` / `ConnectWeb`) | Calls `Vine.RendererService` on the `VinegRPC` / `VinegRPCWeb` routes                             |
 
 **Listening addresses:**
 
-| Service                                 | Address       |
-| :-------------------------------------- | :------------ |
+| Service                                | Address       |
+| :------------------------------------- | :------------ |
 | [Mountain][Mountain] ⛰️ [Vine][Vine] 🌿 | `[::1]:50051` |
-| [Cocoon][Cocoon] 🦋 [Vine][Vine] 🌿     | `[::1]:50052` |
-| [Air][Air] 🪁 [Vine][Vine] 🌿           | `[::1]:50053` |
+| [Cocoon][Cocoon] 🦋 [Vine][Vine] 🌿      | `[::1]:50052` |
+| [Air][Air] 🪁 [Vine][Vine] 🌿            | `[::1]:50053` |
 
 - [**Mountain**][Mountain] ⛰️ validates both the [Mountain][Mountain] ⛰️ and
   [Cocoon][Cocoon] 🦋 addresses before binding, mounts the three services on one

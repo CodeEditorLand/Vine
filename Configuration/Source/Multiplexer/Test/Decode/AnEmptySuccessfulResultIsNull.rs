@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	assert_eq!(DecodeResponse(Response(1)), Ok(Value::Null));
 }
 

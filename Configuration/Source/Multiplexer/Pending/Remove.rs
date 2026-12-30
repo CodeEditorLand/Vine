@@ -11,6 +11,7 @@
 //! - The only place the counter is decremented.
 
 impl Struct {
+
 	/// Remove and return the sender for `Identifier`.
 	pub fn Remove(
 		&self,
@@ -32,4 +33,5 @@ use std::sync::atomic::Ordering;
 use tokio::sync::oneshot;
 
 use crate::Generated::GenericResponse;
+
 use super::Struct;

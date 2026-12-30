@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	// Mountain: transport enum/validation and presets carry VinegRPCWeb.
@@ -17,6 +18,7 @@ fn Fn() {
 			),)
 			.expect("read Mountain Route/Resolution/Validate.rs")
 			.contains("Transport::Enum::Enum::VinegRPCWeb"),
+
 		"Mountain Transport enum must carry VinegRPCWeb"
 	);
 
@@ -29,13 +31,18 @@ fn Fn() {
 
 	for Name in [
 		"VinegRPC",
+
 		"VinegRPCWeb",
+
 		"SkyVinegRPCWeb",
+
 		"BundledVinegRPCWeb",
+
 		"WorkerVinegRPCWeb",
 	] {
 		assert!(
 			Mountain_Presets.contains(&format!("\"{Name}\"")),
+
 			"Mountain PRESETS must carry {Name}"
 		);
 	}
@@ -50,6 +57,7 @@ fn Fn() {
 	assert!(
 		Transport_Type.contains("\"VinegRPC\"")
 			&& Transport_Type.contains("\"VinegRPCWeb\""),
+
 		"Wind TransportValue must carry VinegRPC and VinegRPCWeb"
 	);
 
@@ -61,6 +69,7 @@ fn Fn() {
 
 	assert!(
 		Validate.contains("VinegRPCWeb") && Validate.contains("VinegRPC"),
+
 		"Wind ValidateRoute must validate VinegRPC and VinegRPCWeb"
 	);
 
@@ -71,6 +80,7 @@ fn Fn() {
 
 	assert!(
 		Select.contains("VinegRPCWeb") && Select.contains("\"VinegRPC\""),
+
 		"Wind SelectTransport must select VinegRPC and VinegRPCWeb"
 	);
 
@@ -89,6 +99,7 @@ fn Fn() {
 			),)
 			.expect("read Cocoon Route/Function/PolicyOf.ts")
 			.contains("Record.Transport === \"Bridge\""),
+
 		"Cocoon RouteFromEnv/PolicyOf must stay transport-generic"
 	);
 
@@ -106,18 +117,24 @@ fn Fn() {
 
 	for Name in [
 		"VinegRPC",
+
 		"VinegRPCWeb",
+
 		"SkyVinegRPCWeb",
+
 		"BundledVinegRPCWeb",
+
 		"WorkerVinegRPCWeb",
 	] {
 		assert!(
 			Cocoon_RoutePolicies.contains(&format!("[\"{Name}\", ")),
+
 			"Cocoon RoutePolicies must carry {Name}"
 		);
 
 		assert!(
 			Cocoon_MountainPresets.contains(&format!("Name: \"{Name}\"")),
+
 			"Cocoon MountainPresets must carry {Name}"
 		);
 	}

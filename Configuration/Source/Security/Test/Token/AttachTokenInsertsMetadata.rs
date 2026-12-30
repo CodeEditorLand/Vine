@@ -3,6 +3,7 @@
 /// Attaching the token inserts the expected metadata value.
 #[test]
 fn Fn() {
+
 	let mut Request = tonic::Request::new(());
 
 	AttachToken(&mut Request).expect("token attaches");
@@ -14,6 +15,7 @@ fn Fn() {
 			.expect("metadata present")
 			.to_str()
 			.expect("ascii value"),
+
 		SessionToken()
 	));
 }

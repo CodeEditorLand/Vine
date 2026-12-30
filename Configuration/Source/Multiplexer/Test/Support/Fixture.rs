@@ -1,6 +1,7 @@
 //! # Vine::Multiplexer::Test::Support::Fixture: a multiplexer instance backed by a closed channel
 
 pub(crate) fn Fn(Name:&str) -> Arc<Struct> {
+
 	let (Sink, _Receiver) = mpsc::channel(1);
 
 	Arc::new(Struct {
@@ -28,6 +29,7 @@ use std::sync::{
 };
 
 use parking_lot::Mutex;
+
 use tokio::sync::{Semaphore, mpsc};
 
 use crate::Multiplexer::{Multiplexer::Struct, Pending};

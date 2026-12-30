@@ -3,6 +3,7 @@
 /// A value above 2^53-1 round-trips exactly through decimal text.
 #[test]
 fn Fn() {
+
 	let Value = MaxSafeInteger::Const + 2;
 
 	assert_eq!(Parse::Fn("9007199254740993"), Ok(Value));

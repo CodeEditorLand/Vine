@@ -11,5 +11,6 @@
 
 /// `pub use` facade lines found in product source, line-numbered.
 pub fn Fn(Text:&str) -> Vec<(usize, String)> {
+
 	crate::Boundary::Rule::Facades_Of::Fn(Text)
 }

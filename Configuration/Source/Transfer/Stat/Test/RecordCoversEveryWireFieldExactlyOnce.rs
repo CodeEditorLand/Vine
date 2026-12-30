@@ -3,6 +3,7 @@
 /// The record lists each `StatResponse` wire field exactly once in order.
 #[test]
 fn Fn() {
+
 	let Wire:Vec<String> =
 		StatField().iter().map(|Item| Item.Name.clone()).collect();
 

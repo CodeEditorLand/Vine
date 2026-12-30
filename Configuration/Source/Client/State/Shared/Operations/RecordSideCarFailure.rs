@@ -25,11 +25,13 @@
 ///
 /// * `SideCarIdentifier` - identifies the sidecar that experienced a failure.
 pub fn Fn(SideCarIdentifier:&str, Generation:Option<u64>) {
+
 	if CONNECTION_METADATA
 		.update(SideCarIdentifier, |_, Connection| {
 			// A failure from an older generation is stale evidence.
 			if Generation
 				.is_some_and(|Expected| Connection.Generation != Expected)
+
 			{
 				false
 			} else {
@@ -41,13 +43,17 @@ pub fn Fn(SideCarIdentifier:&str, Generation:Option<u64>) {
 			}
 		})
 		.unwrap_or(false)
+
 		&& SIDECAR_CLIENTS.remove(SideCarIdentifier).is_some()
+
 	{
 		dev_log!(
 			"grpc",
+
 			"warn: [VineClient] evicting pooled client for sidecar '{}' after \
 			 {} consecutive failures",
 			SideCarIdentifier,
+
 			Attempt::Const,
 		);
 	}

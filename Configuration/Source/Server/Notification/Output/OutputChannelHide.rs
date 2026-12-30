@@ -15,10 +15,12 @@
 /// Handles `outputChannel.hide` by emitting `sky://output/show` with
 /// `visible: false` for the channel named by `channel`, `name` or `handle`.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
+
 	let Channel = V!(Alias3_Text(Parameter, "channel", "name", "handle", ""));
 
 	Host.EmitToRenderer(
 		"sky://output/show",
+
 		json!(OutputShowDTO {
 			channel:Channel.to_string(),
 			preserve_focus:None,
@@ -30,6 +32,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 }
 
 use serde_json::{Value, json};
+
 use Common::Generated::Contract::CrossLanguage::OutputShowDTO;
 
 use crate::{Host::VineHost::Trait as VineHost, dev_log};

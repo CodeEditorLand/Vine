@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let _Guard = ENV_LOCK.lock().unwrap_or_else(|Error| Error.into_inner());
 
 	Clear_Env();
@@ -21,7 +22,9 @@ fn Fn() {
 
 		assert_eq!(
 			Policy_From_Env(),
+
 			Profile_Policy(Profile).expect("profile policy"),
+
 			"profile {Profile} policy"
 		);
 	}

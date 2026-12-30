@@ -10,6 +10,7 @@
 
 /// Bridge policy: generic envelope hop on loopback.
 pub const Const:Struct = Struct {
+
 	Transport:Transport::Enum::Bridge,
 
 	RequireToken:true,

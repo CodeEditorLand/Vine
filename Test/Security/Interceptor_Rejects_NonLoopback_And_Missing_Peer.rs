@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let mut Interceptor = SessionInterceptor::New("token".to_string());
 
 	let mut Request_ = Request::new(());
@@ -12,11 +13,13 @@ fn Fn() {
 
 	assert_eq!(
 		Interceptor.call(Request_).expect_err("missing peer rejected").code(),
+
 		tonic::Code::PermissionDenied
 	);
 }
 
 use tonic::{Request, service::Interceptor};
+
 use Vine::{
 	Security::Env::AuthTokenMetadataKey::Const as AuthTokenMetadataKey,
 	Server::Security::SessionInterceptor::Struct as SessionInterceptor,

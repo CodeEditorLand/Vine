@@ -10,6 +10,7 @@
 
 /// Remote policy: non-loopback gRPC with token and TLS required.
 pub const Const:Struct = Struct {
+
 	Transport:Transport::Enum::Remote,
 
 	RequireToken:true,

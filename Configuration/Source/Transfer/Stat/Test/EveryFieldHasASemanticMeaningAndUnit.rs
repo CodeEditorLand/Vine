@@ -3,6 +3,7 @@
 /// Every recorded field carries a non-empty semantic meaning and unit.
 #[test]
 fn Fn() {
+
 	for Item in Field::Const::Const {
 		assert!(!Item.Semantic.is_empty(), "{}", Item.Wire);
 

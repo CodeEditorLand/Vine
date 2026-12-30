@@ -15,6 +15,7 @@
 ///
 /// Returns `TransferError::Enum::UnsetPayload` when `payload` is `None`.
 pub fn Fn(Frame:&Envelope) -> Result<PayloadKind::Enum, TransferError::Enum> {
+
 	match &Frame.payload {
 		Some(Payload::Notification(_)) => Ok(PayloadKind::Enum::Notification),
 
@@ -29,4 +30,5 @@ pub fn Fn(Frame:&Envelope) -> Result<PayloadKind::Enum, TransferError::Enum> {
 }
 
 use super::{super::TransferError, PayloadKind};
+
 use crate::Generated::{Envelope, envelope::Payload};

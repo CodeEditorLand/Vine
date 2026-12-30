@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Files = Set();
 
 	let Declared:std::collections::HashSet<String> =
@@ -10,17 +11,25 @@ fn Fn() {
 	for (Service, Method) in Methods(&Files) {
 		assert!(
 			Declared.contains(&Method.InputType),
+
 			"{}::{} input {} is not a declared message",
+
 			Service,
+
 			Method.Name,
+
 			Method.InputType
 		);
 
 		assert!(
 			Declared.contains(&Method.OutputType),
+
 			"{}::{} output {} is not a declared message",
+
 			Service,
+
 			Method.Name,
+
 			Method.OutputType
 		);
 	}

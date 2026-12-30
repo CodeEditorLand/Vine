@@ -15,6 +15,7 @@
 ///
 /// Returns the `Report::Fn` error or the refusal detail with every count.
 pub fn Fn(VineRoot:&Path) -> Result<String, String> {
+
 	let Summary = Report::Fn(VineRoot)?;
 
 	if Summary.Passed() {
