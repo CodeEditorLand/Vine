@@ -19,74 +19,78 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 	State::Const.get_or_init(|| {
 		let (Tx, mut Rx) = channel::<Channel::Item::Enum>(Queue::Const);
 
-		tokio::spawn(async move {
-			let Policy = Batch::Policy::Struct {
-				MaxBytes:1 << 20,
-
-				MaxDelay:Window::Const,
-
-				MaxItems:4096,
-			};
-
-			let mut Groups:Vec<(usize, Arc<dyn RendererEmitter>, Vec<Value>)> =
-				Vec::new();
-
-			loop {
-				let Some((Collected, _Reason)) = Batch::Collect::Fn(
-					&mut Rx,
-					&Policy,
-					|Item:&Channel::Item::Enum| {
-						match Item {
-							Channel::Item::Enum::Registration {
-								Descriptor,
-								..
-							} => Batch::Estimate::Fn(Descriptor),
-
-							Channel::Item::Enum::Barrier => 0,
-						}
-					},
-				)
-				.await
-				else {
-					break;
+		let _ = Hosted::Execution::Spawn::Owned(
+			Hosted::Execution::Lane::Enum::Background,
+			async move {
+				let Policy = Batch::Policy::Struct {
+					MaxBytes:1 << 20,
+	
+					MaxDelay:Window::Const,
+	
+					MaxItems:4096,
 				};
-
-				for Item in Collected {
-					match Item {
-						Channel::Item::Enum::Barrier => {
-							// Everything before the barrier is emitted first.
-							FlushGroups::Fn(&mut Groups);
-						},
-
-						Channel::Item::Enum::Registration {
-							Emitter,
-							Descriptor,
-						} => {
-							let Owner = Batch::OwnerKey::Fn(&Emitter);
-
-							match Groups
-								.iter_mut()
-								.find(|(Key, ..)| *Key == Owner)
-							{
-								Some((_, _, Descriptors)) => {
-									Descriptors.push(Descriptor);
-								},
-
-								None => {
-									Groups.push((
-										Owner,
-										Emitter,
-										vec![Descriptor],
-									))
-								},
+	
+				let mut Groups:Vec<(usize, Arc<dyn RendererEmitter>, Vec<Value>)> =
+					Vec::new();
+	
+				loop {
+					let Some((Collected, _Reason)) = Batch::Collect::Fn(
+						&mut Rx,
+						&Policy,
+						|Item:&Channel::Item::Enum| {
+							match Item {
+								Channel::Item::Enum::Registration {
+									Descriptor,
+									..
+								} => Batch::Estimate::Fn(Descriptor),
+	
+								Channel::Item::Enum::Barrier => 0,
 							}
 						},
+					)
+					.await
+					else {
+						break;
+					};
+	
+					for Item in Collected {
+						match Item {
+							Channel::Item::Enum::Barrier => {
+								// Everything before the barrier is emitted first.
+								FlushGroups::Fn(&mut Groups);
+							},
+	
+							Channel::Item::Enum::Registration {
+								Emitter,
+								Descriptor,
+							} => {
+								let Owner = Batch::OwnerKey::Fn(&Emitter);
+	
+								match Groups
+									.iter_mut()
+									.find(|(Key, ..)| *Key == Owner)
+								{
+									Some((_, _, Descriptors)) => {
+										Descriptors.push(Descriptor);
+									},
+	
+									None => {
+										Groups.push((
+											Owner,
+											Emitter,
+											vec![Descriptor],
+										))
+									},
+								}
+							},
+						}
 					}
+	
+					FlushGroups::Fn(&mut Groups);
 				}
-
-				FlushGroups::Fn(&mut Groups);
-			}
-		});
+			},
+		)
+		.expect("Vine task requires a Tokio runtime");
 
 		Channel::Struct { Sender:Tx }
 	})
