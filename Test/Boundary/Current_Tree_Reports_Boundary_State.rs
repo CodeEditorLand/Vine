@@ -49,10 +49,7 @@ fn Fn() {
 
 	assert!(Detail.contains("facades 0"), "{Detail}");
 
-	assert!(
-		Detail.contains("generated files 3 unmarked 0"),
-		"{Detail}"
-	);
+	assert!(Detail.contains("generated files 3 unmarked 0"), "{Detail}");
 
 	assert!(Detail.contains("generated rows 172"), "{Detail}");
 

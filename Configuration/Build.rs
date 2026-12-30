@@ -8,26 +8,27 @@
 //!   clients and servers, included by `crate::Generated`) and
 //!   `VineDescriptor.bin` (the `FileDescriptorSet`, read by `crate::Protocol`)
 //!   into `OUT_DIR`.
-//! - Under `CARGO_FEATURE_PROTOCOL_GENERATED`, also compiles the
-//!   Maintain Codegen Protocol output `Configuration/Generated/Protocol.proto`
-//!   without default trait bodies, writing `vine.protocol.rs` (messages and the
+//! - Under `CARGO_FEATURE_PROTOCOL_GENERATED`, also compiles the Maintain
+//!   Codegen Protocol output `Configuration/Generated/Protocol.proto` without
+//!   default trait bodies, writing `vine.protocol.rs` (messages and the
 //!   `ExtHostRPC` server trait, included by
 //!   `crate::ProtocolService::Generated`) into `OUT_DIR`, then derives
 //!   `vine.protocol.service.rs` from the generated trait: one `ExtHostRPC`
-//!   method per generated rpc, keyed by the exact `ExtHostRPC/<Shape>`
-//!   surface named in the trait doc comment, each dispatching to
-//!   `ProtocolService::Route` (included by `crate::ProtocolService`). No default
-//!   stubs exist, so a trait method the dispatch does not implement fails the
-//!   build instead of returning `unimplemented`.
+//!   method per generated rpc, keyed by the exact `ExtHostRPC/<Shape>` surface
+//!   named in the trait doc comment, each dispatching to
+//!   `ProtocolService::Route` (included by `crate::ProtocolService`). No
+//!   default stubs exist, so a trait method the dispatch does not implement
+//!   fails the build instead of returning `unimplemented`.
 //! - `MUST` write all artifacts under `OUT_DIR`; no path outside the build
 //!   directory is written.
 //! - `MUST` build the dispatch impl as `quote!` tokens rendered by
 //!   `Hosted::Code::Pretty` under the provenance header, never by string
 //!   splicing (mechanism: `quote!` and `Hosted::Code::Pretty::Fn`).
-//! - Refuses a build without `OUT_DIR`, a missing generated `Protocol.proto` when
-//!   `Protocol_Generated` is on, a protobuf compile error (`Result` from the
-//!   environment lookup and `compile_protos`), or a generated `vine.protocol.rs`
-//!   with no `ExtHostRPC/<Shape>` trait methods (`Protocol_Generated`).
+//! - Refuses a build without `OUT_DIR`, a missing generated `Protocol.proto`
+//!   when `Protocol_Generated` is on, a protobuf compile error (`Result` from
+//!   the environment lookup and `compile_protos`), or a generated
+//!   `vine.protocol.rs` with no `ExtHostRPC/<Shape>` trait methods
+//!   (`Protocol_Generated`).
 //!
 //! ## Limits
 //!
@@ -115,7 +116,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 			.out_dir(&OutDir)
 			.compile_protos(&[ProtocolProto], &["Configuration/Generated"])?;
 
-		let Generated = std::fs::read_to_string(OutDir.join("vine.protocol.rs"))?;
+		let Generated =
+			std::fs::read_to_string(OutDir.join("vine.protocol.rs"))?;
 
 		let mut Surface = String::new();
 

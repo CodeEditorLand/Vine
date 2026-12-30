@@ -74,8 +74,8 @@
 //!   the extension host disables Vine, and `Remote` only for `RemoteWeb`; the
 //!   Vine policy enum keeps its four variants.
 //! - `Four_Way_Route_Parity`: Mountain, Wind and Cocoon carry the
-//!   `VinegRPC`/`VinegRPCWeb` transport vocabulary, validation and presets
-//!   that Vine's route policy mirrors; no generated route table is read.
+//!   `VinegRPC`/`VinegRPCWeb` transport vocabulary, validation and presets that
+//!   Vine's route policy mirrors; no generated route table is read.
 //!
 //! ## Limits
 //!

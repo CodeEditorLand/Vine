@@ -221,12 +221,7 @@ use std::path::{Path, PathBuf};
 use bbtree::unsync::BBTreeSet;
 
 use super::{
-	Inspect::{
-		Marked_Generated,
-		Proto_RPCs,
-		Row_Surfaces,
-		Rust_Files,
-	},
+	Inspect::{Marked_Generated, Proto_RPCs, Row_Surfaces, Rust_Files},
 	Rule::{Deps_Of, Facades_Of, Scan_Text},
 	Summary::Struct,
 };

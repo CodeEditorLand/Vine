@@ -93,13 +93,13 @@ graph TB
 
 ### Protocol Files 📋
 
-| File                                                                                  | Origin                              | Defines                                                                           |
-| ------------------------------------------------------------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------- |
-| `Proto/Vine.proto`                                                                    | Source                              | Core [`Mountain`][Mountain] ⛰️<->[`Cocoon`][Cocoon] 🦋 and renderer gRPC services |
-| `Configuration/Generated/Protocol.proto`                                                 | Generated (Maintain Codegen Protocol)  | Generated `ExtHostRPC` service/method entries                                     |
-| `Configuration/Generated/RPC.rs`                                                      | Generated (Maintain Codegen Protocol)  | Generated handler rows (`HANDLERS`) for the `ExtHostRPC` shapes                   |
-| `Configuration/Generated/Module.rs`                                                   | Generated (Maintain Codegen Protocol)  | Generated module for the Maintain Codegen Protocol tree                                 |
-| [Proto/Air.proto](https://github.com/CodeEditorLand/Air/tree/Current/Proto/Air.proto) | Source in the [Air][Air] 🪁 Element | `AirService` background daemon services                                           |
+| File                                                                                  | Origin                                | Defines                                                                           |
+| ------------------------------------------------------------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------- |
+| `Proto/Vine.proto`                                                                    | Source                                | Core [`Mountain`][Mountain] ⛰️<->[`Cocoon`][Cocoon] 🦋 and renderer gRPC services |
+| `Configuration/Generated/Protocol.proto`                                              | Generated (Maintain Codegen Protocol) | Generated `ExtHostRPC` service/method entries                                     |
+| `Configuration/Generated/RPC.rs`                                                      | Generated (Maintain Codegen Protocol) | Generated handler rows (`HANDLERS`) for the `ExtHostRPC` shapes                   |
+| `Configuration/Generated/Module.rs`                                                   | Generated (Maintain Codegen Protocol) | Generated module for the Maintain Codegen Protocol tree                           |
+| [Proto/Air.proto](https://github.com/CodeEditorLand/Air/tree/Current/Proto/Air.proto) | Source in the [Air][Air] 🪁 Element   | `AirService` background daemon services                                           |
 
 ---
 
@@ -484,11 +484,11 @@ never left.
 
 The crate features are:
 
-| Feature            | Effect                                                                        |
-| ------------------ | ----------------------------------------------------------------------------- |
-| `server`, `client` | Default; server scaffolding and client wrappers                               |
-| `multiplexer`      | Bidirectional envelope multiplexer (enables `client`)                         |
-| `Protocol_Generated`  | Compiles the Maintain Codegen Protocol `Configuration/Generated/Protocol.proto` and the generated handler rows |
+| Feature              | Effect                                                                                                         |
+| -------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `server`, `client`   | Default; server scaffolding and client wrappers                                                                |
+| `multiplexer`        | Bidirectional envelope multiplexer (enables `client`)                                                          |
+| `Protocol_Generated` | Compiles the Maintain Codegen Protocol `Configuration/Generated/Protocol.proto` and the generated handler rows |
 
 ---
 
@@ -547,13 +547,13 @@ tonic_prost_build::configure()
 ```
 
 Under the `Protocol_Generated` feature, the build script also compiles the
-Maintain Codegen Protocol output `Configuration/Generated/Protocol.proto` without
-default trait bodies, writing the generated bindings (messages and the
+Maintain Codegen Protocol output `Configuration/Generated/Protocol.proto`
+without default trait bodies, writing the generated bindings (messages and the
 `ExtHostRPC` server trait, included by
-`Configuration/Source/ProtocolService/Generated.rs`) into `OUT_DIR`, then derives
-the `vine.protocol.service.rs` dispatch file from the generated trait: one
-`ExtHostRpc` method per generated RPC, keyed by the exact `ExtHostRPC/<Shape>`
-surface, each dispatching to `ProtocolService::Route`.
+`Configuration/Source/ProtocolService/Generated.rs`) into `OUT_DIR`, then
+derives the `vine.protocol.service.rs` dispatch file from the generated trait:
+one `ExtHostRpc` method per generated RPC, keyed by the exact
+`ExtHostRPC/<Shape>` surface, each dispatching to `ProtocolService::Route`.
 
 ### `TypeScript` (shared generic codec) ⚙️
 
@@ -563,7 +563,8 @@ is the one hand-written proto3 codec and gRPC framing module for the generic
 `Proto/Vine.proto` messages; it compiles to the [Wind][Wind] 🍃 package's
 transport codec output and is imported by [Cocoon][Cocoon] 🦋's relay and server
 and by [Wind][Wind] 🍃's `gRPCChannelClient`. The generated
-`Configuration/Generated/Protocol.proto` carries 172 shape-level `ExtHostRPC` RPCs.
+`Configuration/Generated/Protocol.proto` carries 172 shape-level `ExtHostRPC`
+RPCs.
 
 ### Binary and Tests 🧪
 

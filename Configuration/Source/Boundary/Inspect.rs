@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the scan helpers `Marked_Generated`, `Proto_RPCs`,
-//!   `Row_Surfaces` and `Rust_Files`.
+//! - Declares the scan helpers `Marked_Generated`, `Proto_RPCs`, `Row_Surfaces`
+//!   and `Rust_Files`.
 //! - `MUST` keep the helpers private to the boundary module.
 //!
 //! ## Limits

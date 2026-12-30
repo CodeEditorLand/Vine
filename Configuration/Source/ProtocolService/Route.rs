@@ -4,8 +4,8 @@
 //!
 //! - `Fn(Surface, Request) -> Result<Response<RPCResponse>, Status>`: resolves
 //!   the exact `ExtHostRPC/<Shape>` surface through the generated
-//!   `ProtocolGenerated::RPC::Find` handler rows, returns `Status::not_found` for
-//!   an unknown surface and `Status::invalid_argument` naming
+//!   `ProtocolGenerated::RPC::Find` handler rows, returns `Status::not_found`
+//!   for an unknown surface and `Status::invalid_argument` naming
 //!   `Surface_Mismatch:<Method>:<Claimed>` when the request's own non-empty
 //!   `surface` field disagrees with the method's surface, and otherwise answers
 //!   with `Outcome::Fn(Row.Provider, Surface)` in `RPCResponse.error`.

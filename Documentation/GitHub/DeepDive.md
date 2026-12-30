@@ -65,41 +65,41 @@ graph TB
 
 ## Key Modules 🗺️
 
-| Path                                         | Description                                                                                                                                   |
-| :------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Proto/Vine.proto`                           | Hand-authored gRPC schema (three services, 13 RPCs, 182 messages, 3 enums)                                                                    |
+| Path                                         | Description                                                                                                                                       |
+| :------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Proto/Vine.proto`                           | Hand-authored gRPC schema (three services, 13 RPCs, 182 messages, 3 enums)                                                                        |
 | `Configuration/Generated/`                   | Maintain Codegen Protocol output: `Configuration/Generated/Protocol.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs` |
-| `Configuration/Build.rs`                     | Build script: compiles `Proto/Vine.proto` and, under `Protocol_Generated`, the Maintain Codegen Protocol `Configuration/Generated/Protocol.proto`                                 |
-| `Configuration/Source/Library.rs`            | Crate root: module tree, `ProtocolVersion`, default address/size/timeout views of `Policy`                                                    |
-| `Configuration/Source/Host.rs`               | `VineHost` + `ApplicationStateAccess` / `RendererEmitter` / `IPCProvider` embedder seam                                                       |
-| `Configuration/Source/Generated.rs`          | Includes the generated `OUT_DIR` bindings: prost-built types + tonic clients/servers                                                          |
-| `Configuration/Source/ProtocolService.rs`       | `ProtocolService::Route` / `Outcome` + generated `ExtHostRpc` trait dispatch into the `Configuration/Generated/RPC.rs` rows                      |
-| `Configuration/Source/Boundary.rs`           | Product-plane boundary gate (`Report`, `Check`): generated-tree markers, `README.md` Product plane, proto↔rows parity                                                |
-| `Configuration/Source/Route.rs`              | Route-aware transport/security policy: `LandRoute*` record -> `Policy`; `ROUTES` maps R1-R43 and every profile name                           |
-| `Configuration/Source/Policy.rs`             | One home for ports, addresses, timeouts, and capacity ceilings                                                                                |
-| `Configuration/Source/Security.rs`           | Session token, loopback assertion, and optional TLS helpers                                                                                   |
-| `Configuration/Source/Protocol.rs`           | Decodes the embedded `FileDescriptorSet` and queries files, messages, and methods                                                             |
-| `Configuration/Source/Transfer.rs`           | Declared representation transfers: `Bytes`, `Envelope`, `Stat`, `Uint64`, `TransferError`                                                     |
-| `Configuration/Source/Multiplexer.rs`        | Bidirectional streaming envelope multiplexer (`LAND_VINE_STREAMING=1`)                                                                        |
-| `Configuration/Source/Client.rs`             | Client categories: `Connection`, `Contract`, `Dispatch`, `Lifecycle`, `State`                                                                 |
-| `Configuration/Source/Server.rs`             | Server scaffolding: `Constants`, `ConnectionLimit`, `ValidateSocketAddress`, `SpawnBindTask`, `Notification`, `Security`                      |
-| `Configuration/Source/Error.rs`              | Canonical `VineError` variants and `Delivery` outcomes                                                                                        |
-| `Configuration/Source/DevLog.rs`             | Tag-gated, debug-only logging (`LAND_DEV_LOG`)                                                                                                |
-| `Configuration/Source/Assembly.rs`           | Composite assembly for the Element                                                                                                            |
-| `Configuration/Source/CLI.rs`                | `DescriptorMain` parser and dispatch (`Export --Out`)                                                                                         |
-| `Configuration/Source/Bin/DescriptorMain.rs` | `DescriptorMain` binary entry                                                                                                                 |
-| `Configuration/Source/Client/`               | Connection pool, dispatch, lifecycle, and contract types                                                                                      |
-| `Configuration/Source/Server/`               | Connection limit, bind helpers, notification handlers, session interceptor                                                                    |
-| `Configuration/Source/Multiplexer/`          | `Core` and `State` categories for the streaming path                                                                                          |
-| `Configuration/Source/Route/`                | `Environment` and `Security` categories: env names, tables, guards, policy resolution                                                         |
-| `Configuration/Source/Security/`             | `Env`, `Loopback`, `TLS`, and `Token` modules                                                                                                 |
-| `Configuration/Source/Protocol/`             | `Artifact`, `Contract`, `Decode`, and `Query` modules                                                                                         |
-| `Configuration/Source/Transfer/`             | Transfer validation for bytes, envelopes, stats, and uint64 values                                                                            |
-| `Configuration/Source/ProtocolService/`         | `Generated`, `Outcome`, and `Route` modules                                                                                                   |
-| `Configuration/Source/Boundary/`             | `Check`, `Inspect`, `Report`, `Rule`, `Scan`, and `Summary`                                                                                   |
-| `Configuration/Source/Policy/`               | `Capacity`, `Endpoint`, and `Transport` constants                                                                                             |
-| `Test/`                                      | Gate, integration, route, security, and ProtocolService test targets                                                                             |
-| `Test/Run.sh`                                | [Vine][Vine] 🌿 gate chain: gate targets, multiplexer tests, library tests, builds                                                            |
+| `Configuration/Build.rs`                     | Build script: compiles `Proto/Vine.proto` and, under `Protocol_Generated`, the Maintain Codegen Protocol `Configuration/Generated/Protocol.proto` |
+| `Configuration/Source/Library.rs`            | Crate root: module tree, `ProtocolVersion`, default address/size/timeout views of `Policy`                                                        |
+| `Configuration/Source/Host.rs`               | `VineHost` + `ApplicationStateAccess` / `RendererEmitter` / `IPCProvider` embedder seam                                                           |
+| `Configuration/Source/Generated.rs`          | Includes the generated `OUT_DIR` bindings: prost-built types + tonic clients/servers                                                              |
+| `Configuration/Source/ProtocolService.rs`    | `ProtocolService::Route` / `Outcome` + generated `ExtHostRpc` trait dispatch into the `Configuration/Generated/RPC.rs` rows                       |
+| `Configuration/Source/Boundary.rs`           | Product-plane boundary gate (`Report`, `Check`): generated-tree markers, `README.md` Product plane, proto↔rows parity                             |
+| `Configuration/Source/Route.rs`              | Route-aware transport/security policy: `LandRoute*` record -> `Policy`; `ROUTES` maps R1-R43 and every profile name                               |
+| `Configuration/Source/Policy.rs`             | One home for ports, addresses, timeouts, and capacity ceilings                                                                                    |
+| `Configuration/Source/Security.rs`           | Session token, loopback assertion, and optional TLS helpers                                                                                       |
+| `Configuration/Source/Protocol.rs`           | Decodes the embedded `FileDescriptorSet` and queries files, messages, and methods                                                                 |
+| `Configuration/Source/Transfer.rs`           | Declared representation transfers: `Bytes`, `Envelope`, `Stat`, `Uint64`, `TransferError`                                                         |
+| `Configuration/Source/Multiplexer.rs`        | Bidirectional streaming envelope multiplexer (`LAND_VINE_STREAMING=1`)                                                                            |
+| `Configuration/Source/Client.rs`             | Client categories: `Connection`, `Contract`, `Dispatch`, `Lifecycle`, `State`                                                                     |
+| `Configuration/Source/Server.rs`             | Server scaffolding: `Constants`, `ConnectionLimit`, `ValidateSocketAddress`, `SpawnBindTask`, `Notification`, `Security`                          |
+| `Configuration/Source/Error.rs`              | Canonical `VineError` variants and `Delivery` outcomes                                                                                            |
+| `Configuration/Source/DevLog.rs`             | Tag-gated, debug-only logging (`LAND_DEV_LOG`)                                                                                                    |
+| `Configuration/Source/Assembly.rs`           | Composite assembly for the Element                                                                                                                |
+| `Configuration/Source/CLI.rs`                | `DescriptorMain` parser and dispatch (`Export --Out`)                                                                                             |
+| `Configuration/Source/Bin/DescriptorMain.rs` | `DescriptorMain` binary entry                                                                                                                     |
+| `Configuration/Source/Client/`               | Connection pool, dispatch, lifecycle, and contract types                                                                                          |
+| `Configuration/Source/Server/`               | Connection limit, bind helpers, notification handlers, session interceptor                                                                        |
+| `Configuration/Source/Multiplexer/`          | `Core` and `State` categories for the streaming path                                                                                              |
+| `Configuration/Source/Route/`                | `Environment` and `Security` categories: env names, tables, guards, policy resolution                                                             |
+| `Configuration/Source/Security/`             | `Env`, `Loopback`, `TLS`, and `Token` modules                                                                                                     |
+| `Configuration/Source/Protocol/`             | `Artifact`, `Contract`, `Decode`, and `Query` modules                                                                                             |
+| `Configuration/Source/Transfer/`             | Transfer validation for bytes, envelopes, stats, and uint64 values                                                                                |
+| `Configuration/Source/ProtocolService/`      | `Generated`, `Outcome`, and `Route` modules                                                                                                       |
+| `Configuration/Source/Boundary/`             | `Check`, `Inspect`, `Report`, `Rule`, `Scan`, and `Summary`                                                                                       |
+| `Configuration/Source/Policy/`               | `Capacity`, `Endpoint`, and `Transport` constants                                                                                                 |
+| `Test/`                                      | Gate, integration, route, security, and ProtocolService test targets                                                                              |
+| `Test/Run.sh`                                | [Vine][Vine] 🌿 gate chain: gate targets, multiplexer tests, library tests, builds                                                                |
 
 The protocol implementation spans [Mountain][Mountain] ⛰️'s
 [Vine/Server](https://github.com/CodeEditorLand/Mountain/tree/Current/Configuration/Source/Vine/Server)
@@ -157,26 +157,26 @@ channel so subscribers observe the same flow concurrently.
 
 ## Protocol Inventory 📊
 
-| Item                                               | Count / Detail                                                                                               |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `Proto/Vine.proto` services                        | 3 (`MountainService`, `CocoonService`, `RendererService`)                                                    |
-| `Proto/Vine.proto` RPCs                            | 13                                                                                                           |
-| `Proto/Vine.proto` messages / enums                | 182 / 3                                                                                                      |
-| `Configuration/Generated/Protocol.proto` `ExtHostRPC` | 172 shape-level RPCs                                                                                         |
-| Route matrix                                       | R1-R43; canonical presets and route profiles; 39 profiles, 13 overlays                                       |
-| Generated tree                                     | `Configuration/Generated/Protocol.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs` |
+| Item                                                  | Count / Detail                                                                                                  |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `Proto/Vine.proto` services                           | 3 (`MountainService`, `CocoonService`, `RendererService`)                                                       |
+| `Proto/Vine.proto` RPCs                               | 13                                                                                                              |
+| `Proto/Vine.proto` messages / enums                   | 182 / 3                                                                                                         |
+| `Configuration/Generated/Protocol.proto` `ExtHostRPC` | 172 shape-level RPCs                                                                                            |
+| Route matrix                                          | R1-R43; canonical presets and route profiles; 39 profiles, 13 overlays                                          |
+| Generated tree                                        | `Configuration/Generated/Protocol.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs` |
 
 - `Configuration/Source/Protocol/` decodes the embedded `FileDescriptorSet` that
   `Configuration/Build.rs` emits to `OUT_DIR`. It walks the protobuf wire format
   directly, so the inventory it reports is an independent witness of the
   compiled schema.
 - `Configuration/Source/ProtocolService.rs` includes the generated bindings and
-  the derived `vine.protocol.service.rs` dispatch file.
-  `ProtocolService::Route` resolves the exact `ExtHostRPC/<Shape>` surface through
-  the generated `ProtocolGenerated::RPC::Find` handler rows, returns
-  `Status::not_found` for an unknown surface, returns `Status::invalid_argument`
-  when the request's own surface disagrees with the method's surface, and
-  otherwise answers with the row's provider outcome.
+  the derived `vine.protocol.service.rs` dispatch file. `ProtocolService::Route`
+  resolves the exact `ExtHostRPC/<Shape>` surface through the generated
+  `ProtocolGenerated::RPC::Find` handler rows, returns `Status::not_found` for
+  an unknown surface, returns `Status::invalid_argument` when the request's own
+  surface disagrees with the method's surface, and otherwise answers with the
+  row's provider outcome.
 - `Configuration/Source/Boundary.rs` is the product-plane gate. It scans the
   source, build script, proto, and generated tree for forbidden references,
   forbidden dependencies, and facades; checks the generated-tree markers; and
