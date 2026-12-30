@@ -29,80 +29,84 @@ pub(crate) fn Fn() -> &'static Channel::Struct {
 			Limit::Queue::Const,
 		);
 
-		tokio::spawn(async move {
-			let Policy = Batch::Policy::Struct {
-				MaxBytes:1 << 20,
-
-				MaxDelay:Window::Const,
-
-				MaxItems:4096,
-			};
-
-			let mut Buffers:BBTreeMap<
-				(usize, String),
-				(Arc<dyn RendererEmitter>, String),
-			> = BBTreeMap::new();
-
-			let mut Order:Vec<(usize, String)> = Vec::new();
-
-			loop {
-				let Some((Batch_, _Reason)) = Batch::Collect::Fn(
-					&mut Rx,
-					&Policy,
-					|(_, Item):&(Arc<dyn RendererEmitter>, Item::Struct)| {
-						Item.Value.len()
-					},
-				)
-				.await
-				else {
-					break;
+		let _ = Hosted::Execution::Spawn::Owned(
+			Hosted::Execution::Lane::Enum::Background,
+			async move {
+				let Policy = Batch::Policy::Struct {
+					MaxBytes:1 << 20,
+	
+					MaxDelay:Window::Const,
+	
+					MaxItems:4096,
 				};
-
-				for (Emitter, Item) in Batch_ {
-					let Key =
-						(Batch::OwnerKey::Fn(&Emitter), Item.Channel.clone());
-
-					if !Buffers.contains_key(&Key) {
-						Order.push(Key.clone());
+	
+				let mut Buffers:BBTreeMap<
+					(usize, String),
+					(Arc<dyn RendererEmitter>, String),
+				> = BBTreeMap::new();
+	
+				let mut Order:Vec<(usize, String)> = Vec::new();
+	
+				loop {
+					let Some((Batch_, _Reason)) = Batch::Collect::Fn(
+						&mut Rx,
+						&Policy,
+						|(_, Item):&(Arc<dyn RendererEmitter>, Item::Struct)| {
+							Item.Value.len()
+						},
+					)
+					.await
+					else {
+						break;
+					};
+	
+					for (Emitter, Item) in Batch_ {
+						let Key =
+							(Batch::OwnerKey::Fn(&Emitter), Item.Channel.clone());
+	
+						if !Buffers.contains_key(&Key) {
+							Order.push(Key.clone());
+						}
+	
+						let Entry = Buffers
+							.entry(Key.clone())
+							.or_insert_with(|| (Emitter, String::new()));
+	
+						Entry.1.push_str(&Item.Value);
+	
+						// A channel at its ceiling does not wait for the window.
+						if Entry.1.len() >= Limit::Const::Const {
+							match Buffers.remove(&Key) {
+								Some((OwnerEmitter, Payload)) => {
+									Order.retain(|Existing| Existing != &Key);
+	
+									if !Payload.is_empty() {
+										Flush::Fn(&OwnerEmitter, &Key.1, &Payload);
+									}
+								},
+	
+								None => {},
+							}
+						}
 					}
-
-					let Entry = Buffers
-						.entry(Key.clone())
-						.or_insert_with(|| (Emitter, String::new()));
-
-					Entry.1.push_str(&Item.Value);
-
-					// A channel at its ceiling does not wait for the window.
-					if Entry.1.len() >= Limit::Const::Const {
+	
+					for Key in Order.drain(..) {
 						match Buffers.remove(&Key) {
 							Some((OwnerEmitter, Payload)) => {
-								Order.retain(|Existing| Existing != &Key);
-
 								if !Payload.is_empty() {
 									Flush::Fn(&OwnerEmitter, &Key.1, &Payload);
 								}
 							},
-
+	
 							None => {},
 						}
 					}
+	
+					Buffers.clear();
 				}
-
-				for Key in Order.drain(..) {
-					match Buffers.remove(&Key) {
-						Some((OwnerEmitter, Payload)) => {
-							if !Payload.is_empty() {
-								Flush::Fn(&OwnerEmitter, &Key.1, &Payload);
-							}
-						},
-
-						None => {},
-					}
-				}
-
-				Buffers.clear();
-			}
-		});
+			},
+		)
+		.expect("Vine task requires a Tokio runtime");
 
 		Channel::Struct { Sender:Tx }
 	})

@@ -87,7 +87,13 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	let Owned = URI.to_string();
 
-	match tokio::task::spawn_blocking(move || open::that(&Owned)).await {
+	let Task = Hosted::Execution::Spawn::Blocking(
+		Hosted::Execution::Lane::Enum::Background,
+		move || open::that(&Owned),
+	)
+	.await;
+
+	match Task.await {
 		Ok(Ok(())) => dev_log!("grpc", "[OpenExternal] uri={} ok", URI),
 
 		Ok(Err(Error)) => {

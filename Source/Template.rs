@@ -4,7 +4,7 @@
 //!
 //! - `Emoji`: the emoji the index card leads with.
 //! - `Template(<Model>) -> impl View`: renders the card as `(Emoji) "`
-//!   `[**Name**](URL)"` from `Template::Model::Struct`.
+//!   `[**Name**](URL)"` from `TemplateCore::Model::Struct`.
 //! - `MUST` take the name and URL from `Model.Name` and `Model.URL`; the
 //!   Element does not hand-type them.
 //! - Refuses a hand-typed name or link: both come from the supplied `Model`
@@ -35,4 +35,4 @@ use topcoat::{
 	view::{View, view},
 };
 
-use crate::Template::Model::Struct as Model;
+use ::TemplateCore::Model::Struct as Model;

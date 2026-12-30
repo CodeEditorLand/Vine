@@ -20,8 +20,8 @@ fn Fn() {
 		Summary.Generated_Files,
 		vec![
 			"Module.rs".to_string(),
-			"RPC.rs".to_string(),
 			"Protocol.proto".to_string(),
+			"RPC.rs".to_string(),
 		]
 	);
 

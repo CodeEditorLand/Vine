@@ -44,9 +44,13 @@ pub(in crate::Multiplexer) fn Fn(
 
 	let Sink = State.Sink.clone();
 
-	tokio::spawn(async move {
-		let _ = Sink.send(Frame).await;
-	});
+	let _ = Hosted::Execution::Spawn::Owned(
+		Hosted::Execution::Lane::Enum::Background,
+		async move {
+			let _ = Sink.send(Frame).await;
+		},
+	)
+	.expect("Vine task requires a Tokio runtime");
 }
 
 use std::sync::Arc;

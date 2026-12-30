@@ -70,30 +70,34 @@ pub fn Fn(
 	);
 
 	Ok(ServerHandle::Struct {
-		Completion:tokio::spawn(async move {
-			let Result_ = Router.serve_with_incoming(Incoming).await;
-
-			match &Result_ {
-				Ok(()) => {
-					dev_log!(
-						"grpc",
-						"[Vine::Server] {} server shut down gracefully",
-						ServerName
-					);
-				},
-
-				Err(Error) => {
-					dev_log!(
-						"grpc",
-						"error: [Vine::Server] {} gRPC server error: {}",
-						ServerName,
-						Error
-					);
-				},
-			}
-
-			Result_.map_err(|Error| Error.to_string())
-		}),
+		Completion:Hosted::Execution::Spawn::Owned(
+			Hosted::Execution::Lane::Enum::Background,
+			async move {
+				let Result_ = Router.serve_with_incoming(Incoming).await;
+	
+				match &Result_ {
+					Ok(()) => {
+						dev_log!(
+							"grpc",
+							"[Vine::Server] {} server shut down gracefully",
+							ServerName
+						);
+					},
+	
+					Err(Error) => {
+						dev_log!(
+							"grpc",
+							"error: [Vine::Server] {} gRPC server error: {}",
+							ServerName,
+							Error
+						);
+					},
+				}
+	
+				Result_.map_err(|Error| Error.to_string())
+			},
+		)
+		.expect("Vine task requires a Tokio runtime"),
 		Endpoint,
 	})
 }

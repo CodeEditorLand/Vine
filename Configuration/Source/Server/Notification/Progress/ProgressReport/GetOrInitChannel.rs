@@ -20,85 +20,89 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 		let (Tx, mut Rx) =
 			tokio::sync::mpsc::channel::<Item::Struct>(Queue::Const);
 
-		tokio::spawn(async move {
-			let Policy = Batch::Policy::Struct {
-				MaxBytes:1 << 20,
-
-				MaxDelay:Window::Const,
-
-				MaxItems:4096,
-			};
-
-			loop {
-				let Some((Collected, _Reason)) = Batch::Collect::Fn(
-					&mut Rx,
-					&Policy,
-					|Item:&Item::Struct| {
-						Item.Message.len() + Item.ProgressHandle.len() + 32
-					},
-				)
-				.await
-				else {
-					break;
+		let _ = Hosted::Execution::Spawn::Owned(
+			Hosted::Execution::Lane::Enum::Background,
+			async move {
+				let Policy = Batch::Policy::Struct {
+					MaxBytes:1 << 20,
+	
+					MaxDelay:Window::Const,
+	
+					MaxItems:4096,
 				};
-
-				let mut Groups:Vec<(
-					(usize, String),
-					Arc<dyn RendererEmitter>,
-					String,
-					f64,
-				)> = Vec::new();
-
-				for Item in Collected {
-					let Key = (
-						Batch::OwnerKey::Fn(&Item.Emitter),
-						Item.ProgressHandle,
-					);
-
-					match Groups
-						.iter_mut()
-						.find(|(Existing, ..)| *Existing == Key)
+	
+				loop {
+					let Some((Collected, _Reason)) = Batch::Collect::Fn(
+						&mut Rx,
+						&Policy,
+						|Item:&Item::Struct| {
+							Item.Message.len() + Item.ProgressHandle.len() + 32
+						},
+					)
+					.await
+					else {
+						break;
+					};
+	
+					let mut Groups:Vec<(
+						(usize, String),
+						Arc<dyn RendererEmitter>,
+						String,
+						f64,
+					)> = Vec::new();
+	
+					for Item in Collected {
+						let Key = (
+							Batch::OwnerKey::Fn(&Item.Emitter),
+							Item.ProgressHandle,
+						);
+	
+						match Groups
+							.iter_mut()
+							.find(|(Existing, ..)| *Existing == Key)
+						{
+							Some((_, _, Message, Increment)) => {
+								if !Item.Message.is_empty() {
+									*Message = Item.Message;
+								}
+	
+								*Increment += Item.Increment;
+							},
+	
+							None => {
+								Groups.push((
+									Key,
+									Item.Emitter,
+									Item.Message,
+									Item.Increment,
+								))
+							},
+						}
+					}
+	
+					for ((_, ProgressHandleID), Emitter, Message, Increment) in
+						Groups.drain(..)
 					{
-						Some((_, _, Message, Increment)) => {
-							if !Item.Message.is_empty() {
-								*Message = Item.Message;
-							}
-
-							*Increment += Item.Increment;
-						},
-
-						None => {
-							Groups.push((
-								Key,
-								Item.Emitter,
-								Item.Message,
-								Item.Increment,
-							))
-						},
+						Emitter.Emit(
+							"sky://notification/progress-update",
+							json!({
+								"id": ProgressHandleID,
+								"increment": Increment,
+								"message": Message,
+							}),
+						);
+	
+						dev_log!(
+							"sky-emit",
+							"[ProgressReport] emit handle={} increment={}",
+							ProgressHandleID,
+							Increment
+						);
 					}
 				}
-
-				for ((_, ProgressHandleID), Emitter, Message, Increment) in
-					Groups.drain(..)
-				{
-					Emitter.Emit(
-						"sky://notification/progress-update",
-						json!({
-							"id": ProgressHandleID,
-							"increment": Increment,
-							"message": Message,
-						}),
-					);
-
-					dev_log!(
-						"sky-emit",
-						"[ProgressReport] emit handle={} increment={}",
-						ProgressHandleID,
-						Increment
-					);
-				}
-			}
-		});
+			},
+		)
+		.expect("Vine task requires a Tokio runtime");
 
 		Channel::Struct { Sender:Tx }
 	})

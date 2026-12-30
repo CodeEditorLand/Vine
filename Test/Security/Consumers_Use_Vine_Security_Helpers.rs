@@ -22,6 +22,7 @@ fn Fn() {
 				.join("Configuration")
 				.join("Source")
 				.join("Binary")
+				.join("Support")
 				.join("Daemon")
 				.join("RunDaemon.rs"),
 		),

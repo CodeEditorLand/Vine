@@ -184,42 +184,46 @@ pub async fn Fn(
 		Outcome = timeout(TimeoutDuration, Client.process_mountain_request(Request)) => Outcome,
 
 		_ = WaitForCancel::Fn(CancelSignal) => {
-			tokio::spawn(async move {
-				let mut CancelRequest = tonic::Request::new(
-					CancelOperationRequest { request_identifier_to_cancel:RequestIdentifier },
-				);
-
-				if crate::Security::Token::AttachToken::Fn(&mut CancelRequest).is_err() {
-					return;
-				}
-
-				match CancelClient
-					.cancel_operation(CancelRequest)
-					.await
-				{
-					Ok(_) => {
-						dev_log!(
-							"grpc",
-
-							"[VineClient::SendRequest] CancelOperation delivered for request {}",
-
-							RequestIdentifier
-						);
-					},
-
-					Err(Status) => {
-						dev_log!(
-							"grpc",
-
-							"warn: [VineClient::SendRequest] CancelOperation for request {} failed: {}",
-
-							RequestIdentifier,
-
-							Status
-						);
-					},
-				}
-			});
+			let _ = Hosted::Execution::Spawn::Owned(
+				Hosted::Execution::Lane::Enum::Background,
+				async move {
+					let mut CancelRequest = tonic::Request::new(
+						CancelOperationRequest { request_identifier_to_cancel:RequestIdentifier },
+					);
+	
+					if crate::Security::Token::AttachToken::Fn(&mut CancelRequest).is_err() {
+						return;
+					}
+	
+					match CancelClient
+						.cancel_operation(CancelRequest)
+						.await
+					{
+						Ok(_) => {
+							dev_log!(
+								"grpc",
+	
+								"[VineClient::SendRequest] CancelOperation delivered for request {}",
+	
+								RequestIdentifier
+							);
+						},
+	
+						Err(Status) => {
+							dev_log!(
+								"grpc",
+	
+								"warn: [VineClient::SendRequest] CancelOperation for request {} failed: {}",
+	
+								RequestIdentifier,
+	
+								Status
+							);
+						},
+					}
+				},
+			)
+			.expect("Vine task requires a Tokio runtime");
 
 			dev_log!(
 				"grpc",
@@ -312,33 +316,37 @@ pub async fn Fn(
 		Err(_) => {
 			RecordSideCarFailure(SideCarIdentifier, Generation);
 
-			tokio::spawn(async move {
-				let mut CancelRequest =
-					tonic::Request::new(CancelOperationRequest {
-						request_identifier_to_cancel:RequestIdentifier,
-					});
-
-				if crate::Security::Token::AttachToken::Fn(&mut CancelRequest)
-					.is_err()
-				{
-					return;
-				}
-
-				match CancelClient.cancel_operation(CancelRequest).await {
-					Err(Status) => {
-						dev_log!(
-							"grpc",
-							"warn: [VineClient::SendRequest] \
-							 CancelOperation after timeout for request {} \
-							 failed: {}",
-							RequestIdentifier,
-							Status
-						);
-					},
-
-					Ok(_) => {},
-				}
-			});
+			let _ = Hosted::Execution::Spawn::Owned(
+				Hosted::Execution::Lane::Enum::Background,
+				async move {
+					let mut CancelRequest =
+						tonic::Request::new(CancelOperationRequest {
+							request_identifier_to_cancel:RequestIdentifier,
+						});
+	
+					if crate::Security::Token::AttachToken::Fn(&mut CancelRequest)
+						.is_err()
+					{
+						return;
+					}
+	
+					match CancelClient.cancel_operation(CancelRequest).await {
+						Err(Status) => {
+							dev_log!(
+								"grpc",
+								"warn: [VineClient::SendRequest] \
+								 CancelOperation after timeout for request {} \
+								 failed: {}",
+								RequestIdentifier,
+								Status
+							);
+						},
+	
+						Ok(_) => {},
+					}
+				},
+			)
+			.expect("Vine task requires a Tokio runtime");
 
 			Err(VineError::RequestTimeout {
 				MethodName:MethodForLog,

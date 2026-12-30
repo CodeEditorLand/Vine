@@ -1,4 +1,4 @@
-//! # Route::Mountain_Route_Source_Tables_Match_Vine: Mountain's source route tables
+//! # Route::Mountain_Route_Source_Tables_Match_Vine: authored Common route tables match Vine
 
 #[test]
 fn Fn() {
@@ -6,20 +6,20 @@ fn Fn() {
 
 	let Table = Root
 		.join("..")
-		.join("Mountain")
+		.join("Common")
 		.join("Configuration")
 		.join("Source")
-		.join("Route")
-		.join("Table");
+		.join("Domain")
+		.join("Route");
 
 	let Profiles_Text = std::fs::read_to_string(Table.join("Profiles.rs"))
-		.expect("read Mountain Table/Profiles.rs");
+		.expect("read Common Domain/Route/Profiles.rs");
 
 	let Overlays_Text = std::fs::read_to_string(Table.join("Overlays.rs"))
-		.expect("read Mountain Table/Overlays.rs");
+		.expect("read Common Domain/Route/Overlays.rs");
 
 	let Presets_Text = std::fs::read_to_string(Table.join("Presets.rs"))
-		.expect("read Mountain Table/Presets.rs");
+		.expect("read Common Domain/Route/Presets.rs");
 
 	// PROFILES: ("profile", "Preset")
 	let mut Mountain_Profiles:Vec<(String, String)> =
@@ -107,7 +107,7 @@ fn Fn() {
 		Presets += 1;
 	}
 
-	assert_eq!(Presets, 23, "Mountain presets");
+	assert_eq!(Presets, 23, "authored presets");
 
 	assert_eq!(ROUTES.len(), 80, "Vine ROUTES rows");
 }

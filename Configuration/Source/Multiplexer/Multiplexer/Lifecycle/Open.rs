@@ -57,9 +57,13 @@ impl Struct {
 
 		let SelfForReadPump = SelfReference.clone();
 
-		let Handle = tokio::spawn(async move {
-			ReadPump::Fn(InboundStream, SelfForReadPump).await;
-		});
+		let Handle = Hosted::Execution::Spawn::Owned(
+			Hosted::Execution::Lane::Enum::Background,
+			async move {
+				ReadPump::Fn(InboundStream, SelfForReadPump).await;
+			},
+		)
+		.expect("Vine task requires a Tokio runtime");
 
 		*SelfReference.ReadTask.lock() = Some(Handle);
 

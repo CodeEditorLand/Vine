@@ -145,43 +145,47 @@ pub(in crate::Multiplexer) async fn Fn(
 
 				let ResponseFuture = Handler(Request);
 
-				tokio::spawn(async move {
-					// The permit is released when this task ends.
-					let _Permit = Permit;
-
-					let mut Response = ResponseFuture.await;
-
-					if Response.request_identifier != RequestIdentifier {
-						dev_log!(
-							"grpc",
-							"warn: [Vine::Multiplexer] handler returned id={} \
-							 for request id={}; refusing the mismatched \
-							 correlation",
-							Response.request_identifier,
-							RequestIdentifier
-						);
-
-						Response.request_identifier = RequestIdentifier;
-					}
-
-					if Sink
-						.send(Envelope {
-							channel_id:0,
-
-							payload:Some(Payload::Response(Response)),
-						})
-						.await
-						.is_err()
-					{
-						dev_log!(
-							"grpc",
-							"[Vine::Multiplexer] sink closed before response \
-							 id={} sidecar={}",
-							RequestIdentifier,
-							SideCarIdentifier
-						);
-					}
-				});
+				let _ = Hosted::Execution::Spawn::Owned(
+					Hosted::Execution::Lane::Enum::Background,
+					async move {
+						// The permit is released when this task ends.
+						let _Permit = Permit;
+	
+						let mut Response = ResponseFuture.await;
+	
+						if Response.request_identifier != RequestIdentifier {
+							dev_log!(
+								"grpc",
+								"warn: [Vine::Multiplexer] handler returned id={} \
+								 for request id={}; refusing the mismatched \
+								 correlation",
+								Response.request_identifier,
+								RequestIdentifier
+							);
+	
+							Response.request_identifier = RequestIdentifier;
+						}
+	
+						if Sink
+							.send(Envelope {
+								channel_id:0,
+	
+								payload:Some(Payload::Response(Response)),
+							})
+							.await
+							.is_err()
+						{
+							dev_log!(
+								"grpc",
+								"[Vine::Multiplexer] sink closed before response \
+								 id={} sidecar={}",
+								RequestIdentifier,
+								SideCarIdentifier
+							);
+						}
+					},
+				)
+				.expect("Vine task requires a Tokio runtime");
 			},
 
 			Payload::Cancel(Cancel) => {
