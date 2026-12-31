@@ -43,4 +43,5 @@ Carrier::Define_Container_Kind!(MessageKind, "VineMessage", ContractMessageRow, 
 /// Canonical Container row for one decoded message descriptor.
 pub type MessageRow = Carrier::Container<MessageKind>;
 
+use Common::Notice::Carrier;
 use super::{Enumeration::EnumerationRow, Field::FieldRow};

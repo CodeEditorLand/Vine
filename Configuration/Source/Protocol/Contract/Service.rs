@@ -26,4 +26,5 @@ Carrier::Define_Container_Kind!(ServiceKind, "VineService", ContractService, Col
 /// Canonical Container row for one decoded service descriptor.
 pub type ServiceRow = Carrier::Container<ServiceKind>;
 
+use Common::Notice::Carrier;
 use super::Method::MethodRow;

@@ -13,7 +13,7 @@
 
 /// Body of one resolved route record Container row.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct RouteRecordRow {
+pub struct RouteRecordBody {
 	/// Route name (`Server`, `Sidecar`, `IPC`, `Remote`, `NodeBridge`, ...).
 	pub Route:String,
 
@@ -37,7 +37,7 @@ pub struct RouteRecordRow {
 }
 
 /// Kind subject for one resolved route record.
-Common::Notice::Define_Notice_Kind!(RouteRecordKind, "VineRouteRecord", RouteRecordRow, Columns = ["Route", "Shell", "Workbench", "ExtensionHost", "Transport", "Compile"]);
+Common::Define_Notice_Kind!(RouteRecordKind, "VineRouteRecord", RouteRecordBody, Columns = ["Route", "Shell", "Workbench", "ExtensionHost", "Transport", "Compile"]);
 
 /// Canonical Container row for one resolved route record.
 pub type RouteRecordRow = Common::Notice::Container<RouteRecordKind>;

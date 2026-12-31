@@ -19,7 +19,7 @@ pub mod Passed;
 
 /// Body of the product-plane boundary report Container row.
 #[derive(Clone, Debug, Default)]
-pub struct BoundarySummaryRow {
+pub struct BoundarySummaryBody {
 	/// Product source files scanned.
 	pub Files_Scanned:usize,
 
@@ -62,7 +62,7 @@ pub struct BoundarySummaryRow {
 }
 
 /// Kind subject for the product-plane boundary report.
-Common::Notice::Define_Notice_Kind!(BoundarySummaryKind, "VineBoundarySummary", BoundarySummaryRow, Columns = ["Files_Scanned", "Forbidden_Refs", "Research_Files", "Research_Deps", "Local_Ledgers", "Facades", "Generated_Files", "Generated_Unmarked", "Generated_Rows", "Proto_RPCs", "Proto_Mismatches", "Plane_Declared"]);
+Common::Define_Notice_Kind!(BoundarySummaryKind, "VineBoundarySummary", BoundarySummaryBody, Columns = ["Files_Scanned", "Forbidden_Refs", "Research_Files", "Research_Deps", "Local_Ledgers", "Facades", "Generated_Files", "Generated_Unmarked", "Generated_Rows", "Proto_RPCs", "Proto_Mismatches", "Plane_Declared"]);
 
 /// Canonical Container row for the product-plane boundary report.
 pub type BoundarySummaryRow = Common::Notice::Container<BoundarySummaryKind>;

@@ -32,5 +32,7 @@ pub struct ContractMethod {
 /// Kind subject for one decoded method descriptor.
 Carrier::Define_Container_Kind!(MethodKind, "VineMethod", ContractMethod, Columns = ["Name", "InputType", "OutputType", "ClientStreaming", "ServerStreaming"]);
 
+use Common::Notice::Carrier;
+
 /// Canonical Container row for one decoded method descriptor.
 pub type MethodRow = Carrier::Container<MethodKind>;

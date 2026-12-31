@@ -38,4 +38,5 @@ Carrier::Define_Container_Kind!(FileKind, "VineFile", ContractFile, Columns = ["
 /// Canonical Container row for one decoded file descriptor.
 pub type FileRow = Carrier::Container<FileKind>;
 
+use Common::Notice::Carrier;
 use super::{Enumeration::EnumerationRow, Message::MessageRow, Service::ServiceRow};

@@ -46,5 +46,7 @@ Carrier::Define_Container_Kind!(FieldKind, "VineField", ContractField, Columns =
 /// Canonical Container row for one decoded field descriptor.
 pub type FieldRow = Carrier::Container<FieldKind>;
 
+use Common::Notice::Carrier;
+
 #[cfg(test)]
 pub mod TypeName;
