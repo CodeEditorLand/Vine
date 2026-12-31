@@ -13,7 +13,7 @@
 //! - A full queue waits up to `Limits::NotifyBudget::Const`; a closed sink
 //!   returns `NotSent`.
 
-impl Struct {
+impl MultiplexerMultiplexer {
 	/// Send a notification frame (fire-and-forget).
 	///
 	/// Success means the frame was accepted by the local queue. It is not proof
@@ -101,8 +101,8 @@ use serde_json::Value;
 use tokio::sync::mpsc;
 
 use crate::{
-	Error::Delivery::Enum as Delivery,
+	Error::Delivery::ErrorDelivery as Delivery,
 	Generated::{Envelope, GenericNotification, envelope::Payload},
 	Multiplexer::Limits,
 };
-use super::super::Struct;
+use super::super::MultiplexerMultiplexer;

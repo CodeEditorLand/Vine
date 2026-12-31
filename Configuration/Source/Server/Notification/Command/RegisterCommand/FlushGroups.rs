@@ -28,4 +28,4 @@ use std::sync::Arc;
 
 use serde_json::{Value, json};
 
-use crate::{Host::RendererEmitter::Trait as RendererEmitter, dev_log};
+use crate::{Host::RendererEmitter::HostRendererEmitter as RendererEmitter, dev_log};

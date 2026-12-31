@@ -45,7 +45,7 @@ pub(in crate::Multiplexer) fn Fn(
 	let Sink = State.Sink.clone();
 
 	let _ = Hosted::Execution::Spawn::Owned(
-		Hosted::Execution::Lane::Enum::Background,
+		Hosted::Execution::Lane::ExecutionLane::Background,
 		async move {
 			let _ = Sink.send(Frame).await;
 		},
@@ -57,5 +57,5 @@ use std::sync::Arc;
 
 use crate::{
 	Generated::{Envelope, GenericResponse, RpcError, envelope::Payload},
-	Multiplexer::Multiplexer::Struct as Multiplexer,
+	Multiplexer::Multiplexer::MultiplexerMultiplexer as Multiplexer,
 };

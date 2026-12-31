@@ -41,7 +41,7 @@ use std::net::SocketAddr;
 use tonic::{service::interceptor::InterceptedService, transport::Server};
 use Vine::{
 	Generated::mountain_service_server::MountainServiceServer,
-	Server::Security::SessionInterceptor::Struct as SessionInterceptor,
+	Server::Security::SessionInterceptor::SecuritySessionInterceptor as SessionInterceptor,
 };
 
 use super::Stub::Stub;

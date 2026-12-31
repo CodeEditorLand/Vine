@@ -12,7 +12,7 @@ fn Fn() {
 
 	assert_eq!(
 		ValidateMethod::Fn(&Multibyte),
-		Err(TransferError::Enum::MethodLength(130))
+		Err(TransferError::TransferTransferError::MethodLength(130))
 	);
 
 	// 65 ASCII bytes is under the limit, so length alone is what refused

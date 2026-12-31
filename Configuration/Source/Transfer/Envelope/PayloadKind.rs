@@ -10,7 +10,7 @@
 
 /// Which arm an envelope carries.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Enum {
+pub enum EnvelopePayloadKind {
 	/// A notification payload.
 	Notification,
 

@@ -5,7 +5,7 @@
 fn Fn() {
 	assert_eq!(
 		Parse::Fn("007"),
-		Err(TransferError::Enum::NotCanonical("007".to_string()))
+		Err(TransferError::TransferTransferError::NotCanonical("007".to_string()))
 	);
 }
 

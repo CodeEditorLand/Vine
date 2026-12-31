@@ -9,9 +9,9 @@
 //!
 //! - The message includes the poison error text.
 
-impl<T> From<PoisonError<MutexGuard<'_, T>>> for Enum {
+impl<T> From<PoisonError<MutexGuard<'_, T>>> for ErrorVineError {
 	fn from(Error:PoisonError<MutexGuard<'_, T>>) -> Self {
-		Enum::InternalLockError(format!(
+		ErrorVineError::InternalLockError(format!(
 			"Shared state lock poisoned: {}",
 			Error
 		))
@@ -20,4 +20,4 @@ impl<T> From<PoisonError<MutexGuard<'_, T>>> for Enum {
 
 use std::sync::{MutexGuard, PoisonError};
 
-use super::Enum;
+use super::ErrorVineError;

@@ -10,4 +10,4 @@
 //! - A name only.
 
 /// Environment variable naming the compile flavours (comma-separated).
-pub const Const:&str = "LandCompile";
+pub use Common::Domain::Route::Environment::Compile as Const;

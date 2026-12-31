@@ -9,6 +9,8 @@
 //! - `Registry`: `Lookup`, `InstallHandler`, `InstallRequestHandler`.
 //! - `Send`: `Notify`, `Request`, `Cancel`, `SendCancel`.
 //! - `Access`: `AllocateIdentifier`, `PendingCount`, `SideCarIdentifierBorrow`.
+//! - Classification: operational multiplexer mechanism (sink, pending map,
+//!   permit budget, read-pump handle), not a Container row.
 //!
 //! ## Limits
 //!
@@ -17,7 +19,7 @@
 /// One multiplexer per sidecar connection. Holds the outbound sink,
 /// the pending-request correlation map, and a shared-state shutdown
 /// flag.
-pub struct Struct {
+pub struct MultiplexerMultiplexer {
 	/// Which sidecar this stream is paired with.
 	pub(in crate::Multiplexer) SideCarIdentifier:String,
 
@@ -25,7 +27,7 @@ pub struct Struct {
 	pub(in crate::Multiplexer) Sink:mpsc::Sender<Envelope>,
 
 	/// Correlation map for outbound requests awaiting a response.
-	pub(in crate::Multiplexer) Pending:Arc<Pending::Struct>,
+	pub(in crate::Multiplexer) Pending:Arc<Pending::MultiplexerPending>,
 
 	/// Next correlation identifier; `AllocateIdentifier` refuses `u64::MAX`.
 	pub(in crate::Multiplexer) NextRequestIdentifier:AtomicU64,
@@ -38,7 +40,7 @@ pub struct Struct {
 
 	/// Per-instance reverse-RPC handler, preferred over
 	/// `Registry::RequestHandler::Const`.
-	pub(in crate::Multiplexer) Handler:Mutex<Option<RequestHandlerFn::Type>>,
+	pub(in crate::Multiplexer) Handler:Mutex<Option<RequestHandlerFn::RequestHandlerFunction>>,
 
 	/// Handle of the detached read pump, aborted by `Close`.
 	pub(in crate::Multiplexer) ReadTask:

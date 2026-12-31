@@ -15,7 +15,7 @@ fn Fn() {
 	assert!(Remote_Policy.RequireToken);
 
 	assert_eq!(
-		Policy_Of(&Record {
+		Policy_Of(&Record::From_Body("Custom".to_string(), RecordBody {
 			Route:"Custom".to_string(),
 
 			Shell:"Tauri".to_string(),
@@ -27,18 +27,18 @@ fn Fn() {
 			Transport:"ServerWS".to_string(),
 
 			Compile:vec!["Static".to_string()],
-		}),
+		})),
 		Remote_Policy
 	);
 }
 
 use Vine::Route::{
-	Policy::{RemotePolicy::Const as Remote_Policy, Struct as Policy},
+	Policy::{RemotePolicy::Const as Remote_Policy, RoutePolicy as Policy},
 	PolicyResolve::{
 		Policy_By_Name::Fn as Policy_By_Name,
 		Policy_Of::Fn as Policy_Of,
 	},
-	Record::Struct as Record,
-	TLS::Enum as TLS,
-	Transport::Enum as Transport,
+	Record::{RouteRecordRow as Record, RouteRecordRow as RecordBody},
+	TLS::RouteTLS as TLS,
+	Transport::RouteTransport as Transport,
 };

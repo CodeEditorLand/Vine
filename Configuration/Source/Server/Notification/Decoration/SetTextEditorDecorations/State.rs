@@ -13,7 +13,7 @@
 //!   `get_or_init`.
 
 /// The process-wide decoration queue handle.
-pub(crate) static Const:OnceLock<Channel::Struct> = OnceLock::new();
+pub(crate) static Const:OnceLock<Channel::SetTextEditorDecorationsChannelRow> = OnceLock::new();
 
 use std::sync::OnceLock;
 

@@ -3,12 +3,12 @@
 #[test]
 fn Fn() {
 	for Message in Messages(&Set()) {
-		for Field in &Message.Field {
+		for Field in &Message.Body.Field {
 			assert!(
-				Field.Number > 0,
+				Field.Body.Number > 0,
 				"{}::{} has field number 0",
-				Message.FullName,
-				Field.Name
+				Message.Body.FullName,
+				Field.Body.Name
 			);
 		}
 	}

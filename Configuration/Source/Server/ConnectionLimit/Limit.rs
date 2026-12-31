@@ -21,10 +21,10 @@ pub fn Fn(
 	MaxConnections:usize,
 
 	ConnectionTimeout:Duration,
-) -> Incoming::Struct {
+) -> Incoming::ConnectionLimitIncoming {
 	let Permits = Arc::new(tokio::sync::Semaphore::new(MaxConnections));
 
-	Incoming::Struct {
+	Incoming::ConnectionLimitIncoming {
 		Inner:Box::pin(
 			Source
 				.then(move |Accepted| {
@@ -47,7 +47,7 @@ pub fn Fn(
 								.await
 								{
 									Ok(Ok(Permit)) => {
-										Some(Ok(LimitedConnection::Struct {
+										Some(Ok(LimitedConnection::ConnectionLimitLimitedConnection {
 											Inner:Stream_,
 
 											_Permit:Permit,
@@ -89,7 +89,7 @@ mod Tests {
 		MaxConnections:usize,
 
 		ConnectionTimeout:Duration,
-	) -> (std::net::SocketAddr, Incoming::Struct) {
+	) -> (std::net::SocketAddr, Incoming::ConnectionLimitIncoming) {
 		let Listener =
 			TcpListener::bind("127.0.0.1:0").await.expect("bind loopback");
 
@@ -105,7 +105,7 @@ mod Tests {
 		)
 	}
 
-	async fn Admit(Source:&mut Incoming::Struct) -> LimitedConnection::Struct {
+	async fn Admit(Source:&mut Incoming::ConnectionLimitIncoming) -> LimitedConnection::ConnectionLimitLimitedConnection {
 		timeout(Duration::from_secs(2), Source.next())
 			.await
 			.expect("a connection is admitted in time")

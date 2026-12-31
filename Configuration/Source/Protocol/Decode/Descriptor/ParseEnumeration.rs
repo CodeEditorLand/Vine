@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Bytes>, <Package>, <Parent>) -> Option<Enumeration::Struct>`: decodes
+//! - `Fn(<Bytes>, <Package>, <Parent>) -> Option<Enumeration::EnumerationRow>`: decodes
 //!   one `EnumDescriptorProto` and qualifies its name with `Package` and
 //!   `Parent`.
 //!
@@ -18,10 +18,10 @@ pub(in crate::Protocol) fn Fn(
 	Package:&str,
 
 	Parent:&str,
-) -> Option<Enumeration::Struct> {
-	let mut Reader = Reader::Struct::New(Bytes);
+) -> Option<Enumeration::EnumerationRow> {
+	let mut Reader = Reader::DecodeReader::New(Bytes);
 
-	let mut Enumeration = Enumeration::Struct::default();
+	let mut Enumeration = Enumeration::ContractEnumeration::default();
 
 	while let Some((Field, Wire)) = Reader.Tag() {
 		match (Field, Wire) {
@@ -46,7 +46,9 @@ pub(in crate::Protocol) fn Fn(
 		&Enumeration.Name,
 	);
 
-	Some(Enumeration)
+	let ID = Enumeration.FullName.clone();
+
+	Some(Enumeration::EnumerationRow::From_Body(ID, Enumeration))
 }
 
 use crate::Protocol::Contract::Enumeration;

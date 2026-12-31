@@ -57,7 +57,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	let Emitter = Host.RendererEmitter();
 
-	let Item = Item::Struct {
+	let Item = Item::ProgressReportItemRow {
 		Emitter:Emitter.clone(),
 
 		Increment,
@@ -91,8 +91,8 @@ use serde_json::{Value, json};
 
 use crate::{
 	Host::{
-		RendererEmitter::Trait as RendererEmitter,
-		VineHost::Trait as VineHost,
+		RendererEmitter::HostRendererEmitter as RendererEmitter,
+		VineHost::HostVineHost as VineHost,
 	},
 	dev_log,
 };

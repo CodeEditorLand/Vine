@@ -19,4 +19,4 @@ fn Fn() {
 
 use tokio::sync::oneshot;
 
-use super::{super::Struct as Pending, Support::Response::Fn as Response};
+use super::{super::MultiplexerPending as Pending, Support::Response::Fn as Response};

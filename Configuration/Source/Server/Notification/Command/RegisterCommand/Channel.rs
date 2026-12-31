@@ -12,10 +12,10 @@
 //!   extension boot never awaits the renderer.
 
 /// The queue handle.
-pub struct Struct {
+pub struct RegisterCommandChannelRow {
 	/// Bounded queue into the registration coalescer
 	/// (`Support::Queue::Const`).
-	pub(crate) Sender:Sender<Item::Enum>,
+	pub(crate) Sender:Sender<Item::ChannelItemEnum>,
 }
 
 #[path = "Channel/Item.rs"]

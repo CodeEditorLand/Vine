@@ -10,7 +10,7 @@ fn Fn() {
 
 	            Transport:&str|
 	 -> Policy {
-		Policy_Of(&Record {
+		Policy_Of(&Record::From_Body("Custom".to_string(), RecordBody {
 			Route:"Custom".to_string(),
 
 			Shell:Shell.to_string(),
@@ -22,7 +22,7 @@ fn Fn() {
 			Transport:Transport.to_string(),
 
 			Compile:Vec::new(),
-		})
+		}))
 	};
 
 	for (Shell, Workbench) in [
@@ -93,11 +93,11 @@ use Vine::Route::{
 		DisabledPolicy::Const as Disabled_Policy,
 		LoopbackPolicy::Const as Loopback_Policy,
 		RemotePolicy::Const as Remote_Policy,
-		Struct as Policy,
+		RoutePolicy as Policy,
 	},
 	PolicyResolve::{
 		Policy_By_Name::Fn as Policy_By_Name,
 		Policy_Of::Fn as Policy_Of,
 	},
-	Record::Struct as Record,
+	Record::{RouteRecordRow as Record, RouteRecordRow as RecordBody},
 };

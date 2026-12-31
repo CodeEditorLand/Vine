@@ -23,11 +23,11 @@ fn Fn() {
 
 	let Record = From_Env();
 
-	assert_eq!(Record.Route, "Remote");
+	assert_eq!(Record.Body.Route, "Remote");
 
-	assert_eq!(Record.Workbench, "RemoteWeb");
+	assert_eq!(Record.Body.Workbench, "RemoteWeb");
 
-	assert_eq!(Record.Compile, vec!["Static"]);
+	assert_eq!(Record.Body.Compile, vec!["Static"]);
 
 	assert_eq!(Policy_From_Env(), Remote_Policy);
 

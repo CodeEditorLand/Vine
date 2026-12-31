@@ -9,18 +9,18 @@
 //! - The message is the flattened text used by
 //!   `VineError::Enum::ToTonicStatus`.
 
-impl std::fmt::Display for Enum {
+impl std::fmt::Display for ErrorDelivery {
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		match self {
-			Enum::NotAdmitted(Reason) => {
+			ErrorDelivery::NotAdmitted(Reason) => {
 				write!(Formatter, "not admitted: {}", Reason)
 			},
 
-			Enum::NotSent(Reason) => {
+			ErrorDelivery::NotSent(Reason) => {
 				write!(Formatter, "not sent: {}", Reason)
 			},
 
-			Enum::RemoteRefused { Code, Message } => {
+			ErrorDelivery::RemoteRefused { Code, Message } => {
 				write!(
 					Formatter,
 					"remote error: code={} message={}",
@@ -28,9 +28,9 @@ impl std::fmt::Display for Enum {
 				)
 			},
 
-			Enum::RemoteCancelled => write!(Formatter, "cancelled by peer"),
+			ErrorDelivery::RemoteCancelled => write!(Formatter, "cancelled by peer"),
 
-			Enum::Timeout { Milliseconds } => {
+			ErrorDelivery::Timeout { Milliseconds } => {
 				write!(
 					Formatter,
 					"deadline of {}ms elapsed with the outcome unknown",
@@ -38,23 +38,23 @@ impl std::fmt::Display for Enum {
 				)
 			},
 
-			Enum::CanceledBeforeSend => {
+			ErrorDelivery::CanceledBeforeSend => {
 				write!(Formatter, "cancelled before send")
 			},
 
-			Enum::CanceledAfterSend => {
+			ErrorDelivery::CanceledAfterSend => {
 				write!(Formatter, "cancelled after send; outcome unknown")
 			},
 
-			Enum::ProtocolViolation(Detail) => {
+			ErrorDelivery::ProtocolViolation(Detail) => {
 				write!(Formatter, "protocol violation: {}", Detail)
 			},
 
-			Enum::StreamClosed(Detail) => {
+			ErrorDelivery::StreamClosed(Detail) => {
 				write!(Formatter, "stream closed: {}", Detail)
 			},
 		}
 	}
 }
 
-use super::Enum;
+use super::ErrorDelivery;

@@ -6,18 +6,18 @@ fn Fn() {
 
 	let Summary = Report::Fn(Root).expect("vine boundary report");
 
-	assert!(Summary.Forbidden_Refs.is_empty(), "{:?}", Summary.Forbidden_Refs);
+	assert!(Summary.Body.Forbidden_Refs.is_empty(), "{:?}", Summary.Body.Forbidden_Refs);
 
-	assert!(Summary.Research_Files.is_empty(), "{:?}", Summary.Research_Files);
+	assert!(Summary.Body.Research_Files.is_empty(), "{:?}", Summary.Body.Research_Files);
 
-	assert!(Summary.Research_Deps.is_empty(), "{:?}", Summary.Research_Deps);
+	assert!(Summary.Body.Research_Deps.is_empty(), "{:?}", Summary.Body.Research_Deps);
 
-	assert!(Summary.Local_Ledgers.is_empty(), "{:?}", Summary.Local_Ledgers);
+	assert!(Summary.Body.Local_Ledgers.is_empty(), "{:?}", Summary.Body.Local_Ledgers);
 
-	assert!(Summary.Facades.is_empty(), "{:?}", Summary.Facades);
+	assert!(Summary.Body.Facades.is_empty(), "{:?}", Summary.Body.Facades);
 
 	assert_eq!(
-		Summary.Generated_Files,
+		Summary.Body.Generated_Files,
 		vec![
 			"Module.rs".to_string(),
 			"Protocol.proto".to_string(),
@@ -26,22 +26,26 @@ fn Fn() {
 	);
 
 	assert!(
-		Summary.Generated_Unmarked.is_empty(),
+		Summary.Body.Generated_Unmarked.is_empty(),
 		"{:?}",
-		Summary.Generated_Unmarked
+		Summary.Body.Generated_Unmarked
 	);
 
-	assert!(Summary.Plane_Declared, "README must declare the Product plane");
+	assert!(Summary.Body.Plane_Declared, "README must declare the Product plane");
 
-	assert_eq!(Summary.Generated_Rows, 172, "generated RPC handler rows");
+	assert_eq!(Summary.Body.Generated_Rows, 172, "generated RPC handler rows");
 
-	assert_eq!(Summary.Proto_RPCs, 172, "generated proto rpc entries");
+	assert_eq!(Summary.Body.Proto_RPCs, 172, "generated proto rpc entries");
 
 	assert!(
-		Summary.Proto_Mismatches.is_empty(),
+		Summary.Body.Proto_Mismatches.is_empty(),
 		"{:?}",
-		Summary.Proto_Mismatches
+		Summary.Body.Proto_Mismatches
 	);
+
+	assert!(Summary.Validate().is_ok());
+
+	assert_eq!(Summary.NoticeID, "Vine.BoundarySummary");
 
 	let Detail = Summary.Detail();
 

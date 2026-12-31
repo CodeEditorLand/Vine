@@ -8,9 +8,9 @@
 //!
 //! - Does not treat `Degraded` or `Absent` as ready.
 
-impl Enum {
+impl CheckSideCarHealthStateEnum {
 	/// True only for [`Enum::Ready`].
-	pub fn IsReady(self) -> bool { self == Enum::Ready }
+	pub fn IsReady(self) -> bool { self == CheckSideCarHealthStateEnum::Ready }
 }
 
-use super::Enum;
+use super::CheckSideCarHealthStateEnum;

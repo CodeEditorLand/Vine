@@ -52,24 +52,24 @@ fn Fn() {
 	let Files = Set();
 
 	let mut Descriptor_Messages:Vec<String> =
-		Files[0].Messages.iter().map(|Message| Message.Name.clone()).collect();
+		Files[0].Body.Messages.iter().map(|Message| Message.Body.Name.clone()).collect();
 
 	let mut Descriptor_Enums:Vec<String> = Files[0]
-		.Enums
+		.Body.Enums
 		.iter()
-		.map(|Enumeration| Enumeration.Name.clone())
+		.map(|Enumeration| Enumeration.Body.Name.clone())
 		.collect();
 
 	let mut Descriptor_Services:Vec<(String, Vec<String>)> = Files[0]
-		.Services
+		.Body.Services
 		.iter()
 		.map(|Service| {
 			(
-				Service.Name.clone(),
+				Service.Body.Name.clone(),
 				Service
-					.Methods
+					.Body.Methods
 					.iter()
-					.map(|Method| Method.Name.clone())
+					.map(|Method| Method.Body.Name.clone())
 					.collect(),
 			)
 		})

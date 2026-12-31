@@ -16,15 +16,15 @@
 
 /// Returns the process-wide decoration queue, starting the flusher on first
 /// call.
-pub(super) fn Fn() -> &'static Channel::Struct {
+pub(super) fn Fn() -> &'static Channel::DecorationTypeLifecycleChannelRow {
 	State::Const.get_or_init(|| {
 		let (Tx, mut Rx) =
-			tokio::sync::mpsc::channel::<Item::Struct>(Queue::Const);
+			tokio::sync::mpsc::channel::<Item::DecorationTypeLifecycleItemRow>(Queue::Const);
 
 		let _ = Hosted::Execution::Spawn::Owned(
-			Hosted::Execution::Lane::Enum::Background,
+			Hosted::Execution::Lane::ExecutionLane::Background,
 			async move {
-				let Policy = Batch::Policy::Struct {
+				let Policy = Batch::Policy::BatchPolicyRow {
 					MaxBytes:4 << 20,
 	
 					MaxDelay:Window::Const,
@@ -36,7 +36,7 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 					let Some((Collected, _Reason)) = Batch::Collect::Fn(
 						&mut Rx,
 						&Policy,
-						|Item:&Item::Struct| Batch::Estimate::Fn(&Item.Payload),
+						|Item:&Item::DecorationTypeLifecycleItemRow| Batch::Estimate::Fn(&Item.Payload),
 					)
 					.await
 					else {
@@ -84,7 +84,7 @@ pub(super) fn Fn() -> &'static Channel::Struct {
 		)
 		.expect("Vine task requires a Tokio runtime");
 
-		Channel::Struct { Sender:Tx }
+		Channel::DecorationTypeLifecycleChannelRow { Sender:Tx }
 	})
 }
 
@@ -93,7 +93,7 @@ use std::{sync::Arc, time::Duration};
 use serde_json::{Value, json};
 
 use crate::{
-	Host::RendererEmitter::Trait as RendererEmitter,
+	Host::RendererEmitter::HostRendererEmitter as RendererEmitter,
 	Server::Notification::Support::{Batch, Queue},
 	dev_log,
 };

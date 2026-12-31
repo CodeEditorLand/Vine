@@ -19,5 +19,5 @@ fn Fn() {
 use tonic::{Request, service::Interceptor};
 use Vine::{
 	Security::Env::AuthTokenMetadataKey::Const as AuthTokenMetadataKey,
-	Server::Security::SessionInterceptor::Struct as SessionInterceptor,
+	Server::Security::SessionInterceptor::SecuritySessionInterceptor as SessionInterceptor,
 };

@@ -21,5 +21,5 @@ use Vine::Route::Policy::{
 	DisabledPolicy::Const as Disabled_Policy,
 	LoopbackPolicy::Const as Loopback_Policy,
 	RemotePolicy::Const as Remote_Policy,
-	Struct as Policy,
+	RoutePolicy as Policy,
 };

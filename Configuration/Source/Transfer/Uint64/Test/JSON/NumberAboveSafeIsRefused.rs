@@ -6,7 +6,7 @@
 fn Fn() {
 	assert_eq!(
 		FromJSON::Fn(&serde_json::json!(9007199254740993u64)),
-		Err(TransferError::Enum::RequiresString(9007199254740993))
+		Err(TransferError::TransferTransferError::RequiresString(9007199254740993))
 	);
 }
 

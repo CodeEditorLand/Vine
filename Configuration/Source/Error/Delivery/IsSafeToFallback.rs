@@ -9,15 +9,15 @@
 //! - A caller may retry on another transport in exactly this case; every other
 //!   outcome is terminal or ambiguous.
 
-impl Enum {
+impl ErrorDelivery {
 	/// True only when no frame could have reached the peer.
 	///
 	/// A caller may retry on another transport in exactly this case. Every
 	/// other outcome is either a terminal application result or ambiguous, and
 	/// replaying an ambiguous mutation is never safe.
 	pub fn IsSafeToFallback(&self) -> bool {
-		matches!(self, Enum::NotAdmitted(_) | Enum::NotSent(_))
+		matches!(self, ErrorDelivery::NotAdmitted(_) | ErrorDelivery::NotSent(_))
 	}
 }
 
-use super::Enum;
+use super::ErrorDelivery;

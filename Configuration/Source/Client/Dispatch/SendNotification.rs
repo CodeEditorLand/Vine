@@ -56,7 +56,7 @@ pub async fn Fn(
 	#[cfg(feature = "multiplexer")]
 	{
 		if crate::Client::Dispatch::StreamingEnabled::Fn() {
-			match crate::Multiplexer::Multiplexer::Struct::Lookup(
+			match crate::Multiplexer::Multiplexer::MultiplexerMultiplexer::Lookup(
 				&SideCarIdentifier,
 			) {
 				Some(Mux) => {
@@ -83,7 +83,7 @@ pub async fn Fn(
 
 										&ParametersForPublish,
 
-		NotificationFrame::Direction::Enum::Outbound,
+		NotificationFrame::Direction::NotificationFrameDirectionEnum::Outbound,
 									);
 
 									return Ok(());
@@ -150,7 +150,7 @@ pub async fn Fn(
 						&SideCarIdentifier,
 						&MethodForPublish,
 						&Parameters,
-						NotificationFrame::Direction::Enum::Outbound,
+						NotificationFrame::Direction::NotificationFrameDirectionEnum::Outbound,
 					);
 
 					Ok(())
@@ -197,7 +197,7 @@ use crate::{
 			Registry::SideCarClients::Const as SIDECAR_CLIENTS,
 		},
 	},
-	Error::{Delivery::Enum as Delivery, VineError::Enum as VineError},
+	Error::{Delivery::ErrorDelivery as Delivery, VineError::ErrorVineError as VineError},
 	Generated::GenericNotification,
 	dev_log,
 };

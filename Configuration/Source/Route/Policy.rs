@@ -9,6 +9,10 @@
 //! ## Limits
 //!
 //! - A data shape and presets only; `PolicyResolve` maps records onto it.
+//! - Classification: closed const policy value (Copy; constructed in const
+//!   `Route::Table::Routes::Const` and the four named presets) — a slot/value
+//!   payload (Atom-like), not a Container row; identity-bearing rows live in
+//!   the owning `Common::Domain::Route` tables.
 
 #[path = "Policy/BridgePolicy.rs"]
 pub mod BridgePolicy;
@@ -24,15 +28,15 @@ pub mod RemotePolicy;
 
 /// Resolved Vine transport and security policy for one route.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Struct {
+pub struct RoutePolicy {
 	/// Vine transport mode.
-	pub Transport:Transport::Enum,
+	pub Transport:Transport::RouteTransport,
 
 	/// Whether a session token is required on every request.
 	pub RequireToken:bool,
 
 	/// TLS requirement.
-	pub TLS:TLS::Enum,
+	pub TLS:TLS::RouteTLS,
 
 	/// Whether binds and peers must be loopback addresses.
 	pub LoopbackOnly:bool,

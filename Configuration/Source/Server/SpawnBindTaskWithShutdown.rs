@@ -38,7 +38,7 @@ pub fn Fn<S>(
 	Router:Router,
 
 	ShutdownSignal:S,
-) -> Result<ServerHandle::Struct, VineError>
+) -> Result<ServerHandle::SpawnBindTaskServerHandle, VineError>
 where
 	S: Future<Output = ()> + Send + 'static, {
 	let (Endpoint, Incoming) = crate::Server::SpawnBindTask::Bind::Fn(Address)?;
@@ -50,9 +50,9 @@ where
 		Endpoint
 	);
 
-	Ok(ServerHandle::Struct {
+	Ok(ServerHandle::SpawnBindTaskServerHandle {
 		Completion:Hosted::Execution::Spawn::Owned(
-			Hosted::Execution::Lane::Enum::Background,
+			Hosted::Execution::Lane::ExecutionLane::Background,
 			async move {
 				let Result_ = Router
 					.serve_with_incoming_shutdown(Incoming, ShutdownSignal)
@@ -90,7 +90,7 @@ use std::{future::Future, net::SocketAddr};
 use tonic::transport::server::Router;
 
 use crate::{
-	Error::VineError::Enum as VineError,
+	Error::VineError::ErrorVineError as VineError,
 	Server::SpawnBindTask::ServerHandle,
 	dev_log,
 };

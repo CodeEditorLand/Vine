@@ -9,6 +9,6 @@
 //! - A type alias only; no connection policy of its own.
 
 /// Cocoon gRPC client over a tonic transport channel.
-pub type Type = CocoonServiceClient<tonic::transport::Channel>;
+pub type ContractCocoonClient = CocoonServiceClient<tonic::transport::Channel>;
 
 use crate::Generated::cocoon_service_client::CocoonServiceClient;

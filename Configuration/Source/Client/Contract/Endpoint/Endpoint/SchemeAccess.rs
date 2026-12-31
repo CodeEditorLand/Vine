@@ -8,9 +8,9 @@
 //!
 //! - Borrows the stored scheme.
 
-impl Struct {
+impl EndpointEndpoint {
 	/// The scheme.
-	pub fn Scheme(&self) -> Scheme::Enum { self.Scheme }
+	pub fn Scheme(&self) -> Scheme::EndpointSchemeEnum { self.Scheme }
 }
 
-use super::{super::Scheme, Struct};
+use super::{super::Scheme, EndpointEndpoint};

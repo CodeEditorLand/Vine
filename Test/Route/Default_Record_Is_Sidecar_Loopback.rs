@@ -8,24 +8,28 @@ fn Fn() {
 
 	let Record = From_Env();
 
-	assert_eq!(Record.Route, "Sidecar");
+	assert!(Record.Validate().is_ok());
 
-	assert_eq!(Record.Shell, "Tauri");
+	assert_eq!(Record.NoticeID, "Sidecar");
 
-	assert_eq!(Record.Workbench, "Static");
+	assert_eq!(Record.Body.Route, "Sidecar");
 
-	assert_eq!(Record.ExtensionHost, "CocoonNode");
+	assert_eq!(Record.Body.Shell, "Tauri");
 
-	assert_eq!(Record.Transport, "TauriIPC");
+	assert_eq!(Record.Body.Workbench, "Static");
 
-	assert_eq!(Record.Compile, vec!["Static", "ExtensionHost"]);
+	assert_eq!(Record.Body.ExtensionHost, "CocoonNode");
+
+	assert_eq!(Record.Body.Transport, "TauriIPC");
+
+	assert_eq!(Record.Body.Compile, vec!["Static", "ExtensionHost"]);
 
 	assert_eq!(Policy_From_Env(), Loopback_Policy);
 }
 
 use Vine::Route::{
 	EnvRead::From_Env::Fn as From_Env,
-	Policy::{LoopbackPolicy::Const as Loopback_Policy, Struct as Policy},
+	Policy::{LoopbackPolicy::Const as Loopback_Policy, RoutePolicy as Policy},
 	PolicyResolve::Policy_From_Env::Fn as Policy_From_Env,
 };
 

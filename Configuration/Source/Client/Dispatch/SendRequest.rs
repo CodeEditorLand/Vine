@@ -59,4 +59,4 @@ pub async fn Fn(
 
 use serde_json::Value;
 
-use crate::Error::VineError::Enum as VineError;
+use crate::Error::VineError::ErrorVineError as VineError;

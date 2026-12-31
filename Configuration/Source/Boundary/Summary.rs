@@ -10,14 +10,16 @@
 //!
 //! - A plain data shape; the `Report` scan fills it and `Check` reads
 //!   `Passed::Fn`.
+//! - Classification: boundary report aggregate value; Container measurement
+//!   report row conversion tracked as follow-up (BoundarySummaryKind).
 
 pub mod Detail;
 
 pub mod Passed;
 
-/// Product-plane boundary report.
+/// Body of the product-plane boundary report Container row.
 #[derive(Clone, Debug, Default)]
-pub struct Struct {
+pub struct BoundarySummaryRow {
 	/// Product source files scanned.
 	pub Files_Scanned:usize,
 
@@ -58,3 +60,9 @@ pub struct Struct {
 	/// Whether `README.md` declares the Product plane.
 	pub Plane_Declared:bool,
 }
+
+/// Kind subject for the product-plane boundary report.
+Common::Notice::Define_Notice_Kind!(BoundarySummaryKind, "VineBoundarySummary", BoundarySummaryRow, Columns = ["Files_Scanned", "Forbidden_Refs", "Research_Files", "Research_Deps", "Local_Ledgers", "Facades", "Generated_Files", "Generated_Unmarked", "Generated_Rows", "Proto_RPCs", "Proto_Mismatches", "Plane_Declared"]);
+
+/// Canonical Container row for the product-plane boundary report.
+pub type BoundarySummaryRow = Common::Notice::Container<BoundarySummaryKind>;

@@ -10,7 +10,7 @@
 
 /// Whether TLS is optional or mandatory for the route.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Enum {
+pub enum RouteTLS {
 	/// TLS is used when `MOUNTAIN_ENABLE_TLS` enables it.
 	Optional,
 

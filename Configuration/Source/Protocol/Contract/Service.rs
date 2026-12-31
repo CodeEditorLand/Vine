@@ -2,21 +2,28 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one decoded service with its name and methods in declaration
-//!   order.
+//! - `Struct`: body of one decoded service with its name and methods in
+//!   declaration order; `ServiceKind`/`ServiceRow` are the canonical Container
+//!   row (`Carrier::Container<ServiceKind>`).
 //!
 //! ## Limits
 //!
 //! - A row shape only; `Decode::Descriptor::ParseService::Fn` builds it.
 
-/// One `ServiceDescriptorProto`.
+/// Body of one `ServiceDescriptorProto` Container row.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct Struct {
+pub struct ContractService {
 	/// Service name.
 	pub Name:String,
 
 	/// Methods in declaration order.
-	pub Methods:Vec<Method::Struct>,
+	pub Methods:Vec<MethodRow>,
 }
 
-use super::Method;
+/// Kind subject for one decoded service descriptor.
+Carrier::Define_Container_Kind!(ServiceKind, "VineService", ContractService, Columns = ["Name", "Methods"]);
+
+/// Canonical Container row for one decoded service descriptor.
+pub type ServiceRow = Carrier::Container<ServiceKind>;
+
+use super::Method::MethodRow;

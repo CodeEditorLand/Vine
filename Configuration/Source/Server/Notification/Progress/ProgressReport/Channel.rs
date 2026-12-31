@@ -3,6 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct`: holds the bounded sender into the progress flusher task.
+//! - Classification: operational channel handle (bounded sender), not a
+//!   Container row; typed transport rows live in `Common::Notice::Channel`.
 //!
 //! ## Limits
 //!
@@ -10,10 +12,10 @@
 //!   call only enqueues.
 
 /// Sending half of the progress queue.
-pub struct Struct {
+pub struct ProgressReportChannelRow {
 	/// Bounded queue into the progress flusher task
 	/// (`Support::Queue::Const`).
-	pub(crate) Sender:Sender<Item::Struct>,
+	pub(crate) Sender:Sender<Item::ProgressReportItemRow>,
 }
 
 use tokio::sync::mpsc::Sender;

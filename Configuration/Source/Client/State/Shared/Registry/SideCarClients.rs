@@ -17,7 +17,7 @@ lazy_static! {
 	/// `SendRequest`, `SendNotification`, and `DisconnectFromSideCar`.
 	/// Concurrent `BBTreeMap` so parallel LSP `SendRequest` lookups do
 	/// not serialize on a single global lock.
-	pub static ref Const:BBTreeMap<String, CocoonClient::Type> =
+	pub static ref Const:BBTreeMap<String, CocoonClient::ContractCocoonClient> =
 		BBTreeMap::new();
 }
 

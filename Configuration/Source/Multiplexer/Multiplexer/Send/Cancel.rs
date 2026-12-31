@@ -10,7 +10,7 @@
 //!
 //! - Delivery of the cancel is not proof that the remote work stopped.
 
-impl Struct {
+impl MultiplexerMultiplexer {
 	/// Send a Cancel frame asking the peer to abort an in-flight
 	/// request matching `RequestIdentifier`, and drop the local pending entry.
 	///
@@ -54,8 +54,8 @@ impl Struct {
 use std::sync::atomic::Ordering;
 
 use crate::{
-	Error::Delivery::Enum as Delivery,
+	Error::Delivery::ErrorDelivery as Delivery,
 	Generated::{CancelOperationRequest, Envelope, envelope::Payload},
 	Multiplexer::Limits,
 };
-use super::super::Struct;
+use super::super::MultiplexerMultiplexer;

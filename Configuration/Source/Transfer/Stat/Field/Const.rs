@@ -10,23 +10,23 @@
 //! - A declaration only; asserted against the compiled descriptor in tests.
 
 /// The four fields `StatResponse` declares.
-pub const Const:&[Struct] = &[
-	Struct {
+pub const Const:&[StatFieldRow] = &[
+	StatFieldRow {
 		Semantic:"fileType is a regular file",
 
 		Unit:"bool",
 
 		Wire:"IsFile",
 	},
-	Struct {
+	StatFieldRow {
 		Semantic:"fileType is a directory",
 
 		Unit:"bool",
 
 		Wire:"IsDirectory",
 	},
-	Struct { Semantic:"size", Unit:"bytes (u64, exact)", Wire:"Size" },
-	Struct {
+	StatFieldRow { Semantic:"size", Unit:"bytes (u64, exact)", Wire:"Size" },
+	StatFieldRow {
 		Semantic:"modificationTime",
 
 		Unit:"milliseconds since the Unix epoch (u64, exact)",
@@ -35,4 +35,4 @@ pub const Const:&[Struct] = &[
 	},
 ];
 
-use super::Struct;
+use super::StatFieldRow;

@@ -12,7 +12,7 @@
 
 /// Cursor over a protobuf wire buffer; every read returns `None` past the end
 /// or on an unsupported wire type instead of panicking.
-pub(in crate::Protocol) struct Struct<'a> {
+pub(in crate::Protocol) struct DecodeReader<'a> {
 	/// The buffer being walked.
 	Bytes:&'a [u8],
 

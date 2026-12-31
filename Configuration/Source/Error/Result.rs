@@ -12,6 +12,6 @@
 ///
 /// Shortens `Result<T, VineError::Enum>` throughout the crate and for
 /// consumers.
-pub type Type<T> = std::result::Result<T, VineError::Enum>;
+pub type ErrorResultType<T> = std::result::Result<T, VineError::ErrorVineError>;
 
 use super::VineError;

@@ -9,7 +9,7 @@
 //!
 //! - The caller falls back to the unary path on `None`.
 
-impl Struct {
+impl MultiplexerMultiplexer {
 	/// Look up the multiplexer for a sidecar. Returns `None` if no
 	/// streaming connection has been opened for that sidecar (the
 	/// caller should fall back to the unary path).
@@ -20,5 +20,5 @@ impl Struct {
 
 use std::sync::Arc;
 
-use super::super::Struct;
+use super::super::MultiplexerMultiplexer;
 use crate::Multiplexer::Registry;

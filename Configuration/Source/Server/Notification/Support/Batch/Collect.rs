@@ -23,10 +23,10 @@
 pub async fn Fn<Item, R:SourceTrait<Item>>(
 	Receiver:&mut R,
 
-	Policy:&Policy::Struct,
+	Policy:&Policy::BatchPolicyRow,
 
 	SizeOf:impl Fn(&Item) -> usize,
-) -> Option<(Vec<Item>, Reason::Enum)> {
+) -> Option<(Vec<Item>, Reason::BatchReason)> {
 	let First = Receiver.Recv().await?;
 
 	let Deadline = tokio::time::sleep(Policy.MaxDelay);
@@ -40,7 +40,7 @@ pub async fn Fn<Item, R:SourceTrait<Item>>(
 	Buffer.push(First);
 
 	if TotalBytes >= Policy.MaxBytes {
-		return Some((Buffer, Reason::Enum::Bytes));
+		return Some((Buffer, Reason::BatchReason::Bytes));
 	}
 
 	let Reason = loop {
@@ -53,27 +53,27 @@ pub async fn Fn<Item, R:SourceTrait<Item>>(
 					Buffer.push(Item);
 
 					if TotalBytes >= Policy.MaxBytes {
-						return Some((Buffer, Reason::Enum::Bytes));
+						return Some((Buffer, Reason::BatchReason::Bytes));
 					}
 				},
 
 				Err(TryRecvError::Empty) => break,
 
 				Err(TryRecvError::Disconnected) => {
-					return Some((Buffer, Reason::Enum::Closed));
+					return Some((Buffer, Reason::BatchReason::Closed));
 				},
 			}
 		}
 
 		if Buffer.len() >= Policy.MaxItems {
-			break Reason::Enum::Items;
+			break Reason::BatchReason::Items;
 		}
 
 		// Wait for one more item or the window, whichever comes first.
 		tokio::select! {
 			biased;
 
-			_ = &mut Deadline => break Reason::Enum::Deadline,
+			_ = &mut Deadline => break Reason::BatchReason::Deadline,
 
 			Received = Receiver.Recv() => match Received {
 				Some(Item) => {
@@ -82,11 +82,11 @@ pub async fn Fn<Item, R:SourceTrait<Item>>(
 					Buffer.push(Item);
 
 					if TotalBytes >= Policy.MaxBytes {
-						break Reason::Enum::Bytes;
+						break Reason::BatchReason::Bytes;
 					}
 				},
 
-				None => break Reason::Enum::Closed,
+				None => break Reason::BatchReason::Closed,
 			},
 		}
 	};
@@ -97,8 +97,8 @@ pub async fn Fn<Item, R:SourceTrait<Item>>(
 #[cfg(test)]
 mod Tests {
 	/// A test policy with wide limits and a short delay.
-	fn TestPolicy() -> Policy::Struct {
-		Policy::Struct {
+	fn TestPolicy() -> Policy::BatchPolicyRow {
+		Policy::BatchPolicyRow {
 			MaxBytes:1 << 20,
 
 			MaxDelay:Duration::from_millis(25),
@@ -124,7 +124,7 @@ mod Tests {
 
 		assert_eq!(Batch, vec![1]);
 
-		assert_eq!(Reason, Reason::Enum::Deadline);
+		assert_eq!(Reason, Reason::BatchReason::Deadline);
 
 		// It must not wait for a second item, and it must not return before
 		// the window.
@@ -142,7 +142,7 @@ mod Tests {
 			Tx.send(Value).expect("sent");
 		}
 
-		let Slow = Policy::Struct {
+		let Slow = Policy::BatchPolicyRow {
 			MaxBytes:1 << 20,
 
 			MaxDelay:Duration::from_millis(50),
@@ -157,7 +157,7 @@ mod Tests {
 
 		assert_eq!(Batch, vec![1, 2, 3]);
 
-		assert_eq!(Reason, Reason::Enum::Deadline);
+		assert_eq!(Reason, Reason::BatchReason::Deadline);
 
 		// All three were already queued, so the batch is complete; the window
 		// bounds the wait rather than being extended by a missing item.
@@ -174,7 +174,7 @@ mod Tests {
 			Tx.send(Value).expect("sent");
 		}
 
-		let Tight = Policy::Struct {
+		let Tight = Policy::BatchPolicyRow {
 			MaxBytes:1 << 20,
 
 			MaxDelay:Duration::from_secs(5),
@@ -187,7 +187,7 @@ mod Tests {
 
 		assert_eq!(Batch, vec![1, 2]);
 
-		assert_eq!(Reason, Reason::Enum::Items);
+		assert_eq!(Reason, Reason::BatchReason::Items);
 	}
 
 	/// The byte budget stops the batch at `MaxBytes` with
@@ -200,7 +200,7 @@ mod Tests {
 			Tx.send(vec![0u8; 3]).expect("sent");
 		}
 
-		let ByteBound = Policy::Struct {
+		let ByteBound = Policy::BatchPolicyRow {
 			MaxBytes:6,
 
 			MaxDelay:Duration::from_secs(5),
@@ -214,7 +214,7 @@ mod Tests {
 
 		assert_eq!(Batch.len(), 2);
 
-		assert_eq!(Reason, Reason::Enum::Bytes);
+		assert_eq!(Reason, Reason::BatchReason::Bytes);
 	}
 
 	/// A closed channel returns the buffered items with `Reason::Enum::Closed`.
@@ -233,7 +233,7 @@ mod Tests {
 
 		assert_eq!(Batch, vec![1, 2]);
 
-		assert_eq!(Reason, Reason::Enum::Closed);
+		assert_eq!(Reason, Reason::BatchReason::Closed);
 	}
 
 	/// A closed empty channel returns `None`.
@@ -262,7 +262,7 @@ mod Tests {
 
 		assert_eq!(Items, vec![1, 2, 3]);
 
-		assert_eq!(Reason_, Reason::Enum::Closed);
+		assert_eq!(Reason_, Reason::BatchReason::Closed);
 	}
 
 	/// Distinct emitters have distinct owner keys; cloning an `Arc` keeps the
@@ -292,9 +292,9 @@ mod Tests {
 		super::{OwnerKey, Policy, Reason},
 		Fn as Collect,
 	};
-	use crate::Host::RendererEmitter::Trait as RendererEmitter;
+	use crate::Host::RendererEmitter::HostRendererEmitter as RendererEmitter;
 }
 
 use tokio::sync::mpsc::error::TryRecvError;
 
-use super::{Policy, Reason, Source, Source::Trait as SourceTrait};
+use super::{Policy, Reason, Source, Source::BatchSourceTrait as SourceTrait};

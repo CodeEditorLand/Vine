@@ -16,7 +16,7 @@ lazy_static! {
 	/// Tracks activity timestamps, failure counts, and health flags
 	/// used by `CheckSideCarHealth` and the failure-eviction logic in
 	/// `RecordSideCarFailure`.
-	pub static ref Const:BBTreeMap<String, ConnectionMetadata::Struct> =
+	pub static ref Const:BBTreeMap<String, ConnectionMetadata::RegistryConnectionMetadata> =
 		BBTreeMap::new();
 }
 

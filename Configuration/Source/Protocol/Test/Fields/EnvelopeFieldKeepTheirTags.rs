@@ -6,11 +6,11 @@ fn Fn() {
 
 	let Envelope = Messages(&Files)
 		.into_iter()
-		.find(|M| M.Name == "Envelope")
+		.find(|M| M.Body.Name == "Envelope")
 		.expect("Envelope is declared");
 
 	let Tags:Vec<(String, u32)> =
-		Envelope.Field.iter().map(|F| (F.Name.clone(), F.Number)).collect();
+		Envelope.Body.Field.iter().map(|F| (F.Body.Name.clone(), F.Body.Number)).collect();
 
 	assert_eq!(
 		Tags,
@@ -23,7 +23,9 @@ fn Fn() {
 		]
 	);
 
-	assert_eq!(Envelope.Oneofs, vec!["payload".to_string()]);
+	assert_eq!(Envelope.Body.Oneofs, vec!["payload".to_string()]);
+
+	assert!(Envelope.Validate().is_ok());
 }
 
 use super::super::{

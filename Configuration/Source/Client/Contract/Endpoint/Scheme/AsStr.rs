@@ -8,15 +8,15 @@
 //!
 //! - Lowercase only; no other spellings are produced.
 
-impl Enum {
+impl EndpointSchemeEnum {
 	/// The scheme as it appears in a URL.
 	pub fn AsStr(self) -> &'static str {
 		match self {
-			Enum::HTTP => "http",
+			EndpointSchemeEnum::HTTP => "http",
 
-			Enum::HTTPS => "https",
+			EndpointSchemeEnum::HTTPS => "https",
 		}
 	}
 }
 
-use super::Enum;
+use super::EndpointSchemeEnum;

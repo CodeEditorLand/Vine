@@ -85,7 +85,7 @@ pub async fn Fn(
 	#[cfg(feature = "multiplexer")]
 	{
 		if crate::Client::Dispatch::StreamingEnabled::Fn() {
-			match crate::Multiplexer::Multiplexer::Struct::Open(
+			match crate::Multiplexer::Multiplexer::MultiplexerMultiplexer::Open(
 				SideCarIdentifier.to_string(),
 				Client,
 			)
@@ -135,13 +135,13 @@ use std::time::Duration;
 
 use crate::{
 	Client::{
-		Contract::Endpoint::Endpoint::Struct as Endpoint,
+		Contract::Endpoint::Endpoint::EndpointEndpoint as Endpoint,
 		State::Shared::{
-			Contract::CocoonClient::Type as CocoonClient,
+			Contract::CocoonClient::ContractCocoonClient as CocoonClient,
 			Limits::Message,
 			Registry::SideCarClients::Const as SIDECAR_CLIENTS,
 		},
 	},
-	Error::VineError::Enum as VineError,
+	Error::VineError::ErrorVineError as VineError,
 	dev_log,
 };

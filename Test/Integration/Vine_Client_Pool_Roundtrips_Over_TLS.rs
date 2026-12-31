@@ -99,7 +99,7 @@ use Vine::{
 		},
 		TLS::ServerTLSFromEnv::Fn as ServerTLSFromEnv,
 	},
-	Server::Security::SessionInterceptor::Struct as SessionInterceptor,
+	Server::Security::SessionInterceptor::SecuritySessionInterceptor as SessionInterceptor,
 };
 
 use super::{EnvLock::ENV_LOCK, Serve::Fn as Serve};

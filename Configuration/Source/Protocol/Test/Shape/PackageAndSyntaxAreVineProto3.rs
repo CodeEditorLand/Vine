@@ -6,9 +6,13 @@ fn Fn() {
 
 	assert_eq!(Files.len(), 1);
 
-	assert_eq!(Files[0].Package, "Vine");
+	assert!(Files[0].Validate().is_ok());
 
-	assert_eq!(Files[0].Syntax, "proto3");
+	assert_eq!(Files[0].NoticeID, Files[0].Body.Name);
+
+	assert_eq!(Files[0].Body.Package, "Vine");
+
+	assert_eq!(Files[0].Body.Syntax, "proto3");
 }
 
 use super::super::Support::Set::Fn as Set;

@@ -68,7 +68,7 @@ pub fn Fn(
 
 	Value:String,
 ) -> bool {
-	Submit::Fn(Emitter, Channel, Value) == Outcome::Enum::Queued
+	Submit::Fn(Emitter, Channel, Value) == Outcome::OutputChannelCoalesceOutcomeEnum::Queued
 }
 
 #[cfg(test)]
@@ -87,13 +87,13 @@ mod Tests {
 
 		assert_eq!(
 			Send_To::Fn(&Tx, Emitter.clone(), "c".to_string(), "a".to_string()),
-			Outcome::Enum::Queued
+			Outcome::OutputChannelCoalesceOutcomeEnum::Queued
 		);
 
 		// The bounded queue is full: the caller falls back to inline emit.
 		assert_eq!(
 			Send_To::Fn(&Tx, Emitter.clone(), "c".to_string(), "b".to_string()),
-			Outcome::Enum::Full
+			Outcome::OutputChannelCoalesceOutcomeEnum::Full
 		);
 
 		// Draining one slot makes room again.
@@ -101,14 +101,14 @@ mod Tests {
 
 		assert_eq!(
 			Send_To::Fn(&Tx, Emitter.clone(), "c".to_string(), "c".to_string()),
-			Outcome::Enum::Queued
+			Outcome::OutputChannelCoalesceOutcomeEnum::Queued
 		);
 
 		drop(Rx);
 
 		assert_eq!(
 			Send_To::Fn(&Tx, Emitter, "c".to_string(), "d".to_string()),
-			Outcome::Enum::Closed
+			Outcome::OutputChannelCoalesceOutcomeEnum::Closed
 		);
 	}
 
@@ -166,17 +166,17 @@ mod Tests {
 				format!("c{}", Index % 4),
 				Text.clone(),
 			) {
-				Outcome::Enum::Queued => {
+				Outcome::OutputChannelCoalesceOutcomeEnum::Queued => {
 					Queued += 1;
 
 					Queued_Bytes += Text.len();
 				},
 
-				Outcome::Enum::Full => {
+				Outcome::OutputChannelCoalesceOutcomeEnum::Full => {
 					Full += 1;
 				},
 
-				Outcome::Enum::Disabled | Outcome::Enum::Closed => {},
+				Outcome::OutputChannelCoalesceOutcomeEnum::Disabled | Outcome::OutputChannelCoalesceOutcomeEnum::Closed => {},
 			}
 		}
 
@@ -214,9 +214,9 @@ mod Tests {
 	use tokio::sync::mpsc::channel;
 
 	use super::{Outcome, Send_To, Submit};
-	use crate::Host::RendererEmitter::Trait as RendererEmitter;
+	use crate::Host::RendererEmitter::HostRendererEmitter as RendererEmitter;
 }
 
 use std::sync::Arc;
 
-use crate::Host::RendererEmitter::Trait as RendererEmitter;
+use crate::Host::RendererEmitter::HostRendererEmitter as RendererEmitter;

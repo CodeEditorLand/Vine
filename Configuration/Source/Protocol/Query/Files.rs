@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Vec<File::Struct>`: decodes the embedded `FileDescriptorSet` from
+//! - `Fn() -> Vec<File::FileRow>`: decodes the embedded `FileDescriptorSet` from
 //!   `Artifact::Const` through `Decode::ParseSet::Fn`.
 //!
 //! ## Limits
@@ -10,6 +10,6 @@
 //! - Reports only what the compiled bytes contain.
 
 /// Decode the embedded descriptor set.
-pub fn Fn() -> Vec<File::Struct> { ParseSet::Fn(Artifact::Const) }
+pub fn Fn() -> Vec<File::FileRow> { ParseSet::Fn(Artifact::Const) }
 
 use crate::Protocol::{Artifact, Contract::File, Decode::ParseSet};

@@ -11,7 +11,7 @@
 //! - A classification only.
 
 /// Which branch of the response wait won in `Request`.
-pub(in crate::Multiplexer) enum Enum {
+pub(in crate::Multiplexer) enum MultiplexerOutcomeEnum {
 	/// A response arrived, or the pending sender was dropped.
 	Response(Result<GenericResponse, oneshot::error::RecvError>),
 

@@ -20,23 +20,23 @@
 /// Returns `TransferError::Enum::RequiresString` for an integer above
 /// `MaxSafeInteger::Const`, and `TransferError::Enum::NotCanonical` for a
 /// string that fails `Parse::Fn` or any other JSON value.
-pub fn Fn(Encoded:&Value) -> Result<u64, TransferError::Enum> {
+pub fn Fn(Encoded:&Value) -> Result<u64, TransferError::TransferTransferError> {
 	match Encoded {
 		Value::Number(Number) => {
 			match Number.as_u64() {
 				Some(Value) if Value <= MaxSafeInteger::Const => Ok(Value),
 
-				Some(Value) => Err(TransferError::Enum::RequiresString(Value)),
+				Some(Value) => Err(TransferError::TransferTransferError::RequiresString(Value)),
 
 				None => {
-					Err(TransferError::Enum::NotCanonical(Number.to_string()))
+					Err(TransferError::TransferTransferError::NotCanonical(Number.to_string()))
 				},
 			}
 		},
 
 		Value::String(Text) => Parse::Fn(Text),
 
-		Other => Err(TransferError::Enum::NotCanonical(Other.to_string())),
+		Other => Err(TransferError::TransferTransferError::NotCanonical(Other.to_string())),
 	}
 }
 

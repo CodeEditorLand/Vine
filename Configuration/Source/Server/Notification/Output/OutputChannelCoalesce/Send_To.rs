@@ -12,20 +12,20 @@
 
 /// Try to enqueue one append on `Sender` without blocking.
 pub(crate) fn Fn(
-	Sender:&Sender<(Arc<dyn RendererEmitter>, Item::Struct)>,
+	Sender:&Sender<(Arc<dyn RendererEmitter>, Item::OutputChannelCoalesceItemRow)>,
 
 	Emitter:Arc<dyn RendererEmitter>,
 
 	Channel:String,
 
 	Value:String,
-) -> Outcome::Enum {
-	match Sender.try_send((Emitter, Item::Struct { Channel, Value })) {
-		Ok(()) => Outcome::Enum::Queued,
+) -> Outcome::OutputChannelCoalesceOutcomeEnum {
+	match Sender.try_send((Emitter, Item::OutputChannelCoalesceItemRow { Channel, Value })) {
+		Ok(()) => Outcome::OutputChannelCoalesceOutcomeEnum::Queued,
 
-		Err(TrySendError::Full(_)) => Outcome::Enum::Full,
+		Err(TrySendError::Full(_)) => Outcome::OutputChannelCoalesceOutcomeEnum::Full,
 
-		Err(TrySendError::Closed(_)) => Outcome::Enum::Closed,
+		Err(TrySendError::Closed(_)) => Outcome::OutputChannelCoalesceOutcomeEnum::Closed,
 	}
 }
 
@@ -33,5 +33,5 @@ use std::sync::Arc;
 
 use tokio::sync::mpsc::{Sender, error::TrySendError};
 
-use crate::Host::RendererEmitter::Trait as RendererEmitter;
+use crate::Host::RendererEmitter::HostRendererEmitter as RendererEmitter;
 use super::{Item, Outcome};

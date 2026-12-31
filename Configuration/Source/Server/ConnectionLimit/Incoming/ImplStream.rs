@@ -9,8 +9,8 @@
 //!
 //! - Delegates only.
 
-impl Stream for Struct {
-	type Item = Result<LimitedConnection::Struct, io::Error>;
+impl Stream for ConnectionLimitIncoming {
+	type Item = Result<LimitedConnection::ConnectionLimitLimitedConnection, io::Error>;
 
 	fn poll_next(
 		self: Pin<&mut Self>,
@@ -29,4 +29,4 @@ use std::{
 
 use tokio_stream::Stream;
 
-use super::{super::LimitedConnection, Struct};
+use super::{super::LimitedConnection, ConnectionLimitIncoming};

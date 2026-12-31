@@ -12,7 +12,7 @@
 //!   and that call must happen inside a Tokio runtime (`tokio::spawn`).
 
 /// Process-wide progress queue handle; initialised on first use.
-pub(crate) static Const:OnceLock<Channel::Struct> = OnceLock::new();
+pub(crate) static Const:OnceLock<Channel::ProgressReportChannelRow> = OnceLock::new();
 
 use std::sync::OnceLock;
 

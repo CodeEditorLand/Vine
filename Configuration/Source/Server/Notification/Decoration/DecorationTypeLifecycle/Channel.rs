@@ -10,10 +10,10 @@
 //!   call only enqueues.
 
 /// Sending half of the decoration queue.
-pub struct Struct {
+pub struct DecorationTypeLifecycleChannelRow {
 	/// Bounded queue into the decoration flusher task
 	/// (`Support::Queue::Const`).
-	pub(crate) Sender:Sender<Item::Struct>,
+	pub(crate) Sender:Sender<Item::DecorationTypeLifecycleItemRow>,
 }
 
 use tokio::sync::mpsc::Sender;

@@ -47,4 +47,4 @@ pub fn Fn(Host:&dyn VineHost, Parameter:&Value, TypeName:&str) {
 
 use serde_json::Value;
 
-use crate::{Host::VineHost::Trait as VineHost, dev_log};
+use crate::{Host::VineHost::HostVineHost as VineHost, dev_log};

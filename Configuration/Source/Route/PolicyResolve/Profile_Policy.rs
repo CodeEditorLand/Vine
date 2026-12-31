@@ -10,7 +10,7 @@
 //! - Returns `None` for an unknown profile or preset.
 
 /// Maps a build profile name onto its Vine policy.
-pub fn Fn(Profile:&str) -> Option<Policy::Struct> {
+pub fn Fn(Profile:&str) -> Option<Policy::RoutePolicy> {
 	Profiles::Const
 		.iter()
 		.find(|(Name, _)| *Name == Profile)

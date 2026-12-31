@@ -7,7 +7,7 @@ fn Fn() {
 
 	let (Kind, Actual) = Validate::Fn(&Frame, 1024).expect("fits");
 
-	assert_eq!(Kind, PayloadKind::Enum::Notification);
+	assert_eq!(Kind, PayloadKind::EnvelopePayloadKind::Notification);
 
 	assert_eq!(Actual, Frame.encoded_len());
 }

@@ -65,7 +65,7 @@ use Vine::{
 		mountain_service_client::MountainServiceClient,
 		mountain_service_server::MountainServiceServer,
 	},
-	Server::Security::SessionInterceptor::Struct as SessionInterceptor,
+	Server::Security::SessionInterceptor::SecuritySessionInterceptor as SessionInterceptor,
 };
 
 use super::{MountainStub::MountainStub, With_Token::Fn as With_Token};

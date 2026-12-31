@@ -72,7 +72,7 @@ pub async fn Fn(
 	#[cfg(feature = "multiplexer")]
 	{
 		if crate::Client::Dispatch::StreamingEnabled::Fn() {
-			match crate::Multiplexer::Multiplexer::Struct::Lookup(
+			match crate::Multiplexer::Multiplexer::MultiplexerMultiplexer::Lookup(
 				SideCarIdentifier,
 			) {
 				Some(Mux) => {
@@ -185,7 +185,7 @@ pub async fn Fn(
 
 		_ = WaitForCancel::Fn(CancelSignal) => {
 			let _ = Hosted::Execution::Spawn::Owned(
-				Hosted::Execution::Lane::Enum::Background,
+				Hosted::Execution::Lane::ExecutionLane::Background,
 				async move {
 					let mut CancelRequest = tonic::Request::new(
 						CancelOperationRequest { request_identifier_to_cancel:RequestIdentifier },
@@ -287,7 +287,7 @@ pub async fn Fn(
 
 			if InnerResponse.result.is_empty() {
 				return Store::Foundation::Discard::Ack_With::Fn::<VineError>(
-					Store::Foundation::Discard::Reason::Struct::New(
+					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Vine:SendRequest:EmptyResult",
 					),
 				);
@@ -317,7 +317,7 @@ pub async fn Fn(
 			RecordSideCarFailure(SideCarIdentifier, Generation);
 
 			let _ = Hosted::Execution::Spawn::Owned(
-				Hosted::Execution::Lane::Enum::Background,
+				Hosted::Execution::Lane::ExecutionLane::Background,
 				async move {
 					let mut CancelRequest =
 						tonic::Request::new(CancelOperationRequest {
@@ -375,7 +375,7 @@ use crate::{
 			Registry::SideCarClients::Const as SIDECAR_CLIENTS,
 		},
 	},
-	Error::{Delivery::Enum as Delivery, VineError::Enum as VineError},
+	Error::{Delivery::ErrorDelivery as Delivery, VineError::ErrorVineError as VineError},
 	Generated::{CancelOperationRequest, GenericRequest},
 	dev_log,
 };

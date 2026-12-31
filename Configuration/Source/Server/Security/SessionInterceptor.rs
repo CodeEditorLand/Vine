@@ -12,6 +12,8 @@
 //!   admission is decided by `Route::Guard::Allows_Peer::Fn`.
 //! - `ImplInterceptor`: rejects a missing peer, a disallowed peer, a missing
 //!   token or a mismatched token.
+//! - Classification: operational request interceptor (auth state/mechanism),
+//!   not a Container row.
 //!
 //! ## Limits
 //!
@@ -19,10 +21,10 @@
 
 /// Rejects unauthenticated and (by policy) non-loopback gRPC requests.
 #[derive(Clone, Debug)]
-pub struct Struct {
+pub struct SecuritySessionInterceptor {
 	Token:String,
 
-	Policy:Route::Policy::Struct,
+	Policy:Route::Policy::RoutePolicy,
 }
 
 pub mod FromPolicy;
@@ -67,7 +69,7 @@ mod Tests {
 	/// A loopback request carrying the right token is accepted.
 	#[test]
 	fn AcceptsAuthenticatedLoopbackRequest() {
-		let mut Interceptor = Struct::New("session-secret".to_string());
+		let mut Interceptor = SecuritySessionInterceptor::New("session-secret".to_string());
 
 		assert!(
 			Interceptor
@@ -79,7 +81,7 @@ mod Tests {
 	/// Missing token metadata is refused with `Unauthenticated`.
 	#[test]
 	fn RejectsMissingToken() {
-		let mut Interceptor = Struct::New("session-secret".to_string());
+		let mut Interceptor = SecuritySessionInterceptor::New("session-secret".to_string());
 
 		assert_eq!(
 			Interceptor
@@ -93,7 +95,7 @@ mod Tests {
 	/// A wrong token is refused with `Unauthenticated`.
 	#[test]
 	fn RejectsWrongToken() {
-		let mut Interceptor = Struct::New("session-secret".to_string());
+		let mut Interceptor = SecuritySessionInterceptor::New("session-secret".to_string());
 
 		assert_eq!(
 			Interceptor
@@ -107,7 +109,7 @@ mod Tests {
 	/// A non-loopback peer is refused even with the right token.
 	#[test]
 	fn RejectsRemotePeer() {
-		let mut Interceptor = Struct::New("session-secret".to_string());
+		let mut Interceptor = SecuritySessionInterceptor::New("session-secret".to_string());
 
 		assert_eq!(
 			Interceptor
@@ -129,7 +131,7 @@ mod Tests {
 	/// A request with no peer address is refused fail-closed.
 	#[test]
 	fn RejectsUnknownPeer() {
-		let mut Interceptor = Struct::New("session-secret".to_string());
+		let mut Interceptor = SecuritySessionInterceptor::New("session-secret".to_string());
 
 		assert_eq!(
 			Interceptor

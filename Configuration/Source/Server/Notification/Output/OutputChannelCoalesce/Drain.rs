@@ -23,16 +23,16 @@
 
 /// Returns the process-wide coalescing queue, starting the flusher on first
 /// call.
-pub(crate) fn Fn() -> &'static Channel::Struct {
+pub(crate) fn Fn() -> &'static Channel::OutputChannelCoalesceChannelRow {
 	State::Const.get_or_init(|| {
-		let (Tx, mut Rx) = channel::<(Arc<dyn RendererEmitter>, Item::Struct)>(
+		let (Tx, mut Rx) = channel::<(Arc<dyn RendererEmitter>, Item::OutputChannelCoalesceItemRow)>(
 			Limit::Queue::Const,
 		);
 
 		let _ = Hosted::Execution::Spawn::Owned(
-			Hosted::Execution::Lane::Enum::Background,
+			Hosted::Execution::Lane::ExecutionLane::Background,
 			async move {
-				let Policy = Batch::Policy::Struct {
+				let Policy = Batch::Policy::BatchPolicyRow {
 					MaxBytes:1 << 20,
 	
 					MaxDelay:Window::Const,
@@ -51,7 +51,7 @@ pub(crate) fn Fn() -> &'static Channel::Struct {
 					let Some((Batch_, _Reason)) = Batch::Collect::Fn(
 						&mut Rx,
 						&Policy,
-						|(_, Item):&(Arc<dyn RendererEmitter>, Item::Struct)| {
+						|(_, Item):&(Arc<dyn RendererEmitter>, Item::OutputChannelCoalesceItemRow)| {
 							Item.Value.len()
 						},
 					)
@@ -108,7 +108,7 @@ pub(crate) fn Fn() -> &'static Channel::Struct {
 		)
 		.expect("Vine task requires a Tokio runtime");
 
-		Channel::Struct { Sender:Tx }
+		Channel::OutputChannelCoalesceChannelRow { Sender:Tx }
 	})
 }
 
@@ -118,7 +118,7 @@ use bbtree::unsync::BBTreeMap;
 use tokio::sync::mpsc::channel;
 
 use crate::{
-	Host::RendererEmitter::Trait as RendererEmitter,
+	Host::RendererEmitter::HostRendererEmitter as RendererEmitter,
 	Server::Notification::Support::Batch,
 };
 use super::{Channel, Flush, Item, Limit, State, Window};

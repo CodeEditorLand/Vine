@@ -13,7 +13,7 @@
 //!
 //! - The message is the `Display` text of the error.
 
-impl Enum {
+impl ErrorVineError {
 	/// Maps the error to a `tonic::Status` for use as a gRPC error response.
 	///
 	/// Each `VineError` variant maps to an appropriate gRPC status code:
@@ -70,30 +70,30 @@ impl Enum {
 
 			Self::Delivery(Outcome) => {
 				match Outcome {
-					Delivery::Enum::Timeout { .. } => {
+					Delivery::ErrorDelivery::Timeout { .. } => {
 						tonic::Status::deadline_exceeded(self.to_string())
 					},
 
-					Delivery::Enum::RemoteCancelled
-					| Delivery::Enum::CanceledBeforeSend
-					| Delivery::Enum::CanceledAfterSend => {
+					Delivery::ErrorDelivery::RemoteCancelled
+					| Delivery::ErrorDelivery::CanceledBeforeSend
+					| Delivery::ErrorDelivery::CanceledAfterSend => {
 						tonic::Status::cancelled(self.to_string())
 					},
 
-					Delivery::Enum::RemoteRefused { .. } => {
+					Delivery::ErrorDelivery::RemoteRefused { .. } => {
 						tonic::Status::unknown(self.to_string())
 					},
 
-					Delivery::Enum::NotAdmitted(_)
-					| Delivery::Enum::NotSent(_) => {
+					Delivery::ErrorDelivery::NotAdmitted(_)
+					| Delivery::ErrorDelivery::NotSent(_) => {
 						tonic::Status::unavailable(self.to_string())
 					},
 
-					Delivery::Enum::ProtocolViolation(_) => {
+					Delivery::ErrorDelivery::ProtocolViolation(_) => {
 						tonic::Status::internal(self.to_string())
 					},
 
-					Delivery::Enum::StreamClosed(_) => {
+					Delivery::ErrorDelivery::StreamClosed(_) => {
 						tonic::Status::aborted(self.to_string())
 					},
 				}
@@ -110,5 +110,5 @@ impl Enum {
 	}
 }
 
-use super::Enum;
+use super::ErrorVineError;
 use crate::Error::Delivery;

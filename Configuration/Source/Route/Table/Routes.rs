@@ -1,130 +1,44 @@
-//! # Vine::Route::Table::Routes: every named route and its policy
+//! # Vine::Route::Table::Routes: every named route and its policy derived from the one canonical Common table
 //!
 //! ## Contract
 //!
-//! - `Const: &[(&str, Policy::Struct)]`: every named route and its policy row.
-//!   Preserves all R1-R43 routes and the profile names; none is deleted.
+//! - `Const: &[(&str, Policy::Struct)]`: every named route and its policy row,
+//!   derived at compile time from the single authored
+//!   `Common::Domain::Route::Routes` table (45 numbered/variant rows + 35 named
+//!   rows = 80 rows in canonical order).
 //!
 //! ## Limits
 //!
-//! - A hand-preserved mirror of the canonical Route matrix; no row is deleted.
+//! - A derived view only: route identities, shapes, policies and statuses are
+//!   owned by `Common::Domain::Route::Routes`; no row is authored here.
 
-/// Every named route and its policy row. Preserves all R1-R43 routes and the
-/// profile names; none is deleted.
-pub const Const:&[(&str, Policy::Struct)] = &[
-	// R1/R2: pure Node server and Tauri + node server (ServerWS, no Vine).
-	("R1", Policy::DisabledPolicy::Const),
-	("R2", Policy::DisabledPolicy::Const),
-	// R3: Tauri + static workbench + Cocoon node ext host.
-	("R3", Policy::LoopbackPolicy::Const),
-	// R4: static workbench, no extension host.
-	("R4", Policy::DisabledPolicy::Const),
-	// R5: Tauri IPC route.
-	("R5", Policy::LoopbackPolicy::Const),
-	// R6: WASM extension host.
-	("R6", Policy::DisabledPolicy::Const),
-	// R7: Electron shell (preserved route; not a build target).
-	("R7", Policy::LoopbackPolicy::Const),
-	// R8: browser with Sky shell.
-	("R8", Policy::LoopbackPolicy::Const),
-	// R9: Cocoon in-process.
-	("R9", Policy::LoopbackPolicy::Const),
-	// R10: WebWorker extension host.
-	("R10", Policy::DisabledPolicy::Const),
-	// R11: local server proxied through Mountain (ServerWS).
-	("R11", Policy::DisabledPolicy::Const),
-	// R12: remote vscode-server.
-	("R12", Policy::RemotePolicy::Const),
-	// R13: node server + Sky shell.
-	("R13", Policy::DisabledPolicy::Const),
-	// R14: bundled workbench + Cocoon child + TauriIPC + IPC compile.
-	("R14", Policy::LoopbackPolicy::Const),
-	// R15: browser + standalone Cocoon over WebSocket.
-	("R15", Policy::DisabledPolicy::Const),
-	// R16: multi-host extension hosts.
-	("R16", Policy::LoopbackPolicy::Const),
-	// R17: server extension host + Tauri renderer transport.
-	("R17", Policy::DisabledPolicy::Const),
-	// R18: Grove WASM in webview/worker.
-	("R18", Policy::DisabledPolicy::Const),
-	// R19: static workbench, no ext host, no server.
-	("R19", Policy::DisabledPolicy::Const),
-	// R20: remote/tunnel.
-	("R20", Policy::RemotePolicy::Const),
-	// R21-R23: WebWorker routes.
-	("R21", Policy::DisabledPolicy::Const),
-	("R22", Policy::DisabledPolicy::Const),
-	("R23", Policy::DisabledPolicy::Const),
-	// R24: Cocoon <-> Mountain hop, NodeBridge (Bridge) and Rust parent.
-	("R24", Policy::BridgePolicy::Const),
-	("R24-NodeBridge", Policy::BridgePolicy::Const),
-	("R24-RustParent", Policy::LoopbackPolicy::Const),
-	// R25: TauriEvents bridge (preserved route).
-	("R25", Policy::LoopbackPolicy::Const),
-	// R26: TauriChannel transport.
-	("R26", Policy::LoopbackPolicy::Const),
-	// R27: server proxied.
-	("R27", Policy::DisabledPolicy::Const),
-	// R28: remote extension host.
-	("R28", Policy::RemotePolicy::Const),
-	// R29: server + external browser.
-	("R29", Policy::DisabledPolicy::Const),
-	// R30/R31: embedded and minimal embedded.
-	("R30", Policy::LoopbackPolicy::Const),
-	("R31", Policy::LoopbackPolicy::Const),
-	// R32: Cocoon in-process.
-	("R32", Policy::LoopbackPolicy::Const),
-	// R33/R34: headless ext host and headless worker.
-	("R33", Policy::LoopbackPolicy::Const),
-	("R34", Policy::DisabledPolicy::Const),
-	// R35-R37: multi-window, multi-workspace, multi-host.
-	("R35", Policy::LoopbackPolicy::Const),
-	("R36", Policy::LoopbackPolicy::Const),
-	("R37", Policy::LoopbackPolicy::Const),
-	// R38: remote tunnel.
-	("R38", Policy::RemotePolicy::Const),
-	// R39-R43: portable, offline/PWA, hot reload, smoke, minimal shell.
-	("R39", Policy::LoopbackPolicy::Const),
-	("R40", Policy::LoopbackPolicy::Const),
-	("R41", Policy::LoopbackPolicy::Const),
-	("R42", Policy::LoopbackPolicy::Const),
-	("R43", Policy::DisabledPolicy::Const),
-	// Route profile names and canonical Mountain presets.
-	("Server", Policy::DisabledPolicy::Const),
-	("ServerBrowser", Policy::DisabledPolicy::Const),
-	("ServerNode", Policy::DisabledPolicy::Const),
-	("Static", Policy::DisabledPolicy::Const),
-	("Sidecar", Policy::LoopbackPolicy::Const),
-	("Sky", Policy::LoopbackPolicy::Const),
-	("Bundled", Policy::LoopbackPolicy::Const),
-	("Embedded", Policy::LoopbackPolicy::Const),
-	("Electron", Policy::LoopbackPolicy::Const),
-	("Grove", Policy::DisabledPolicy::Const),
-	("GroveWeb", Policy::DisabledPolicy::Const),
-	("IPC", Policy::LoopbackPolicy::Const),
-	("Minimal", Policy::DisabledPolicy::Const),
-	("Worker", Policy::DisabledPolicy::Const),
-	("WorkerBrowser", Policy::DisabledPolicy::Const),
-	("VinegRPC", Policy::LoopbackPolicy::Const),
-	("VinegRPCWeb", Policy::LoopbackPolicy::Const),
-	("SkyVinegRPCWeb", Policy::LoopbackPolicy::Const),
-	("BundledVinegRPCWeb", Policy::LoopbackPolicy::Const),
-	("WorkerVinegRPCWeb", Policy::DisabledPolicy::Const),
-	("Remote", Policy::RemotePolicy::Const),
-	("NodeBridge", Policy::BridgePolicy::Const),
-	("RustParent", Policy::LoopbackPolicy::Const),
-	("Headless", Policy::LoopbackPolicy::Const),
-	("HeadlessWorker", Policy::DisabledPolicy::Const),
-	("MultiWindow", Policy::LoopbackPolicy::Const),
-	("MultiWorkspace", Policy::LoopbackPolicy::Const),
-	("MultiHost", Policy::LoopbackPolicy::Const),
-	("Portable", Policy::LoopbackPolicy::Const),
-	("Offline", Policy::LoopbackPolicy::Const),
-	("HotReload", Policy::LoopbackPolicy::Const),
-	("Smoke", Policy::LoopbackPolicy::Const),
-	("WebWorker", Policy::DisabledPolicy::Const),
-	("GroveWASM", Policy::DisabledPolicy::Const),
-	("InProcess", Policy::LoopbackPolicy::Const),
-];
+/// Every named route and its policy row, derived from the canonical Common route table.
+pub const Const:&[(&str, Policy::RoutePolicy)] = &Build();
 
-use super::super::super::Security::Policy;
+const fn Policy_Of(Policy: Common::Domain::Route::Routes::PolicyKind::Enum) -> Policy::RoutePolicy {
+	match Policy {
+		Common::Domain::Route::Routes::PolicyKind::Enum::Disabled => Policy::RoutePolicy { Transport: Transport::RouteTransport::Disabled, RequireToken: true, TLS: TLS::RouteTLS::Optional, LoopbackOnly: true },
+		Common::Domain::Route::Routes::PolicyKind::Enum::Loopback => Policy::RoutePolicy { Transport: Transport::RouteTransport::Loopback, RequireToken: true, TLS: TLS::RouteTLS::Optional, LoopbackOnly: true },
+		Common::Domain::Route::Routes::PolicyKind::Enum::Bridge => Policy::RoutePolicy { Transport: Transport::RouteTransport::Bridge, RequireToken: true, TLS: TLS::RouteTLS::Optional, LoopbackOnly: true },
+		Common::Domain::Route::Routes::PolicyKind::Enum::Remote => Policy::RoutePolicy { Transport: Transport::RouteTransport::Remote, RequireToken: true, TLS: TLS::RouteTLS::Required, LoopbackOnly: false },
+	}
+}
+
+const fn Build() -> [(&'static str, Policy::RoutePolicy); 80] {
+	let mut Rows:[(&'static str, Policy::RoutePolicy); 80] = [("", Policy::RoutePolicy { Transport: Transport::RouteTransport::Disabled, RequireToken: true, TLS: TLS::RouteTLS::Optional, LoopbackOnly: true }); 80];
+	let mut Index = 0usize;
+	while Index < Common::Domain::Route::Routes::Const.len() {
+		let Row = Common::Domain::Route::Routes::Const[Index];
+		Rows[Index] = (Row.ID, Policy_Of(Row.Policy));
+		Index += 1;
+	}
+	let mut Named = 0usize;
+	while Named < Common::Domain::Route::Routes::Named_Rows.len() {
+		let Row = Common::Domain::Route::Routes::Named_Rows[Named];
+		Rows[45 + Named] = (Row.Name, Policy_Of(Row.Policy));
+		Named += 1;
+	}
+	Rows
+}
+
+use super::super::super::Security::{Policy, TLS, Transport};

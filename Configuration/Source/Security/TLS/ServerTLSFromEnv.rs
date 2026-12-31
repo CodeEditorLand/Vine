@@ -62,4 +62,4 @@ use super::{
 	super::Env::{EnableTLSEnv, TLSCertEnv, TLSKeyEnv},
 	TLSEnabled,
 };
-use crate::Error::VineError::Enum as VineError;
+use crate::Error::VineError::ErrorVineError as VineError;

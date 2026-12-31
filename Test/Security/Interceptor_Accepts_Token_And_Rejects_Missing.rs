@@ -62,7 +62,7 @@ use Vine::{
 		Env::AuthTokenMetadataKey::Const as AuthTokenMetadataKey,
 		Token::AttachToken::Fn as AttachToken,
 	},
-	Server::Security::SessionInterceptor::Struct as SessionInterceptor,
+	Server::Security::SessionInterceptor::SecuritySessionInterceptor as SessionInterceptor,
 };
 
 use super::Serve::Fn as Serve;

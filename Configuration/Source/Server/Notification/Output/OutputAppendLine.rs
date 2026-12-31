@@ -38,4 +38,4 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 use serde_json::{Value, json};
 use Common::Generated::Contract::CrossLanguage::OutputAppendDTO;
 
-use crate::{Host::VineHost::Trait as VineHost, dev_log};
+use crate::{Host::VineHost::HostVineHost as VineHost, dev_log};

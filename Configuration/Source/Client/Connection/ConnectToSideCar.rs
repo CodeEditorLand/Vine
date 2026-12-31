@@ -124,7 +124,7 @@ pub async fn Fn(
 		if Result.is_ok() {
 			let _ = CONNECTION_METADATA.insert(
 				SideCarIdentifier.clone(),
-				ConnectionMetadata::Struct {
+				ConnectionMetadata::RegistryConnectionMetadata {
 					FailureCount:0,
 
 					Generation:NextGeneration(),
@@ -184,7 +184,7 @@ use lazy_static::lazy_static;
 use crate::{
 	Client::{
 		Connection::TryConnectSingle,
-		Contract::Endpoint::Endpoint::Struct as Endpoint,
+		Contract::Endpoint::Endpoint::EndpointEndpoint as Endpoint,
 		State::Shared::{
 			Limits::Attempt,
 			Notify,
@@ -197,6 +197,6 @@ use crate::{
 			Retry,
 		},
 	},
-	Error::VineError::Enum as VineError,
+	Error::VineError::ErrorVineError as VineError,
 	dev_log,
 };

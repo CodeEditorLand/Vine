@@ -10,7 +10,7 @@
 
 /// Why a batch stopped collecting.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Enum {
+pub enum BatchReason {
 	/// The delay window elapsed.
 	Deadline,
 

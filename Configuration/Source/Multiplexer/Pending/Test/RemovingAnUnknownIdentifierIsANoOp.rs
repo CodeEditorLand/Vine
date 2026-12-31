@@ -11,4 +11,4 @@ fn Fn() {
 
 use std::sync::atomic::Ordering;
 
-use super::super::Struct as Pending;
+use super::super::MultiplexerPending as Pending;

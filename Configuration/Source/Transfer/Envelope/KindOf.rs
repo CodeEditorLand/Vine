@@ -14,17 +14,17 @@
 /// # Errors
 ///
 /// Returns `TransferError::Enum::UnsetPayload` when `payload` is `None`.
-pub fn Fn(Frame:&Envelope) -> Result<PayloadKind::Enum, TransferError::Enum> {
+pub fn Fn(Frame:&Envelope) -> Result<PayloadKind::EnvelopePayloadKind, TransferError::TransferTransferError> {
 	match &Frame.payload {
-		Some(Payload::Notification(_)) => Ok(PayloadKind::Enum::Notification),
+		Some(Payload::Notification(_)) => Ok(PayloadKind::EnvelopePayloadKind::Notification),
 
-		Some(Payload::Request(_)) => Ok(PayloadKind::Enum::Request),
+		Some(Payload::Request(_)) => Ok(PayloadKind::EnvelopePayloadKind::Request),
 
-		Some(Payload::Response(_)) => Ok(PayloadKind::Enum::Response),
+		Some(Payload::Response(_)) => Ok(PayloadKind::EnvelopePayloadKind::Response),
 
-		Some(Payload::Cancel(_)) => Ok(PayloadKind::Enum::Cancel),
+		Some(Payload::Cancel(_)) => Ok(PayloadKind::EnvelopePayloadKind::Cancel),
 
-		None => Err(TransferError::Enum::UnsetPayload),
+		None => Err(TransferError::TransferTransferError::UnsetPayload),
 	}
 }
 

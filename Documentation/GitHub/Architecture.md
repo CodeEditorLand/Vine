@@ -427,9 +427,12 @@ graph LR
 | `Bridge`   | Generic `ProcessCocoonRequest` envelope hop (R24 NodeBridge)                                                                       |
 | `Remote`   | Non-loopback gRPC (R12/R20/R28/R38); requires TLS                                                                                  |
 
-`Table::Routes` maps R1-R43 and every canonical [Mountain][Mountain] ⛰️ preset
-and route profile; `Table::Profiles` and `Table::Overlays` mirror the build
-profile and `.env.Land.*` overlay tables (39 profiles, 13 overlays).
+`Table::Routes` is a const-fn derived view over
+`Common::Domain::Route::Routes` (45 descriptors: R1-R43 plus two R24 variants;
+80 rows) and every canonical [Mountain][Mountain] ⛰️ preset and route profile;
+`Table::Profiles` and `Table::Overlays` mirror the build profile and
+`.env.Land.*` overlay tables (48 profiles, 25 presets (23 named + 2 extra), 17
+overlays).
 `Route::Guard` allows loopback addresses always, and non-loopback only for a
 `Remote` policy with `TLS=Required`.
 

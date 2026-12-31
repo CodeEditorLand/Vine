@@ -138,7 +138,7 @@ use Vine::{
 			ServerTLSFromEnv::Fn as ServerTLSFromEnv,
 		},
 	},
-	Server::Security::SessionInterceptor::Struct as SessionInterceptor,
+	Server::Security::SessionInterceptor::SecuritySessionInterceptor as SessionInterceptor,
 };
 
 use super::{

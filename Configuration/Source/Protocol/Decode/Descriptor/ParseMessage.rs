@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Bytes>, <Package>, <Parent>) -> Option<Message::Struct>`: decodes one
+//! - `Fn(<Bytes>, <Package>, <Parent>) -> Option<Message::MessageRow>`: decodes one
 //!   `DescriptorProto` and qualifies its name with `Package` and `Parent`.
 //! - `MUST` decode nested messages and enums after this message's own name is
 //!   known, because their `FullName` resolves against it.
@@ -22,10 +22,10 @@ pub(in crate::Protocol) fn Fn(
 	Package:&str,
 
 	Parent:&str,
-) -> Option<Message::Struct> {
-	let mut Reader = Reader::Struct::New(Bytes);
+) -> Option<Message::MessageRow> {
+	let mut Reader = Reader::DecodeReader::New(Bytes);
 
-	let mut Message = Message::Struct::default();
+	let mut Message = Message::ContractMessageRow::default();
 
 	let mut MapEntry = false;
 
@@ -86,7 +86,9 @@ pub(in crate::Protocol) fn Fn(
 		)?);
 	}
 
-	Some(Message)
+	let ID = Message.FullName.clone();
+
+	Some(Message::MessageRow::From_Body(ID, Message))
 }
 
 use crate::Protocol::Contract::Message;

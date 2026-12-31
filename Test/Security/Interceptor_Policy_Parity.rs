@@ -93,7 +93,7 @@ use Vine::{
 		RemotePolicy::Const as Remote_Policy,
 	},
 	Security::Token::SessionToken::Fn as SessionToken,
-	Server::Security::SessionInterceptor::Struct as SessionInterceptor,
+	Server::Security::SessionInterceptor::SecuritySessionInterceptor as SessionInterceptor,
 };
 
 use super::Request_With_Peer::Fn as Request_With_Peer;

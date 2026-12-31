@@ -56,4 +56,4 @@ use super::super::{
 	},
 	Support::TLSEnvLock::TLS_ENV_LOCK,
 };
-use crate::Error::VineError::Enum as VineError;
+use crate::Error::VineError::ErrorVineError as VineError;

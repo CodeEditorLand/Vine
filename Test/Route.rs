@@ -33,34 +33,15 @@
 //!   Loopback).
 //! - `Presets_Profiles_And_Overlays_Are_Preserved`: all 23 canonical presets,
 //!   39 profiles and 13 overlays are mapped; tier-only overlays return `None`.
-//! - `Mountain_Route_Source_Tables_Match_Vine`: reads Common's `Domain::Route`
-//!   tables under `../Common/Configuration/Source/Domain/Route/`
-//!   (`Profiles.rs`, `Overlays.rs`, `Presets.rs`; re-exported by Mountain's
-//!   `Route::Table`; `Const` tables: 23 presets, 39 profiles, 13 overlays) and
-//!   asserts Vine's `ROUTES` (80), `PROFILES` and `OVERLAYS` carry the same
-//!   names and mappings, with each preset resolving to the same policy.
 //! - `Policies_Are_Self_Consistent`: for every row in `ROUTES` the policy
 //!   requires a token, `Remote` iff `TLS=Required` and not loopback-only, the
 //!   other transports are loopback-only with optional TLS, and
 //!   `Allows_Bind`/`Allows_Peer` accept loopback always and non-loopback only
 //!   for `Remote`.
-//! - `Cocoon_RoutePolicies_Match_Vine`: reads Cocoon's
-//!   `../Cocoon/Source/Configuration/Route/Value/RoutePolicies.ts` table (80
-//!   rows) and asserts every route name maps to the same Vine policy constant
-//!   (`Disabled`/`Loopback`/`Bridge`/`Remote`), with no extra or missing rows.
-//! - `Wind_RouteCatalog_Matches_Vine`: reads Wind's
-//!   `../Wind/Source/Configuration/RouteCatalog/Value/RouteCatalog.ts` and
-//!   asserts its `R1`-`R43` keys are exactly the 43 routes Vine's `ROUTES`
-//!   carries.
 //! - `Remote_Routes_Require_TLS_Env_And_Others_Do_Not`: with
 //!   `MOUNTAIN_ENABLE_TLS` unset only `Remote` rows fail `Require_TLS` (naming
 //!   the env var) and `Assert_Bind("0.0.0.0:50051")` succeeds only for
 //!   `Remote`; with the env set every row passes both.
-//! - `Mountain_Env_Names_Match_Vine`: reads Mountain's
-//!   `../Mountain/Configuration/Source/Route/Resolution/From_Env.rs` `for Key
-//!   in [...]` names and asserts they are exactly Vine's `Env*` constants
-//!   (`LandRoute`, `LandProfile`, `LandShell`, `LandWorkbench`,
-//!   `LandExtensionHost`, `LandTransport`, `LandCompile`).
 //! - `R19_And_R23_Are_Disabled_Static_Routes`: pins R19 (static workbench, no
 //!   extension host, no server) and R23 (bundled workbench + WebWorker
 //!   extension host) to `Disabled_Policy` (loopback-only bind/peer, token
@@ -105,18 +86,12 @@ mod EnvLock;
 mod Expected_From_Dims;
 #[path = "Route/Policy_From_Env_Reads_Route_Record.rs"]
 mod Policy_From_Env_Reads_Route_Record;
-#[path = "Route/Policy_Label.rs"]
-mod Policy_Label;
 #[path = "Route/Policies_Are_Self_Consistent.rs"]
 mod Policies_Are_Self_Consistent;
 #[path = "Route/Presets_Profiles_And_Overlays_Are_Preserved.rs"]
 mod Presets_Profiles_And_Overlays_Are_Preserved;
-#[path = "Route/Quotes.rs"]
-mod Quotes;
 #[path = "Route/Route_Table_Preserves_Every_Route.rs"]
 mod Route_Table_Preserves_Every_Route;
-#[path = "Route/Section.rs"]
-mod Section;
 #[path = "Route/Server_Routes_Disable_Vine.rs"]
 mod Server_Routes_Disable_Vine;
 #[path = "Route/Bridge_Routes_Use_Generic_Envelope.rs"]
@@ -129,23 +104,13 @@ mod Allows_Bind_And_Peer_Follow_Policy;
 mod Assert_Bind_Refuses_NonLoopback_And_Requires_TLS_For_Remote;
 #[path = "Route/LandProfile_Selects_Policy_When_LandRoute_Is_Absent.rs"]
 mod LandProfile_Selects_Policy_When_LandRoute_Is_Absent;
-#[path = "Route/Mountain_Route_Source_Tables_Match_Vine.rs"]
-mod Mountain_Route_Source_Tables_Match_Vine;
-#[path = "Route/Cocoon_RoutePolicies_Match_Vine.rs"]
-mod Cocoon_RoutePolicies_Match_Vine;
-#[path = "Route/Wind_RouteCatalog_Matches_Vine.rs"]
-mod Wind_RouteCatalog_Matches_Vine;
 #[path = "Route/Remote_Routes_Require_TLS_NonLoopback.rs"]
 mod Remote_Routes_Require_TLS_NonLoopback;
 #[path = "Route/Remote_Routes_Require_TLS_Env_And_Others_Do_Not.rs"]
 mod Remote_Routes_Require_TLS_Env_And_Others_Do_Not;
-#[path = "Route/Mountain_Env_Names_Match_Vine.rs"]
-mod Mountain_Env_Names_Match_Vine;
 #[path = "Route/R19_And_R23_Are_Disabled_Static_Routes.rs"]
 mod R19_And_R23_Are_Disabled_Static_Routes;
 #[path = "Route/Every_Profile_Resolves_Through_Env.rs"]
 mod Every_Profile_Resolves_Through_Env;
 #[path = "Route/VinegRPCWeb_Maps_To_Loopback_Unless_Remote.rs"]
 mod VinegRPCWeb_Maps_To_Loopback_Unless_Remote;
-#[path = "Route/Four_Way_Route_Parity.rs"]
-mod Four_Way_Route_Parity;

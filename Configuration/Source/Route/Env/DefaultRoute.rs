@@ -9,4 +9,4 @@
 //! - A name only; `From_Env::Fn` falls back to it.
 
 /// Default route when the environment names none.
-pub const Const:&str = "Sidecar";
+pub use Common::Domain::Route::Environment::Default as Const;

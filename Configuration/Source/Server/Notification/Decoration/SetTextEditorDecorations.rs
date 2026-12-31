@@ -59,8 +59,8 @@ use serde_json::{Value, json};
 
 use crate::{
 	Host::{
-		RendererEmitter::Trait as RendererEmitter,
-		VineHost::Trait as VineHost,
+		RendererEmitter::HostRendererEmitter as RendererEmitter,
+		VineHost::HostVineHost as VineHost,
 	},
 	dev_log,
 };

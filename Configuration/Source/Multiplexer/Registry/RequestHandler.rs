@@ -15,7 +15,7 @@ lazy_static! {
 	/// Process-wide reverse-RPC request handler. Read lazily by every
 	/// read pump on each inbound `Request` frame so installation order
 	/// relative to `Open` does not matter.
-	pub(in crate::Multiplexer) static ref Const:Mutex<Option<RequestHandlerFn::Type>> =
+	pub(in crate::Multiplexer) static ref Const:Mutex<Option<RequestHandlerFn::RequestHandlerFunction>> =
 		Mutex::new(None);
 }
 

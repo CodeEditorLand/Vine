@@ -31,4 +31,4 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 use serde_json::{Value, json};
 
-use crate::Host::VineHost::Trait as VineHost;
+use crate::Host::VineHost::HostVineHost as VineHost;

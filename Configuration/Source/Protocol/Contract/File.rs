@@ -2,16 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one decoded file with its name, package, syntax, top-level
-//!   messages, enums and services.
+//! - `Struct`: body of one decoded file with its name, package, syntax,
+//!   top-level messages, enums and services; `FileKind`/`FileRow` are the
+//!   canonical Container row.
 //!
 //! ## Limits
 //!
 //! - A row shape only; `Decode::Descriptor::ParseFile::Fn` builds it.
 
-/// One `FileDescriptorProto`.
+/// Body of one `FileDescriptorProto` Container row.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct Struct {
+pub struct ContractFile {
 	/// File name as the compiler recorded it.
 	pub Name:String,
 
@@ -22,13 +23,19 @@ pub struct Struct {
 	pub Syntax:String,
 
 	/// Top-level messages in declaration order.
-	pub Messages:Vec<Message::Struct>,
+	pub Messages:Vec<MessageRow>,
 
 	/// Top-level enums in declaration order.
-	pub Enums:Vec<Enumeration::Struct>,
+	pub Enums:Vec<EnumerationRow>,
 
 	/// Services declared in this file.
-	pub Services:Vec<Service::Struct>,
+	pub Services:Vec<ServiceRow>,
 }
 
-use super::{Enumeration, Message, Service};
+/// Kind subject for one decoded file descriptor.
+Carrier::Define_Container_Kind!(FileKind, "VineFile", ContractFile, Columns = ["Name", "Package", "Syntax", "Messages", "Enums", "Services"]);
+
+/// Canonical Container row for one decoded file descriptor.
+pub type FileRow = Carrier::Container<FileKind>;
+
+use super::{Enumeration::EnumerationRow, Message::MessageRow, Service::ServiceRow};

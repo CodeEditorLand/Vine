@@ -10,4 +10,4 @@
 //! - A name only; `From_Env::Fn` reads it.
 
 /// Environment variable naming the route (`Server`, `Sidecar`, `IPC`, ...).
-pub const Const:&str = "LandRoute";
+pub use Common::Domain::Route::Environment::Route as Const;

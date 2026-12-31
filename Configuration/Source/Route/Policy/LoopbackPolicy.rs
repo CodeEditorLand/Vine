@@ -9,17 +9,17 @@
 //! - A preset value only.
 
 /// Loopback policy: token required, TLS optional, loopback only.
-pub const Const:Struct = Struct {
-	Transport:Transport::Enum::Loopback,
+pub const Const:RoutePolicy = RoutePolicy {
+	Transport:Transport::RouteTransport::Loopback,
 
 	RequireToken:true,
 
-	TLS:TLS::Enum::Optional,
+	TLS:TLS::RouteTLS::Optional,
 
 	LoopbackOnly:true,
 };
 
 use super::{
 	super::{TLS, Transport},
-	Struct,
+	RoutePolicy,
 };

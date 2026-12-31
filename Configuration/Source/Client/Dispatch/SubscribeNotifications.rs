@@ -16,7 +16,7 @@
 /// Subscribe to the global notification fan-out. Each call returns a fresh
 /// receiver that observes every notification fanned out after the call;
 /// dropping the receiver unsubscribes.
-pub fn Fn() -> tokio::sync::broadcast::Receiver<NotificationFrame::Struct> {
+pub fn Fn() -> tokio::sync::broadcast::Receiver<NotificationFrame::ContractNotificationFrame> {
 	Shared::Registry::NotificationBroadcast::Const.subscribe()
 }
 

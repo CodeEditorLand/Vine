@@ -78,7 +78,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	if Ch
 		.Sender
-		.try_send(Channel::Item::Enum::Registration {
+		.try_send(Channel::Item::ChannelItemEnum::Registration {
 			Descriptor:Descriptor.clone(),
 
 			Emitter:Emitter.clone(),
@@ -102,8 +102,8 @@ use serde_json::{Value, json};
 
 use crate::{
 	Host::{
-		RendererEmitter::Trait as RendererEmitter,
-		VineHost::Trait as VineHost,
+		RendererEmitter::HostRendererEmitter as RendererEmitter,
+		VineHost::HostVineHost as VineHost,
 	},
 	dev_log,
 };

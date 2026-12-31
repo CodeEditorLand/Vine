@@ -23,4 +23,4 @@ pub fn Fn(Address:SocketAddr, ServerName:&str) -> Result<(), VineError> {
 
 use std::net::SocketAddr;
 
-use crate::Error::VineError::Enum as VineError;
+use crate::Error::VineError::ErrorVineError as VineError;

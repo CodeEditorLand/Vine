@@ -6,13 +6,13 @@ fn Fn() {
 
 	println!(
 		"top-level: messages={} enums={}",
-		Files[0].Messages.len(),
-		Files[0].Enums.len()
+		Files[0].Body.Messages.len(),
+		Files[0].Body.Enums.len()
 	);
 
-	assert_eq!(Files[0].Messages.len(), 182);
+	assert_eq!(Files[0].Body.Messages.len(), 182);
 
-	assert_eq!(Files[0].Enums.len(), 3);
+	assert_eq!(Files[0].Body.Enums.len(), 3);
 }
 
 use super::super::Support::Set::Fn as Set;

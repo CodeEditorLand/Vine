@@ -11,7 +11,7 @@ fn Fn() {
 	}
 
 	assert_eq!(
-		Policy_Of(&Record {
+		Policy_Of(&Record::From_Body("Custom".to_string(), RecordBody {
 			Route:"Custom".to_string(),
 
 			Shell:"Tauri".to_string(),
@@ -23,7 +23,7 @@ fn Fn() {
 			Transport:"Bridge".to_string(),
 
 			Compile:vec!["Static".to_string()],
-		}),
+		})),
 		Bridge_Policy
 	);
 }
@@ -32,11 +32,11 @@ use Vine::Route::{
 	Policy::{
 		BridgePolicy::Const as Bridge_Policy,
 		LoopbackPolicy::Const as Loopback_Policy,
-		Struct as Policy,
+		RoutePolicy as Policy,
 	},
 	PolicyResolve::{
 		Policy_By_Name::Fn as Policy_By_Name,
 		Policy_Of::Fn as Policy_Of,
 	},
-	Record::Struct as Record,
+	Record::{RouteRecordRow as Record, RouteRecordRow as RecordBody},
 };

@@ -43,6 +43,6 @@ pub async fn Fn(
 pub mod FnWithEndpoint;
 
 use crate::{
-	Client::Contract::Endpoint::Endpoint::Struct as Endpoint,
-	Error::VineError::Enum as VineError,
+	Client::Contract::Endpoint::Endpoint::EndpointEndpoint as Endpoint,
+	Error::VineError::ErrorVineError as VineError,
 };

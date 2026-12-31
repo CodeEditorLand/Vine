@@ -43,7 +43,7 @@ pub fn Fn(
 
 	ServerName:&str,
 ) -> Result<SocketAddr, VineError> {
-	FnScoped::Fn(AddressString, ServerName, BindScope::Enum::Loopback)
+	FnScoped::Fn(AddressString, ServerName, BindScope::ValidateSocketAddressBindScope::Loopback)
 }
 
 #[cfg(test)]
@@ -74,7 +74,7 @@ mod Tests {
 	#[test]
 	fn AnExplicitAnyScopeAllowsIt() {
 		assert!(
-			FnScoped::Fn("0.0.0.0:50051", "AirService", BindScope::Enum::Any)
+			FnScoped::Fn("0.0.0.0:50051", "AirService", BindScope::ValidateSocketAddressBindScope::Any)
 				.is_ok()
 		);
 	}
@@ -110,4 +110,4 @@ mod Tests {
 
 use std::net::SocketAddr;
 
-use crate::{Error::VineError::Enum as VineError, dev_log};
+use crate::{Error::VineError::ErrorVineError as VineError, dev_log};

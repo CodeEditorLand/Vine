@@ -85,11 +85,11 @@ L! {
 	};
 
 	shape RPC_Error(Value, Prefix) = quote {
-		(#Value).map_err(|Each| crate::Error::VineError::Enum::RPCError(format!("{}: {}", #Prefix, Each)))
+		(#Value).map_err(|Each| crate::Error::VineError::ErrorVineError::RPCError(format!("{}: {}", #Prefix, Each)))
 	};
 
 	shape RPC_Formatted(Value, Format, Address) = quote {
-		(#Value).map_err(|Each| crate::Error::VineError::Enum::RPCError(format!(#Format, #Address, Each)))
+		(#Value).map_err(|Each| crate::Error::VineError::ErrorVineError::RPCError(format!(#Format, #Address, Each)))
 	};
 }
 

@@ -11,7 +11,7 @@
 //!   across await points.
 
 /// One queued progress event.
-pub struct Struct {
+pub struct ProgressReportItemRow {
 	/// The renderer emitter that receives the merged update.
 	pub(crate) Emitter:Arc<dyn RendererEmitter>,
 
@@ -27,4 +27,4 @@ pub struct Struct {
 
 use std::sync::Arc;
 
-use crate::Host::RendererEmitter::Trait as RendererEmitter;
+use crate::Host::RendererEmitter::HostRendererEmitter as RendererEmitter;

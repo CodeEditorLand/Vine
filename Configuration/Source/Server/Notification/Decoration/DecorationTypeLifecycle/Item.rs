@@ -11,7 +11,7 @@
 //!   across await points.
 
 /// One queued decoration event.
-pub struct Struct {
+pub struct DecorationTypeLifecycleItemRow {
 	/// The renderer emitter that receives the batch for this owner.
 	pub(crate) Emitter:Arc<dyn RendererEmitter>,
 
@@ -26,4 +26,4 @@ use std::sync::Arc;
 
 use serde_json::Value;
 
-use crate::Host::RendererEmitter::Trait as RendererEmitter;
+use crate::Host::RendererEmitter::HostRendererEmitter as RendererEmitter;

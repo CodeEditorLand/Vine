@@ -24,4 +24,4 @@ pub fn Fn<T>(Request:&mut tonic::Request<T>) -> Result<(), VineError> {
 }
 
 use super::{super::Env::AuthTokenMetadataKey, SessionToken};
-use crate::Error::VineError::Enum as VineError;
+use crate::Error::VineError::ErrorVineError as VineError;

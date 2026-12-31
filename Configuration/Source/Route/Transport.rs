@@ -10,7 +10,7 @@
 
 /// How Vine's gRPC layer participates in a route.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Enum {
+pub enum RouteTransport {
 	/// Vine gRPC is not in the route path.
 	Disabled,
 

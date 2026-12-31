@@ -161,7 +161,7 @@ use Vine::{
 		mountain_service_client::MountainServiceClient,
 	},
 	Security::Env::AuthTokenMetadataKey::Const as AuthTokenMetadataKey,
-	Server::Security::SessionInterceptor::Struct as SessionInterceptor,
+	Server::Security::SessionInterceptor::SecuritySessionInterceptor as SessionInterceptor,
 };
 
 use super::{Serve::Fn as Serve, With_Token::Fn as With_Token};

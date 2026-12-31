@@ -10,7 +10,7 @@
 //! - Looks up `Table::Routes::Const` only.
 
 /// The policy row for a named route, if the table declares one.
-pub fn Fn(Name:&str) -> Option<Policy::Struct> {
+pub fn Fn(Name:&str) -> Option<Policy::RoutePolicy> {
 	Routes::Const
 		.iter()
 		.find(|(Each, _)| *Each == Name)

@@ -10,4 +10,4 @@
 //! - A name only.
 
 /// Environment variable naming the renderer transport dimension.
-pub const Const:&str = "LandTransport";
+pub use Common::Domain::Route::Environment::Transport as Const;

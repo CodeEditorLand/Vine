@@ -44,4 +44,4 @@ pub fn Fn() -> Result<Option<tonic::transport::ClientTlsConfig>, VineError> {
 }
 
 use super::{super::Env::TLSCaEnv, TLSEnabled};
-use crate::Error::VineError::Enum as VineError;
+use crate::Error::VineError::ErrorVineError as VineError;

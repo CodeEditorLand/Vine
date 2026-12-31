@@ -8,7 +8,7 @@ fn Fn() {
 
 	let _ = MULTIPLEXERS.insert("cocoon-main".to_string(), New.clone());
 
-	Struct::DeregisterIf("cocoon-main", &Old);
+	MultiplexerMultiplexer::DeregisterIf("cocoon-main", &Old);
 
 	assert!(
 		MULTIPLEXERS
@@ -17,7 +17,7 @@ fn Fn() {
 		"the old instance removed the new generation"
 	);
 
-	Struct::DeregisterIf("cocoon-main", &New);
+	MultiplexerMultiplexer::DeregisterIf("cocoon-main", &New);
 
 	assert!(!MULTIPLEXERS.contains_key("cocoon-main"));
 }
@@ -26,7 +26,7 @@ use std::sync::Arc;
 
 use super::super::{
 	super::{
-		Multiplexer::Struct,
+		Multiplexer::MultiplexerMultiplexer,
 		Registry::Multiplexers::Const as MULTIPLEXERS,
 	},
 	Support::Fixture::Fn as Fixture,

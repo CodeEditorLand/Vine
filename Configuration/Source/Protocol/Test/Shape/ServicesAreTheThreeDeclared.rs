@@ -5,7 +5,7 @@ fn Fn() {
 	let Files = Set();
 
 	let Names:Vec<String> =
-		Files[0].Services.iter().map(|S| S.Name.clone()).collect();
+		Files[0].Body.Services.iter().map(|S| S.Body.Name.clone()).collect();
 
 	assert_eq!(
 		Names,

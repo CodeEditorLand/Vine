@@ -9,7 +9,7 @@
 //!
 //! - Test-only helper; does not validate the type number beyond the table.
 
-impl Struct {
+impl ContractField {
 	/// The protobuf scalar type name for this field, or `"message"` /
 	/// `"enum"` for a resolved reference.
 	pub fn TypeName(&self) -> &'static str {
@@ -55,4 +55,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::ContractField;

@@ -19,7 +19,7 @@ pub fn Fn(
 	Frame:&Envelope,
 
 	Max:usize,
-) -> Result<(PayloadKind::Enum, usize), TransferError::Enum> {
+) -> Result<(PayloadKind::EnvelopePayloadKind, usize), TransferError::TransferTransferError> {
 	let PayloadKind = KindOf::Fn(Frame)?;
 
 	Ok((PayloadKind, ValidateWholeMessage::Fn(Frame, Max)?))

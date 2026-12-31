@@ -184,7 +184,7 @@ use Vine::{
 		renderer_service_client::RendererServiceClient,
 		renderer_service_server::RendererServiceServer,
 	},
-	Server::Security::SessionInterceptor::Struct as SessionInterceptor,
+	Server::Security::SessionInterceptor::SecuritySessionInterceptor as SessionInterceptor,
 };
 
 use super::{RendererStub::RendererStub, With_Token::Fn as With_Token};

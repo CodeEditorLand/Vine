@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Record::Struct`: reads the route record from the environment with
+//! - `Fn() -> Record::RouteRecordRow`: reads the route record from the environment with
 //!   the Sidecar defaults.
 //!
 //! ## Limits
@@ -10,10 +10,10 @@
 //! - Reads the environment only; it does not resolve the policy.
 
 /// Reads the route record from the environment with the Sidecar defaults.
-pub fn Fn() -> Struct {
+pub fn Fn() -> RecordRow {
 	let Compile = Env_Value::Fn(Env::EnvCompile::Const, "Static,ExtensionHost");
 
-	Struct {
+	let Record = RouteRecordRow {
 		Route:match Hosted::Environment::Read::String(Env::EnvRoute::Const) {
 			Some(Value) if !Value.trim().is_empty() => Value.trim().to_string(),
 
@@ -47,11 +47,13 @@ pub fn Fn() -> Struct {
 			.filter(|Each| !Each.is_empty())
 			.map(str::to_string)
 			.collect(),
-	}
+	};
+
+	RecordRow::From_Body(Record.Route.clone(), Record)
 }
 
 use super::{
-	super::{Env, Record::Struct},
+	super::{Env, Record::{RouteRecordRow as RecordRow, RouteRecordRow}},
 	Env_Value,
 	Preset_Of_Profile,
 };

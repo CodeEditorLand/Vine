@@ -21,4 +21,4 @@ pub fn Fn(Emitter:&Arc<dyn RendererEmitter>) -> usize {
 
 use std::sync::Arc;
 
-use crate::Host::RendererEmitter::Trait as RendererEmitter;
+use crate::Host::RendererEmitter::HostRendererEmitter as RendererEmitter;

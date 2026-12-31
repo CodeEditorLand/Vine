@@ -24,10 +24,10 @@ pub fn Fn(
 
 	Parameters:&Value,
 
-	Direction:NotificationFrame::Direction::Enum,
+	Direction:NotificationFrame::Direction::NotificationFrameDirectionEnum,
 ) {
 	let _ = Shared::Registry::NotificationBroadcast::Const.send(
-		NotificationFrame::Struct {
+		NotificationFrame::ContractNotificationFrame {
 			Direction,
 
 			Method:Method.to_string(),

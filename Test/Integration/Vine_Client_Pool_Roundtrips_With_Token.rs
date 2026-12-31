@@ -43,7 +43,7 @@ use Vine::{
 		Connection::{ConnectToSideCar, DisconnectFromSideCar},
 		Dispatch::{SendNotification, SendRequest},
 	},
-	Server::Security::SessionInterceptor::Struct as SessionInterceptor,
+	Server::Security::SessionInterceptor::SecuritySessionInterceptor as SessionInterceptor,
 };
 
 use super::Serve::Fn as Serve;

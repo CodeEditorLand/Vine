@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Bytes>) -> Option<Field::Struct>`: decodes one
+//! - `Fn(<Bytes>) -> Option<Field::FieldRow>`: decodes one
 //!   `FieldDescriptorProto`, trimming the leading dot from `type_name`.
 //!
 //! ## Limits
@@ -11,10 +11,10 @@
 
 /// Decode one `FieldDescriptorProto`, trimming the leading dot from
 /// `type_name`.
-pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<Field::Struct> {
-	let mut Reader = Reader::Struct::New(Bytes);
+pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<Field::FieldRow> {
+	let mut Reader = Reader::DecodeReader::New(Bytes);
 
-	let mut Field = Field::Struct::default();
+	let mut Field = Field::ContractField::default();
 
 	while let Some((Tag, Wire)) = Reader.Tag() {
 		match (Tag, Wire) {
@@ -38,7 +38,9 @@ pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<Field::Struct> {
 		}
 	}
 
-	Some(Field)
+	let ID = Field.Name.clone();
+
+	Some(Field::FieldRow::From_Body(ID, Field))
 }
 
 use crate::Protocol::Contract::Field;

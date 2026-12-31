@@ -16,7 +16,7 @@ lazy_static! {
 	/// Every successful wire send publishes a `NotificationFrame` here
 	/// so broadcast subscribers (Effect-TS fibers, OTel emitters, future
 	/// Mist-WS bridge, dev log) observe the flow concurrently.
-	pub static ref Const:tokio::sync::broadcast::Sender<NotificationFrame::Struct> = {
+	pub static ref Const:tokio::sync::broadcast::Sender<NotificationFrame::ContractNotificationFrame> = {
 		let (Sender, _) = tokio::sync::broadcast::channel(Broadcast::Const);
 
 		Sender

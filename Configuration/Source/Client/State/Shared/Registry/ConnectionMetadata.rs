@@ -3,13 +3,15 @@
 //! ## Contract
 //!
 //! - `Struct`: tracks health and last activity for one sidecar connection.
+//! - Classification: operational connection metadata (holds `Instant`/generation
+//!   runtime state), not a Container row.
 //!
 //! ## Limits
 //!
 //! - A row shape only; the operations live in `Shared::Operations`.
 
 /// Per-sidecar connection metadata tracking health and last activity.
-pub struct Struct {
+pub struct RegistryConnectionMetadata {
 	/// The connection generation that owns this entry. A completion from an
 	/// older generation must not update it.
 	pub Generation:u64,

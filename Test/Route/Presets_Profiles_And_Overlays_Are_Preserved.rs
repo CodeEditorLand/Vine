@@ -54,11 +54,14 @@ fn Fn() {
 
 	assert_eq!(Profile_Policy("web-browser"), Some(Disabled_Policy));
 
-	assert_eq!(OVERLAYS.len(), 13);
+	assert_eq!(OVERLAYS.len(), 17);
 
 	assert_eq!(
-		OVERLAYS.iter().find(|(Name, _)| *Name == "Bundled"),
-		Some(&("Bundled", Some("Bundled")))
+		OVERLAYS
+			.iter()
+			.find(|Row| Row.Name == "Bundled")
+			.and_then(|Row| Row.Preset),
+		Some("Bundled")
 	);
 
 	assert_eq!(

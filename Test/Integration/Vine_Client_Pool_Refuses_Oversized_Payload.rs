@@ -25,7 +25,7 @@ async fn Fn() {
 	assert!(
 		matches!(
 			Request_Error,
-			Vine::Error::VineError::Enum::MessageTooLarge { .. }
+			Vine::Error::VineError::ErrorVineError::MessageTooLarge { .. }
 		),
 		"unexpected request error: {Request_Error}"
 	);
@@ -38,7 +38,7 @@ async fn Fn() {
 	assert!(
 		matches!(
 			Notify_Error,
-			Vine::Error::VineError::Enum::MessageTooLarge { .. }
+			Vine::Error::VineError::ErrorVineError::MessageTooLarge { .. }
 		),
 		"unexpected notification error: {Notify_Error}"
 	);
@@ -56,7 +56,7 @@ use Vine::{
 		Connection::{ConnectToSideCar, DisconnectFromSideCar},
 		Dispatch::{SendNotification, SendRequest},
 	},
-	Server::Security::SessionInterceptor::Struct as SessionInterceptor,
+	Server::Security::SessionInterceptor::SecuritySessionInterceptor as SessionInterceptor,
 };
 
 use super::Serve::Fn as Serve;

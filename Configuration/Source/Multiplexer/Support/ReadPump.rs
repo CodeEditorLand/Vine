@@ -82,7 +82,7 @@ pub(in crate::Multiplexer) async fn Fn(
 
 					&Parameters,
 
-					crate::Client::Contract::NotificationFrame::Direction::Enum::Inbound,
+					crate::Client::Contract::NotificationFrame::Direction::NotificationFrameDirectionEnum::Inbound,
 				);
 			},
 
@@ -146,7 +146,7 @@ pub(in crate::Multiplexer) async fn Fn(
 				let ResponseFuture = Handler(Request);
 
 				let _ = Hosted::Execution::Spawn::Owned(
-					Hosted::Execution::Lane::Enum::Background,
+					Hosted::Execution::Lane::ExecutionLane::Background,
 					async move {
 						// The permit is released when this task ends.
 						let _Permit = Permit;
@@ -245,7 +245,7 @@ use crate::{
 	Generated::{Envelope, GenericResponse, RpcError, envelope::Payload},
 	Multiplexer::{
 		Codes,
-		Multiplexer::Struct as Multiplexer,
+		Multiplexer::MultiplexerMultiplexer as Multiplexer,
 		Registry,
 		Support::SendErrorResponse,
 	},

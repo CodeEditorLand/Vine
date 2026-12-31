@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(VineRoot) -> Result<Summary::Struct, String>`: scans the Vine tree
+//! - `Fn(VineRoot) -> Result<Summary::BoundarySummaryRow, String>`: scans the Vine tree
 //!   into the boundary report.
 //! - Excludes the Boundary implementation (`Configuration/Source/Boundary.rs`
 //!   and the `Configuration/Source/Boundary` subtree) from the forbidden-token
@@ -22,10 +22,10 @@
 ///
 /// Returns an error when `Cargo.toml`, `README.md`, the generated `RPC.rs` or
 /// `Protocol.proto`, or a scanned source file is unreadable.
-pub fn Fn(VineRoot:&Path) -> Result<Struct, String> {
+pub fn Fn(VineRoot:&Path) -> Result<SummaryRow, String> {
 	let Configuration = VineRoot.join("Configuration");
 
-	let mut Summary = Struct::default();
+	let mut Summary = BoundarySummaryRow::default();
 
 	let mut Files:Vec<PathBuf> = Vec::new();
 
@@ -213,7 +213,17 @@ pub fn Fn(VineRoot:&Path) -> Result<Struct, String> {
 
 	Summary.Proto_Mismatches.sort();
 
-	Ok(Summary)
+	let mut Row = SummaryRow::From_Body(String::from("Vine.BoundarySummary"), Summary);
+
+	Row.Status = Common::Notice::NoticeStatus::Enum::Reachable;
+
+	Row.Measure = Common::Notice::ContainerMeasure {
+		Count:Common::Notice::ContainerCount::New(Row.Body.Files_Scanned as u64),
+		Weight:Common::Notice::ContainerWeight::New(Row.Body.Generated_Rows as u64),
+		..Common::Notice::ContainerMeasure::default()
+	};
+
+	Ok(Row)
 }
 
 use std::path::{Path, PathBuf};
@@ -223,5 +233,5 @@ use bbtree::unsync::BBTreeSet;
 use super::{
 	Inspect::{Marked_Generated, Proto_RPCs, Row_Surfaces, Rust_Files},
 	Rule::{Deps_Of, Facades_Of, Scan_Text},
-	Summary::Struct,
+	Summary::{BoundarySummaryRow as SummaryRow, BoundarySummaryRow},
 };

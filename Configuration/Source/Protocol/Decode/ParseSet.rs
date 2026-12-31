@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Bytes>) -> Vec<File::Struct>`: walks field 1 length-delimited file
+//! - `Fn(<Bytes>) -> Vec<File::FileRow>`: walks field 1 length-delimited file
 //!   entries through `Reader` and `ParseFile::Fn`.
 //! - `MUST` stop on a malformed byte sequence and return what was decoded so
 //!   far.
@@ -15,8 +15,8 @@
 ///
 /// A malformed byte sequence stops the walk at the last complete field; the
 /// caller sees what could be read rather than a fabricated record.
-pub fn Fn(Bytes:&[u8]) -> Vec<File::Struct> {
-	let mut Reader = Reader::Struct::New(Bytes);
+pub fn Fn(Bytes:&[u8]) -> Vec<File::FileRow> {
+	let mut Reader = Reader::DecodeReader::New(Bytes);
 
 	let mut Files = Vec::new();
 

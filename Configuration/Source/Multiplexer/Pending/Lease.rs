@@ -4,13 +4,15 @@
 //!
 //! - `Struct`: one live pending entry; dropping it removes the entry and frees
 //!   its slot through `ImplDrop`.
+//! - Classification: operational RAII lease (Arc pending map + identifier), not
+//!   a Container row.
 //!
 //! ## Limits
 //!
 //! - Holds the map and the identifier; no other state.
 
 /// One live pending entry. Dropping it removes the entry and frees its slot.
-pub struct Struct {
+pub struct PendingLease {
 	/// The map the entry was inserted into.
 	pub(super) Pending:Arc<Pending>,
 
@@ -23,4 +25,4 @@ pub mod ImplDrop;
 
 use std::sync::Arc;
 
-use super::Struct as Pending;
+use super::MultiplexerPending as Pending;

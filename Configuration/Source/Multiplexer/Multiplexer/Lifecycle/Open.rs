@@ -12,7 +12,7 @@
 //!
 //! - Spawns a detached task; `Close` aborts it.
 
-impl Struct {
+impl MultiplexerMultiplexer {
 	/// Open a bidirectional streaming channel against an existing
 	/// `CocoonServiceClient`. Spawns the read pump as a detached
 	/// tokio task and registers the multiplexer in the global
@@ -44,7 +44,7 @@ impl Struct {
 
 			NextRequestIdentifier:AtomicU64::new(1),
 
-			Pending:Pending::Struct::New(Limits::MaxPending::Const),
+			Pending:Pending::MultiplexerPending::New(Limits::MaxPending::Const),
 
 			ReadTask:Mutex::new(None),
 
@@ -58,7 +58,7 @@ impl Struct {
 		let SelfForReadPump = SelfReference.clone();
 
 		let Handle = Hosted::Execution::Spawn::Owned(
-			Hosted::Execution::Lane::Enum::Background,
+			Hosted::Execution::Lane::ExecutionLane::Background,
 			async move {
 				ReadPump::Fn(InboundStream, SelfForReadPump).await;
 			},
@@ -86,8 +86,8 @@ use tokio_stream::wrappers::ReceiverStream;
 use tonic::Streaming;
 
 use crate::{
-	Error::VineError::Enum as VineError,
+	Error::VineError::ErrorVineError as VineError,
 	Generated::{Envelope, cocoon_service_client::CocoonServiceClient},
 	Multiplexer::{Limits, Pending, Registry, Support::ReadPump},
 };
-use super::super::Struct;
+use super::super::MultiplexerMultiplexer;

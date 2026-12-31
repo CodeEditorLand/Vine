@@ -23,4 +23,4 @@ use std::sync::Arc;
 use bbtree::BBTreeMap;
 use lazy_static::lazy_static;
 
-use super::super::Multiplexer::Struct as Multiplexer;
+use super::super::Multiplexer::MultiplexerMultiplexer as Multiplexer;

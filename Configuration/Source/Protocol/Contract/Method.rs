@@ -2,16 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one decoded method with its name, input/output types and
-//!   streaming flags.
+//! - `Struct`: body of one decoded method with its name, input/output types
+//!   and streaming flags; `MethodKind`/`MethodRow` are the canonical Container
+//!   row.
 //!
 //! ## Limits
 //!
 //! - A row shape only; `Decode::Descriptor::ParseMethod::Fn` builds it.
 
-/// One `MethodDescriptorProto`.
+/// Body of one `MethodDescriptorProto` Container row.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct Struct {
+pub struct ContractMethod {
 	/// Method name.
 	pub Name:String,
 
@@ -27,3 +28,9 @@ pub struct Struct {
 	/// True when the server streams responses.
 	pub ServerStreaming:bool,
 }
+
+/// Kind subject for one decoded method descriptor.
+Carrier::Define_Container_Kind!(MethodKind, "VineMethod", ContractMethod, Columns = ["Name", "InputType", "OutputType", "ClientStreaming", "ServerStreaming"]);
+
+/// Canonical Container row for one decoded method descriptor.
+pub type MethodRow = Carrier::Container<MethodKind>;

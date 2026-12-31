@@ -10,12 +10,14 @@
 //! ## Limits
 //!
 //! - A declaration only; the mapping is asserted in tests.
+//! - Classification: closed const wire-field descriptor table (`Copy`,
+//!   `Field::Const`) — descriptor/value payload, not a Container row.
 
 pub mod Const;
 
 /// One wire field and what it means on the semantic side.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Struct {
+pub struct StatFieldRow {
 	/// The field name as declared in `Proto/Vine.proto`.
 	pub Wire:&'static str,
 

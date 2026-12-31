@@ -10,4 +10,4 @@
 //! - A name only.
 
 /// Environment variable naming the shell dimension.
-pub const Const:&str = "LandShell";
+pub use Common::Domain::Route::Environment::Shell as Const;

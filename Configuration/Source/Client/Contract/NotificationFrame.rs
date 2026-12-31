@@ -16,9 +16,9 @@
 
 /// A single notification frame observed by a broadcast subscriber.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct ContractNotificationFrame {
 	/// Which direction the frame crossed the boundary.
-	pub Direction:Direction::Enum,
+	pub Direction:Direction::NotificationFrameDirectionEnum,
 
 	/// The process-wide observation sequence.
 	pub Sequence:u64,

@@ -20,7 +20,7 @@
 /// Each variant carries detailed context so callers can choose between retry,
 /// fallback, and surface-to-user strategies.
 #[derive(Debug, Error)]
-pub enum Enum {
+pub enum ErrorVineError {
 	/// A gRPC client channel for the specified sidecar could not be found or
 	/// is not ready in the connection pool.
 	#[error("SideCar '{0}' not found or its gRPC client channel is not ready.")]
@@ -64,7 +64,7 @@ pub enum Enum {
 	/// The attempt ended with a typed transport outcome. See
 	/// [`Delivery::Enum`](super::Delivery::Enum).
 	#[error("{0}")]
-	Delivery(Delivery::Enum),
+	Delivery(Delivery::ErrorDelivery),
 
 	/// An error occurred while serializing or deserializing a JSON payload.
 	#[error("JSON serialization error for gRPC payload: {0}")]

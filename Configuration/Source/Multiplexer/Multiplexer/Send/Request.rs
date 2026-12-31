@@ -12,7 +12,7 @@
 //!
 //! - Does not retry; a frame that may have reached the peer is never replayed.
 
-impl Struct {
+impl MultiplexerMultiplexer {
 	/// Send a request and await the matching response.
 	///
 	/// One absolute deadline covers queue admission, serialisation and the
@@ -121,15 +121,15 @@ impl Struct {
 		let Outcome = tokio::select! {
 			biased;
 
-			_ = WaitForCancel::Fn(&mut Cancel) => Outcome::Enum::Canceled,
+			_ = WaitForCancel::Fn(&mut Cancel) => Outcome::MultiplexerOutcomeEnum::Canceled,
 
-			Response = Rx => Outcome::Enum::Response(Response),
+			Response = Rx => Outcome::MultiplexerOutcomeEnum::Response(Response),
 
-			_ = &mut DeadlineTimer => Outcome::Enum::TimedOut,
+			_ = &mut DeadlineTimer => Outcome::MultiplexerOutcomeEnum::TimedOut,
 		};
 
 		match Outcome {
-			Outcome::Enum::Response(Ok(Response)) => {
+			Outcome::MultiplexerOutcomeEnum::Response(Ok(Response)) => {
 				if Response.request_identifier != Identifier {
 					return Err(Delivery::ProtocolViolation(format!(
 						"response id {} does not match pending id {}",
@@ -140,13 +140,13 @@ impl Struct {
 				DecodeResponse::Fn(Response)
 			},
 
-			Outcome::Enum::Response(Err(_)) => {
+			Outcome::MultiplexerOutcomeEnum::Response(Err(_)) => {
 				Err(Delivery::StreamClosed(
 					"response sender dropped before a response arrived".into(),
 				))
 			},
 
-			Outcome::Enum::TimedOut => {
+			Outcome::MultiplexerOutcomeEnum::TimedOut => {
 				self.SendCancel(Identifier).await;
 
 				Err(Delivery::Timeout {
@@ -154,7 +154,7 @@ impl Struct {
 				})
 			},
 
-			Outcome::Enum::Canceled => {
+			Outcome::MultiplexerOutcomeEnum::Canceled => {
 				self.SendCancel(Identifier).await;
 
 				Err(Delivery::CanceledAfterSend)
@@ -169,7 +169,7 @@ use serde_json::Value;
 use tokio::sync::{oneshot, watch};
 
 use crate::{
-	Error::Delivery::Enum as Delivery,
+	Error::Delivery::ErrorDelivery as Delivery,
 	Generated::{Envelope, GenericRequest, envelope::Payload},
 	Multiplexer::{
 		Limits,
@@ -177,4 +177,4 @@ use crate::{
 		Support::{DecodeResponse, WaitForCancel},
 	},
 };
-use super::super::Struct;
+use super::super::MultiplexerMultiplexer;

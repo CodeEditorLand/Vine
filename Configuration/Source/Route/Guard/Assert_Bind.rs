@@ -21,7 +21,7 @@ pub fn Fn(
 
 	ServerName:&str,
 
-	Policy:&Policy::Struct,
+	Policy:&Policy::RoutePolicy,
 ) -> Result<(), VineError> {
 	if !Allows_Bind::Fn(Policy, Address.ip()) {
 		return Err(VineError::InvalidMessageFormat(format!(
@@ -34,4 +34,4 @@ pub fn Fn(
 }
 
 use super::{super::Policy, Allows_Bind, Require_TLS};
-use crate::Error::VineError::Enum as VineError;
+use crate::Error::VineError::ErrorVineError as VineError;

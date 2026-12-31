@@ -8,9 +8,9 @@
 //!
 //! - Reads the map directly.
 
-impl Struct {
+impl MultiplexerPending {
 	/// True when no request is waiting.
 	pub fn IsEmpty(&self) -> bool { self.Map.is_empty() }
 }
 
-use super::Struct;
+use super::MultiplexerPending;

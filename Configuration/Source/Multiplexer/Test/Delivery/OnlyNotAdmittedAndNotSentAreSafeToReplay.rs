@@ -18,4 +18,4 @@ fn Fn() {
 	assert!(!Delivery::CanceledAfterSend.IsSafeToFallback());
 }
 
-use crate::Error::Delivery::Enum as Delivery;
+use crate::Error::Delivery::ErrorDelivery as Delivery;

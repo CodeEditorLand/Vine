@@ -13,7 +13,7 @@
 //! - A type alias only; dispatch policy lives in the read pump.
 
 /// Handler for inbound reverse-RPC `Request` frames.
-pub type Type = Arc<
+pub type RequestHandlerFunction = Arc<
 	dyn Fn(
 			GenericRequest,
 		) -> futures::future::BoxFuture<'static, GenericResponse>

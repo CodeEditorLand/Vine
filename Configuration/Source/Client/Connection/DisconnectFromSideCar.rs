@@ -26,7 +26,7 @@ pub fn Fn(SideCarIdentifier:String) -> Result<(), VineError> {
 	CONNECTION_METADATA.remove(&SideCarIdentifier);
 
 	#[cfg(feature = "multiplexer")]
-	match crate::Multiplexer::Multiplexer::Struct::Lookup(&SideCarIdentifier) {
+	match crate::Multiplexer::Multiplexer::MultiplexerMultiplexer::Lookup(&SideCarIdentifier) {
 		Some(Multiplexer) => {
 			Multiplexer.Close();
 		},
@@ -52,6 +52,6 @@ use crate::{
 		ConnectionMetadataMap::Const as CONNECTION_METADATA,
 		SideCarClients::Const as SIDECAR_CLIENTS,
 	},
-	Error::VineError::Enum as VineError,
+	Error::VineError::ErrorVineError as VineError,
 	dev_log,
 };

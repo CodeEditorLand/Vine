@@ -7,24 +7,24 @@ fn Fn() {
 	let Methods = Methods(&Files);
 
 	let Mountain = Files[0]
-		.Services
+		.Body.Services
 		.iter()
-		.find(|S| S.Name == "MountainService")
-		.map(|S| S.Methods.len())
+		.find(|S| S.Body.Name == "MountainService")
+		.map(|S| S.Body.Methods.len())
 		.unwrap_or(0);
 
 	let Cocoon = Files[0]
-		.Services
+		.Body.Services
 		.iter()
-		.find(|S| S.Name == "CocoonService")
-		.map(|S| S.Methods.len())
+		.find(|S| S.Body.Name == "CocoonService")
+		.map(|S| S.Body.Methods.len())
 		.unwrap_or(0);
 
 	let Renderer = Files[0]
-		.Services
+		.Body.Services
 		.iter()
-		.find(|S| S.Name == "RendererService")
-		.map(|S| S.Methods.len())
+		.find(|S| S.Body.Name == "RendererService")
+		.map(|S| S.Body.Methods.len())
 		.unwrap_or(0);
 
 	println!(
@@ -36,7 +36,7 @@ fn Fn() {
 		Cocoon,
 		Renderer,
 		Messages(&Files).len(),
-		Files[0].Enums.len()
+		Files[0].Body.Enums.len()
 	);
 
 	assert_eq!(Mountain, 4);

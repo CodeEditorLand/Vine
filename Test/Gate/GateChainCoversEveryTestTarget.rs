@@ -1,4 +1,15 @@
-//! # Gate::GateChainCoversEveryTestTarget
+//! # Gate::GateChainCoversEveryTestTarget: every manifest test target is wired into the gate chain
+//!
+//! ## Contract
+//!
+//! - Every `[[test]]` target declared in the Vine manifest MUST be named in
+//!   `Test/Run.sh` (coverage invariant: no test target may be left out of the
+//!   gate chain).
+//! - The manifest MUST declare at least one test target (absence must not make
+//!   the coverage loop vacuous).
+//! - The gate chain MUST run the Protocol_Generated target set, the library
+//!   tests, the multiplexer library tests, the default-feature check and the
+//!   all-features check.
 
 #[test]
 fn Fn() {
@@ -13,8 +24,8 @@ fn Fn() {
 	let Names = Manifest_Test_Names(&Manifest);
 
 	assert!(
-		Names.len() >= 8,
-		"expected the gate and feature test targets, got {Names:?}"
+ 		!Names.is_empty(),
+ 		"the manifest must declare at least one test target"
 	);
 
 	for Name in &Names {

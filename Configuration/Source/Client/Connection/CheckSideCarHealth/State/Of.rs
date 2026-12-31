@@ -11,29 +11,29 @@
 //! - Reads `Client::State::Shared::Registry::ConnectionMetadataMap::Const`
 //!   only.
 
-impl Enum {
+impl CheckSideCarHealthStateEnum {
 	/// Classify a connection; returns `Ok(State::Absent)` when no metadata
 	/// entry is registered.
-	pub fn Of(SideCarIdentifier:&str) -> Result<Enum, VineError> {
+	pub fn Of(SideCarIdentifier:&str) -> Result<CheckSideCarHealthStateEnum, VineError> {
 		match CONNECTION_METADATA.read(SideCarIdentifier, |_, Connection| {
 			if !Connection.IsHealthy
 				|| (Connection.FailureCount
 					>= crate::Client::State::Shared::Limits::Attempt::Const)
 			{
-				Enum::Degraded
+				CheckSideCarHealthStateEnum::Degraded
 			} else {
-				Enum::Ready
+				CheckSideCarHealthStateEnum::Ready
 			}
 		}) {
 			Some(State) => Ok(State),
 
-			None => Ok(Enum::Absent),
+			None => Ok(CheckSideCarHealthStateEnum::Absent),
 		}
 	}
 }
 
-use super::Enum;
+use super::CheckSideCarHealthStateEnum;
 use crate::{
 	Client::State::Shared::Registry::ConnectionMetadataMap::Const as CONNECTION_METADATA,
-	Error::VineError::Enum as VineError,
+	Error::VineError::ErrorVineError as VineError,
 };

@@ -4,6 +4,8 @@
 //!
 //! - `Struct`: the address the OS actually bound and the serving task's
 //!   completion handle.
+//! - Classification: operational server handle (bound endpoint + task join
+//!   handle), not a Container row.
 //!
 //! ## Limits
 //!
@@ -11,7 +13,7 @@
 //!   request has been served.
 
 /// A running server: the address it bound and its completion handle.
-pub struct Struct {
+pub struct SpawnBindTaskServerHandle {
 	/// The address the OS actually bound. With port `0`, this is the assigned
 	/// ephemeral port.
 	pub Endpoint:SocketAddr,

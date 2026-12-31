@@ -13,7 +13,7 @@
 //!
 //! - Does not resolve or validate the host or port.
 
-impl Struct {
+impl EndpointEndpoint {
 	/// Parse `Text` as an endpoint, accepting `host:port`, `http://host:port`
 	/// and `https://host:port`.
 	pub fn Parse(Text:&str) -> Result<Self, VineError> {
@@ -39,9 +39,9 @@ impl Struct {
 			Some((Prefix, Rest)) => {
 				(
 					match Prefix {
-						"http" => Scheme::Enum::HTTP,
+						"http" => Scheme::EndpointSchemeEnum::HTTP,
 
-						"https" => Scheme::Enum::HTTPS,
+						"https" => Scheme::EndpointSchemeEnum::HTTPS,
 
 						Other => {
 							return Err(VineError::InvalidMessageFormat(
@@ -56,7 +56,7 @@ impl Struct {
 				)
 			},
 
-			None => (Scheme::Enum::HTTP, Text),
+			None => (Scheme::EndpointSchemeEnum::HTTP, Text),
 		};
 
 		if Authority.is_empty() || Authority.starts_with('/') {
@@ -75,5 +75,5 @@ impl Struct {
 	}
 }
 
-use super::{super::Scheme, Struct};
-use crate::Error::VineError::Enum as VineError;
+use super::{super::Scheme, EndpointEndpoint};
+use crate::Error::VineError::ErrorVineError as VineError;

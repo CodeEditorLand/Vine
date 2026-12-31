@@ -8,7 +8,7 @@
 //!
 //! - Snapshots the registry before closing, so each instance is closed once.
 
-impl Struct {
+impl MultiplexerMultiplexer {
 	/// Close every registered multiplexer. Used on process shutdown.
 	pub fn CloseAll() {
 		let Instances:Vec<Arc<Self>> = Registry::Multiplexers::Const
@@ -25,4 +25,4 @@ impl Struct {
 use std::sync::Arc;
 
 use crate::Multiplexer::Registry;
-use super::super::Struct;
+use super::super::MultiplexerMultiplexer;

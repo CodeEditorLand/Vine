@@ -28,9 +28,9 @@ mod Export;
 /// # Errors
 ///
 /// Returns a message when the verb is absent or the export fails.
-pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
+pub fn Fn(Verb:Option<CLIVerbEnum>) -> Result<(), String> {
 	match Verb {
-		Some(Enum::Export { Out }) => Export::Fn(&Out),
+		Some(CLIVerbEnum::Export { Out }) => Export::Fn(&Out),
 
 		None => {
 			Err(String::from(
@@ -40,4 +40,4 @@ pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 	}
 }
 
-use crate::CLI::Verb::Enum;
+use crate::CLI::Verb::CLIVerbEnum;

@@ -26,7 +26,7 @@ pub fn Fn(
 
 	ServerName:&str,
 
-	Scope:BindScope::Enum,
+	Scope:BindScope::ValidateSocketAddressBindScope,
 ) -> Result<SocketAddr, VineError> {
 	if AddressString.is_empty() {
 		return Err(VineError::InvalidMessageFormat(format!(
@@ -44,7 +44,7 @@ pub fn Fn(
 
 	let Address = AddressString.parse::<SocketAddr>()?;
 
-	if Scope == BindScope::Enum::Loopback && !Address.ip().is_loopback() {
+	if Scope == BindScope::ValidateSocketAddressBindScope::Loopback && !Address.ip().is_loopback() {
 		return Err(VineError::InvalidMessageFormat(format!(
 			"{} may only bind a loopback address, got {}",
 			ServerName, Address
@@ -73,5 +73,5 @@ pub fn Fn(
 
 use std::net::SocketAddr;
 
-use crate::{Error::VineError::Enum as VineError, dev_log};
+use crate::{Error::VineError::ErrorVineError as VineError, dev_log};
 use super::BindScope;

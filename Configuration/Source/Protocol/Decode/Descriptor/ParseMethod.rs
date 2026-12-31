@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Bytes>) -> Option<Method::Struct>`: decodes one
+//! - `Fn(<Bytes>) -> Option<Method::MethodRow>`: decodes one
 //!   `MethodDescriptorProto`, trimming the leading dot from its input and
 //!   output type names.
 //!
@@ -12,10 +12,10 @@
 
 /// Decode one `MethodDescriptorProto`, trimming the leading dot from its input
 /// and output type names.
-pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<Method::Struct> {
-	let mut Reader = Reader::Struct::New(Bytes);
+pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<Method::MethodRow> {
+	let mut Reader = Reader::DecodeReader::New(Bytes);
 
-	let mut Method = Method::Struct::default();
+	let mut Method = Method::ContractMethod::default();
 
 	while let Some((Field, Wire)) = Reader.Tag() {
 		match (Field, Wire) {
@@ -33,7 +33,9 @@ pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<Method::Struct> {
 		}
 	}
 
-	Some(Method)
+	let ID = Method.Name.clone();
+
+	Some(Method::MethodRow::From_Body(ID, Method))
 }
 
 use crate::Protocol::Contract::Method;

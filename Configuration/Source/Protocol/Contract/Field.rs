@@ -2,16 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one decoded field with its name, JSON name, number, label, type,
-//!   resolved type name, oneof index and proto3-optional flag.
+//! - `Struct`: body of one decoded field with its name, JSON name, number,
+//!   label, type, resolved type name, oneof index and proto3-optional flag;
+//!   `FieldKind`/`FieldRow` are the canonical Container row.
 //!
 //! ## Limits
 //!
 //! - A row shape only; `Decode::Descriptor::ParseField::Fn` builds it.
 
-/// One `FieldDescriptorProto`.
+/// Body of one `FieldDescriptorProto` Container row.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct Struct {
+pub struct ContractField {
 	/// Field name as declared in the `.proto`.
 	pub Name:String,
 
@@ -38,6 +39,12 @@ pub struct Struct {
 	/// True for a `proto3` `optional` field.
 	pub Proto3Optional:bool,
 }
+
+/// Kind subject for one decoded field descriptor.
+Carrier::Define_Container_Kind!(FieldKind, "VineField", ContractField, Columns = ["Name", "JSONName", "Number", "Label", "Type", "TypeName", "OneofIndex", "Proto3Optional"]);
+
+/// Canonical Container row for one decoded field descriptor.
+pub type FieldRow = Carrier::Container<FieldKind>;
 
 #[cfg(test)]
 pub mod TypeName;

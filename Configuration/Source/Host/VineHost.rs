@@ -15,9 +15,9 @@
 ///
 /// Implementations belong in the embedder crate (Mountain, Air, ...), not in
 /// Vine.
-pub trait Trait: Send + Sync {
+pub trait HostVineHost: Send + Sync {
 	/// Returns the embedder's application state for handler use.
-	fn ApplicationState(&self) -> &dyn ApplicationStateAccess::Trait;
+	fn ApplicationState(&self) -> &dyn ApplicationStateAccess::HostApplicationStateAccess;
 
 	/// Emits a JSON event on the named renderer channel. No-op for embedders
 	/// that have no renderer (e.g. Air).
@@ -26,12 +26,12 @@ pub trait Trait: Send + Sync {
 	/// Returns a cheap-to-clone renderer event sink. Used by handlers
 	/// with long-lived flushers that need to emit from a background
 	/// task without borrowing the full host.
-	fn RendererEmitter(&self) -> Arc<dyn RendererEmitter::Trait>;
+	fn RendererEmitter(&self) -> Arc<dyn RendererEmitter::HostRendererEmitter>;
 
 	/// Returns the cross-channel IPC provider. Used by handlers that need to
 	/// re-enter the IPC bus (e.g. tree-view registration that needs to call
 	/// `sky:replay-events`).
-	fn IPCProvider(&self) -> Arc<dyn IPCProvider::Trait>;
+	fn IPCProvider(&self) -> Arc<dyn IPCProvider::HostIPCProvider>;
 
 	/// Unregisters a provider by handle. Embedders that maintain a provider
 	/// registry route this to their `ProviderRegistration` table; embedders

@@ -9,7 +9,7 @@
 //!
 //! - Does not copy; borrows the buffer.
 
-impl<'a> Struct<'a> {
+impl<'a> DecodeReader<'a> {
 	/// Read a length-delimited slice; `None` when the length runs past the
 	/// buffer.
 	pub(in crate::Protocol) fn BytesField(&mut self) -> Option<&'a [u8]> {
@@ -25,4 +25,4 @@ impl<'a> Struct<'a> {
 	}
 }
 
-use super::Struct;
+use super::DecodeReader;

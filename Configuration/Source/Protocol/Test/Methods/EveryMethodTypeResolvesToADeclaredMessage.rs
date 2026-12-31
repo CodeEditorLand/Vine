@@ -5,23 +5,23 @@ fn Fn() {
 	let Files = Set();
 
 	let Declared:BBTreeSet<String> =
-		Messages(&Files).into_iter().map(|M| M.FullName).collect();
+		Messages(&Files).into_iter().map(|M| M.Body.FullName).collect();
 
 	for (Service, Method) in Methods(&Files) {
 		assert!(
-			Declared.contains(&Method.InputType),
+			Declared.contains(&Method.Body.InputType),
 			"{}::{} input {} is not a declared message",
 			Service,
-			Method.Name,
-			Method.InputType
+			Method.Body.Name,
+			Method.Body.InputType
 		);
 
 		assert!(
-			Declared.contains(&Method.OutputType),
+			Declared.contains(&Method.Body.OutputType),
 			"{}::{} output {} is not a declared message",
 			Service,
-			Method.Name,
-			Method.OutputType
+			Method.Body.Name,
+			Method.Body.OutputType
 		);
 	}
 }

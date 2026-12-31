@@ -5,7 +5,7 @@
 fn Fn() {
 	assert_eq!(
 		KindOf::Fn(&Notification("m", Vec::new())),
-		Ok(PayloadKind::Enum::Notification)
+		Ok(PayloadKind::EnvelopePayloadKind::Notification)
 	);
 
 	assert_eq!(
@@ -20,7 +20,7 @@ fn Fn() {
 				request_identifier:1,
 			})),
 		}),
-		Ok(PayloadKind::Enum::Request)
+		Ok(PayloadKind::EnvelopePayloadKind::Request)
 	);
 
 	assert_eq!(
@@ -35,7 +35,7 @@ fn Fn() {
 				result:Vec::new(),
 			})),
 		}),
-		Ok(PayloadKind::Enum::Response)
+		Ok(PayloadKind::EnvelopePayloadKind::Response)
 	);
 
 	assert_eq!(
@@ -46,7 +46,7 @@ fn Fn() {
 				request_identifier_to_cancel:1,
 			})),
 		}),
-		Ok(PayloadKind::Enum::Cancel)
+		Ok(PayloadKind::EnvelopePayloadKind::Cancel)
 	);
 }
 

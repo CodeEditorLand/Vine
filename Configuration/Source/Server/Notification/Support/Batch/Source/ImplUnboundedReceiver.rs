@@ -9,7 +9,7 @@
 //!
 //! - Delegates only; no buffering policy of its own.
 
-impl<Item:Send + 'static> Trait<Item> for UnboundedReceiver<Item> {
+impl<Item:Send + 'static> BatchSourceTrait<Item> for UnboundedReceiver<Item> {
 	fn Recv<'A>(
 		&'A mut self,
 	) -> Pin<Box<dyn Future<Output = Option<Item>> + Send + 'A>> {
@@ -25,4 +25,4 @@ use std::{future::Future, pin::Pin};
 
 use tokio::sync::mpsc::{UnboundedReceiver, error::TryRecvError};
 
-use super::Trait;
+use super::BatchSourceTrait;

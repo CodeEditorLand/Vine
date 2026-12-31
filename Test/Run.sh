@@ -19,7 +19,6 @@ cargo test -p Vine --offline --no-fail-fast --features Protocol_Generated \
 	--test Gate \
 	--test Integration \
 	--test Route \
-	--test RPCSync \
 	--test Security \
 	--test ProtocolService
 

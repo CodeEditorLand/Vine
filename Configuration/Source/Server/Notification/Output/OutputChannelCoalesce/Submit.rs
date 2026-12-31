@@ -17,9 +17,9 @@ pub fn Fn(
 	Channel:String,
 
 	Value:String,
-) -> Outcome::Enum {
+) -> Outcome::OutputChannelCoalesceOutcomeEnum {
 	if Disabled::Fn() {
-		return Outcome::Enum::Disabled;
+		return Outcome::OutputChannelCoalesceOutcomeEnum::Disabled;
 	}
 
 	let Ch = Drain::Fn();
@@ -29,5 +29,5 @@ pub fn Fn(
 
 use std::sync::Arc;
 
-use crate::Host::RendererEmitter::Trait as RendererEmitter;
+use crate::Host::RendererEmitter::HostRendererEmitter as RendererEmitter;
 use super::{Disabled, Drain, Outcome, Send_To};

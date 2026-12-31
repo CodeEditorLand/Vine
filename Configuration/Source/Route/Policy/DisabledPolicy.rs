@@ -9,17 +9,17 @@
 //! - A preset value only.
 
 /// Disabled policy: Vine gRPC is not in the route path.
-pub const Const:Struct = Struct {
-	Transport:Transport::Enum::Disabled,
+pub const Const:RoutePolicy = RoutePolicy {
+	Transport:Transport::RouteTransport::Disabled,
 
 	RequireToken:true,
 
-	TLS:TLS::Enum::Optional,
+	TLS:TLS::RouteTLS::Optional,
 
 	LoopbackOnly:true,
 };
 
 use super::{
 	super::{TLS, Transport},
-	Struct,
+	RoutePolicy,
 };

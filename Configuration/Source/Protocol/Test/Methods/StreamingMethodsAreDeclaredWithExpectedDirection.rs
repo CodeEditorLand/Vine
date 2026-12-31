@@ -6,8 +6,8 @@ fn Fn() {
 
 	let Streams:Vec<(String, String, bool, bool)> = Methods(&Files)
 		.into_iter()
-		.filter(|(_, M)| M.ClientStreaming || M.ServerStreaming)
-		.map(|(S, M)| (S, M.Name, M.ClientStreaming, M.ServerStreaming))
+		.filter(|(_, M)| M.Body.ClientStreaming || M.Body.ServerStreaming)
+		.map(|(S, M)| (S, M.Body.Name, M.Body.ClientStreaming, M.Body.ServerStreaming))
 		.collect();
 
 	assert_eq!(Streams.len(), 4);

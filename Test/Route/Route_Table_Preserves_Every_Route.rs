@@ -60,5 +60,5 @@ fn Fn() {
 use Vine::Route::{
 	PolicyResolve::Policy_By_Name::Fn as Policy_By_Name,
 	Table::Routes::Const as ROUTES,
-	Transport::Enum as Transport,
+	Transport::RouteTransport as Transport,
 };

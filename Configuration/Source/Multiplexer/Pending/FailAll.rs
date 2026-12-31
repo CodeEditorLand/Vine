@@ -9,7 +9,7 @@
 //!
 //! - The result is `Vec::new()` for every waiter.
 
-impl Struct {
+impl MultiplexerPending {
 	/// Deliver one error response to every waiting caller and empty the map.
 	pub fn FailAll(&self, Code:i32, Message:&str) {
 		let mut Identifiers:Vec<u64> = Vec::new();
@@ -44,4 +44,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::MultiplexerPending;

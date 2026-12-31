@@ -63,7 +63,7 @@ use Vine::{
 			Require_TLS::Fn as Require_TLS,
 		},
 		Table::Routes::Const as ROUTES,
-		Transport::Enum as Transport,
+		Transport::RouteTransport as Transport,
 	},
 	Security::Env::EnableTLSEnv::Const as EnableTLSEnv,
 };

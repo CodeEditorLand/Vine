@@ -13,7 +13,7 @@
 //! - Holds one permit for its lifetime; dropping it frees the slot.
 
 /// One admitted TCP connection that owns a connection slot until dropped.
-pub struct Struct {
+pub struct ConnectionLimitLimitedConnection {
 	/// The accepted stream.
 	pub(in crate::Server::ConnectionLimit) Inner:TcpStream,
 

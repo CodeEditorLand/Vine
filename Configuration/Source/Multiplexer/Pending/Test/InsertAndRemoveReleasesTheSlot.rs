@@ -19,4 +19,4 @@ use std::sync::atomic::Ordering;
 
 use tokio::sync::oneshot;
 
-use super::super::Struct as Pending;
+use super::super::MultiplexerPending as Pending;

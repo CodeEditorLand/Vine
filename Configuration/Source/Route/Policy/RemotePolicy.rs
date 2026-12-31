@@ -9,17 +9,17 @@
 //! - A preset value only.
 
 /// Remote policy: non-loopback gRPC with token and TLS required.
-pub const Const:Struct = Struct {
-	Transport:Transport::Enum::Remote,
+pub const Const:RoutePolicy = RoutePolicy {
+	Transport:Transport::RouteTransport::Remote,
 
 	RequireToken:true,
 
-	TLS:TLS::Enum::Required,
+	TLS:TLS::RouteTLS::Required,
 
 	LoopbackOnly:false,
 };
 
 use super::{
 	super::{TLS, Transport},
-	Struct,
+	RoutePolicy,
 };

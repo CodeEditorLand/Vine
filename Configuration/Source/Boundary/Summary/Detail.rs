@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Struct) -> String`: deterministic one-line detail with every count.
+//! - `Fn(&BoundarySummaryRow) -> String`: deterministic one-line detail with every count.
 //!
 //! ## Limits
 //!
 //! - Reads the report only; does not rescan.
 
-impl Struct {
+impl BoundarySummaryRow {
 	/// Deterministic one-line detail with every count.
 	pub fn Detail(&self) -> String {
 		format!(
@@ -16,21 +16,21 @@ impl Struct {
 			 generated rows {}; \
 			 proto rpcs {} mismatches {}; plane {}",
 			Common::Boundary::Detail_Prefix(
-				self.Files_Scanned,
-				self.Forbidden_Refs.len(),
-				self.Research_Files.len(),
-				self.Research_Deps.len(),
-				self.Local_Ledgers.len(),
-				self.Facades.len(),
+				self.Body.Files_Scanned,
+				self.Body.Forbidden_Refs.len(),
+				self.Body.Research_Files.len(),
+				self.Body.Research_Deps.len(),
+				self.Body.Local_Ledgers.len(),
+				self.Body.Facades.len(),
 			),
-			self.Generated_Files.len(),
-			self.Generated_Unmarked.len(),
-			self.Generated_Rows,
-			self.Proto_RPCs,
-			self.Proto_Mismatches.len(),
-			self.Plane_Declared,
+			self.Body.Generated_Files.len(),
+			self.Body.Generated_Unmarked.len(),
+			self.Body.Generated_Rows,
+			self.Body.Proto_RPCs,
+			self.Body.Proto_Mismatches.len(),
+			self.Body.Plane_Declared,
 		)
 	}
 }
 
-use super::Struct;
+use super::BoundarySummaryRow;

@@ -62,7 +62,7 @@ use Vine::{
 		cocoon_service_server::CocoonServiceServer,
 		mountain_service_server::MountainServiceServer,
 	},
-	Server::Security::SessionInterceptor::Struct as SessionInterceptor,
+	Server::Security::SessionInterceptor::SecuritySessionInterceptor as SessionInterceptor,
 };
 
 use super::{

@@ -6,13 +6,13 @@ fn Fn() {
 
 	let Stat = Messages(&Files)
 		.into_iter()
-		.find(|M| M.Name == "StatResponse")
+		.find(|M| M.Body.Name == "StatResponse")
 		.expect("StatResponse is declared");
 
 	let Tags:Vec<(String, u32, &'static str)> = Stat
-		.Field
+		.Body.Field
 		.iter()
-		.map(|F| (F.Name.clone(), F.Number, F.TypeName()))
+		.map(|F| (F.Body.Name.clone(), F.Body.Number, F.Body.TypeName()))
 		.collect();
 
 	assert_eq!(

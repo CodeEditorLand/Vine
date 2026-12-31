@@ -11,11 +11,11 @@
 //! - Does not inspect the message, the endpoint or call history.
 
 /// Classify a status by its gRPC code.
-pub fn Fn(Status:&tonic::Status) -> Class::Enum {
+pub fn Fn(Status:&tonic::Status) -> Class::ClassificationClass {
 	match Status.code() {
-		tonic::Code::Unavailable => Class::Enum::Transport,
+		tonic::Code::Unavailable => Class::ClassificationClass::Transport,
 
-		_ => Class::Enum::Application,
+		_ => Class::ClassificationClass::Application,
 	}
 }
 
@@ -24,7 +24,7 @@ mod Tests {
 	#[test]
 	fn UnavailableIsTheTransport() {
 		assert_eq!(
-			Class::Enum::Transport,
+			Class::ClassificationClass::Transport,
 			Of(&tonic::Status::unavailable("down"))
 		);
 	}
@@ -42,7 +42,7 @@ mod Tests {
 			tonic::Status::unknown("?"),
 		] {
 			assert_eq!(
-				Class::Enum::Application,
+				Class::ClassificationClass::Application,
 				Of(&Status),
 				"{:?}",
 				Status.code()

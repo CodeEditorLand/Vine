@@ -9,7 +9,7 @@
 //!
 //! - Supports wire types 0, 1, 2 and 5 only.
 
-impl<'a> Struct<'a> {
+impl<'a> DecodeReader<'a> {
 	/// Skip a value of wire type `Wire`; `None` on an unsupported wire type or
 	/// a truncated value.
 	pub(in crate::Protocol) fn Skip(&mut self, Wire:u8) -> Option<()> {
@@ -45,4 +45,4 @@ impl<'a> Struct<'a> {
 	}
 }
 
-use super::Struct;
+use super::DecodeReader;

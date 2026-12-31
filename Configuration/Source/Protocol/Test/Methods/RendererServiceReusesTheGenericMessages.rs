@@ -7,15 +7,15 @@ fn Fn() {
 	let Files = Set();
 
 	let Renderer = Files[0]
-		.Services
+		.Body.Services
 		.iter()
-		.find(|S| S.Name == "RendererService")
+		.find(|S| S.Body.Name == "RendererService")
 		.expect("RendererService is declared");
 
 	let Rows:Vec<(&str, &str, &str)> = Renderer
-		.Methods
+		.Body.Methods
 		.iter()
-		.map(|M| (M.Name.as_str(), M.InputType.as_str(), M.OutputType.as_str()))
+		.map(|M| (M.Body.Name.as_str(), M.Body.InputType.as_str(), M.Body.OutputType.as_str()))
 		.collect();
 
 	assert_eq!(
@@ -30,7 +30,7 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Files[0].Messages.len(),
+		Files[0].Body.Messages.len(),
 		182,
 		"no new typed message was added for the renderer surface"
 	);

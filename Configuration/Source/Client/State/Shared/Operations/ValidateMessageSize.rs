@@ -38,5 +38,5 @@ pub fn Fn(Data:&[u8]) -> Result<(), VineError> {
 
 use crate::{
 	Client::State::Shared::Limits::Message,
-	Error::VineError::Enum as VineError,
+	Error::VineError::ErrorVineError as VineError,
 };

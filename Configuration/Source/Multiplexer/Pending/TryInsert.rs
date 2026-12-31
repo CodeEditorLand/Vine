@@ -11,7 +11,7 @@
 //! - The caller refuses the request before anything is sent on `None`.
 //! - An existing live sender for the same identifier is left untouched.
 
-impl Struct {
+impl MultiplexerPending {
 	/// Reserve a slot and insert the sender.
 	///
 	/// Returns `None` when the budget is exhausted or `Identifier` is already
@@ -23,7 +23,7 @@ impl Struct {
 		Identifier:u64,
 
 		Sender:oneshot::Sender<GenericResponse>,
-	) -> Option<Lease::Struct> {
+	) -> Option<Lease::PendingLease> {
 		self.Used
 			.try_update(Ordering::AcqRel, Ordering::Acquire, |Used| {
 				if Used < self.Limit { Some(Used + 1) } else { None }
@@ -45,7 +45,7 @@ impl Struct {
 			return None;
 		}
 
-		Some(Lease::Struct { Identifier, Pending:self.clone() })
+		Some(Lease::PendingLease { Identifier, Pending:self.clone() })
 	}
 }
 
@@ -54,4 +54,4 @@ use std::sync::{Arc, atomic::Ordering};
 use tokio::sync::oneshot;
 
 use crate::Generated::GenericResponse;
-use super::{Lease, Struct};
+use super::{Lease, MultiplexerPending};

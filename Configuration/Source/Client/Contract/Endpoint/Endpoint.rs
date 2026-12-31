@@ -17,8 +17,8 @@
 
 /// A parsed endpoint: scheme plus authority (`host:port`).
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Struct {
-	Scheme:Scheme::Enum,
+pub struct EndpointEndpoint {
+	Scheme:Scheme::EndpointSchemeEnum,
 
 	Authority:String,
 }
@@ -35,9 +35,9 @@ pub mod URL;
 mod Tests {
 	#[test]
 	fn ABareAuthorityIsPlaintext() {
-		let Parsed = Struct::Parse("[::1]:50052").expect("parses");
+		let Parsed = EndpointEndpoint::Parse("[::1]:50052").expect("parses");
 
-		assert_eq!(Parsed.Scheme(), Scheme::Enum::HTTP);
+		assert_eq!(Parsed.Scheme(), Scheme::EndpointSchemeEnum::HTTP);
 
 		assert_eq!(Parsed.Authority(), "[::1]:50052");
 
@@ -46,45 +46,45 @@ mod Tests {
 
 	#[test]
 	fn AnExplicitSchemeIsHonoured() {
-		let Parsed = Struct::Parse("https://example.test:443").expect("parses");
+		let Parsed = EndpointEndpoint::Parse("https://example.test:443").expect("parses");
 
-		assert_eq!(Parsed.Scheme(), Scheme::Enum::HTTPS);
+		assert_eq!(Parsed.Scheme(), Scheme::EndpointSchemeEnum::HTTPS);
 
 		assert_eq!(Parsed.URL(), "https://example.test:443");
 	}
 
 	#[test]
 	fn ATypoedSchemeIsRefused() {
-		assert!(Struct::Parse("htps://example.test:443").is_err());
+		assert!(EndpointEndpoint::Parse("htps://example.test:443").is_err());
 
-		assert!(Struct::Parse("ftp://example.test").is_err());
+		assert!(EndpointEndpoint::Parse("ftp://example.test").is_err());
 	}
 
 	#[test]
 	fn AnEmptyEndpointIsRefused() {
-		assert!(Struct::Parse("").is_err());
+		assert!(EndpointEndpoint::Parse("").is_err());
 	}
 
 	#[test]
 	fn WhitespaceIsRefused() {
-		assert!(Struct::Parse(" http://a:1").is_err());
+		assert!(EndpointEndpoint::Parse(" http://a:1").is_err());
 
-		assert!(Struct::Parse("http://a:1 ").is_err());
+		assert!(EndpointEndpoint::Parse("http://a:1 ").is_err());
 	}
 
 	#[test]
 	fn AnOversizeEndpointIsRefused() {
-		assert!(Struct::Parse(&format!("http://{}", "a".repeat(300))).is_err());
+		assert!(EndpointEndpoint::Parse(&format!("http://{}", "a".repeat(300))).is_err());
 	}
 
 	#[test]
 	fn APathIsRefused() {
-		assert!(Struct::Parse("http://a:1/path").is_err());
+		assert!(EndpointEndpoint::Parse("http://a:1/path").is_err());
 	}
 
 	#[test]
 	fn AnEmptyAuthorityIsRefused() {
-		assert!(Struct::Parse("http://").is_err());
+		assert!(EndpointEndpoint::Parse("http://").is_err());
 	}
 
 	use super::{super::Scheme, *};

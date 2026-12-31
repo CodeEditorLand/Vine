@@ -10,7 +10,7 @@
 //! - A queue entry only.
 
 /// One queued item.
-pub enum Enum {
+pub enum ChannelItemEnum {
 	/// A registration descriptor from one owner.
 	Registration {
 		/// The renderer emitter that receives this owner's batch.
@@ -28,4 +28,4 @@ use std::sync::Arc;
 
 use serde_json::Value;
 
-use crate::Host::RendererEmitter::Trait as RendererEmitter;
+use crate::Host::RendererEmitter::HostRendererEmitter as RendererEmitter;

@@ -163,7 +163,7 @@ channel so subscribers observe the same flow concurrently.
 | `Proto/Vine.proto` RPCs                               | 13                                                                                                              |
 | `Proto/Vine.proto` messages / enums                   | 182 / 3                                                                                                         |
 | `Configuration/Generated/Protocol.proto` `ExtHostRPC` | 172 shape-level RPCs                                                                                            |
-| Route matrix                                          | R1-R43; canonical presets and route profiles; 39 profiles, 13 overlays                                          |
+| Route matrix                                          | R1-R43 plus two R24 variants (45 route descriptors, derived from `Common::Domain::Route::Routes`); 25 presets (23 named + 2 extra), 48 profiles, 17 overlays |
 | Generated tree                                        | `Configuration/Generated/Protocol.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs` |
 
 - `Configuration/Source/Protocol/` decodes the embedded `FileDescriptorSet` that

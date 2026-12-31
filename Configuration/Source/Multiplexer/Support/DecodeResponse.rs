@@ -34,7 +34,7 @@ pub(in crate::Multiplexer) fn Fn(
 
 	if Response.result.is_empty() {
 		return Store::Foundation::Discard::Ack_With::Fn::<Delivery>(
-			Store::Foundation::Discard::Reason::Struct::New(
+			Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 				"Vine:DecodeResponse:EmptyResult",
 			),
 		);
@@ -48,7 +48,7 @@ pub(in crate::Multiplexer) fn Fn(
 use serde_json::Value;
 
 use crate::{
-	Error::Delivery::Enum as Delivery,
+	Error::Delivery::ErrorDelivery as Delivery,
 	Generated::GenericResponse,
 	Multiplexer::Codes,
 };

@@ -12,7 +12,7 @@
 //!
 //! - Does not log or echo the token.
 
-impl Interceptor for Struct {
+impl Interceptor for SecuritySessionInterceptor {
 	fn call(&mut self, Request_:Request<()>) -> Result<Request<()>, Status> {
 		let Some(Remote) = Request_.remote_addr() else {
 			return Err(Status::permission_denied(
@@ -49,5 +49,5 @@ impl Interceptor for Struct {
 
 use tonic::{Request, Status, service::Interceptor};
 
-use super::Struct;
+use super::SecuritySessionInterceptor;
 use crate::{Route, Security};

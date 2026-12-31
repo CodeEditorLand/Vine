@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Bytes>) -> Option<File::Struct>`: decodes one `FileDescriptorProto`;
+//! - `Fn(<Bytes>) -> Option<File::FileRow>`: decodes one `FileDescriptorProto`;
 //!   `None` on a malformed field.
 //!
 //! ## Limits
@@ -10,10 +10,10 @@
 //! - Stops at the first malformed field.
 
 /// Decode one `FileDescriptorProto`; `None` on a malformed field.
-pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<File::Struct> {
-	let mut Reader = Reader::Struct::New(Bytes);
+pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<File::FileRow> {
+	let mut Reader = Reader::DecodeReader::New(Bytes);
 
-	let mut File = File::Struct::default();
+	let mut File = File::ContractFile::default();
 
 	while let Some((Field, Wire)) = Reader.Tag() {
 		match (Field, Wire) {
@@ -48,7 +48,9 @@ pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<File::Struct> {
 		}
 	}
 
-	Some(File)
+	let ID = File.Name.clone();
+
+	Some(File::FileRow::From_Body(ID, File))
 }
 
 use crate::Protocol::Contract::File;

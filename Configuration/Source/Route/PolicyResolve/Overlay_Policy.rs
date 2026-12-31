@@ -11,11 +11,11 @@
 
 /// Maps an overlay name onto the policy of the route it implies (`None` for
 /// tier-only overlays).
-pub fn Fn(Overlay:&str) -> Option<Policy::Struct> {
+pub fn Fn(Overlay:&str) -> Option<Policy::RoutePolicy> {
 	Overlays::Const
 		.iter()
-		.find(|(Name, _)| *Name == Overlay)
-		.and_then(|(_, Preset)| *Preset)
+		.find(|Row| Row.Name == Overlay)
+		.and_then(|Row| Row.Preset)
 		.and_then(Policy_By_Name::Fn)
 }
 

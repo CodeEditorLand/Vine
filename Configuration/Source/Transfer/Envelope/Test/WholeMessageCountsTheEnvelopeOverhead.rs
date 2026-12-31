@@ -14,7 +14,7 @@ fn Fn() {
 	// ...but the encoded envelope does not.
 	assert_eq!(
 		ValidateWholeMessage::Fn(&Frame, 64),
-		Err(TransferError::Enum::WholeMessageTooLarge {
+		Err(TransferError::TransferTransferError::WholeMessageTooLarge {
 			Actual:Frame.encoded_len(),
 			Max:64,
 		})

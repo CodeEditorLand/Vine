@@ -11,7 +11,7 @@
 //!   tuple, so the flusher never holds the host.
 
 /// One queued output append.
-pub(crate) struct Struct {
+pub(crate) struct OutputChannelCoalesceItemRow {
 	/// The renderer channel name the text belongs to.
 	pub(crate) Channel:String,
 

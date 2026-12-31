@@ -24,7 +24,7 @@
 //! success, error, timeout, cancellation and task abort with one rule.
 
 /// The pending-request correlation map.
-pub struct Struct {
+pub struct MultiplexerPending {
 	/// Live requests: identifier to the sender that wakes the caller.
 	Map:BBTreeMap<u64, oneshot::Sender<GenericResponse>>,
 

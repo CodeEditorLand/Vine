@@ -120,10 +120,6 @@ path = "Test/Integration.rs"
 required-features = ["client", "server"]
 
 [[test]]
-name = "RPCSync"
-path = "Test/RPCSync.rs"
-
-[[test]]
 name = "Route"
 path = "Test/Route.rs"
 

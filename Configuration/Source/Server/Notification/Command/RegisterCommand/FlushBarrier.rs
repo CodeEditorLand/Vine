@@ -17,7 +17,7 @@
 pub(crate) fn Fn() {
 	if GetOrInitChannel::Fn()
 		.Sender
-		.try_send(Channel::Item::Enum::Barrier)
+		.try_send(Channel::Item::ChannelItemEnum::Barrier)
 		.is_err()
 	{
 		dev_log!(

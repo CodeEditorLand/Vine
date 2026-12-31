@@ -47,4 +47,4 @@ use Common::Generated::Contract::CrossLanguage::{
 	OutputClearDTO,
 };
 
-use crate::{Host::VineHost::Trait as VineHost, dev_log};
+use crate::{Host::VineHost::HostVineHost as VineHost, dev_log};

@@ -9,17 +9,17 @@
 //! - A preset value only.
 
 /// Bridge policy: generic envelope hop on loopback.
-pub const Const:Struct = Struct {
-	Transport:Transport::Enum::Bridge,
+pub const Const:RoutePolicy = RoutePolicy {
+	Transport:Transport::RouteTransport::Bridge,
 
 	RequireToken:true,
 
-	TLS:TLS::Enum::Optional,
+	TLS:TLS::RouteTLS::Optional,
 
 	LoopbackOnly:true,
 };
 
 use super::{
 	super::{TLS, Transport},
-	Struct,
+	RoutePolicy,
 };

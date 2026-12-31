@@ -10,7 +10,7 @@
 //! - Same rule as `Allows_Bind::Fn`.
 
 /// Whether `Address` may connect under `Policy`.
-pub fn Fn(Policy:&Policy::Struct, Address:IpAddr) -> bool {
+pub fn Fn(Policy:&Policy::RoutePolicy, Address:IpAddr) -> bool {
 	Allows_Bind::Fn(Policy, Address)
 }
 

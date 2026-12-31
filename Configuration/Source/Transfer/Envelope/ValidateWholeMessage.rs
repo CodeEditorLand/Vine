@@ -16,11 +16,11 @@
 ///
 /// Returns `TransferError::Enum::WholeMessageTooLarge` when `encoded_len()`
 /// exceeds `Max`.
-pub fn Fn(Frame:&Envelope, Max:usize) -> Result<usize, TransferError::Enum> {
+pub fn Fn(Frame:&Envelope, Max:usize) -> Result<usize, TransferError::TransferTransferError> {
 	let Actual = Frame.encoded_len();
 
 	if Actual > Max {
-		Err(TransferError::Enum::WholeMessageTooLarge { Actual, Max })
+		Err(TransferError::TransferTransferError::WholeMessageTooLarge { Actual, Max })
 	} else {
 		Ok(Actual)
 	}

@@ -12,7 +12,7 @@
 //!   Tokio runtime.
 
 /// Process-wide coalescing queue handle; initialised on first use.
-pub(crate) static Const:OnceLock<Channel::Struct> = OnceLock::new();
+pub(crate) static Const:OnceLock<Channel::OutputChannelCoalesceChannelRow> = OnceLock::new();
 
 use std::sync::OnceLock;
 

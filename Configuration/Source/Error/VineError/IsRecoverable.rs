@@ -9,7 +9,7 @@
 //!
 //! - A classification only; the caller decides whether to retry.
 
-impl Enum {
+impl ErrorVineError {
 	/// Returns `true` when the error category is recoverable via a retry.
 	///
 	/// Recoverable variants include timeouts, connection failures,
@@ -34,4 +34,4 @@ impl Enum {
 	}
 }
 
-use super::Enum;
+use super::ErrorVineError;

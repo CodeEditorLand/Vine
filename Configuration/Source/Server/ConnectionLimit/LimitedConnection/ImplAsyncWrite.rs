@@ -9,7 +9,7 @@
 //!
 //! - Delegates only; no buffering of its own.
 
-impl AsyncWrite for Struct {
+impl AsyncWrite for ConnectionLimitLimitedConnection {
 	fn poll_write(
 		self: Pin<&mut Self>,
 
@@ -45,4 +45,4 @@ use std::{
 
 use tokio::io::AsyncWrite;
 
-use super::Struct;
+use super::ConnectionLimitLimitedConnection;

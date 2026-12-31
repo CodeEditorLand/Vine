@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Bytes>) -> Option<Service::Struct>`: decodes one
+//! - `Fn(<Bytes>) -> Option<Service::ServiceRow>`: decodes one
 //!   `ServiceDescriptorProto` and its methods.
 //!
 //! ## Limits
@@ -10,10 +10,10 @@
 //! - Stops at the first malformed field.
 
 /// Decode one `ServiceDescriptorProto` and its methods.
-pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<Service::Struct> {
-	let mut Reader = Reader::Struct::New(Bytes);
+pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<Service::ServiceRow> {
+	let mut Reader = Reader::DecodeReader::New(Bytes);
 
-	let mut Service = Service::Struct::default();
+	let mut Service = Service::ContractService::default();
 
 	while let Some((Field, Wire)) = Reader.Tag() {
 		match (Field, Wire) {
@@ -27,7 +27,9 @@ pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<Service::Struct> {
 		}
 	}
 
-	Some(Service)
+	let ID = Service.Name.clone();
+
+	Some(Service::ServiceRow::From_Body(ID, Service))
 }
 
 use crate::Protocol::Contract::Service;

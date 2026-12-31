@@ -8,10 +8,12 @@
 //! ## Limits
 //!
 //! - A data shape only; `From_Env::Fn` fills it.
+//! - Classification: resolved route dimension record (value shape); Container
+//!   row conversion tracked as follow-up (RouteRecordKind/RouteRecordRow).
 
-/// One resolved route record.
+/// Body of one resolved route record Container row.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Struct {
+pub struct RouteRecordRow {
 	/// Route name (`Server`, `Sidecar`, `IPC`, `Remote`, `NodeBridge`, ...).
 	pub Route:String,
 
@@ -33,3 +35,9 @@ pub struct Struct {
 	/// Compile flavours (`Server`, `Static`, `ExtensionHost`, `IPC`).
 	pub Compile:Vec<String>,
 }
+
+/// Kind subject for one resolved route record.
+Common::Notice::Define_Notice_Kind!(RouteRecordKind, "VineRouteRecord", RouteRecordRow, Columns = ["Route", "Shell", "Workbench", "ExtensionHost", "Transport", "Compile"]);
+
+/// Canonical Container row for one resolved route record.
+pub type RouteRecordRow = Common::Notice::Container<RouteRecordKind>;

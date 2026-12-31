@@ -2,16 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one decoded enum with its name, fully qualified name and value
-//!   pairs in declaration order.
+//! - `Struct`: body of one decoded enum with its name, fully qualified name
+//!   and value pairs in declaration order; `EnumerationKind`/`EnumerationRow`
+//!   are the canonical Container row.
 //!
 //! ## Limits
 //!
 //! - A row shape only; `Decode::Descriptor::ParseEnumeration::Fn` builds it.
 
-/// One `EnumDescriptorProto`.
+/// Body of one `EnumDescriptorProto` Container row.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct Struct {
+pub struct ContractEnumeration {
 	/// Enum name without its package or parent prefix.
 	pub Name:String,
 
@@ -21,3 +22,9 @@ pub struct Struct {
 	/// Value name and number pairs in declaration order.
 	pub Values:Vec<(String, i32)>,
 }
+
+/// Kind subject for one decoded enum descriptor.
+Carrier::Define_Container_Kind!(EnumerationKind, "VineEnumeration", ContractEnumeration, Columns = ["Name", "FullName", "Values"]);
+
+/// Canonical Container row for one decoded enum descriptor.
+pub type EnumerationRow = Carrier::Container<EnumerationKind>;

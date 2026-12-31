@@ -9,7 +9,7 @@
 //!
 //! - Never returns `0`; `u64::MAX` is refused.
 
-impl Struct {
+impl MultiplexerMultiplexer {
 	/// Allocate the next correlation identifier, refusing exhaustion instead of
 	/// wrapping onto a live request.
 	pub(in crate::Multiplexer) fn AllocateIdentifier(&self) -> Option<u64> {
@@ -36,4 +36,4 @@ impl Struct {
 
 use std::sync::atomic::Ordering;
 
-use super::super::Struct;
+use super::super::MultiplexerMultiplexer;

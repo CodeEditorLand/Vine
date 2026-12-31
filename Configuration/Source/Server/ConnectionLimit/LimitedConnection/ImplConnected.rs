@@ -9,7 +9,7 @@
 //!
 //! - Does not alter the peer/local address reported to interceptors.
 
-impl Connected for Struct {
+impl Connected for ConnectionLimitLimitedConnection {
 	type ConnectInfo = TcpConnectInfo;
 
 	fn connect_info(&self) -> Self::ConnectInfo {
@@ -19,4 +19,4 @@ impl Connected for Struct {
 
 use tonic::transport::server::{Connected, TcpConnectInfo};
 
-use super::Struct;
+use super::ConnectionLimitLimitedConnection;

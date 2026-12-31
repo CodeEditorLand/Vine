@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `ParseSet::Fn(<Bytes>) -> Vec<File::Struct>`: decodes a
+//! - `ParseSet::Fn(<Bytes>) -> Vec<File::FileRow>`: decodes a
 //!   `FileDescriptorSet`; a malformed byte sequence stops the walk at the last
 //!   complete field.
 //! - `Descriptor`: one leaf per `Parse*` helper.

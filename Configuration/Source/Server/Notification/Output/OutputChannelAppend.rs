@@ -100,8 +100,8 @@ use Common::Generated::Contract::CrossLanguage::OutputAppendDTO;
 
 use crate::{
 	Host::{
-		RendererEmitter::Trait as RendererEmitter,
-		VineHost::Trait as VineHost,
+		RendererEmitter::HostRendererEmitter as RendererEmitter,
+		VineHost::HostVineHost as VineHost,
 	},
 	Server::Notification::Output::OutputChannelCoalesce,
 	dev_log,

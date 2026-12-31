@@ -102,10 +102,10 @@ use Vine::Route::{
 		Allows_Peer::Fn as Allows_Peer,
 		Require_TLS::Fn as Require_TLS,
 	},
-	Policy::{DisabledPolicy::Const as Disabled_Policy, Struct as Policy},
+	Policy::{DisabledPolicy::Const as Disabled_Policy, RoutePolicy as Policy},
 	PolicyResolve::Policy_By_Name::Fn as Policy_By_Name,
-	TLS::Enum as TLS,
-	Transport::Enum as Transport,
+	TLS::RouteTLS as TLS,
+	Transport::RouteTransport as Transport,
 };
 
 use super::Expected_From_Dims::Fn as Expected_From_Dims;

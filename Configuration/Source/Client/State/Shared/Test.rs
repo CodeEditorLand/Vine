@@ -35,4 +35,4 @@ use super::{
 	Limits::Message,
 	Operations::ValidateMessageSize::Fn as ValidateMessageSize,
 };
-use crate::Error::VineError::Enum as VineError;
+use crate::Error::VineError::ErrorVineError as VineError;

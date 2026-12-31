@@ -24,7 +24,7 @@ fn Fn() {
 	}
 
 	assert_eq!(
-		Policy_Of(&Record {
+		Policy_Of(&Record::From_Body("Custom".to_string(), RecordBody {
 			Route:"Custom".to_string(),
 
 			Shell:"Tauri".to_string(),
@@ -36,13 +36,13 @@ fn Fn() {
 			Transport:"ServerWS".to_string(),
 
 			Compile:vec!["Server".to_string()],
-		}),
+		})),
 		Disabled_Policy
 	);
 
 	for Host in ["None", "WebWorker", "GroveWASM"] {
 		assert_eq!(
-			Policy_Of(&Record {
+			Policy_Of(&Record::From_Body("Custom".to_string(), RecordBody {
 				Route:"Custom".to_string(),
 
 				Shell:"Tauri".to_string(),
@@ -54,7 +54,7 @@ fn Fn() {
 				Transport:"TauriIPC".to_string(),
 
 				Compile:vec!["Static".to_string()],
-			}),
+			})),
 			Disabled_Policy,
 			"host {Host}"
 		);
@@ -62,10 +62,10 @@ fn Fn() {
 }
 
 use Vine::Route::{
-	Policy::{DisabledPolicy::Const as Disabled_Policy, Struct as Policy},
+	Policy::{DisabledPolicy::Const as Disabled_Policy, RoutePolicy as Policy},
 	PolicyResolve::{
 		Policy_By_Name::Fn as Policy_By_Name,
 		Policy_Of::Fn as Policy_Of,
 	},
-	Record::Struct as Record,
+	Record::{RouteRecordRow as Record, RouteRecordRow as RecordBody},
 };

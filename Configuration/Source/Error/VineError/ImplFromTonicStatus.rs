@@ -14,33 +14,33 @@
 //!
 //! - Uses `"unknown"` placeholders for identifiers the status does not carry.
 
-impl From<tonic::Status> for Enum {
+impl From<tonic::Status> for ErrorVineError {
 	fn from(Status:tonic::Status) -> Self {
 		match Status.code() {
 			tonic::Code::DeadlineExceeded => {
-				Enum::RPCError(format!("Timeout: {}", Status.message()))
+				ErrorVineError::RPCError(format!("Timeout: {}", Status.message()))
 			},
 
 			tonic::Code::NotFound => {
-				Enum::ClientNotConnected(Status.message().to_string())
+				ErrorVineError::ClientNotConnected(Status.message().to_string())
 			},
 
 			tonic::Code::AlreadyExists
 			| tonic::Code::InvalidArgument
 			| tonic::Code::OutOfRange => {
-				Enum::InvalidMessageFormat(Status.message().to_string())
+				ErrorVineError::InvalidMessageFormat(Status.message().to_string())
 			},
 
 			tonic::Code::FailedPrecondition | tonic::Code::Aborted => {
-				Enum::ConnectionLost(Status.message().to_string())
+				ErrorVineError::ConnectionLost(Status.message().to_string())
 			},
 
 			tonic::Code::ResourceExhausted => {
-				Enum::MessageTooLarge { ActualSize:0, MaxSize:4 * 1024 * 1024 }
+				ErrorVineError::MessageTooLarge { ActualSize:0, MaxSize:4 * 1024 * 1024 }
 			},
 
 			tonic::Code::Cancelled => {
-				Enum::RequestCanceled {
+				ErrorVineError::RequestCanceled {
 					MethodName:"unknown".to_string(),
 
 					SideCarIdentifier:"unknown".to_string(),
@@ -48,7 +48,7 @@ impl From<tonic::Status> for Enum {
 			},
 
 			tonic::Code::Unavailable => {
-				Enum::ConnectionFailed {
+				ErrorVineError::ConnectionFailed {
 					Address:"unknown".to_string(),
 
 					Reason:Status.message().to_string(),
@@ -57,9 +57,9 @@ impl From<tonic::Status> for Enum {
 				}
 			},
 
-			_ => Enum::RPCError(Status.to_string()),
+			_ => ErrorVineError::RPCError(Status.to_string()),
 		}
 	}
 }
 
-use super::Enum;
+use super::ErrorVineError;

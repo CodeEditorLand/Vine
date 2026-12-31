@@ -8,7 +8,7 @@
 //!
 //! - Delegates only; no buffering of its own.
 
-impl AsyncRead for Struct {
+impl AsyncRead for ConnectionLimitLimitedConnection {
 	fn poll_read(
 		self: Pin<&mut Self>,
 
@@ -28,4 +28,4 @@ use std::{
 
 use tokio::io::{AsyncRead, ReadBuf};
 
-use super::Struct;
+use super::ConnectionLimitLimitedConnection;

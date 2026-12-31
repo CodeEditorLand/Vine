@@ -52,7 +52,7 @@ mod Tests {
 	fn Install(Name:&str, Failures:usize, Healthy:bool, Idle:Duration) {
 		let _ = CONNECTION_METADATA.insert(
 			Name.to_string(),
-			ConnectionMetadata::Struct {
+			ConnectionMetadata::RegistryConnectionMetadata {
 				FailureCount:Failures,
 
 				Generation:NextGeneration(),
@@ -124,7 +124,7 @@ mod Tests {
 		time::Duration,
 	};
 
-	use super::{Fn, IdleFor, State::Enum as HealthState};
+	use super::{Fn, IdleFor, State::CheckSideCarHealthStateEnum as HealthState};
 	use crate::Client::State::Shared::{
 		Operations::NextGeneration::Fn as NextGeneration,
 		Registry::{
@@ -134,9 +134,9 @@ mod Tests {
 	};
 }
 
-use State::Enum as HealthState;
+use State::CheckSideCarHealthStateEnum as HealthState;
 
 use crate::{
 	Client::State::Shared::Registry::ConnectionMetadataMap::Const as CONNECTION_METADATA,
-	Error::VineError::Enum as VineError,
+	Error::VineError::ErrorVineError as VineError,
 };
