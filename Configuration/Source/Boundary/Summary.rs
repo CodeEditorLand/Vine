@@ -62,6 +62,7 @@ pub struct BoundarySummaryBody {
 }
 
 /// Kind subject for the product-plane boundary report.
+// Kind subject for one boundary summary row.
 Common::Define_Notice_Kind!(BoundarySummaryKind, "VineBoundarySummary", BoundarySummaryBody, Columns = ["Files_Scanned", "Forbidden_Refs", "Research_Files", "Research_Deps", "Local_Ledgers", "Facades", "Generated_Files", "Generated_Unmarked", "Generated_Rows", "Proto_RPCs", "Proto_Mismatches", "Plane_Declared"]);
 
 /// Canonical Container row for the product-plane boundary report.

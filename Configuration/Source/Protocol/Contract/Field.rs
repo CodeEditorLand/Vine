@@ -41,12 +41,11 @@ pub struct ContractField {
 }
 
 /// Kind subject for one decoded field descriptor.
-Carrier::Define_Container_Kind!(FieldKind, "VineField", ContractField, Columns = ["Name", "JSONName", "Number", "Label", "Type", "TypeName", "OneofIndex", "Proto3Optional"]);
+// Kind subject for one field row.
+Common::Define_Container_Kind!(FieldKind, "VineField", ContractField, Columns = ["Name", "JSONName", "Number", "Label", "Type", "TypeName", "OneofIndex", "Proto3Optional"]);
 
 /// Canonical Container row for one decoded field descriptor.
-pub type FieldRow = Carrier::Container<FieldKind>;
-
-use Common::Notice::Carrier;
+pub type FieldRow = Common::Notice::Container<FieldKind>;
 
 #[cfg(test)]
 pub mod TypeName;

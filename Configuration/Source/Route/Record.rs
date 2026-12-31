@@ -37,6 +37,7 @@ pub struct RouteRecordBody {
 }
 
 /// Kind subject for one resolved route record.
+// Kind subject for one route record row.
 Common::Define_Notice_Kind!(RouteRecordKind, "VineRouteRecord", RouteRecordBody, Columns = ["Route", "Shell", "Workbench", "ExtensionHost", "Transport", "Compile"]);
 
 /// Canonical Container row for one resolved route record.

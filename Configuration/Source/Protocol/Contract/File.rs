@@ -33,10 +33,10 @@ pub struct ContractFile {
 }
 
 /// Kind subject for one decoded file descriptor.
-Carrier::Define_Container_Kind!(FileKind, "VineFile", ContractFile, Columns = ["Name", "Package", "Syntax", "Messages", "Enums", "Services"]);
+// Kind subject for one file row.
+Common::Define_Container_Kind!(FileKind, "VineFile", ContractFile, Columns = ["Name", "Package", "Syntax", "Messages", "Enums", "Services"]);
 
 /// Canonical Container row for one decoded file descriptor.
-pub type FileRow = Carrier::Container<FileKind>;
+pub type FileRow = Common::Notice::Container<FileKind>;
 
-use Common::Notice::Carrier;
 use super::{Enumeration::EnumerationRow, Message::MessageRow, Service::ServiceRow};

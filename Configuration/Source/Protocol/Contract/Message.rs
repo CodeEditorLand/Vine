@@ -38,10 +38,10 @@ pub struct ContractMessageRow {
 }
 
 /// Kind subject for one decoded message descriptor.
-Carrier::Define_Container_Kind!(MessageKind, "VineMessage", ContractMessageRow, Columns = ["Name", "FullName", "Field", "Oneofs", "Nested", "Enums", "MapEntry"]);
+// Kind subject for one message row.
+Common::Define_Container_Kind!(MessageKind, "VineMessage", ContractMessageRow, Columns = ["Name", "FullName", "Field", "Oneofs", "Nested", "Enums", "MapEntry"]);
 
 /// Canonical Container row for one decoded message descriptor.
-pub type MessageRow = Carrier::Container<MessageKind>;
+pub type MessageRow = Common::Notice::Container<MessageKind>;
 
-use Common::Notice::Carrier;
 use super::{Enumeration::EnumerationRow, Field::FieldRow};

@@ -13,7 +13,7 @@
 pub fn Fn() -> RecordRow {
 	let Compile = Env_Value::Fn(Env::EnvCompile::Const, "Static,ExtensionHost");
 
-	let Record = RouteRecordRow {
+	let Body = RouteRecordBody {
 		Route:match Hosted::Environment::Read::String(Env::EnvRoute::Const) {
 			Some(Value) if !Value.trim().is_empty() => Value.trim().to_string(),
 
@@ -49,11 +49,11 @@ pub fn Fn() -> RecordRow {
 			.collect(),
 	};
 
-	RecordRow::From_Body(Record.Route.clone(), Record)
+	RecordRow::From_Body(Body.Route.clone(), Body)
 }
 
 use super::{
-	super::{Env, Record::{RouteRecordRow as RecordRow, RouteRecordRow}},
+	super::{Env, Record::{RouteRecordRow as RecordRow, RouteRecordBody, RouteRecordRow}},
 	Env_Value,
 	Preset_Of_Profile,
 };

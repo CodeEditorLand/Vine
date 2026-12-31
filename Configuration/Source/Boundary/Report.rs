@@ -25,7 +25,7 @@
 pub fn Fn(VineRoot:&Path) -> Result<SummaryRow, String> {
 	let Configuration = VineRoot.join("Configuration");
 
-	let mut Summary = BoundarySummaryRow::default();
+	let mut Body = BoundarySummaryBody::default();
 
 	let mut Files:Vec<PathBuf> = Vec::new();
 
@@ -65,20 +65,20 @@ pub fn Fn(VineRoot:&Path) -> Result<SummaryRow, String> {
 			format!("boundary: {}: {Error}", Path.display())
 		})?;
 
-		Summary.Files_Scanned += 1;
+		Body.Files_Scanned += 1;
 
 		let Relative = Path
 			.strip_prefix(VineRoot)
 			.unwrap_or(Path)
 			.to_string_lossy()
-			.replace('\\', "/");
+			.replace('\', "/");
 
 		for (Line, Token) in Scan_Text::Fn(&Text) {
 			if Common::Boundary::Rule::TokenAllowed::Fn(&Relative, Token) {
 				continue;
 			}
 
-			Summary
+			Body
 				.Forbidden_Refs
 				.push(format!("{}:{}: {}", Relative, Line, Token));
 		}
@@ -100,7 +100,7 @@ pub fn Fn(VineRoot:&Path) -> Result<SummaryRow, String> {
 					}
 				}
 
-				Summary
+				Body
 					.Facades
 					.push(format!("{}:{}: {}", Relative, Line, Text));
 			}
@@ -113,15 +113,15 @@ pub fn Fn(VineRoot:&Path) -> Result<SummaryRow, String> {
 
 	Research.sort();
 
-	Summary.Research_Files = Research;
+	Body.Research_Files = Research;
 
-	Summary.Research_Deps = Deps_Of::Fn(
+	Body.Research_Deps = Deps_Of::Fn(
 		&V!((std::fs::read_to_string(VineRoot.join("Cargo.toml"))) |> Context("boundary: Cargo.toml"))?,
 	);
 
 	for Name in ["Classification.json", "RouteState.json"] {
 		if Configuration.join(Name).is_file() {
-			Summary.Local_Ledgers.push(Name.to_string());
+			Body.Local_Ledgers.push(Name.to_string());
 		}
 	}
 
@@ -148,18 +148,18 @@ pub fn Fn(VineRoot:&Path) -> Result<SummaryRow, String> {
 			if !Marked_Generated::Fn(&std::fs::read_to_string(&Path).map_err(
 				|Error| format!("boundary: {}: {Error}", Path.display()),
 			)?) {
-				Summary.Generated_Unmarked.push(Name.clone());
+				Body.Generated_Unmarked.push(Name.clone());
 			}
 
 			On_Disk.insert(Name);
 		}
 	}
 
-	Summary.Generated_Files = On_Disk.into_iter().collect();
+	Body.Generated_Files = On_Disk.into_iter().collect();
 
 	let Readme = V!((std::fs::read_to_string(VineRoot.join("README.md"))) |> Context("boundary: README.md"))?;
 
-	Summary.Plane_Declared = Readme.contains("Product plane")
+	Body.Plane_Declared = Readme.contains("Product plane")
 		&& (Readme.contains("owner `Vine`")
 			|| Readme.contains("owner [`Vine`]"));
 
@@ -170,7 +170,7 @@ pub fn Fn(VineRoot:&Path) -> Result<SummaryRow, String> {
 
 	let Rows = Row_Surfaces::Fn(&RPCText);
 
-	Summary.Generated_Rows = Rows.len();
+	Body.Generated_Rows = Rows.len();
 
 	let ProtoPath = Generated.join("Protocol.proto");
 
@@ -180,7 +180,7 @@ pub fn Fn(VineRoot:&Path) -> Result<SummaryRow, String> {
 
 	let RPCs = Proto_RPCs::Fn(&ProtoText);
 
-	Summary.Proto_RPCs = RPCs.len();
+	Body.Proto_RPCs = RPCs.len();
 
 	let Shapes:BBTreeSet<&str> = Rows
 		.iter()
@@ -195,25 +195,25 @@ pub fn Fn(VineRoot:&Path) -> Result<SummaryRow, String> {
 		let Name = Name.as_str();
 
 		if !Seen.insert(Name) {
-			Summary.Proto_Mismatches.push(format!("duplicate rpc {}", Name));
+			Body.Proto_Mismatches.push(format!("duplicate rpc {}", Name));
 
 			continue;
 		}
 
 		if !Shapes.contains(Name.split("__").next().unwrap_or(Name)) {
-			Summary.Proto_Mismatches.push(format!("unexpected rpc {}", Name));
+			Body.Proto_Mismatches.push(format!("unexpected rpc {}", Name));
 		}
 	}
 
 	for Shape in Shapes.iter() {
 		if !Seen.contains(*Shape) {
-			Summary.Proto_Mismatches.push(format!("missing rpc {}", Shape));
+			Body.Proto_Mismatches.push(format!("missing rpc {}", Shape));
 		}
 	}
 
-	Summary.Proto_Mismatches.sort();
+	Body.Proto_Mismatches.sort();
 
-	let mut Row = SummaryRow::From_Body(String::from("Vine.BoundarySummary"), Summary);
+	let mut Row = SummaryRow::From_Body(String::from("Vine.BoundarySummary"), Body);
 
 	Row.Status = Common::Notice::NoticeStatus::Enum::Reachable;
 
@@ -233,5 +233,5 @@ use bbtree::unsync::BBTreeSet;
 use super::{
 	Inspect::{Marked_Generated, Proto_RPCs, Row_Surfaces, Rust_Files},
 	Rule::{Deps_Of, Facades_Of, Scan_Text},
-	Summary::{BoundarySummaryRow as SummaryRow, BoundarySummaryRow},
+	Summary::{BoundarySummaryRow as SummaryRow, BoundarySummaryBody},
 };

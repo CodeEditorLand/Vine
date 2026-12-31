@@ -4,7 +4,7 @@
 //!
 //! - `Struct`: body of one decoded service with its name and methods in
 //!   declaration order; `ServiceKind`/`ServiceRow` are the canonical Container
-//!   row (`Carrier::Container<ServiceKind>`).
+//!   row (`Common::Notice::Container<ServiceKind>`).
 //!
 //! ## Limits
 //!
@@ -21,10 +21,10 @@ pub struct ContractService {
 }
 
 /// Kind subject for one decoded service descriptor.
-Carrier::Define_Container_Kind!(ServiceKind, "VineService", ContractService, Columns = ["Name", "Methods"]);
+// Kind subject for one service row.
+Common::Define_Container_Kind!(ServiceKind, "VineService", ContractService, Columns = ["Name", "Methods"]);
 
 /// Canonical Container row for one decoded service descriptor.
-pub type ServiceRow = Carrier::Container<ServiceKind>;
+pub type ServiceRow = Common::Notice::Container<ServiceKind>;
 
-use Common::Notice::Carrier;
 use super::Method::MethodRow;

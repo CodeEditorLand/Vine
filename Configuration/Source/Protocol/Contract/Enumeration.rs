@@ -24,9 +24,8 @@ pub struct ContractEnumeration {
 }
 
 /// Kind subject for one decoded enum descriptor.
-Carrier::Define_Container_Kind!(EnumerationKind, "VineEnumeration", ContractEnumeration, Columns = ["Name", "FullName", "Values"]);
-
-use Common::Notice::Carrier;
+// Kind subject for one enumeration row.
+Common::Define_Container_Kind!(EnumerationKind, "VineEnumeration", ContractEnumeration, Columns = ["Name", "FullName", "Values"]);
 
 /// Canonical Container row for one decoded enum descriptor.
-pub type EnumerationRow = Carrier::Container<EnumerationKind>;
+pub type EnumerationRow = Common::Notice::Container<EnumerationKind>;
