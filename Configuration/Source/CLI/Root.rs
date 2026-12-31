@@ -31,4 +31,7 @@ pub struct CLIRootRow {
 	pub Verb:Option<crate::CLI::Verb::CLIVerbEnum>,
 }
 
+/// Type alias expected by Hosted::CLI_Main!.
+pub type Struct = CLIRootRow;
+
 use clap::Parser;

@@ -22,20 +22,20 @@ pub(super) fn Fn(Out:&Path) -> Result<(), String> {
 		.flat_map(|Each| Each.Body.Services.iter())
 		.map(|Each| {
 			let Method:Vec<Value> = Each
-				.Methods
+				.Body.Methods
 				.iter()
 				.map(|One| {
 					json!({
-						"ClientStreaming": One.ClientStreaming,
-						"InputType": One.InputType,
-						"Name": One.Name,
-						"OutputType": One.OutputType,
-						"ServerStreaming": One.ServerStreaming,
+						"ClientStreaming": One.Body.ClientStreaming,
+						"InputType": One.Body.InputType,
+						"Name": One.Body.Name,
+						"OutputType": One.Body.OutputType,
+						"ServerStreaming": One.Body.ServerStreaming,
 					})
 				})
 				.collect();
 
-			json!({ "Method": Method, "Name": Each.Name })
+			json!({ "Method": Method, "Name": Each.Body.Name })
 		})
 		.collect();
 
@@ -47,13 +47,13 @@ pub(super) fn Fn(Out:&Path) -> Result<(), String> {
 				.iter()
 				.map(|One| {
 					json!({
-						"JSONName": One.JSONName,
-						"Label": One.Label,
-						"Name": One.Name,
-						"Number": One.Number,
-						"Proto3Optional": One.Proto3Optional,
-						"Type": One.Type,
-						"TypeName": One.TypeName,
+						"JSONName": One.Body.JSONName,
+						"Label": One.Body.Label,
+						"Name": One.Body.Name,
+						"Number": One.Body.Number,
+						"Proto3Optional": One.Body.Proto3Optional,
+						"Type": One.Body.Type,
+						"TypeName": One.Body.TypeName,
 					})
 				})
 				.collect();
@@ -72,12 +72,12 @@ pub(super) fn Fn(Out:&Path) -> Result<(), String> {
 		.flat_map(|Each| Each.Body.Enums.iter())
 		.map(|Each| {
 			let Value:Vec<Value> = Each
-				.Values
+				.Body.Values
 				.iter()
 				.map(|(Name, Number)| json!({ "Name": Name, "Number": Number }))
 				.collect();
 
-			json!({ "FullName": Each.FullName, "Name": Each.Name, "Value": Value })
+			json!({ "FullName": Each.Body.FullName, "Name": Each.Body.Name, "Value": Value })
 		})
 		.collect();
 
