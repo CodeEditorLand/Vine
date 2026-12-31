@@ -27,6 +27,9 @@ pub struct SecuritySessionInterceptor {
 	Policy:Route::Policy::RoutePolicy,
 }
 
+/// Type alias for the interceptor struct.
+pub type Struct = SecuritySessionInterceptor;
+
 pub mod FromPolicy;
 
 pub mod FromSession;
