@@ -99,5 +99,5 @@ use Vine::Route::{
 		Policy_By_Name::Fn as Policy_By_Name,
 		Policy_Of::Fn as Policy_Of,
 	},
-	Record::{RouteRecordRow as Record, RouteRecordRow as RecordBody},
+	Record::{RouteRecordRow as Record, RouteRecordBody as RecordBody},
 };

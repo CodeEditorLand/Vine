@@ -71,7 +71,7 @@ pub fn Fn(VineRoot:&Path) -> Result<SummaryRow, String> {
 			.strip_prefix(VineRoot)
 			.unwrap_or(Path)
 			.to_string_lossy()
-			.replace('\', "/");
+			.replace('\\', "/");
 
 		for (Line, Token) in Scan_Text::Fn(&Text) {
 			if Common::Boundary::Rule::TokenAllowed::Fn(&Relative, Token) {
