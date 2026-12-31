@@ -25,8 +25,8 @@
 //!   mirror uses Vine's exact env/header literals (`MOUNTAIN_ENABLE_TLS`,
 //!   `x-vine-auth-token`, `VINE_AUTH_TOKEN`, `MOUNTAIN_TLS_CA`).
 //! - `Consumers_Use_Vine_Security_Helpers`: reads Mountain's
-//!   `Vine/Server/Initialize.rs` and Air's `Binary/Support/Daemon/RunDaemon.rs` and
-//!   asserts both servers use
+//!   `Vine/Server/Initialize.rs` and Air's `Binary/Support/Daemon/RunDaemon.rs`
+//!   and asserts both servers use
 //!   `Server::Security::SessionInterceptor::Struct::FromPolicy`,
 //!   `Security::TLS::ServerTLSFromEnv` and a Vine interceptor wrapper
 //!   (`InterceptedService::new` or tonic `with_interceptor`), and neither

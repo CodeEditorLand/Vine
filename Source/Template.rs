@@ -19,10 +19,10 @@
 //! - Does not validate that the URL resolves.
 
 /// The emoji this Element's index card leads with.
-pub const Emoji:&str = "🌿";
+pub const Emoji: &str = "🌿";
 
 /// Render this Element's index card from `Model`.
-pub fn Template(Model:&Model) -> impl View + use<'_> {
+pub fn Template(Model: &Model) -> impl View + use<'_> {
 	let cx = Cx::new();
 
 	view! {
@@ -34,5 +34,4 @@ use topcoat::{
 	context::Cx,
 	view::{View, view},
 };
-
 use ::TemplateCore::Model::TemplateCoreModelRow as Model;
