@@ -17,13 +17,13 @@
 pub fn Fn(VineRoot:&Path) -> Result<String, String> {
 	let Summary = Report::Fn(VineRoot)?;
 
-	if Summary.Passed() {
-		Ok(Summary.Detail())
+	if Summary::Passed(&Summary.Body) {
+		Ok(Summary::Detail(&Summary.Body))
 	} else {
-		Err(format!("vine_boundary refused: {}", Summary.Detail()))
+		Err(format!("vine_boundary refused: {}", Summary::Detail(&Summary.Body)))
 	}
 }
 
 use std::path::Path;
 
-use super::Report;
+use super::{Report, Summary::{Passed, Detail}};

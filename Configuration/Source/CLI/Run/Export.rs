@@ -4,7 +4,7 @@
 //!
 //! - `Fn(<Out>) -> Result<(), String>`: writes one descriptor document under
 //!   schema `Vine.Protocol.Descriptor/v1` from `Protocol::Query::Files::Fn` and
-//!   `Protocol::Query::Messages::Fn`.
+//!!   `Protocol::Query::Messages::Fn`.
 //! - Refuses a descriptor with no service or no message, and a write or
 //!   serialization failure.
 //!
@@ -19,7 +19,7 @@ pub(super) fn Fn(Out:&Path) -> Result<(), String> {
 
 	let Service:Vec<Value> = Files
 		.iter()
-		.flat_map(|Each| Each.Services.iter())
+		.flat_map(|Each| Each.Body.Services.iter())
 		.map(|Each| {
 			let Method:Vec<Value> = Each
 				.Methods
@@ -43,7 +43,7 @@ pub(super) fn Fn(Out:&Path) -> Result<(), String> {
 		.iter()
 		.map(|Each| {
 			let Field:Vec<Value> = Each
-				.Field
+				.Body.Field
 				.iter()
 				.map(|One| {
 					json!({
@@ -60,16 +60,16 @@ pub(super) fn Fn(Out:&Path) -> Result<(), String> {
 
 			json!({
 				"Field": Field,
-				"FullName": Each.FullName,
-				"MapEntry": Each.MapEntry,
-				"Name": Each.Name,
+				"FullName": Each.Body.FullName,
+				"MapEntry": Each.Body.MapEntry,
+				"Name": Each.Body.Name,
 			})
 		})
 		.collect();
 
 	let Enumeration:Vec<Value> = Files
 		.iter()
-		.flat_map(|Each| Each.Enums.iter())
+		.flat_map(|Each| Each.Body.Enums.iter())
 		.map(|Each| {
 			let Value:Vec<Value> = Each
 				.Values
@@ -95,9 +95,9 @@ pub(super) fn Fn(Out:&Path) -> Result<(), String> {
 
 	let Document = json!({
 		"Enum": Enumeration,
-		"File": Files.iter().map(|Each| Each.Name.clone()).collect::<Vec<_>>(),
+		"File": Files.iter().map(|Each| Each.Body.Name.clone()).collect::<Vec<_>>(),
 		"Message": Message,
-		"Package": Files.iter().map(|Each| Each.Package.clone()).collect::<Vec<_>>(),
+		"Package": Files.iter().map(|Each| Each.Body.Package.clone()).collect::<Vec<_>>(),
 		"Schema": "Vine.Protocol.Descriptor/v1",
 		"Service": Service,
 	});
