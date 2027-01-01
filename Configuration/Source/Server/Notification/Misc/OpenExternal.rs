@@ -21,9 +21,9 @@
 //! - Does not inspect the path or host, and does not guarantee the OS launch
 //!   succeeded: the `open::that` outcome is logged, not returned.
 //!
-//! Because: the allowlist makes the accepted schemes a declaration and the host
-//! hook gives the embedder a consent point; before it, any non-empty string was
-//! handed to the opener.
+//! Because: the shared external-open policy makes the accepted schemes one
+//! declaration and the host hook gives the embedder a consent point; before it,
+//! any non-empty string was handed to the opener.
 
 #[path = "OpenExternal/MaxURIBytes.rs"]
 pub mod MaxURIBytes;
