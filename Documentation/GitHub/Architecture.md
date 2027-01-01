@@ -99,7 +99,7 @@ graph TB
 | `Configuration/Generated/Protocol.proto` | Generated (Maintain Codegen Protocol) | Generated `ExtHostRPC` service/method entries                                     |
 | `Configuration/Generated/RPC.rs`         | Generated (Maintain Codegen Protocol) | Generated handler rows (`HANDLERS`) for the `ExtHostRPC` shapes                   |
 | `Configuration/Generated/Module.rs`      | Generated (Maintain Codegen Protocol) | Generated module for the Maintain Codegen Protocol tree                           |
-| [Proto/Air.proto][AirProto]              | Source in the [`Air`][Air] 🪁 Element   | `AirService` background daemon services                                           |
+| [Proto/Air.proto][AirProto]              | Source in the [`Air`][Air] 🪁 Element | `AirService` background daemon services                                           |
 
 ---
 
@@ -417,7 +417,7 @@ graph LR
 
 | Transport  | Meaning                                                                                                                            |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `Disabled` | [`Vine`][Vine] 🌿 gRPC is not in the route path                                                                                      |
+| `Disabled` | [`Vine`][Vine] 🌿 gRPC is not in the route path                                                                                    |
 | `Loopback` | gRPC over loopback (Sidecar, IPC, static, embedded, headless, multi-window, workspace, host, portable, offline, hot-reload, smoke) |
 | `Bridge`   | Generic `ProcessCocoonRequest` envelope hop (R24 NodeBridge)                                                                       |
 | `Remote`   | Non-loopback gRPC (R12/R20/R28/R38); requires TLS                                                                                  |
@@ -492,8 +492,8 @@ The crate features are:
 
 ## Port Allocation ⚙️
 
-| Service                                 | Port  | Default address | Components                                                      |
-| --------------------------------------- | ----- | --------------- | --------------------------------------------------------------- |
+| Service                                     | Port  | Default address | Components                                                      |
+| ------------------------------------------- | ----- | --------------- | --------------------------------------------------------------- |
 | [`Mountain`][Mountain] ⛰️ [`Vine`][Vine] 🌿 | 50051 | `[::1]:50051`   | [`Mountain`][Mountain] (server), [`Cocoon`][Cocoon] 🦋 (client) |
 | [`Cocoon`][Cocoon] 🦋 [`Vine`][Vine] 🌿     | 50052 | `[::1]:50052`   | [`Cocoon`][Cocoon] (server), [`Mountain`][Mountain] ⛰️ (client) |
 | [`Air`][Air] 🪁 [`Vine`][Vine] 🌿           | 50053 | `[::1]:50053`   | [`Air`][Air] (server)                                           |

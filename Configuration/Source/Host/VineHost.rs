@@ -49,7 +49,9 @@ pub trait HostVineHost: Send + Sync {
 	/// `"cocoon-main"`). No-op for embedders without a command registry.
 	fn RegisterCommandInRegistry(
 		&self,
+
 		CommandID: &str,
+
 		SideCarIdentifier: &str,
 	);
 

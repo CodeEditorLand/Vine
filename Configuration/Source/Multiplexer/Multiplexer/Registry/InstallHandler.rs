@@ -16,6 +16,7 @@ impl MultiplexerMultiplexer {
 	/// two sessions can dispatch reverse requests to different implementations.
 	pub fn InstallHandler(
 		&self,
+
 		Handler: RequestHandlerFn::RequestHandlerFunction,
 	) {
 		*self.Handler.lock() = Some(Handler);

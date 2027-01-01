@@ -19,6 +19,7 @@
 /// `encoded_len()` exceeds `Max`.
 pub fn Fn(
 	Frame: &Envelope,
+
 	Max: usize,
 ) -> Result<usize, TransferError::TransferTransferError> {
 	let Actual = Frame.encoded_len();

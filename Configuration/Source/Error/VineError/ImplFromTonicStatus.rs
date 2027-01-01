@@ -43,6 +43,7 @@ impl From<tonic::Status> for ErrorVineError {
 			tonic::Code::ResourceExhausted => {
 				ErrorVineError::MessageTooLarge {
 					ActualSize: 0,
+
 					MaxSize: 4 * 1024 * 1024,
 				}
 			},

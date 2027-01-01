@@ -23,8 +23,11 @@ const fn Policy_Of(
 		Common::Domain::Route::Routes::PolicyKind::Enum::Disabled => {
 			Policy::RoutePolicy {
 				Transport: Transport::RouteTransport::Disabled,
+
 				RequireToken: true,
+
 				TLS: TLS::RouteTLS::Optional,
+
 				LoopbackOnly: true,
 			}
 		},
@@ -32,8 +35,11 @@ const fn Policy_Of(
 		Common::Domain::Route::Routes::PolicyKind::Enum::Loopback => {
 			Policy::RoutePolicy {
 				Transport: Transport::RouteTransport::Loopback,
+
 				RequireToken: true,
+
 				TLS: TLS::RouteTLS::Optional,
+
 				LoopbackOnly: true,
 			}
 		},
@@ -41,8 +47,11 @@ const fn Policy_Of(
 		Common::Domain::Route::Routes::PolicyKind::Enum::Bridge => {
 			Policy::RoutePolicy {
 				Transport: Transport::RouteTransport::Bridge,
+
 				RequireToken: true,
+
 				TLS: TLS::RouteTLS::Optional,
+
 				LoopbackOnly: true,
 			}
 		},
@@ -50,8 +59,11 @@ const fn Policy_Of(
 		Common::Domain::Route::Routes::PolicyKind::Enum::Remote => {
 			Policy::RoutePolicy {
 				Transport: Transport::RouteTransport::Remote,
+
 				RequireToken: true,
+
 				TLS: TLS::RouteTLS::Required,
+
 				LoopbackOnly: false,
 			}
 		},
