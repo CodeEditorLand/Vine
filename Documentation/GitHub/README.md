@@ -76,7 +76,7 @@ and protocol inventory.
 | `Configuration/Source/Library.rs`            | Crate root: module tree and default constants                                                                                                     |
 | `Configuration/Source/CLI.rs`                | `DescriptorMain` parser and dispatch                                                                                                              |
 | `Configuration/Source/Bin/DescriptorMain.rs` | `DescriptorMain` binary entry                                                                                                                     |
-| `Configuration/Source/Host.rs`               | Embedder seam (`VineHost`, `ApplicationStateAccess`, `RendererEmitter`, `IPCProvider`)                                                            |
+| `Configuration/Source/Host.rs`               | Embedder seam (`VineHost`, `ApplicationStateAccess`, `RendererEmitter`); IPC provider trait is owned by Common (`Common::Workbench::IPC::Provider::IPCProviderTrait`)                                                            |
 | `Configuration/Source/Generated.rs`          | Includes the generated `OUT_DIR` bindings                                                                                                         |
 | `Configuration/Source/ProtocolService.rs`    | Generated `ExtHostRpc` dispatch into `Configuration/Generated/RPC.rs` rows                                                                        |
 | `Configuration/Source/Protocol/`             | Decodes the embedded descriptor and queries files, messages, methods                                                                              |

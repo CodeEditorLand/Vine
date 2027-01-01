@@ -17,7 +17,7 @@
 /// capture an `Arc<dyn RendererEmitter::Trait>` once and reuse it across
 /// awaits. Embedders implement this trait on a tiny struct that holds whatever
 /// transport handle is needed (e.g. `tauri::AppHandle`), independent of the
-/// full [`super::VineHost::Trait`] surface.
+/// full [`super::VineHost::HostVineHost`] surface.
 pub trait HostRendererEmitter: Send + Sync + 'static {
 	/// Emits `Payload` on the renderer's `Channel`. Embedders without a
 	/// renderer leave this a no-op.

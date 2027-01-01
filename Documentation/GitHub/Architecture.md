@@ -333,9 +333,10 @@ bounded by what remains), and `SendRequest` bounds unary calls by a timeout
 (default `5000` ms). `MarkShutdown` makes post-shutdown sends fail.
 
 `Configuration/Source/Host.rs` is the embedder-facing seam: `VineHost`,
-`ApplicationStateAccess`, `RendererEmitter`, and `IPCProvider` are the traits an
-embedder implements so [Vine][Vine] 🌿's notification handlers can reach
-application state, emit renderer events, and re-enter the IPC bus.
+`ApplicationStateAccess`, and `RendererEmitter` are the traits an embedder
+implements so [Vine][Vine] 🌿's notification handlers can reach application
+state, emit renderer events, and re-enter the IPC bus through the shared
+`Common::Workbench::IPC::Provider::IPCProviderTrait`.
 
 [`Cocoon`][Cocoon] 🦋's gRPC client is
 [Protocol/Relay.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Protocol/Relay.ts)

@@ -71,7 +71,7 @@ graph TB
 | `Configuration/Generated/`                   | Maintain Codegen Protocol output: `Configuration/Generated/Protocol.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs` |
 | `Configuration/Build.rs`                     | Build script: compiles `Proto/Vine.proto` and, under `Protocol_Generated`, the Maintain Codegen Protocol `Configuration/Generated/Protocol.proto` |
 | `Configuration/Source/Library.rs`            | Crate root: module tree, `ProtocolVersion`, default address/size/timeout views of `Policy`                                                        |
-| `Configuration/Source/Host.rs`               | `VineHost` + `ApplicationStateAccess` / `RendererEmitter` / `IPCProvider` embedder seam                                                           |
+| `Configuration/Source/Host.rs`               | `VineHost` + `ApplicationStateAccess` / `RendererEmitter` embedder seam; IPC provider contract is `Common::Workbench::IPC::Provider::IPCProviderTrait`                                                           |
 | `Configuration/Source/Generated.rs`          | Includes the generated `OUT_DIR` bindings: prost-built types + tonic clients/servers                                                              |
 | `Configuration/Source/ProtocolService.rs`    | `ProtocolService::Route` / `Outcome` + generated `ExtHostRpc` trait dispatch into the `Configuration/Generated/RPC.rs` rows                       |
 | `Configuration/Source/Boundary.rs`           | Product-plane boundary gate (`Report`, `Check`): generated-tree markers, `README.md` Product plane, proto↔rows parity                             |
