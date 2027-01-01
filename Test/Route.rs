@@ -32,7 +32,7 @@
 //!   (`debug-remote` -> Remote, `debug-server` -> Disabled, `debug-mountain` ->
 //!   Loopback).
 //! - `Presets_Profiles_And_Overlays_Are_Preserved`: all 23 canonical presets,
-//!   39 profiles and 13 overlays are mapped; tier-only overlays return `None`.
+//!   48 profiles and 17 overlays are mapped; tier-only overlays return `None`.
 //! - `Policies_Are_Self_Consistent`: for every row in `ROUTES` the policy
 //!   requires a token, `Remote` iff `TLS=Required` and not loopback-only, the
 //!   other transports are loopback-only with optional TLS, and
@@ -47,7 +47,7 @@
 //!   extension host) to `Disabled_Policy` (loopback-only bind/peer, token
 //!   required, TLS optional) and asserts Wind's `RouteCatalog` shapes still
 //!   declare those dimensions.
-//! - `Every_Profile_Resolves_Through_Env`: sets `LandProfile` to each of the 39
+//! - `Every_Profile_Resolves_Through_Env`: sets `LandProfile` to each of the 48
 //!   profiles in turn (no `LandRoute`) and asserts `From_Env().Route` is the
 //!   mapped preset and `Policy_From_Env()` equals `Profile_Policy(Profile)`.
 //! - `VinegRPCWeb_Maps_To_Loopback_Unless_Remote`: `VinegRPCWeb` maps to
