@@ -9,4 +9,4 @@
 //! - Synthetic; not a gRPC code.
 
 /// Synthetic: the peer's stream closed.
-pub(in crate::Multiplexer) const Const:i32 = -32099;
+pub(in crate::Multiplexer) const Const: i32 = -32099;

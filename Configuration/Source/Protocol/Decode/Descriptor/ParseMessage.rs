@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Bytes>, <Package>, <Parent>) -> Option<Message::MessageRow>`: decodes one
-//!   `DescriptorProto` and qualifies its name with `Package` and `Parent`.
+//! - `Fn(<Bytes>, <Package>, <Parent>) -> Option<Message::MessageRow>`: decodes
+//!   one `DescriptorProto` and qualifies its name with `Package` and `Parent`.
 //! - `MUST` decode nested messages and enums after this message's own name is
 //!   known, because their `FullName` resolves against it.
 //!
@@ -17,22 +17,21 @@
 /// Nested messages and enums are decoded after this message's own name is
 /// known, because their `FullName` resolves against it.
 pub(in crate::Protocol) fn Fn(
-	Bytes:&[u8],
+	Bytes: &[u8],
 
-	Package:&str,
+	Package: &str,
 
-	Parent:&str,
+	Parent: &str,
 ) -> Option<Message::MessageRow> {
-
 	let mut Reader = Reader::DecodeReader::New(Bytes);
 
 	let mut Message = Message::ContractMessageRow::default();
 
 	let mut MapEntry = false;
 
-	let mut NestedRaw:Vec<&[u8]> = Vec::new();
+	let mut NestedRaw: Vec<&[u8]> = Vec::new();
 
-	let mut EnumsRaw:Vec<&[u8]> = Vec::new();
+	let mut EnumsRaw: Vec<&[u8]> = Vec::new();
 
 	while let Some((Field, Wire)) = Reader.Tag() {
 		match (Field, Wire) {
@@ -64,7 +63,6 @@ pub(in crate::Protocol) fn Fn(
 		} else {
 			format!("{}.{}", Package, Parent)
 		}),
-
 		&Message.Name,
 	);
 
@@ -83,9 +81,7 @@ pub(in crate::Protocol) fn Fn(
 	for Encoded in EnumsRaw {
 		Message.Enums.push(ParseEnumeration::Fn(
 			Encoded,
-
 			Package,
-
 			&ChildParent,
 		)?);
 	}
@@ -96,7 +92,6 @@ pub(in crate::Protocol) fn Fn(
 }
 
 use crate::Protocol::Contract::Message;
-
 use super::{
 	super::{
 		super::{

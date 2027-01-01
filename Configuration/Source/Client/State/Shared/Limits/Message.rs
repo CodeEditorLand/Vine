@@ -13,4 +13,4 @@
 //!   `Policy::Transport::MaxMessageBytes::Const` owns the value.
 
 /// Maximum payload size in bytes.
-pub const Const:usize = crate::Policy::Transport::MaxMessageBytes::Const;
+pub const Const: usize = crate::Policy::Transport::MaxMessageBytes::Const;

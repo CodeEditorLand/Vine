@@ -2,12 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `TransferTransferError`: names why a representation transfer refused its input:
-//!   non-canonical or overflowing `uint64`, an unsafe JSON number, an unset
-//!   envelope payload, an oversized whole message, an invalid method length, or
-//!   a codec failure.
-//! - Refuses invalid transfers: each condition maps to a named `TransferTransferError` variant
-//!   (mechanism: `Result` and the `thiserror` enum).
+//! - `TransferTransferError`: names why a representation transfer refused its
+//!   input: non-canonical or overflowing `uint64`, an unsafe JSON number, an
+//!   unset envelope payload, an oversized whole message, an invalid method
+//!   length, or a codec failure.
+//! - Refuses invalid transfers: each condition maps to a named
+//!   `TransferTransferError` variant (mechanism: `Result` and the `thiserror`
+//!   enum).
 //!
 //! ## Limits
 //!
@@ -16,7 +17,6 @@
 /// A representation transfer refused its input.
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum TransferTransferError {
-
 	/// A value is not canonical decimal for a `uint64`, or is an unsupported
 	/// JSON shape.
 	#[error("'{0}' is not canonical decimal for a uint64")]
@@ -36,7 +36,7 @@ pub enum TransferTransferError {
 
 	/// The encoded envelope is larger than the admitted ceiling.
 	#[error("envelope is {Actual} bytes, over the {Max} byte limit")]
-	WholeMessageTooLarge { Actual:usize, Max:usize },
+	WholeMessageTooLarge { Actual: usize, Max: usize },
 
 	/// A method name is empty or too long, measured in bytes.
 	#[error("method name must be 1..=128 bytes, got {0}")]

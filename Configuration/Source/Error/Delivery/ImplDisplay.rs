@@ -10,8 +10,7 @@
 //!   `VineError::ErrorVineError::ToTonicStatus`.
 
 impl std::fmt::Display for ErrorDelivery {
-
-	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+	fn fmt(&self, Formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		match self {
 			ErrorDelivery::NotAdmitted(Reason) => {
 				write!(Formatter, "not admitted: {}", Reason)
@@ -24,21 +23,19 @@ impl std::fmt::Display for ErrorDelivery {
 			ErrorDelivery::RemoteRefused { Code, Message } => {
 				write!(
 					Formatter,
-
 					"remote error: code={} message={}",
-
 					Code, Message
 				)
 			},
 
-			ErrorDelivery::RemoteCancelled => write!(Formatter, "cancelled by peer"),
+			ErrorDelivery::RemoteCancelled => {
+				write!(Formatter, "cancelled by peer")
+			},
 
 			ErrorDelivery::Timeout { Milliseconds } => {
 				write!(
 					Formatter,
-
 					"deadline of {}ms elapsed with the outcome unknown",
-
 					Milliseconds
 				)
 			},

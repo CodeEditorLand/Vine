@@ -10,5 +10,5 @@
 //! - A ceiling; excess requests are refused with overload.
 
 /// The largest number of concurrent inbound reverse-RPC tasks.
-pub const Const:usize =
+pub const Const: usize =
 	Common::Generated::TransportPolicy::gRPC_MAX_REVERSE_TASKS;

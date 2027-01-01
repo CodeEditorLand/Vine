@@ -32,13 +32,12 @@
 /// `VineError::ClientNotConnected` when the sidecar is not pooled, and
 /// `VineError::Delivery` for an ambiguous stream error.
 pub async fn Fn(
-	SideCarIdentifier:String,
+	SideCarIdentifier: String,
 
-	Method:String,
+	Method: String,
 
-	Parameters:Value,
+	Parameters: Value,
 ) -> Result<(), VineError> {
-
 	if IsShuttingDown::Fn() {
 		// Returning Ok here would claim a delivery that never happened.
 		return Err(VineError::Delivery(Delivery::NotSent(
@@ -133,8 +132,8 @@ pub async fn Fn(
 			let MethodForPublish = Method.clone();
 
 			let mut Request = tonic::Request::new(GenericNotification {
-				method:Method,
-				parameter:ParameterBytes,
+				method: Method,
+				parameter: ParameterBytes,
 			});
 
 			crate::Security::Token::AttachToken::Fn(&mut Request)?;
@@ -145,7 +144,6 @@ pub async fn Fn(
 
 					dev_log!(
 						"grpc",
-
 						"[VineClient] Notification sent successfully to \
 						 sidecar '{}'",
 						SideCarIdentifier
@@ -173,11 +171,9 @@ pub async fn Fn(
 
 					dev_log!(
 						"grpc",
-
 						"error: [VineClient] Failed to send notification to \
 						 sidecar '{}': {}",
 						SideCarIdentifier,
-
 						Status
 					);
 
@@ -207,7 +203,10 @@ use crate::{
 			Registry::SideCarClients::Const as SIDECAR_CLIENTS,
 		},
 	},
-	Error::{Delivery::ErrorDelivery as Delivery, VineError::ErrorVineError as VineError},
+	Error::{
+		Delivery::ErrorDelivery as Delivery,
+		VineError::ErrorVineError as VineError,
+	},
 	Generated::GenericNotification,
 	dev_log,
 };

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ChannelItemEnum`: a `Registration { Emitter, Descriptor }` from one owner, or a
-//!   `Barrier` marking a flush point.
+//! - `ChannelItemEnum`: a `Registration { Emitter, Descriptor }` from one
+//!   owner, or a `Barrier` marking a flush point.
 //!
 //! ## Limits
 //!
@@ -11,14 +11,13 @@
 
 /// One queued item.
 pub enum ChannelItemEnum {
-
 	/// A registration descriptor from one owner.
 	Registration {
 		/// The renderer emitter that receives this owner's batch.
-		Emitter:Arc<dyn RendererEmitter>,
+		Emitter: Arc<dyn RendererEmitter>,
 
 		/// The command descriptor (`commandId`, `id`, `kind`).
-		Descriptor:Value,
+		Descriptor: Value,
 	},
 
 	/// Flush everything queued before this point, then continue.

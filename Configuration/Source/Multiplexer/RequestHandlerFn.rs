@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `RequestHandlerFunction`: handler for inbound reverse-RPC `Request` frames; the embedder
-//!   (Mountain) installs one process-wide via
-//!   `Multiplexer::MultiplexerMultiplexer::InstallRequestHandler`, and the read pump invokes it
-//!   for every inbound `Payload::Request` and pushes the returned
-//!   `GenericResponse` back over the stream under the original correlation id.
+//! - `RequestHandlerFunction`: handler for inbound reverse-RPC `Request`
+//!   frames; the embedder (Mountain) installs one process-wide via
+//!   `Multiplexer::MultiplexerMultiplexer::InstallRequestHandler`, and the read
+//!   pump invokes it for every inbound `Payload::Request` and pushes the
+//!   returned `GenericResponse` back over the stream under the original
+//!   correlation id.
 //!
 //! ## Limits
 //!
@@ -19,7 +20,6 @@ pub type RequestHandlerFunction = Arc<
 		) -> futures::future::BoxFuture<'static, GenericResponse>
 		+ Send
 		+ Sync,
-
 >;
 
 use std::sync::Arc;

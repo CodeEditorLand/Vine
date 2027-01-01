@@ -24,11 +24,10 @@
 
 /// Single connection attempt from a parsed endpoint.
 pub async fn Fn(
-	SideCarIdentifier:&str,
+	SideCarIdentifier: &str,
 
-	Endpoint:&Endpoint,
+	Endpoint: &Endpoint,
 ) -> Result<(), VineError> {
-
 	let UseTLS = crate::Security::TLS::TLSEnabled::Fn();
 
 	crate::Route::Guard::Require_TLS::Fn(
@@ -43,19 +42,16 @@ pub async fn Fn(
 
 	let UseTuned = Hosted::Environment::Read::String("LAND_TONIC_TUNED")
 		.as_deref()
-
 		!= Some("0");
 
 	let mut Channel = V!(RPC_Error(
 		tonic::transport::Channel::from_shared(EndpointURL),
-
 		"Failed to create channel"
 	))?;
 
 	if let Some(TLS) = crate::Security::TLS::ClientTLSFromEnv::Fn()? {
 		Channel = V!(RPC_Error(
 			Channel.tls_config(TLS),
-
 			"Failed to configure TLS for channel"
 		))?;
 	}
@@ -78,7 +74,6 @@ pub async fn Fn(
 	// matches `ValidateMessageSize` instead of tonic's implicit defaults.
 	let Client = CocoonClient::new(V!(RPC_Error(
 		Channel.connect().await,
-
 		"Failed to connect"
 	))?)
 	.max_decoding_message_size(Message::Const)
@@ -92,7 +87,6 @@ pub async fn Fn(
 		if crate::Client::Dispatch::StreamingEnabled::Fn() {
 			match crate::Multiplexer::Multiplexer::MultiplexerMultiplexer::Open(
 				SideCarIdentifier.to_string(),
-
 				Client,
 			)
 			.await
@@ -100,7 +94,6 @@ pub async fn Fn(
 				Ok(_) => {
 					dev_log!(
 						"grpc",
-
 						"[VineClient] streaming multiplexer opened for \
 						 sidecar '{}'",
 						SideCarIdentifier
@@ -110,11 +103,9 @@ pub async fn Fn(
 				Err(Error) => {
 					dev_log!(
 						"grpc",
-
 						"warn: [VineClient] streaming multiplexer open failed \
 						 for '{}' ({}); falling back to unary",
 						SideCarIdentifier,
-
 						Error
 					);
 				},
@@ -127,7 +118,6 @@ pub async fn Fn(
 		if crate::Client::Dispatch::StreamingEnabled::Fn() {
 			dev_log!(
 				"grpc",
-
 				"[VineClient] LAND_VINE_STREAMING=1 set but the `multiplexer` \
 				 cargo feature is disabled; using unary"
 			);

@@ -16,30 +16,29 @@
 /// (no handler installed, or the reverse-task budget is exhausted); the send
 /// result is discarded.
 pub(in crate::Multiplexer) fn Fn(
-	State:&Arc<Multiplexer>,
+	State: &Arc<Multiplexer>,
 
-	RequestIdentifier:u64,
+	RequestIdentifier: u64,
 
-	Code:i32,
+	Code: i32,
 
-	Message:&str,
+	Message: &str,
 ) {
-
 	let Frame = Envelope {
-		channel_id:0,
+		channel_id: 0,
 
-		payload:Some(Payload::Response(GenericResponse {
-			error:Some(RpcError {
-				code:Code,
+		payload: Some(Payload::Response(GenericResponse {
+			error: Some(RpcError {
+				code: Code,
 
-				data:Vec::new(),
+				data: Vec::new(),
 
-				message:Message.to_string(),
+				message: Message.to_string(),
 			}),
 
-			request_identifier:RequestIdentifier,
+			request_identifier: RequestIdentifier,
 
-			result:Vec::new(),
+			result: Vec::new(),
 		})),
 	};
 
@@ -47,7 +46,6 @@ pub(in crate::Multiplexer) fn Fn(
 
 	let _ = Hosted::Execution::Spawn::Owned(
 		Hosted::Execution::Lane::ExecutionLane::Background,
-
 		async move {
 			let _ = Sink.send(Frame).await;
 		},

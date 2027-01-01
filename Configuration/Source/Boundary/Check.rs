@@ -14,14 +14,16 @@
 /// # Errors
 ///
 /// Returns the `Report::Fn` error or the refusal detail with every count.
-pub fn Fn(VineRoot:&Path) -> Result<String, String> {
-
+pub fn Fn(VineRoot: &Path) -> Result<String, String> {
 	let ReportSummary = Report::Fn(VineRoot)?;
 
 	if Summary::Passed::Passed(&ReportSummary.Body) {
 		Ok(Summary::Detail::Detail(&ReportSummary.Body))
 	} else {
-		Err(format!("vine_boundary refused: {}", Summary::Detail::Detail(&ReportSummary.Body)))
+		Err(format!(
+			"vine_boundary refused: {}",
+			Summary::Detail::Detail(&ReportSummary.Body)
+		))
 	}
 }
 

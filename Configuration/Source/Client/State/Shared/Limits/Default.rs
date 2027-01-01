@@ -16,4 +16,4 @@
 //! Implementation detail: `Const` is read by the send paths alone.
 
 /// Default request timeout in milliseconds.
-pub const Const:u64 = crate::Policy::Transport::RequestTimeoutMs::Const;
+pub const Const: u64 = crate::Policy::Transport::RequestTimeoutMs::Const;

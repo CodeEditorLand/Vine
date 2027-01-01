@@ -3,12 +3,15 @@
 //!
 //! ## Contract
 //!
-//! - `Submit::Fn(<Emitter>, <Channel>, <Value>) -> Outcome::OutputChannelCoalesceOutcomeEnum`: refuses when
-//!   `Disabled::Fn()` is true (`Outcome::OutputChannelCoalesceOutcomeEnum::Disabled`), otherwise
-//!   `try_send`s the `(Emitter, Item::OutputChannelCoalesceItemRow)` pair into the bounded queue
-//!   (`Limit::Queue::Const` capacity) and reports `Outcome::OutputChannelCoalesceOutcomeEnum::Queued`,
-//!   `Outcome::OutputChannelCoalesceOutcomeEnum::Full` when the queue is full, or `Outcome::OutputChannelCoalesceOutcomeEnum::Closed`
-//!   when the flusher is gone.
+//! - `Submit::Fn(<Emitter>, <Channel>, <Value>) ->
+//!   Outcome::OutputChannelCoalesceOutcomeEnum`: refuses when `Disabled::Fn()`
+//!   is true (`Outcome::OutputChannelCoalesceOutcomeEnum::Disabled`), otherwise
+//!   `try_send`s the `(Emitter, Item::OutputChannelCoalesceItemRow)` pair into
+//!   the bounded queue (`Limit::Queue::Const` capacity) and reports
+//!   `Outcome::OutputChannelCoalesceOutcomeEnum::Queued`,
+//!   `Outcome::OutputChannelCoalesceOutcomeEnum::Full` when the queue is full,
+//!   or `Outcome::OutputChannelCoalesceOutcomeEnum::Closed` when the flusher is
+//!   gone.
 //! - `Fn(<Emitter>, <Channel>, <Value>) -> bool`: `true` only when `Submit::Fn`
 //!   returned `Outcome::OutputChannelCoalesceOutcomeEnum::Queued`.
 //! - `MUST` buffer per `(owner, channel)` and flush the concatenated text as
@@ -62,14 +65,14 @@ pub mod Window;
 /// enqueued (the coalescer flushes within `Window::Const`), `false` when the
 /// caller must flush inline - coalescing is disabled or the flusher is gone.
 pub fn Fn(
-	Emitter:Arc<dyn RendererEmitter>,
+	Emitter: Arc<dyn RendererEmitter>,
 
-	Channel:String,
+	Channel: String,
 
-	Value:String,
+	Value: String,
 ) -> bool {
-
-	Submit::Fn(Emitter, Channel, Value) == Outcome::OutputChannelCoalesceOutcomeEnum::Queued
+	Submit::Fn(Emitter, Channel, Value)
+		== Outcome::OutputChannelCoalesceOutcomeEnum::Queued
 }
 
 #[cfg(test)]
@@ -77,25 +80,23 @@ mod Tests {
 	struct TestEmitter;
 
 	impl RendererEmitter for TestEmitter {
-		fn Emit(&self, _Channel:&str, _Payload:Value) {}
+		fn Emit(&self, _Channel: &str, _Payload: Value) {}
 	}
 
 	#[test]
 	fn Send_To_Reports_Queued_Full_And_Closed() {
 		let (Tx, mut Rx) = channel(1);
 
-		let Emitter:Arc<dyn RendererEmitter> = Arc::new(TestEmitter);
+		let Emitter: Arc<dyn RendererEmitter> = Arc::new(TestEmitter);
 
 		assert_eq!(
 			Send_To::Fn(&Tx, Emitter.clone(), "c".to_string(), "a".to_string()),
-
 			Outcome::OutputChannelCoalesceOutcomeEnum::Queued
 		);
 
 		// The bounded queue is full: the caller falls back to inline emit.
 		assert_eq!(
 			Send_To::Fn(&Tx, Emitter.clone(), "c".to_string(), "b".to_string()),
-
 			Outcome::OutputChannelCoalesceOutcomeEnum::Full
 		);
 
@@ -104,7 +105,6 @@ mod Tests {
 
 		assert_eq!(
 			Send_To::Fn(&Tx, Emitter.clone(), "c".to_string(), "c".to_string()),
-
 			Outcome::OutputChannelCoalesceOutcomeEnum::Queued
 		);
 
@@ -112,7 +112,6 @@ mod Tests {
 
 		assert_eq!(
 			Send_To::Fn(&Tx, Emitter, "c".to_string(), "d".to_string()),
-
 			Outcome::OutputChannelCoalesceOutcomeEnum::Closed
 		);
 	}
@@ -122,7 +121,6 @@ mod Tests {
 	fn QueueCapacityIsShared() {
 		assert_eq!(
 			super::Limit::Queue::Const,
-
 			crate::Server::Notification::Support::Queue::Const
 		);
 
@@ -135,13 +133,13 @@ mod Tests {
 	#[tokio::test]
 	async fn Coalesces_Burst_Into_Few_Emits() {
 		struct CountingEmitter {
-			Count:AtomicUsize,
+			Count: AtomicUsize,
 
-			Bytes:AtomicUsize,
+			Bytes: AtomicUsize,
 		}
 
 		impl RendererEmitter for CountingEmitter {
-			fn Emit(&self, _Channel:&str, Payload:Value) {
+			fn Emit(&self, _Channel: &str, Payload: Value) {
 				self.Count.fetch_add(1, Ordering::Relaxed);
 
 				if let Some(Text) = V!(Payload |> Key("value") |> Texted) {
@@ -151,12 +149,12 @@ mod Tests {
 		}
 
 		let Counter = Arc::new(CountingEmitter {
-			Count:AtomicUsize::new(0),
+			Count: AtomicUsize::new(0),
 
-			Bytes:AtomicUsize::new(0),
+			Bytes: AtomicUsize::new(0),
 		});
 
-		let Emitter:Arc<dyn RendererEmitter> = Counter.clone();
+		let Emitter: Arc<dyn RendererEmitter> = Counter.clone();
 
 		let mut Queued = 0usize;
 
@@ -169,9 +167,7 @@ mod Tests {
 
 			match Submit::Fn(
 				Emitter.clone(),
-
 				format!("c{}", Index % 4),
-
 				Text.clone(),
 			) {
 				Outcome::OutputChannelCoalesceOutcomeEnum::Queued => {
@@ -184,7 +180,8 @@ mod Tests {
 					Full += 1;
 				},
 
-				Outcome::OutputChannelCoalesceOutcomeEnum::Disabled | Outcome::OutputChannelCoalesceOutcomeEnum::Closed => {},
+				Outcome::OutputChannelCoalesceOutcomeEnum::Disabled
+				| Outcome::OutputChannelCoalesceOutcomeEnum::Closed => {},
 			}
 		}
 
@@ -192,9 +189,7 @@ mod Tests {
 
 		assert_eq!(
 			Queued + Full,
-
 			1000,
-
 			"every append is either queued or reported full"
 		);
 
@@ -206,15 +201,12 @@ mod Tests {
 
 		assert_eq!(
 			Counter.Bytes.load(Ordering::Relaxed),
-
 			Queued_Bytes,
-
 			"no queued byte may be dropped"
 		);
 
 		assert!(
 			Emits < Queued,
-
 			"burst must coalesce ({Emits} emits for {Queued} appends)"
 		);
 
@@ -224,11 +216,9 @@ mod Tests {
 	use std::sync::Arc;
 
 	use serde_json::Value;
-
 	use tokio::sync::mpsc::channel;
 
 	use super::{Outcome, Send_To, Submit};
-
 	use crate::Host::RendererEmitter::HostRendererEmitter as RendererEmitter;
 }
 

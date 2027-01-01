@@ -3,7 +3,6 @@
 /// `Size` is measured in bytes and `Mtime` in milliseconds.
 #[test]
 fn Fn() {
-
 	let Fields = Schema::StatResponse.Fields;
 
 	assert_eq!(
@@ -12,7 +11,6 @@ fn Fn() {
 			.find(|Row| Row.Wire == WireField::Enum::Size)
 			.expect("Size row")
 			.Unit,
-
 		Unit::Enum::Bytes
 	);
 
@@ -22,7 +20,6 @@ fn Fn() {
 			.find(|Row| Row.Wire == WireField::Enum::Mtime)
 			.expect("Mtime row")
 			.Unit,
-
 		Unit::Enum::Milliseconds
 	);
 }

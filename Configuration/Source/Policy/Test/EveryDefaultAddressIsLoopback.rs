@@ -2,15 +2,12 @@
 
 #[test]
 fn Fn() {
-
 	for Address in
 		[MountainAddress::Const, CocoonAddress::Const, AirAddress::Const]
 	{
 		assert!(
 			Address.parse::<std::net::SocketAddr>().unwrap().ip().is_loopback(),
-
 			"{} is not loopback",
-
 			Address
 		);
 	}

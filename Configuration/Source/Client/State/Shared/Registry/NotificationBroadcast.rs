@@ -26,5 +26,4 @@ lazy_static! {
 use lazy_static::lazy_static;
 
 use crate::Client::Contract::NotificationFrame;
-
 use super::super::Limits::Broadcast;

@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: the one `OnceLock<Channel::SetTextEditorDecorationsChannelRow>` for this notification, so the
-//!   drain task exists once per process rather than once per call.
+//! - `Const`: the one `OnceLock<Channel::SetTextEditorDecorationsChannelRow>`
+//!   for this notification, so the drain task exists once per process rather
+//!   than once per call.
 //! - Refuses a second queue: `OnceLock` keeps the first initialized value and
 //!   every later caller shares it (mechanism: `OnceLock`).
 //!
@@ -13,7 +14,8 @@
 //!   `get_or_init`.
 
 /// The process-wide decoration queue handle.
-pub(crate) static Const:OnceLock<Channel::SetTextEditorDecorationsChannelRow> = OnceLock::new();
+pub(crate) static Const: OnceLock<Channel::SetTextEditorDecorationsChannelRow> =
+	OnceLock::new();
 
 use std::sync::OnceLock;
 

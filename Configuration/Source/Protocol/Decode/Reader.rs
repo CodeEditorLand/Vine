@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `DecodeReader`: cursor over a protobuf wire buffer; every read returns `None`
-//!   past the end or on an unsupported wire type instead of panicking.
+//! - `DecodeReader`: cursor over a protobuf wire buffer; every read returns
+//!   `None` past the end or on an unsupported wire type instead of panicking.
 //! - `New`, `Tag`, `Varint`, `BytesField`, `Skip`: the cursor operations.
 //!
 //! ## Limits
@@ -13,12 +13,11 @@
 /// Cursor over a protobuf wire buffer; every read returns `None` past the end
 /// or on an unsupported wire type instead of panicking.
 pub(in crate::Protocol) struct DecodeReader<'a> {
-
 	/// The buffer being walked.
-	Bytes:&'a [u8],
+	Bytes: &'a [u8],
 
 	/// Next unread offset into `Bytes`.
-	Offset:usize,
+	Offset: usize,
 }
 
 pub mod BytesField;

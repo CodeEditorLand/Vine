@@ -11,12 +11,11 @@
 //! - Delivery of the cancel is not proof that the remote work stopped.
 
 impl MultiplexerMultiplexer {
-
 	/// Send a Cancel frame asking the peer to abort an in-flight
 	/// request matching `RequestIdentifier`, and drop the local pending entry.
 	///
 	/// Delivery of the cancel is not proof that the remote work stopped.
-	pub async fn Cancel(&self, RequestIdentifier:u64) -> Result<(), Delivery> {
+	pub async fn Cancel(&self, RequestIdentifier: u64) -> Result<(), Delivery> {
 		self.Pending.Remove(RequestIdentifier);
 
 		if self.Closed.load(Ordering::Acquire) {
@@ -27,12 +26,11 @@ impl MultiplexerMultiplexer {
 
 		match tokio::time::timeout(
 			Limits::CancelBudget::Const,
-
 			self.Sink.send(Envelope {
-				channel_id:0,
+				channel_id: 0,
 
-				payload:Some(Payload::Cancel(CancelOperationRequest {
-					request_identifier_to_cancel:RequestIdentifier,
+				payload: Some(Payload::Cancel(CancelOperationRequest {
+					request_identifier_to_cancel: RequestIdentifier,
 				})),
 			}),
 		)
@@ -60,5 +58,4 @@ use crate::{
 	Generated::{CancelOperationRequest, Envelope, envelope::Payload},
 	Multiplexer::Limits,
 };
-
 use super::super::MultiplexerMultiplexer;

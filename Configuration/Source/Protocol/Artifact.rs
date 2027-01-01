@@ -13,5 +13,5 @@
 
 /// The compiled `FileDescriptorSet` for `Proto/Vine.proto`, written by the
 /// build script.
-pub const Const:&[u8] =
+pub const Const: &[u8] =
 	include_bytes!(concat!(env!("OUT_DIR"), "/VineDescriptor.bin"));

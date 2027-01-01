@@ -14,7 +14,7 @@
 //!   registered on that `Notify`, so a later waiter is not woken.
 
 /// One lazily created notifier per sidecar identifier.
-pub(crate) static Const:OnceLock<BBTreeMap<String, Arc<Notify>>> =
+pub(crate) static Const: OnceLock<BBTreeMap<String, Arc<Notify>>> =
 	OnceLock::new();
 
 pub mod Fire;
@@ -24,5 +24,4 @@ pub mod Get;
 use std::sync::{Arc, OnceLock};
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::Notify;

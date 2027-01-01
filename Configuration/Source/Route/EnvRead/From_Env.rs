@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Record::RouteRecordRow`: reads the route record from the environment with
-//!   the Sidecar defaults.
+//! - `Fn() -> Record::RouteRecordRow`: reads the route record from the
+//!   environment with the Sidecar defaults.
 //!
 //! ## Limits
 //!
@@ -11,16 +11,14 @@
 
 /// Reads the route record from the environment with the Sidecar defaults.
 pub fn Fn() -> RecordRow {
-
 	let Compile = Env_Value::Fn(Env::EnvCompile::Const, "Static,ExtensionHost");
 
 	let Body = RouteRecordBody {
-		Route:match Hosted::Environment::Read::String(Env::EnvRoute::Const) {
+		Route: match Hosted::Environment::Read::String(Env::EnvRoute::Const) {
 			Some(Value) if !Value.trim().is_empty() => Value.trim().to_string(),
 
 			_ => {
 				match Hosted::Environment::Read::String(Env::EnvProfile::Const)
-
 				{
 					Some(Profile) if !Profile.trim().is_empty() => {
 						let Profile = Profile.trim();
@@ -35,15 +33,18 @@ pub fn Fn() -> RecordRow {
 			},
 		},
 
-		Shell:Env_Value::Fn(Env::EnvShell::Const, "Tauri"),
+		Shell: Env_Value::Fn(Env::EnvShell::Const, "Tauri"),
 
-		Workbench:Env_Value::Fn(Env::EnvWorkbench::Const, "Static"),
+		Workbench: Env_Value::Fn(Env::EnvWorkbench::Const, "Static"),
 
-		ExtensionHost:Env_Value::Fn(Env::EnvExtensionHost::Const, "CocoonNode"),
+		ExtensionHost: Env_Value::Fn(
+			Env::EnvExtensionHost::Const,
+			"CocoonNode",
+		),
 
-		Transport:Env_Value::Fn(Env::EnvTransport::Const, "TauriIPC"),
+		Transport: Env_Value::Fn(Env::EnvTransport::Const, "TauriIPC"),
 
-		Compile:Compile
+		Compile: Compile
 			.split(',')
 			.map(str::trim)
 			.filter(|Each| !Each.is_empty())
@@ -55,7 +56,14 @@ pub fn Fn() -> RecordRow {
 }
 
 use super::{
-	super::{Env, Record::{RouteRecordRow as RecordRow, RouteRecordBody, RouteRecordRow}},
+	super::{
+		Env,
+		Record::{
+			RouteRecordBody,
+			RouteRecordRow as RecordRow,
+			RouteRecordRow,
+		},
+	},
 	Env_Value,
 	Preset_Of_Profile,
 };

@@ -5,8 +5,8 @@
 //! - `Fn() -> bool`: `true` when the `OutputCoalesce` environment variable is
 //!   `"0"` or `"false"`, `false` otherwise.
 //! - `MUST` make `OutputChannelCoalesce::Submit::Fn` return
-//!   `Outcome::OutputChannelCoalesceOutcomeEnum::Disabled` and `OutputChannelCoalesce::Fn` return `false`,
-//!   so the caller flushes inline.
+//!   `Outcome::OutputChannelCoalesceOutcomeEnum::Disabled` and
+//!   `OutputChannelCoalesce::Fn` return `false`, so the caller flushes inline.
 //!
 //! ## Limits
 //!
@@ -15,10 +15,8 @@
 
 /// Returns `true` when `OutputCoalesce` is set to `"0"` or `"false"`.
 pub(crate) fn Fn() -> bool {
-
 	matches!(
 		Hosted::Environment::Read::String("OutputCoalesce").as_deref(),
-
 		Some("0") | Some("false")
 	)
 }

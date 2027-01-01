@@ -12,4 +12,4 @@
 //! - Does not guarantee delivery of every frame to a slow subscriber.
 
 /// Notification frames buffered in the broadcast channel.
-pub const Const:usize = 4096;
+pub const Const: usize = 4096;

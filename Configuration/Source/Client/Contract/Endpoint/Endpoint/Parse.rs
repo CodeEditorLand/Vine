@@ -14,10 +14,9 @@
 //! - Does not resolve or validate the host or port.
 
 impl EndpointEndpoint {
-
 	/// Parse `Text` as an endpoint, accepting `host:port`, `http://host:port`
 	/// and `https://host:port`.
-	pub fn Parse(Text:&str) -> Result<Self, VineError> {
+	pub fn Parse(Text: &str) -> Result<Self, VineError> {
 		if Text.is_empty() {
 			return Err(VineError::InvalidMessageFormat(
 				"endpoint cannot be empty".to_string(),
@@ -48,13 +47,11 @@ impl EndpointEndpoint {
 							return Err(VineError::InvalidMessageFormat(
 								format!(
 									"unsupported endpoint scheme '{}'",
-
 									Other
 								),
 							));
 						},
 					},
-
 					Rest,
 				)
 			},
@@ -74,10 +71,9 @@ impl EndpointEndpoint {
 			));
 		}
 
-		Ok(Self { Authority:Authority.to_string(), Scheme })
+		Ok(Self { Authority: Authority.to_string(), Scheme })
 	}
 }
 
 use super::{super::Scheme, EndpointEndpoint};
-
 use crate::Error::VineError::ErrorVineError as VineError;

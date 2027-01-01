@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(VineRoot) -> Result<Summary::BoundarySummaryRow, String>`: scans the Vine tree
-//!   into the boundary report.
+//! - `Fn(VineRoot) -> Result<Summary::BoundarySummaryRow, String>`: scans the
+//!   Vine tree into the boundary report.
 //! - Excludes the Boundary implementation (`Configuration/Source/Boundary.rs`
 //!   and the `Configuration/Source/Boundary` subtree) from the forbidden-token
 //!   and cross-plane facade scan, skips product-owned
@@ -22,13 +22,12 @@
 ///
 /// Returns an error when `Cargo.toml`, `README.md`, the generated `RPC.rs` or
 /// `Protocol.proto`, or a scanned source file is unreadable.
-pub fn Fn(VineRoot:&Path) -> Result<SummaryRow, String> {
-
+pub fn Fn(VineRoot: &Path) -> Result<SummaryRow, String> {
 	let Configuration = VineRoot.join("Configuration");
 
 	let mut Body = BoundarySummaryBody::default();
 
-	let mut Files:Vec<PathBuf> = Vec::new();
+	let mut Files: Vec<PathBuf> = Vec::new();
 
 	for Dir in ["Source", "Override", "Generated"] {
 		Rust_Files::Fn(&Configuration.join(Dir), &mut Files);
@@ -55,7 +54,6 @@ pub fn Fn(VineRoot:&Path) -> Result<SummaryRow, String> {
 	for Path in Files.iter() {
 		if std::fs::canonicalize(Path).ok().is_some_and(|Item| {
 			Some(&Item) == Own.as_ref()
-
 				|| Own_Directory
 					.as_ref()
 					.is_some_and(|Directory| Item.starts_with(Directory))
@@ -80,8 +78,7 @@ pub fn Fn(VineRoot:&Path) -> Result<SummaryRow, String> {
 				continue;
 			}
 
-			Body
-				.Forbidden_Refs
+			Body.Forbidden_Refs
 				.push(format!("{}:{}: {}", Relative, Line, Token));
 		}
 
@@ -90,12 +87,10 @@ pub fn Fn(VineRoot:&Path) -> Result<SummaryRow, String> {
 			.ok()
 			.and_then(|Rest| Rest.to_str())
 			.is_some_and(|Rest| Rest.starts_with("Source"))
-
 		{
 			for (Line, Text) in Facades_Of::Fn(&Text) {
 				if let Some(Root) =
 					Common::Boundary::Rule::FacadeRoot::Fn(&Text)
-
 				{
 					if Common::Boundary::Rule::FacadeAllowed::Fn(
 						&Relative, &Root,
@@ -104,14 +99,12 @@ pub fn Fn(VineRoot:&Path) -> Result<SummaryRow, String> {
 					}
 				}
 
-				Body
-					.Facades
-					.push(format!("{}:{}: {}", Relative, Line, Text));
+				Body.Facades.push(format!("{}:{}: {}", Relative, Line, Text));
 			}
 		}
 	}
 
-	let mut Research:Vec<String> = Vec::new();
+	let mut Research: Vec<String> = Vec::new();
 
 	Common::Boundary::Files::Research_Files::Fn(VineRoot, &mut Research);
 
@@ -131,7 +124,7 @@ pub fn Fn(VineRoot:&Path) -> Result<SummaryRow, String> {
 
 	let Generated = Configuration.join("Generated");
 
-	let mut On_Disk:BBTreeSet<String> = BBTreeSet::new();
+	let mut On_Disk: BBTreeSet<String> = BBTreeSet::new();
 
 	if let Ok(Entries) = std::fs::read_dir(&Generated) {
 		for Entry in Entries.flatten() {
@@ -141,7 +134,6 @@ pub fn Fn(VineRoot:&Path) -> Result<SummaryRow, String> {
 				.file_name()
 				.and_then(|Item| Item.to_str())
 				.map(str::to_string)
-
 			else {
 				continue;
 			};
@@ -165,7 +157,6 @@ pub fn Fn(VineRoot:&Path) -> Result<SummaryRow, String> {
 	let Readme = V!((std::fs::read_to_string(VineRoot.join("README.md"))) |> Context("boundary: README.md"))?;
 
 	Body.Plane_Declared = Readme.contains("Product plane")
-
 		&& (Readme.contains("owner `Vine`")
 			|| Readme.contains("owner [`Vine`]"));
 
@@ -188,14 +179,14 @@ pub fn Fn(VineRoot:&Path) -> Result<SummaryRow, String> {
 
 	Body.Proto_RPCs = RPCs.len();
 
-	let Shapes:BBTreeSet<&str> = Rows
+	let Shapes: BBTreeSet<&str> = Rows
 		.iter()
 		.map(|Surface| {
 			Surface.strip_prefix("ExtHostRPC/").unwrap_or(Surface.as_str())
 		})
 		.collect();
 
-	let mut Seen:BBTreeSet<&str> = BBTreeSet::new();
+	let mut Seen: BBTreeSet<&str> = BBTreeSet::new();
 
 	for Name in RPCs.iter() {
 		let Name = Name.as_str();
@@ -219,14 +210,19 @@ pub fn Fn(VineRoot:&Path) -> Result<SummaryRow, String> {
 
 	Body.Proto_Mismatches.sort();
 
-	let mut Row = SummaryRow::From_Body(String::from("Vine.BoundarySummary"), Body);
+	let mut Row =
+		SummaryRow::From_Body(String::from("Vine.BoundarySummary"), Body);
 
 	Row.Status = Common::Notice::NoticeStatus::Enum::Reachable;
 
 	Row.Measure = Common::Notice::ContainerMeasure {
-		Count:Common::Notice::ContainerCount::New(Row.Body.Files_Scanned as u64),
+		Count: Common::Notice::ContainerCount::New(
+			Row.Body.Files_Scanned as u64,
+		),
 
-		Weight:Common::Notice::ContainerWeight::New(Row.Body.Generated_Rows as u64),
+		Weight: Common::Notice::ContainerWeight::New(
+			Row.Body.Generated_Rows as u64,
+		),
 		..Common::Notice::ContainerMeasure::default()
 	};
 
@@ -240,5 +236,5 @@ use bbtree::unsync::BBTreeSet;
 use super::{
 	Inspect::{Marked_Generated, Proto_RPCs, Row_Surfaces, Rust_Files},
 	Rule::{Deps_Of, Facades_Of, Scan_Text},
-	Summary::{BoundarySummaryRow as SummaryRow, BoundarySummaryBody},
+	Summary::{BoundarySummaryBody, BoundarySummaryRow as SummaryRow},
 };

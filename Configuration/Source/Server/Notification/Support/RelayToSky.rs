@@ -21,17 +21,16 @@
 /// notification atoms into one call; takes `&dyn VineHost` so handlers stay
 /// decoupled from the embedder runtime.
 pub fn Fn(
-	Host:&dyn VineHost,
+	Host: &dyn VineHost,
 
-	SkyEvent:&str,
+	SkyEvent: &str,
 
-	Parameter:&Value,
+	Parameter: &Value,
 
-	LogTag:&str,
+	LogTag: &str,
 
-	LogLine:&str,
+	LogLine: &str,
 ) {
-
 	Host.EmitToRenderer(SkyEvent, Parameter.clone());
 
 	if !LogLine.is_empty() {

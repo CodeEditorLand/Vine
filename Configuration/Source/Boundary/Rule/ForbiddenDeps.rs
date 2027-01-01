@@ -12,4 +12,4 @@
 //! - A view of `Common::Boundary::FORBIDDEN_DEPS`, which owns the list.
 
 /// Research/driver crates the product build must never depend on.
-pub const Const:[&str; 17] = Common::Boundary::FORBIDDEN_DEPS;
+pub const Const: [&str; 17] = Common::Boundary::FORBIDDEN_DEPS;

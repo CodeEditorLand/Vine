@@ -2,11 +2,10 @@
 
 #[tonic::async_trait]
 impl MountainService for Stub {
-
 	async fn process_cocoon_request(
 		&self,
 
-		_Request:Request<GenericRequest>,
+		_Request: Request<GenericRequest>,
 	) -> Result<Response<GenericResponse>, Status> {
 		Ok(Response::new(GenericResponse::default()))
 	}
@@ -14,7 +13,7 @@ impl MountainService for Stub {
 	async fn send_cocoon_notification(
 		&self,
 
-		_Request:Request<GenericNotification>,
+		_Request: Request<GenericNotification>,
 	) -> Result<Response<Empty>, Status> {
 		Ok(Response::new(Empty::default()))
 	}
@@ -22,7 +21,7 @@ impl MountainService for Stub {
 	async fn cancel_operation(
 		&self,
 
-		_Request:Request<CancelOperationRequest>,
+		_Request: Request<CancelOperationRequest>,
 	) -> Result<Response<Empty>, Status> {
 		Ok(Response::new(Empty::default()))
 	}
@@ -32,16 +31,14 @@ impl MountainService for Stub {
 	async fn open_channel_from_cocoon(
 		&self,
 
-		_Request:Request<Streaming<Envelope>>,
+		_Request: Request<Streaming<Envelope>>,
 	) -> Result<Response<Self::OpenChannelFromCocoonStream>, Status> {
 		Ok(Response::new(Box::pin(futures::stream::empty())))
 	}
 }
 
 use futures::Stream;
-
 use tonic::{Request, Response, Status, Streaming};
-
 use Vine::Generated::{
 	CancelOperationRequest,
 	Empty,

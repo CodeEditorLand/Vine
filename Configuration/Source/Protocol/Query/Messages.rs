@@ -2,17 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Files>) -> Vec<Message::MessageRow>`: every message in the set, including
-//!   nested messages and map entries.
+//! - `Fn(<Files>) -> Vec<Message::MessageRow>`: every message in the set,
+//!   including nested messages and map entries.
 //!
 //! ## Limits
 //!
 //! - Clones each message; order follows declaration order.
 
 /// Every message in the set, including nested messages and map entries.
-pub fn Fn(Files:&[File::FileRow]) -> Vec<Message::MessageRow> {
-
-	fn Walk(Message:&Message::MessageRow, Out:&mut Vec<Message::MessageRow>) {
+pub fn Fn(Files: &[File::FileRow]) -> Vec<Message::MessageRow> {
+	fn Walk(Message: &Message::MessageRow, Out: &mut Vec<Message::MessageRow>) {
 		Out.push(Message.clone());
 
 		for Nested in &Message.Body.Nested {

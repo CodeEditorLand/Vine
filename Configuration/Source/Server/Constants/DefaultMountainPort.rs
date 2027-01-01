@@ -11,4 +11,4 @@
 /// Default port for the MountainService gRPC server.
 ///
 /// Mountain binds this port and listens for connections from Cocoon and Air.
-pub const Const:u16 = crate::Policy::Endpoint::MountainPort::Const;
+pub const Const: u16 = crate::Policy::Endpoint::MountainPort::Const;

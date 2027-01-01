@@ -10,4 +10,4 @@
 //! - Measures UTF-8 bytes of the concatenated text only.
 
 /// Maximum buffered bytes per channel before a flush is forced.
-pub(crate) const Const:usize = 64 * 1024;
+pub(crate) const Const: usize = 64 * 1024;

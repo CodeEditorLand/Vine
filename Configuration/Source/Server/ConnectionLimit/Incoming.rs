@@ -2,8 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `ConnectionLimitIncoming`: the connection-limited stream handed to a tonic `Router`.
-//! - `ImplStream`: yields `Result<LimitedConnection::ConnectionLimitLimitedConnection, io::Error>`.
+//! - `ConnectionLimitIncoming`: the connection-limited stream handed to a tonic
+//!   `Router`.
+//! - `ImplStream`: yields
+//!   `Result<LimitedConnection::ConnectionLimitLimitedConnection, io::Error>`.
 //!
 //! ## Limits
 //!
@@ -12,15 +14,16 @@
 
 /// The connection-limited stream handed to a tonic `Router`.
 pub struct ConnectionLimitIncoming {
-
 	/// The bounded accept stream.
 	pub(in crate::Server::ConnectionLimit) Inner: Pin<
 		Box<
-			dyn Stream<Item = Result<LimitedConnection::ConnectionLimitLimitedConnection, io::Error>>
-				+ Send,
-
+			dyn Stream<
+					Item = Result<
+						LimitedConnection::ConnectionLimitLimitedConnection,
+						io::Error,
+					>,
+				> + Send,
 		>,
-
 	>,
 }
 

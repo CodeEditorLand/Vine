@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Pending = Pending::New(2);
 
 	let (FirstSender, FirstReceiver) = oneshot::channel();
@@ -13,7 +12,6 @@ fn Fn() {
 
 	assert!(
 		Pending.TryInsert(1, SecondSender).is_none(),
-
 		"the duplicate identifier must be refused"
 	);
 
@@ -31,7 +29,6 @@ fn Fn() {
 
 	assert!(
 		SecondReceiver.try_recv().is_err(),
-
 		"the refused sender must have been dropped"
 	);
 }
@@ -40,4 +37,7 @@ use std::sync::atomic::Ordering;
 
 use tokio::sync::oneshot;
 
-use super::{super::MultiplexerPending as Pending, Support::Response::Fn as Response};
+use super::{
+	super::MultiplexerPending as Pending,
+	Support::Response::Fn as Response,
+};

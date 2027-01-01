@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<Frame>, <Max>) -> Result<(PayloadKind::EnvelopePayloadKind, usize),
-//!   TransferError::TransferTransferError>`: runs `KindOf::Fn` then `ValidateWholeMessage::Fn`
-//!   and returns the kind and measured size.
+//!   TransferError::TransferTransferError>`: runs `KindOf::Fn` then
+//!   `ValidateWholeMessage::Fn` and returns the kind and measured size.
 //!
 //! ## Limits
 //!
@@ -16,16 +16,17 @@
 ///
 /// Returns the error from `KindOf::Fn` or `ValidateWholeMessage::Fn`.
 pub fn Fn(
-	Frame:&Envelope,
+	Frame: &Envelope,
 
-	Max:usize,
-) -> Result<(PayloadKind::EnvelopePayloadKind, usize), TransferError::TransferTransferError> {
-
+	Max: usize,
+) -> Result<
+	(PayloadKind::EnvelopePayloadKind, usize),
+	TransferError::TransferTransferError,
+> {
 	let PayloadKind = KindOf::Fn(Frame)?;
 
 	Ok((PayloadKind, ValidateWholeMessage::Fn(Frame, Max)?))
 }
 
 use super::{super::TransferError, KindOf, PayloadKind, ValidateWholeMessage};
-
 use crate::Generated::Envelope;

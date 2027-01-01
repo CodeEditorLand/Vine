@@ -2,17 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `MultiplexerPending`: correlation map from request identifier to the one-shot sender
-//!   that wakes the awaiting caller, plus the hard ceiling `Limit` on live
-//!   entries.
-//! - `TryInsert::Fn(<Identifier>, <Sender>) -> Option<Lease::PendingLease>`: reserves
-//!   a slot and inserts; `None` once `Limit` entries are live or the identifier
-//!   is already present.
+//! - `MultiplexerPending`: correlation map from request identifier to the
+//!   one-shot sender that wakes the awaiting caller, plus the hard ceiling
+//!   `Limit` on live entries.
+//! - `TryInsert::Fn(<Identifier>, <Sender>) -> Option<Lease::PendingLease>`:
+//!   reserves a slot and inserts; `None` once `Limit` entries are live or the
+//!   identifier is already present.
 //! - `Remove::Fn(<Identifier>) -> Option<Sender>`: removes the entry and
 //!   decrements the counter only when one was present; `MUST` be the only place
 //!   the counter is decremented.
-//! - `MUST` remove a live entry exactly once: a `Lease::PendingLease`'s `Drop` calls
-//!   `Remove`.
+//! - `MUST` remove a live entry exactly once: a `Lease::PendingLease`'s `Drop`
+//!   calls `Remove`.
 //!
 //! ## Limits
 //!
@@ -25,15 +25,14 @@
 
 /// The pending-request correlation map.
 pub struct MultiplexerPending {
-
 	/// Live requests: identifier to the sender that wakes the caller.
-	Map:BBTreeMap<u64, oneshot::Sender<GenericResponse>>,
+	Map: BBTreeMap<u64, oneshot::Sender<GenericResponse>>,
 
 	/// Hard ceiling on live entries.
-	Limit:usize,
+	Limit: usize,
 
 	/// Reserved slots, kept in step with `Map` by `TryInsert`/`Remove`.
-	Used:AtomicUsize,
+	Used: AtomicUsize,
 }
 
 #[path = "Pending/FailAll.rs"]
@@ -64,7 +63,6 @@ mod Test;
 use std::sync::{Arc, atomic::AtomicUsize};
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::oneshot;
 
 use crate::Generated::GenericResponse;

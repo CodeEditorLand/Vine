@@ -2,7 +2,6 @@
 
 #[tokio::test]
 async fn Fn() {
-
 	let Listener = tokio::net::TcpListener::bind("127.0.0.1:0")
 		.await
 		.expect("bind loopback");
@@ -20,18 +19,17 @@ async fn Fn() {
 	let Cancels = Arc::new(AtomicUsize::new(0));
 
 	let Stub = RendererStub {
-		Calls:Calls.clone(),
+		Calls: Calls.clone(),
 
-		Notifications:Notifications.clone(),
+		Notifications: Notifications.clone(),
 
-		Cancels:Cancels.clone(),
+		Cancels: Cancels.clone(),
 	};
 
 	let Task = tokio::spawn(async move {
 		Server::builder()
 			.add_service(InterceptedService::new(
 				RendererServiceServer::new(Stub),
-
 				SessionInterceptor::FromSession(),
 			))
 			.serve_with_incoming_shutdown(Incoming, async {
@@ -48,11 +46,11 @@ async fn Fn() {
 
 	let Reply = Client
 		.call(With_Token(GenericRequest {
-			request_identifier:5,
+			request_identifier: 5,
 
-			method:"file:stat".to_string(),
+			method: "file:stat".to_string(),
 
-			parameter:Parameter.clone(),
+			parameter: Parameter.clone(),
 		}))
 		.await
 		.expect("renderer call")
@@ -66,16 +64,16 @@ async fn Fn() {
 
 	Client
 		.notify(With_Token(GenericNotification {
-			method:"sky:event".to_string(),
+			method: "sky:event".to_string(),
 
-			parameter:b"[]".to_vec(),
+			parameter: b"[]".to_vec(),
 		}))
 		.await
 		.expect("renderer notify");
 
 	Client
 		.cancel(With_Token(CancelOperationRequest {
-			request_identifier_to_cancel:5,
+			request_identifier_to_cancel: 5,
 		}))
 		.await
 		.expect("renderer cancel");
@@ -89,15 +87,15 @@ async fn Fn() {
 	// OpenStream: one Request envelope yields one Response envelope on the
 	// same ChannelID with the request id echoed.
 	let Request_Frame = Envelope {
-		channel_id:9,
+		channel_id: 9,
 
-		payload:Some(Vine::Generated::envelope::Payload::Request(
+		payload: Some(Vine::Generated::envelope::Payload::Request(
 			GenericRequest {
-				request_identifier:11,
+				request_identifier: 11,
 
-				method:"file:stat".to_string(),
+				method: "file:stat".to_string(),
 
-				parameter:b"{}".to_vec(),
+				parameter: b"{}".to_vec(),
 			},
 		)),
 	};
@@ -130,9 +128,9 @@ async fn Fn() {
 	// Notification envelopes.
 	let mut Watch_Stream = Client
 		.watch(With_Token(GenericNotification {
-			method:"sky://output/*".to_string(),
+			method: "sky://output/*".to_string(),
 
-			parameter:Vec::new(),
+			parameter: Vec::new(),
 		}))
 		.await
 		.expect("renderer watch")
@@ -163,7 +161,6 @@ async fn Fn() {
 			.await
 			.expect_err("missing token rejected")
 			.code(),
-
 		tonic::Code::Unauthenticated
 	);
 
@@ -178,7 +175,6 @@ use std::sync::{
 };
 
 use tonic::{service::interceptor::InterceptedService, transport::Server};
-
 use Vine::{
 	Generated::{
 		CancelOperationRequest,

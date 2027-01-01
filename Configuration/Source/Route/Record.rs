@@ -14,32 +14,43 @@
 /// Body of one resolved route record Container row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RouteRecordBody {
-
 	/// Route name (`Server`, `Sidecar`, `IPC`, `Remote`, `NodeBridge`, ...).
-	pub Route:String,
+	pub Route: String,
 
 	/// Shell dimension (`Tauri`, `Browser`, `Node`, `Electron`).
-	pub Shell:String,
+	pub Shell: String,
 
 	/// Workbench dimension (`Server`, `Static`, `Bundled`, `Sky`,
 	/// `RemoteWeb`).
-	pub Workbench:String,
+	pub Workbench: String,
 
 	/// Extension-host dimension (`ServerNode`, `CocoonNode`, `GroveWASM`,
 	/// `WebWorker`, `None`).
-	pub ExtensionHost:String,
+	pub ExtensionHost: String,
 
 	/// Transport dimension (`ServerWS`, `TauriIPC`, `TauriChannel`,
 	/// `TauriEvents`, `Bridge`, `WsDirect`).
-	pub Transport:String,
+	pub Transport: String,
 
 	/// Compile flavours (`Server`, `Static`, `ExtensionHost`, `IPC`).
-	pub Compile:Vec<String>,
+	pub Compile: Vec<String>,
 }
 
 // Kind subject for one resolved route record.
 // Kind subject for one route record row.
-Common::Define_Notice_Kind!(RouteRecordKind, "VineRouteRecord", RouteRecordBody, Columns = ["Route", "Shell", "Workbench", "ExtensionHost", "Transport", "Compile"]);
+Common::Define_Notice_Kind!(
+	RouteRecordKind,
+	"VineRouteRecord",
+	RouteRecordBody,
+	Columns = [
+		"Route",
+		"Shell",
+		"Workbench",
+		"ExtensionHost",
+		"Transport",
+		"Compile"
+	]
+);
 
 /// Canonical Container row for one resolved route record.
 pub type RouteRecordRow = Common::Notice::Container<RouteRecordKind>;

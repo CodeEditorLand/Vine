@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Frame>) -> Result<PayloadKind::EnvelopePayloadKind, TransferError::TransferTransferError>`:
-//!   classifies the oneof arm and refuses an unset payload.
+//! - `Fn(<Frame>) -> Result<PayloadKind::EnvelopePayloadKind,
+//!   TransferError::TransferTransferError>`: classifies the oneof arm and
+//!   refuses an unset payload.
 //!
 //! ## Limits
 //!
@@ -13,22 +14,34 @@
 ///
 /// # Errors
 ///
-/// Returns `TransferError::TransferTransferError::UnsetPayload` when `payload` is `None`.
-pub fn Fn(Frame:&Envelope) -> Result<PayloadKind::EnvelopePayloadKind, TransferError::TransferTransferError> {
-
+/// Returns `TransferError::TransferTransferError::UnsetPayload` when `payload`
+/// is `None`.
+pub fn Fn(
+	Frame: &Envelope,
+) -> Result<
+	PayloadKind::EnvelopePayloadKind,
+	TransferError::TransferTransferError,
+> {
 	match &Frame.payload {
-		Some(Payload::Notification(_)) => Ok(PayloadKind::EnvelopePayloadKind::Notification),
+		Some(Payload::Notification(_)) => {
+			Ok(PayloadKind::EnvelopePayloadKind::Notification)
+		},
 
-		Some(Payload::Request(_)) => Ok(PayloadKind::EnvelopePayloadKind::Request),
+		Some(Payload::Request(_)) => {
+			Ok(PayloadKind::EnvelopePayloadKind::Request)
+		},
 
-		Some(Payload::Response(_)) => Ok(PayloadKind::EnvelopePayloadKind::Response),
+		Some(Payload::Response(_)) => {
+			Ok(PayloadKind::EnvelopePayloadKind::Response)
+		},
 
-		Some(Payload::Cancel(_)) => Ok(PayloadKind::EnvelopePayloadKind::Cancel),
+		Some(Payload::Cancel(_)) => {
+			Ok(PayloadKind::EnvelopePayloadKind::Cancel)
+		},
 
 		None => Err(TransferError::TransferTransferError::UnsetPayload),
 	}
 }
 
 use super::{super::TransferError, PayloadKind};
-
 use crate::Generated::{Envelope, envelope::Payload};

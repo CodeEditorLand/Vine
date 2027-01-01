@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Method>) -> Result<(), TransferError::TransferTransferError>`: requires a method name
-//!   of 1..=128 bytes (`MaxMethodBytes::Const`), measured with `str::len`.
+//! - `Fn(<Method>) -> Result<(), TransferError::TransferTransferError>`:
+//!   requires a method name of 1..=128 bytes (`MaxMethodBytes::Const`),
+//!   measured with `str::len`.
 //!
 //! ## Limits
 //!
@@ -13,10 +14,9 @@
 ///
 /// # Errors
 ///
-/// Returns `TransferError::TransferTransferError::MethodLength` when the length is `0` or above
-/// `MaxMethodBytes::Const`.
-pub fn Fn(Method:&str) -> Result<(), TransferError::TransferTransferError> {
-
+/// Returns `TransferError::TransferTransferError::MethodLength` when the length
+/// is `0` or above `MaxMethodBytes::Const`.
+pub fn Fn(Method: &str) -> Result<(), TransferError::TransferTransferError> {
 	let Length = Method.len();
 
 	if Length == 0 || Length > MaxMethodBytes::Const {

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Overlay) -> Option<Policy::RoutePolicy>`: maps an overlay name onto the
-//!   policy of the route it implies (`None` for tier-only overlays).
+//! - `Fn(Overlay) -> Option<Policy::RoutePolicy>`: maps an overlay name onto
+//!   the policy of the route it implies (`None` for tier-only overlays).
 //!
 //! ## Limits
 //!
@@ -11,8 +11,7 @@
 
 /// Maps an overlay name onto the policy of the route it implies (`None` for
 /// tier-only overlays).
-pub fn Fn(Overlay:&str) -> Option<Policy::RoutePolicy> {
-
+pub fn Fn(Overlay: &str) -> Option<Policy::RoutePolicy> {
 	Overlays::Const
 		.iter()
 		.find(|Row| Row.Name == Overlay)

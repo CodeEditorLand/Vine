@@ -2,15 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - Implements `Source::BatchSourceTrait<Item>` for `Receiver<Item>` by delegating `Recv`
-//!   and `Try_Recv` to the receiver.
+//! - Implements `Source::BatchSourceTrait<Item>` for `Receiver<Item>` by
+//!   delegating `Recv` and `Try_Recv` to the receiver.
 //!
 //! ## Limits
 //!
 //! - Delegates only; no buffering policy of its own.
 
-impl<Item:Send + 'static> BatchSourceTrait<Item> for Receiver<Item> {
-
+impl<Item: Send + 'static> BatchSourceTrait<Item> for Receiver<Item> {
 	fn Recv<'A>(
 		&'A mut self,
 	) -> Pin<Box<dyn Future<Output = Option<Item>> + Send + 'A>> {

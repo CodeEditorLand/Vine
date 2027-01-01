@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Content>) -> Result<Vec<u8>, TransferError::TransferTransferError>`: encodes a
-//!   `ReadFileResponse` carrying `Content` with an empty `encoding`, decodes
-//!   it, and returns the decoded `content` bytes.
+//! - `Fn(<Content>) -> Result<Vec<u8>, TransferError::TransferTransferError>`:
+//!   encodes a `ReadFileResponse` carrying `Content` with an empty `encoding`,
+//!   decodes it, and returns the decoded `content` bytes.
 //! - `MUST` preserve every byte value, including invalid UTF-8, without text
 //!   conversion.
-//! - Refuses a codec decode failure: returns `TransferError::TransferTransferError::Codec`
-//!   (mechanism: `Result`).
+//! - Refuses a codec decode failure: returns
+//!   `TransferError::TransferTransferError::Codec` (mechanism: `Result`).
 //!
 //! ## Limits
 //!
@@ -25,12 +25,11 @@
 ///
 /// # Errors
 ///
-/// Returns `TransferError::TransferTransferError::Codec` when decoding the encoded
-/// `ReadFileResponse` fails.
-pub fn Fn(Content:&[u8]) -> Result<Vec<u8>, TransferTransferError> {
-
+/// Returns `TransferError::TransferTransferError::Codec` when decoding the
+/// encoded `ReadFileResponse` fails.
+pub fn Fn(Content: &[u8]) -> Result<Vec<u8>, TransferTransferError> {
 	let Frame =
-		ReadFileResponse { content:Content.to_vec(), encoding:String::new() };
+		ReadFileResponse { content: Content.to_vec(), encoding: String::new() };
 
 	let Encoded = Frame.encode_to_vec();
 
@@ -51,7 +50,7 @@ mod Tests {
 	/// Every byte value from 0 to 255 survives the round trip.
 	#[test]
 	fn EveryByteValueSurvives() {
-		let All:Vec<u8> = (0..=255u8).collect();
+		let All: Vec<u8> = (0..=255u8).collect();
 
 		assert_eq!(Fn(&All), Ok(All));
 	}
@@ -68,7 +67,7 @@ mod Tests {
 	/// One mebibyte of patterned binary content survives the round trip.
 	#[test]
 	fn LargeContentSurvives() {
-		let Content:Vec<u8> =
+		let Content: Vec<u8> =
 			(0..1024 * 1024).map(|Index| (Index % 251) as u8).collect();
 
 		assert_eq!(Fn(&Content), Ok(Content));
@@ -78,9 +77,9 @@ mod Tests {
 	#[test]
 	fn EncodingIsNotAppliedToContent() {
 		let Frame = ReadFileResponse {
-			content:vec![0xFF, 0xFE],
+			content: vec![0xFF, 0xFE],
 
-			encoding:"utf-8".to_string(),
+			encoding: "utf-8".to_string(),
 		};
 
 		let Encoded = Frame.encode_to_vec();
@@ -99,5 +98,4 @@ mod Tests {
 use prost::Message;
 
 use super::TransferError::TransferTransferError;
-
 use crate::Generated::ReadFileResponse;

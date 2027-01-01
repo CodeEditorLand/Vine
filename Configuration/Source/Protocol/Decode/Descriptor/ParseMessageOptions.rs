@@ -10,8 +10,7 @@
 //! - Defaults to `false` when the field is absent.
 
 /// Decode `MessageOptions` and return its `map_entry` flag (field 7).
-pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<bool> {
-
+pub(in crate::Protocol) fn Fn(Bytes: &[u8]) -> Option<bool> {
 	let mut Reader = Reader::DecodeReader::New(Bytes);
 
 	let mut MapEntry = false;

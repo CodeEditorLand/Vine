@@ -11,7 +11,7 @@
 //!   stores it, so a caller passing `false` clears the flag.
 
 /// Store `Value` into the process-wide shutdown flag.
-pub fn Fn(Value:bool) { Const.store(Value, Ordering::Relaxed); }
+pub fn Fn(Value: bool) { Const.store(Value, Ordering::Relaxed); }
 
 use std::sync::atomic::Ordering;
 

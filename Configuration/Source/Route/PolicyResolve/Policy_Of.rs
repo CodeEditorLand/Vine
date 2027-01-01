@@ -2,19 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Record::RouteRecordRow) -> Policy::RoutePolicy`: the named `Route` row first, else
-//!   dimension inference.
+//! - `Fn(Record::RouteRecordRow) -> Policy::RoutePolicy`: the named `Route` row
+//!   first, else dimension inference.
 //!
 //! ## Limits
 //!
 //! - Infers from the record dimensions only; does not read the environment.
 
 /// Resolves the Vine policy for one route record.
-pub fn Fn(Record:&Record::RouteRecordRow) -> Policy::RoutePolicy {
-
-	if let Some((_, Policy)) =
-		Routes::Const.iter().find(|(Name, _)| *Name == Record.Body.Route.as_str())
-
+pub fn Fn(Record: &Record::RouteRecordRow) -> Policy::RoutePolicy {
+	if let Some((_, Policy)) = Routes::Const
+		.iter()
+		.find(|(Name, _)| *Name == Record.Body.Route.as_str())
 	{
 		return *Policy;
 	}
@@ -22,7 +21,6 @@ pub fn Fn(Record:&Record::RouteRecordRow) -> Policy::RoutePolicy {
 	if Record.Body.Workbench == "Server"
 		|| matches!(
 			Record.Body.ExtensionHost.as_str(),
-
 			"None" | "WebWorker" | "ExtensionHostWorker" | "GroveWASM"
 		) {
 		return Policy::DisabledPolicy::Const;

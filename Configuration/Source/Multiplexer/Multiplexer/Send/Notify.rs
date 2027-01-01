@@ -14,7 +14,6 @@
 //!   returns `NotSent`.
 
 impl MultiplexerMultiplexer {
-
 	/// Send a notification frame (fire-and-forget).
 	///
 	/// Success means the frame was accepted by the local queue. It is not proof
@@ -22,14 +21,13 @@ impl MultiplexerMultiplexer {
 	pub async fn Notify(
 		&self,
 
-		Method:String,
+		Method: String,
 
-		Parameters:Value,
+		Parameters: Value,
 	) -> Result<(), Delivery> {
 		if self.Closed.load(Ordering::Acquire) {
 			return Err(Delivery::StreamClosed(format!(
 				"multiplexer for '{}' is closed",
-
 				self.SideCarIdentifier
 			)));
 		}
@@ -39,12 +37,12 @@ impl MultiplexerMultiplexer {
 		))?;
 
 		let Frame = Envelope {
-			channel_id:0,
+			channel_id: 0,
 
-			payload:Some(Payload::Notification(GenericNotification {
-				method:Method,
+			payload: Some(Payload::Notification(GenericNotification {
+				method: Method,
 
-				parameter:V!(Delivery_Serialization(serde_json::to_vec(
+				parameter: V!(Delivery_Serialization(serde_json::to_vec(
 					&Parameters
 				)))?,
 			})),
@@ -53,7 +51,6 @@ impl MultiplexerMultiplexer {
 		V!(Delivery_NotAdmitted(
 			crate::Transfer::Envelope::ValidateWholeMessage::Fn(
 				&Frame,
-
 				Limits::MaxFrameBytes::Const
 			)
 		))?;
@@ -73,7 +70,6 @@ impl MultiplexerMultiplexer {
 			Err(mpsc::error::TrySendError::Full(Frame)) => {
 				match tokio::time::timeout(
 					Limits::NotifyBudget::Const,
-
 					self.Sink.send(Frame),
 				)
 				.await
@@ -102,7 +98,6 @@ impl MultiplexerMultiplexer {
 use std::sync::atomic::Ordering;
 
 use serde_json::Value;
-
 use tokio::sync::mpsc;
 
 use crate::{
@@ -110,5 +105,4 @@ use crate::{
 	Generated::{Envelope, GenericNotification, envelope::Payload},
 	Multiplexer::Limits,
 };
-
 use super::super::MultiplexerMultiplexer;

@@ -11,12 +11,11 @@
 //! - The only place the counter is decremented.
 
 impl MultiplexerPending {
-
 	/// Remove and return the sender for `Identifier`.
 	pub fn Remove(
 		&self,
 
-		Identifier:u64,
+		Identifier: u64,
 	) -> Option<oneshot::Sender<GenericResponse>> {
 		let Sender = self.Map.remove(&Identifier);
 
@@ -33,5 +32,4 @@ use std::sync::atomic::Ordering;
 use tokio::sync::oneshot;
 
 use crate::Generated::GenericResponse;
-
 use super::MultiplexerPending;

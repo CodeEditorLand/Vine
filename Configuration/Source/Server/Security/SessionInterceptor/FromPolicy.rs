@@ -11,18 +11,16 @@
 //! - Copies the policy value; later policy changes do not affect it.
 
 impl SecuritySessionInterceptor {
-
 	/// Build an interceptor for a route policy: peer admission is decided by
 	/// `Route::Guard::Allows_Peer::Fn`.
-	pub fn FromPolicy(Policy:&Route::Policy::RoutePolicy) -> Self {
+	pub fn FromPolicy(Policy: &Route::Policy::RoutePolicy) -> Self {
 		Self {
-			Token:Security::Token::SessionToken::Fn().to_string(),
+			Token: Security::Token::SessionToken::Fn().to_string(),
 
-			Policy:*Policy,
+			Policy: *Policy,
 		}
 	}
 }
 
 use super::SecuritySessionInterceptor;
-
 use crate::{Route, Security};

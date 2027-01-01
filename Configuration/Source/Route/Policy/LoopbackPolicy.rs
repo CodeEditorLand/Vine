@@ -9,15 +9,14 @@
 //! - A preset value only.
 
 /// Loopback policy: token required, TLS optional, loopback only.
-pub const Const:RoutePolicy = RoutePolicy {
+pub const Const: RoutePolicy = RoutePolicy {
+	Transport: Transport::RouteTransport::Loopback,
 
-	Transport:Transport::RouteTransport::Loopback,
+	RequireToken: true,
 
-	RequireToken:true,
+	TLS: TLS::RouteTLS::Optional,
 
-	TLS:TLS::RouteTLS::Optional,
-
-	LoopbackOnly:true,
+	LoopbackOnly: true,
 };
 
 use super::{

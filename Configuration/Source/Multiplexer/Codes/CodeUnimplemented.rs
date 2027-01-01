@@ -9,4 +9,4 @@
 //! - A wire constant.
 
 /// gRPC `UNIMPLEMENTED`.
-pub(in crate::Multiplexer) const Const:i32 = 12;
+pub(in crate::Multiplexer) const Const: i32 = 12;

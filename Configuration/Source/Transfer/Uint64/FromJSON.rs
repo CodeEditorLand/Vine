@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Encoded>) -> Result<u64, TransferError::TransferTransferError>`: accepts a JSON string
-//!   through `Parse::Fn`, and a JSON number only when it is an unsigned integer
-//!   `<= MaxSafeInteger::Const`.
+//! - `Fn(<Encoded>) -> Result<u64, TransferError::TransferTransferError>`:
+//!   accepts a JSON string through `Parse::Fn`, and a JSON number only when it
+//!   is an unsigned integer `<= MaxSafeInteger::Const`.
 //! - Refuses a JSON number above `MaxSafeInteger::Const`: returns
-//!   `TransferError::TransferTransferError::RequiresString`; a non-integer or other JSON value
-//!   returns `NotCanonical`.
+//!   `TransferError::TransferTransferError::RequiresString`; a non-integer or
+//!   other JSON value returns `NotCanonical`.
 //!
 //! ## Limits
 //!
@@ -17,27 +17,39 @@
 ///
 /// # Errors
 ///
-/// Returns `TransferError::TransferTransferError::RequiresString` for an integer above
-/// `MaxSafeInteger::Const`, and `TransferError::TransferTransferError::NotCanonical` for a
-/// string that fails `Parse::Fn` or any other JSON value.
-pub fn Fn(Encoded:&Value) -> Result<u64, TransferError::TransferTransferError> {
-
+/// Returns `TransferError::TransferTransferError::RequiresString` for an
+/// integer above `MaxSafeInteger::Const`, and
+/// `TransferError::TransferTransferError::NotCanonical` for a string that fails
+/// `Parse::Fn` or any other JSON value.
+pub fn Fn(
+	Encoded: &Value,
+) -> Result<u64, TransferError::TransferTransferError> {
 	match Encoded {
 		Value::Number(Number) => {
 			match Number.as_u64() {
 				Some(Value) if Value <= MaxSafeInteger::Const => Ok(Value),
 
-				Some(Value) => Err(TransferError::TransferTransferError::RequiresString(Value)),
+				Some(Value) => {
+					Err(TransferError::TransferTransferError::RequiresString(
+						Value,
+					))
+				},
 
 				None => {
-					Err(TransferError::TransferTransferError::NotCanonical(Number.to_string()))
+					Err(TransferError::TransferTransferError::NotCanonical(
+						Number.to_string(),
+					))
 				},
 			}
 		},
 
 		Value::String(Text) => Parse::Fn(Text),
 
-		Other => Err(TransferError::TransferTransferError::NotCanonical(Other.to_string())),
+		Other => {
+			Err(TransferError::TransferTransferError::NotCanonical(
+				Other.to_string(),
+			))
+		},
 	}
 }
 

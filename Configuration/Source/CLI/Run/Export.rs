@@ -4,7 +4,7 @@
 //!
 //! - `Fn(<Out>) -> Result<(), String>`: writes one descriptor document under
 //!   schema `Vine.Protocol.Descriptor/v1` from `Protocol::Query::Files::Fn` and
-//!!   `Protocol::Query::Messages::Fn`.
+//! !   `Protocol::Query::Messages::Fn`.
 //! - Refuses a descriptor with no service or no message, and a write or
 //!   serialization failure.
 //!
@@ -14,16 +14,16 @@
 //!   atomic.
 
 /// Write one descriptor document under schema `Vine.Protocol.Descriptor/v1`.
-pub(super) fn Fn(Out:&Path) -> Result<(), String> {
-
+pub(super) fn Fn(Out: &Path) -> Result<(), String> {
 	let Files = Files::Fn();
 
-	let Service:Vec<Value> = Files
+	let Service: Vec<Value> = Files
 		.iter()
 		.flat_map(|Each| Each.Body.Services.iter())
 		.map(|Each| {
-			let Method:Vec<Value> = Each
-				.Body.Methods
+			let Method: Vec<Value> = Each
+				.Body
+				.Methods
 				.iter()
 				.map(|One| {
 					json!({
@@ -40,11 +40,12 @@ pub(super) fn Fn(Out:&Path) -> Result<(), String> {
 		})
 		.collect();
 
-	let Message:Vec<Value> = Messages::Fn(&Files)
+	let Message: Vec<Value> = Messages::Fn(&Files)
 		.iter()
 		.map(|Each| {
-			let Field:Vec<Value> = Each
-				.Body.Field
+			let Field: Vec<Value> = Each
+				.Body
+				.Field
 				.iter()
 				.map(|One| {
 					json!({
@@ -109,11 +110,8 @@ pub(super) fn Fn(Out:&Path) -> Result<(), String> {
 
 	println!(
 		"{}: {} services, {} methods, {} messages",
-
 		Out.display(),
-
 		Document["Service"].as_array().map(|Each| Each.len()).unwrap_or(0),
-
 		Document["Service"]
 			.as_array()
 			.map(|Each| {
@@ -127,7 +125,6 @@ pub(super) fn Fn(Out:&Path) -> Result<(), String> {
 					.sum::<usize>()
 			})
 			.unwrap_or(0),
-
 		Document["Message"].as_array().map(|Each| Each.len()).unwrap_or(0)
 	);
 

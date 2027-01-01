@@ -29,18 +29,17 @@ pub mod RemotePolicy;
 /// Resolved Vine transport and security policy for one route.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct RoutePolicy {
-
 	/// Vine transport mode.
-	pub Transport:Transport::RouteTransport,
+	pub Transport: Transport::RouteTransport,
 
 	/// Whether a session token is required on every request.
-	pub RequireToken:bool,
+	pub RequireToken: bool,
 
 	/// TLS requirement.
-	pub TLS:TLS::RouteTLS,
+	pub TLS: TLS::RouteTLS,
 
 	/// Whether binds and peers must be loopback addresses.
-	pub LoopbackOnly:bool,
+	pub LoopbackOnly: bool,
 }
 
 use super::{TLS, Transport};

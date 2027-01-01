@@ -10,4 +10,4 @@
 //! - A constant; values above it cross JSON as decimal strings.
 
 /// The largest integer a JavaScript `Number` represents exactly (2^53-1).
-pub const Const:u64 = 9_007_199_254_740_991;
+pub const Const: u64 = 9_007_199_254_740_991;

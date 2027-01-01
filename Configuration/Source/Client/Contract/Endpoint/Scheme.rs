@@ -12,7 +12,6 @@
 /// The transport scheme of an endpoint.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EndpointSchemeEnum {
-
 	/// Plaintext HTTP.
 	HTTP,
 

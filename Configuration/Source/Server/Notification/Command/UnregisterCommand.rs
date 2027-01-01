@@ -25,8 +25,7 @@
 /// Flushes queued registration first so the unregister cannot overtake it.
 /// Subsequent `commands.executeCommand` calls no longer route to the
 /// extension.
-pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-
+pub async fn Fn(Host: &dyn VineHost, Parameter: &Value) {
 	let CommandID = V!(Parameter |> Key("commandId") |> Texted |> Or(""));
 
 	if CommandID.is_empty() {
@@ -42,7 +41,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	Host.EmitToRenderer(
 		"sky://command/unregister",
-
 		json!({ "commandId": CommandID, "id": CommandID }),
 	);
 }

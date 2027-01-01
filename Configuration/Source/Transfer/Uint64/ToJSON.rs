@@ -10,8 +10,7 @@
 //! - Values above the safe ceiling always become strings.
 
 /// Encode a `uint64` for JSON: a number when exact, a string when not.
-pub fn Fn(Value:u64) -> Value {
-
+pub fn Fn(Value: u64) -> Value {
 	if Value <= MaxSafeInteger::Const {
 		Value::Number(Number::from(Value))
 	} else {

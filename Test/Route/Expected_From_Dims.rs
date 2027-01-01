@@ -1,12 +1,10 @@
 //! # Route::Expected_From_Dims: the policy generated route dimensions resolve to
 
 /// The policy the generated route dimensions resolve to in Vine.
-pub(super) fn Fn(Workbench:&str, ExtensionHost:&str) -> Policy {
-
+pub(super) fn Fn(Workbench: &str, ExtensionHost: &str) -> Policy {
 	if Workbench == "Server"
 		|| matches!(
 			ExtensionHost,
-
 			"None" | "WebWorker" | "ExtensionHostWorker" | "GroveWASM"
 		) {
 		return Disabled_Policy;

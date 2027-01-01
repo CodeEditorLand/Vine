@@ -42,8 +42,7 @@ pub mod State;
 pub mod Window;
 
 /// Handles `progress.report`: enqueue one item per call.
-pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-
+pub async fn Fn(Host: &dyn VineHost, Parameter: &Value) {
 	let ProgressHandle =
 		V!(Parameter |> Key("handle") |> Texted |> Or("") |> Genic);
 
@@ -59,13 +58,13 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 	let Emitter = Host.RendererEmitter();
 
 	let Item = Item::ProgressReportItemRow {
-		Emitter:Emitter.clone(),
+		Emitter: Emitter.clone(),
 
 		Increment,
 
-		Message:Message.clone(),
+		Message: Message.clone(),
 
-		ProgressHandle:ProgressHandle.clone(),
+		ProgressHandle: ProgressHandle.clone(),
 	};
 
 	if Ch.Sender.try_send(Item).is_err() {
@@ -73,7 +72,6 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		// progress bar still moves.
 		Emitter.Emit(
 			"sky://notification/progress-update",
-
 			json!({
 				"id": ProgressHandle,
 				"increment": Increment,
@@ -83,9 +81,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 		dev_log!(
 			"sky-emit",
-
 			"warn: [ProgressReport] queue full/closed; emitted inline handle={}",
-
 			ProgressHandle
 		);
 	}

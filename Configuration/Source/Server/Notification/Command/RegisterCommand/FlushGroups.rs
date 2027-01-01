@@ -12,9 +12,8 @@
 /// Emits and drains every owner's queued descriptors as one
 /// `sky://command/register` batch per owner.
 pub(super) fn Fn(
-	Groups:&mut Vec<(usize, Arc<dyn RendererEmitter>, Vec<Value>)>,
+	Groups: &mut Vec<(usize, Arc<dyn RendererEmitter>, Vec<Value>)>,
 ) {
-
 	for (_, Emitter, Descriptors) in Groups.drain(..) {
 		let Count = Descriptors.len();
 
@@ -29,4 +28,7 @@ use std::sync::Arc;
 
 use serde_json::{Value, json};
 
-use crate::{Host::RendererEmitter::HostRendererEmitter as RendererEmitter, dev_log};
+use crate::{
+	Host::RendererEmitter::HostRendererEmitter as RendererEmitter,
+	dev_log,
+};

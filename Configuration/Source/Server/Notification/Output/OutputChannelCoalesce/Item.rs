@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `OutputChannelCoalesceItemRow`: carries the channel name and the text one `output.append` call
-//!   delivered.
+//! - `OutputChannelCoalesceItemRow`: carries the channel name and the text one
+//!   `output.append` call delivered.
 //!
 //! ## Limits
 //!
@@ -12,10 +12,9 @@
 
 /// One queued output append.
 pub(crate) struct OutputChannelCoalesceItemRow {
-
 	/// The renderer channel name the text belongs to.
-	pub(crate) Channel:String,
+	pub(crate) Channel: String,
 
 	/// The appended text.
-	pub(crate) Value:String,
+	pub(crate) Value: String,
 }

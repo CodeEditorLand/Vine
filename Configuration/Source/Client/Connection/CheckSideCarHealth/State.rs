@@ -17,7 +17,6 @@ pub mod Of;
 /// The typed health of one connection.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CheckSideCarHealthStateEnum {
-
 	/// No client is registered for this identifier.
 	Absent,
 

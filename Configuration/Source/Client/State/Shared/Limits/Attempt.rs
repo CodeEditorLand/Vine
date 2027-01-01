@@ -14,4 +14,4 @@
 //!   bounds the attempt count.
 
 /// Consecutive failures before eviction and the maximum connect attempts.
-pub const Const:usize = 10;
+pub const Const: usize = 10;

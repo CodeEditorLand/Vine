@@ -11,8 +11,7 @@
 //! - A pure mapping; no provider has a concrete implementation in this tree.
 
 /// Provider-model outcome for one surface, matching the replay model.
-pub fn Fn(Provider:&str, Surface:&str) -> String {
-
+pub fn Fn(Provider: &str, Surface: &str) -> String {
 	match Provider {
 		"Discard" => String::new(),
 

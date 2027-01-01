@@ -5,8 +5,9 @@
 //! - `Const::Const`: `64 * 1024` bytes; the buffered-byte ceiling per `(owner,
 //!   channel)` before `Drain` flushes immediately.
 //! - `Queue::Const`: `1024` pending appends; the bounded capacity of the
-//!   coalescing mpsc queue before `Submit` reports `Outcome::OutputChannelCoalesceOutcomeEnum::Full` and
-//!   the caller emits inline.
+//!   coalescing mpsc queue before `Submit` reports
+//!   `Outcome::OutputChannelCoalesceOutcomeEnum::Full` and the caller emits
+//!   inline.
 //!
 //! ## Limits
 //!

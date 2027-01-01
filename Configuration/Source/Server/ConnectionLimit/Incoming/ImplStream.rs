@@ -10,13 +10,13 @@
 //! - Delegates only.
 
 impl Stream for ConnectionLimitIncoming {
-
-	type Item = Result<LimitedConnection::ConnectionLimitLimitedConnection, io::Error>;
+	type Item =
+		Result<LimitedConnection::ConnectionLimitLimitedConnection, io::Error>;
 
 	fn poll_next(
 		self: Pin<&mut Self>,
 
-		Cx:&mut Context<'_>,
+		Cx: &mut Context<'_>,
 	) -> Poll<Option<Self::Item>> {
 		self.get_mut().Inner.as_mut().poll_next(Cx)
 	}

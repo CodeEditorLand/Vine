@@ -4,7 +4,8 @@
 //!
 //! - `Item`: one queue entry - a `Registration { Emitter, Descriptor }` from
 //!   one owner, or a `Barrier` marking a flush point.
-//! - `RegisterCommandChannelRow`: holds the bounded sender into the registration coalescer.
+//! - `RegisterCommandChannelRow`: holds the bounded sender into the
+//!   registration coalescer.
 //!
 //! ## Limits
 //!
@@ -13,10 +14,9 @@
 
 /// The queue handle.
 pub struct RegisterCommandChannelRow {
-
 	/// Bounded queue into the registration coalescer
 	/// (`Support::Queue::Const`).
-	pub(crate) Sender:Sender<Item::ChannelItemEnum>,
+	pub(crate) Sender: Sender<Item::ChannelItemEnum>,
 }
 
 #[path = "Channel/Item.rs"]

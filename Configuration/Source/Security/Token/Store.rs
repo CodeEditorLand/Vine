@@ -11,6 +11,6 @@
 //!   environment.
 
 /// The process-wide cached session token.
-pub(super) static Const:OnceLock<String> = OnceLock::new();
+pub(super) static Const: OnceLock<String> = OnceLock::new();
 
 use std::sync::OnceLock;

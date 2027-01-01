@@ -2,14 +2,12 @@
 
 #[tokio::test]
 async fn Fn() {
-
 	let _Guard = ENV_LOCK.lock().unwrap_or_else(|Error| Error.into_inner());
 
 	let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
 
 	let Certified = rcgen::generate_simple_self_signed(vec![
 		"localhost".to_string(),
-
 		"127.0.0.1".to_string(),
 	])
 	.expect("generate cert");
@@ -20,7 +18,8 @@ async fn Fn() {
 
 	let Dir = TestSupport::Scratch::Dir::Fn("vine-tls-pool", "certs");
 
-	let Cert_Path = TestSupport::Scratch::Write::Fn(&Dir, "cert.pem", &Cert_PEM);
+	let Cert_Path =
+		TestSupport::Scratch::Write::Fn(&Dir, "cert.pem", &Cert_PEM);
 
 	let Key_Path = TestSupport::Scratch::Write::Fn(&Dir, "key.pem", &Key_PEM);
 
@@ -43,7 +42,6 @@ async fn Fn() {
 				.expect("server tls config")
 				.expect("tls enabled"),
 		),
-
 		SessionInterceptor::FromPolicy(&Remote_Policy),
 	)
 	.await;
@@ -52,7 +50,6 @@ async fn Fn() {
 
 	ConnectToSideCar::Fn(
 		Identifier.clone(),
-
 		format!("https://{}", Server_.Addr),
 	)
 	.await
@@ -64,7 +61,6 @@ async fn Fn() {
 		SendRequest::Fn(&Identifier, "echo".to_string(), Parameters.clone(), 0)
 			.await
 			.expect("send request over tls"),
-
 		Parameters
 	);
 
@@ -89,7 +85,6 @@ async fn Fn() {
 }
 
 use serde_json::json;
-
 use Vine::{
 	Client::{
 		Connection::{ConnectToSideCar, DisconnectFromSideCar},

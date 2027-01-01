@@ -15,7 +15,8 @@
 //!   `VineError::InvalidMessageFormat` (mechanism: `Result`).
 //! - Refuses an unparseable address: returns the parse error converted into
 //!   `VineError` (mechanism: `Result` and `?`).
-//! - Refuses a non-loopback address under `BindScope::ValidateSocketAddressBindScope::Loopback`: returns
+//! - Refuses a non-loopback address under
+//!   `BindScope::ValidateSocketAddressBindScope::Loopback`: returns
 //!   `VineError::InvalidMessageFormat` (mechanism: `if` guard).
 //!
 //! ## Limits
@@ -39,12 +40,15 @@ pub mod FnScoped;
 /// Returns `VineError` when the address is empty, longer than 256 bytes,
 /// unparseable, or not a loopback address.
 pub fn Fn(
-	AddressString:&str,
+	AddressString: &str,
 
-	ServerName:&str,
+	ServerName: &str,
 ) -> Result<SocketAddr, VineError> {
-
-	FnScoped::Fn(AddressString, ServerName, BindScope::ValidateSocketAddressBindScope::Loopback)
+	FnScoped::Fn(
+		AddressString,
+		ServerName,
+		BindScope::ValidateSocketAddressBindScope::Loopback,
+	)
 }
 
 #[cfg(test)]
@@ -56,7 +60,6 @@ mod Tests {
 			Fn("127.0.0.1:50051", "MountainService")
 				.map(|Address| Address.port())
 				.ok(),
-
 			Some(50051)
 		);
 
@@ -76,8 +79,12 @@ mod Tests {
 	#[test]
 	fn AnExplicitAnyScopeAllowsIt() {
 		assert!(
-			FnScoped::Fn("0.0.0.0:50051", "AirService", BindScope::ValidateSocketAddressBindScope::Any)
-				.is_ok()
+			FnScoped::Fn(
+				"0.0.0.0:50051",
+				"AirService",
+				BindScope::ValidateSocketAddressBindScope::Any
+			)
+			.is_ok()
 		);
 	}
 
@@ -86,7 +93,6 @@ mod Tests {
 	fn AnEphemeralPortIsAllowed() {
 		assert_eq!(
 			Fn("127.0.0.1:0", "AirService").map(|Address| Address.port()).ok(),
-
 			Some(0)
 		);
 	}

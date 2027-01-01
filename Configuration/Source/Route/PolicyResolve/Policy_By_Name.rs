@@ -2,16 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Name) -> Option<Policy::RoutePolicy>`: the policy row for a named route, if
-//!   the table declares one.
+//! - `Fn(Name) -> Option<Policy::RoutePolicy>`: the policy row for a named
+//!   route, if the table declares one.
 //!
 //! ## Limits
 //!
 //! - Looks up `Table::Routes::Const` only.
 
 /// The policy row for a named route, if the table declares one.
-pub fn Fn(Name:&str) -> Option<Policy::RoutePolicy> {
-
+pub fn Fn(Name: &str) -> Option<Policy::RoutePolicy> {
 	Routes::Const
 		.iter()
 		.find(|(Each, _)| *Each == Name)

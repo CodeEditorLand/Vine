@@ -10,4 +10,4 @@
 //! - A default; a caller may bind another port.
 
 /// Default port for the AirService gRPC server.
-pub const Const:u16 = Common::Generated::Endpoint::AirgRPC_DefaultPort;
+pub const Const: u16 = Common::Generated::Endpoint::AirgRPC_DefaultPort;

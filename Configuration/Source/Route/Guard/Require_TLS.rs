@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Policy::RoutePolicy) -> Result<(), VineError>`: refuses a `TLS=Required`
-//!   policy while TLS is disabled in the environment.
+//! - `Fn(Policy::RoutePolicy) -> Result<(), VineError>`: refuses a
+//!   `TLS=Required` policy while TLS is disabled in the environment.
 //!
 //! ## Limits
 //!
@@ -15,17 +15,13 @@
 ///
 /// Returns `VineError::RPCError` naming `MOUNTAIN_ENABLE_TLS` when TLS is
 /// required but not enabled.
-pub fn Fn(Policy:&Policy::RoutePolicy) -> Result<(), VineError> {
-
+pub fn Fn(Policy: &Policy::RoutePolicy) -> Result<(), VineError> {
 	if Policy.TLS == TLS::RouteTLS::Required
 		&& !crate::Security::TLS::TLSEnabled::Fn()
-
 	{
 		return Err(VineError::RPCError(format!(
 			"route transport {:?} requires TLS; set {} to enable it",
-
 			Policy.Transport,
-
 			crate::Security::Env::EnableTLSEnv::Const
 		)));
 	}
@@ -34,5 +30,4 @@ pub fn Fn(Policy:&Policy::RoutePolicy) -> Result<(), VineError> {
 }
 
 use super::super::{Policy, TLS};
-
 use crate::Error::VineError::ErrorVineError as VineError;

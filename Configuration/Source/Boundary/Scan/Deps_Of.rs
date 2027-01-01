@@ -11,7 +11,6 @@
 //! - Reads text, not a parsed Cargo manifest.
 
 /// Forbidden dependency names declared in a Cargo manifest.
-pub fn Fn(Manifest:&str) -> Vec<String> {
-
+pub fn Fn(Manifest: &str) -> Vec<String> {
 	crate::Boundary::Rule::Deps_Of::Fn(Manifest)
 }

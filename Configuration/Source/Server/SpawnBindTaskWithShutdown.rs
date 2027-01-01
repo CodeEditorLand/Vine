@@ -31,33 +31,28 @@
 /// for an address the route policy refuses, `VineError::RPCError` for a TLS
 /// or bind failure); the error is returned before any task is spawned.
 pub fn Fn<S>(
-	ServerName:String,
+	ServerName: String,
 
-	Address:SocketAddr,
+	Address: SocketAddr,
 
-	Router:Router,
+	Router: Router,
 
-	ShutdownSignal:S,
+	ShutdownSignal: S,
 ) -> Result<ServerHandle::SpawnBindTaskServerHandle, VineError>
 where
 	S: Future<Output = ()> + Send + 'static, {
-
 	let (Endpoint, Incoming) = crate::Server::SpawnBindTask::Bind::Fn(Address)?;
 
 	dev_log!(
 		"grpc",
-
 		"[Vine::Server] Starting {} gRPC server on {} (with shutdown signal)",
-
 		ServerName,
-
 		Endpoint
 	);
 
 	Ok(ServerHandle::SpawnBindTaskServerHandle {
-		Completion:Hosted::Execution::Spawn::Owned(
+		Completion: Hosted::Execution::Spawn::Owned(
 			Hosted::Execution::Lane::ExecutionLane::Background,
-
 			async move {
 				let Result_ = Router
 					.serve_with_incoming_shutdown(Incoming, ShutdownSignal)
@@ -67,9 +62,7 @@ where
 					Ok(()) => {
 						dev_log!(
 							"grpc",
-
 							"[Vine::Server] {} server stopped cleanly",
-
 							ServerName
 						);
 					},
@@ -77,11 +70,8 @@ where
 					Err(Error) => {
 						dev_log!(
 							"grpc",
-
 							"error: [Vine::Server] {} gRPC server error: {}",
-
 							ServerName,
-
 							Error
 						);
 					},

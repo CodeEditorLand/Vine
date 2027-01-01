@@ -8,8 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - A value type only; `VineError::ErrorVineError::ToTonicStatus` maps its variants to
-//!   gRPC codes.
+//! - A value type only; `VineError::ErrorVineError::ToTonicStatus` maps its
+//!   variants to gRPC codes.
 
 /// The transport outcome of one attempt.
 ///
@@ -18,7 +18,6 @@
 /// path fall back to unary after a request that had already executed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ErrorDelivery {
-
 	/// Refused before the frame reached the queue: nothing was sent.
 	NotAdmitted(String),
 
@@ -26,13 +25,13 @@ pub enum ErrorDelivery {
 	NotSent(String),
 
 	/// The peer returned a structured application error.
-	RemoteRefused { Code:i32, Message:String },
+	RemoteRefused { Code: i32, Message: String },
 
 	/// The peer cancelled the operation.
 	RemoteCancelled,
 
 	/// The deadline elapsed after the frame was sent. The outcome is unknown.
-	Timeout { Milliseconds:u64 },
+	Timeout { Milliseconds: u64 },
 
 	/// The caller cancelled before the frame was sent.
 	CanceledBeforeSend,

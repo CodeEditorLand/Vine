@@ -2,7 +2,6 @@
 
 #[tokio::test]
 async fn Fn() {
-
 	let Server_ = Serve(None, SessionInterceptor::FromSession()).await;
 
 	let mut Mountain =
@@ -20,11 +19,11 @@ async fn Fn() {
 	// MountainService: token-attached call echoes id and bytes.
 	let Reply = Mountain
 		.process_cocoon_request(With_Token(GenericRequest {
-			request_identifier:7,
+			request_identifier: 7,
 
-			method:"ping".to_string(),
+			method: "ping".to_string(),
 
-			parameter:Parameter.clone(),
+			parameter: Parameter.clone(),
 		}))
 		.await
 		.expect("mountain authorized call")
@@ -41,7 +40,6 @@ async fn Fn() {
 			.await
 			.expect_err("missing token")
 			.code(),
-
 		tonic::Code::Unauthenticated
 	);
 
@@ -57,23 +55,22 @@ async fn Fn() {
 			.await
 			.expect_err("wrong token")
 			.code(),
-
 		tonic::Code::Unauthenticated
 	);
 
 	// MountainService notification, cancel and bidi channel with the token.
 	Mountain
 		.send_cocoon_notification(With_Token(GenericNotification {
-			method:"note".to_string(),
+			method: "note".to_string(),
 
-			parameter:b"[]".to_vec(),
+			parameter: b"[]".to_vec(),
 		}))
 		.await
 		.expect("mountain notification");
 
 	Mountain
 		.cancel_operation(With_Token(CancelOperationRequest {
-			request_identifier_to_cancel:7,
+			request_identifier_to_cancel: 7,
 		}))
 		.await
 		.expect("mountain cancel");
@@ -91,18 +88,17 @@ async fn Fn() {
 			.await
 			.expect_err("mountain notification missing token")
 			.code(),
-
 		tonic::Code::Unauthenticated
 	);
 
 	// CocoonService on the same router: unary, notification, cancel, stream.
 	let Reply = Cocoon
 		.process_mountain_request(With_Token(GenericRequest {
-			request_identifier:9,
+			request_identifier: 9,
 
-			method:"echo".to_string(),
+			method: "echo".to_string(),
 
-			parameter:Parameter.clone(),
+			parameter: Parameter.clone(),
 		}))
 		.await
 		.expect("cocoon authorized call")
@@ -114,16 +110,16 @@ async fn Fn() {
 
 	Cocoon
 		.send_mountain_notification(With_Token(GenericNotification {
-			method:"note".to_string(),
+			method: "note".to_string(),
 
-			parameter:b"[]".to_vec(),
+			parameter: b"[]".to_vec(),
 		}))
 		.await
 		.expect("cocoon notification");
 
 	Cocoon
 		.cancel_operation(With_Token(CancelOperationRequest {
-			request_identifier_to_cancel:9,
+			request_identifier_to_cancel: 9,
 		}))
 		.await
 		.expect("cocoon cancel");
@@ -131,7 +127,6 @@ async fn Fn() {
 	Cocoon
 		.open_channel_from_mountain(With_Token(tokio_stream::iter(Vec::<
 			Envelope,
-
 		>::new(
 		))))
 		.await
@@ -145,7 +140,6 @@ async fn Fn() {
 			.await
 			.expect_err("cocoon missing token")
 			.code(),
-
 		tonic::Code::Unauthenticated
 	);
 
@@ -157,7 +151,6 @@ async fn Fn() {
 use std::sync::atomic::Ordering;
 
 use tonic::Request;
-
 use Vine::{
 	Generated::{
 		CancelOperationRequest,

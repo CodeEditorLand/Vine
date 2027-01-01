@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Bytes>, <Package>, <Parent>) -> Option<Enumeration::EnumerationRow>`: decodes
-//!   one `EnumDescriptorProto` and qualifies its name with `Package` and
-//!   `Parent`.
+//! - `Fn(<Bytes>, <Package>, <Parent>) -> Option<Enumeration::EnumerationRow>`:
+//!   decodes one `EnumDescriptorProto` and qualifies its name with `Package`
+//!   and `Parent`.
 //!
 //! ## Limits
 //!
@@ -13,13 +13,12 @@
 /// Decode one `EnumDescriptorProto` and qualify its name with `Package` and
 /// `Parent`.
 pub(in crate::Protocol) fn Fn(
-	Bytes:&[u8],
+	Bytes: &[u8],
 
-	Package:&str,
+	Package: &str,
 
-	Parent:&str,
+	Parent: &str,
 ) -> Option<Enumeration::EnumerationRow> {
-
 	let mut Reader = Reader::DecodeReader::New(Bytes);
 
 	let mut Enumeration = Enumeration::ContractEnumeration::default();
@@ -44,7 +43,6 @@ pub(in crate::Protocol) fn Fn(
 		} else {
 			format!("{}.{}", Package, Parent)
 		}),
-
 		&Enumeration.Name,
 	);
 
@@ -54,7 +52,6 @@ pub(in crate::Protocol) fn Fn(
 }
 
 use crate::Protocol::Contract::Enumeration;
-
 use super::{
 	super::super::{
 		Reader,

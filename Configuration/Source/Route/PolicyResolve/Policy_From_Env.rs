@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Policy::RoutePolicy`: resolves the Vine policy from the environment.
+//! - `Fn() -> Policy::RoutePolicy`: resolves the Vine policy from the
+//!   environment.
 //!
 //! ## Limits
 //!

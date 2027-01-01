@@ -18,10 +18,9 @@
 /// A parsed endpoint: scheme plus authority (`host:port`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct EndpointEndpoint {
+	Scheme: Scheme::EndpointSchemeEnum,
 
-	Scheme:Scheme::EndpointSchemeEnum,
-
-	Authority:String,
+	Authority: String,
 }
 
 pub mod Authority;
@@ -47,7 +46,8 @@ mod Tests {
 
 	#[test]
 	fn AnExplicitSchemeIsHonoured() {
-		let Parsed = EndpointEndpoint::Parse("https://example.test:443").expect("parses");
+		let Parsed = EndpointEndpoint::Parse("https://example.test:443")
+			.expect("parses");
 
 		assert_eq!(Parsed.Scheme(), Scheme::EndpointSchemeEnum::HTTPS);
 
@@ -75,7 +75,10 @@ mod Tests {
 
 	#[test]
 	fn AnOversizeEndpointIsRefused() {
-		assert!(EndpointEndpoint::Parse(&format!("http://{}", "a".repeat(300))).is_err());
+		assert!(
+			EndpointEndpoint::Parse(&format!("http://{}", "a".repeat(300)))
+				.is_err()
+		);
 	}
 
 	#[test]

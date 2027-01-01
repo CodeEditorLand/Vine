@@ -10,4 +10,4 @@
 //! - A name only; the value is never logged.
 
 /// Environment variable carrying the per-session shared secret.
-pub const Const:&str = "VINE_AUTH_TOKEN";
+pub const Const: &str = "VINE_AUTH_TOKEN";

@@ -20,21 +20,20 @@
 
 /// Collect one batch. Returns `None` only when the channel is closed and no
 /// item was waiting.
-pub async fn Fn<Item, R:SourceTrait<Item>>(
-	Receiver:&mut R,
+pub async fn Fn<Item, R: SourceTrait<Item>>(
+	Receiver: &mut R,
 
-	Policy:&Policy::BatchPolicyRow,
+	Policy: &Policy::BatchPolicyRow,
 
-	SizeOf:impl Fn(&Item) -> usize,
+	SizeOf: impl Fn(&Item) -> usize,
 ) -> Option<(Vec<Item>, Reason::BatchReason)> {
-
 	let First = Receiver.Recv().await?;
 
 	let Deadline = tokio::time::sleep(Policy.MaxDelay);
 
 	tokio::pin!(Deadline);
 
-	let mut Buffer:Vec<Item> = Vec::with_capacity(Policy.MaxItems.min(64));
+	let mut Buffer: Vec<Item> = Vec::with_capacity(Policy.MaxItems.min(64));
 
 	let mut TotalBytes = SizeOf(&First);
 
@@ -100,11 +99,11 @@ mod Tests {
 	/// A test policy with wide limits and a short delay.
 	fn TestPolicy() -> Policy::BatchPolicyRow {
 		Policy::BatchPolicyRow {
-			MaxBytes:1 << 20,
+			MaxBytes: 1 << 20,
 
-			MaxDelay:Duration::from_millis(25),
+			MaxDelay: Duration::from_millis(25),
 
-			MaxItems:4096,
+			MaxItems: 4096,
 		}
 	}
 
@@ -144,11 +143,11 @@ mod Tests {
 		}
 
 		let Slow = Policy::BatchPolicyRow {
-			MaxBytes:1 << 20,
+			MaxBytes: 1 << 20,
 
-			MaxDelay:Duration::from_millis(50),
+			MaxDelay: Duration::from_millis(50),
 
-			MaxItems:4096,
+			MaxItems: 4096,
 		};
 
 		let Started = Hosted::Time::System_Clock::Instant_Now();
@@ -176,11 +175,11 @@ mod Tests {
 		}
 
 		let Tight = Policy::BatchPolicyRow {
-			MaxBytes:1 << 20,
+			MaxBytes: 1 << 20,
 
-			MaxDelay:Duration::from_secs(5),
+			MaxDelay: Duration::from_secs(5),
 
-			MaxItems:2,
+			MaxItems: 2,
 		};
 
 		let (Batch, Reason) =
@@ -202,11 +201,11 @@ mod Tests {
 		}
 
 		let ByteBound = Policy::BatchPolicyRow {
-			MaxBytes:6,
+			MaxBytes: 6,
 
-			MaxDelay:Duration::from_secs(5),
+			MaxDelay: Duration::from_secs(5),
 
-			MaxItems:4096,
+			MaxItems: 4096,
 		};
 
 		let (Batch, Reason) = Collect(&mut Rx, &ByteBound, |Item| Item.len())
@@ -218,7 +217,8 @@ mod Tests {
 		assert_eq!(Reason, Reason::BatchReason::Bytes);
 	}
 
-	/// A closed channel returns the buffered items with `Reason::BatchReason::Closed`.
+	/// A closed channel returns the buffered items with
+	/// `Reason::BatchReason::Closed`.
 	#[tokio::test]
 	async fn AClosedChannelReturnsWhatWasBuffered() {
 		let (Tx, mut Rx) = unbounded_channel::<u64>();
@@ -273,12 +273,12 @@ mod Tests {
 		struct Emitter(&'static str);
 
 		impl RendererEmitter for Emitter {
-			fn Emit(&self, _Channel:&str, _Payload:serde_json::Value) {}
+			fn Emit(&self, _Channel: &str, _Payload: serde_json::Value) {}
 		}
 
-		let First:Arc<dyn RendererEmitter> = Arc::new(Emitter("a"));
+		let First: Arc<dyn RendererEmitter> = Arc::new(Emitter("a"));
 
-		let Second:Arc<dyn RendererEmitter> = Arc::new(Emitter("b"));
+		let Second: Arc<dyn RendererEmitter> = Arc::new(Emitter("b"));
 
 		assert_ne!(OwnerKey::Fn(&First), OwnerKey::Fn(&Second));
 
@@ -293,7 +293,6 @@ mod Tests {
 		super::{OwnerKey, Policy, Reason},
 		Fn as Collect,
 	};
-
 	use crate::Host::RendererEmitter::HostRendererEmitter as RendererEmitter;
 }
 

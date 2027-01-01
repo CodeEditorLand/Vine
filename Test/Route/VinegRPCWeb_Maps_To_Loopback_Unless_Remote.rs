@@ -2,48 +2,43 @@
 
 #[test]
 fn Fn() {
+	let Case = |Shell: &str,
 
-	let Case = |Shell:&str,
+	            Workbench: &str,
 
-	            Workbench:&str,
+	            ExtensionHost: &str,
 
-	            ExtensionHost:&str,
-
-	            Transport:&str|
+	            Transport: &str|
 	 -> Policy {
-		Policy_Of(&Record::From_Body("Custom".to_string(), RecordBody {
-			Route:"Custom".to_string(),
+		Policy_Of(&Record::From_Body(
+			"Custom".to_string(),
+			RecordBody {
+				Route: "Custom".to_string(),
 
-			Shell:Shell.to_string(),
+				Shell: Shell.to_string(),
 
-			Workbench:Workbench.to_string(),
+				Workbench: Workbench.to_string(),
 
-			ExtensionHost:ExtensionHost.to_string(),
+				ExtensionHost: ExtensionHost.to_string(),
 
-			Transport:Transport.to_string(),
+				Transport: Transport.to_string(),
 
-			Compile:Vec::new(),
-		}))
+				Compile: Vec::new(),
+			},
+		))
 	};
 
 	for (Shell, Workbench) in [
 		("Tauri", "Static"),
-
 		("Tauri", "Bundled"),
-
 		("Tauri", "Sky"),
-
 		("Browser", "Static"),
-
 		("Browser", "Bundled"),
-
 		("Browser", "Sky"),
 	] {
 		assert_eq!(
 			Case(Shell, Workbench, "CocoonNode", "VinegRPCWeb"),
-
 			Loopback_Policy,
-
 			"{Shell}/{Workbench} VinegRPCWeb must map to Loopback"
 		);
 	}
@@ -51,26 +46,20 @@ fn Fn() {
 	for Host in ["None", "WebWorker", "GroveWASM"] {
 		assert_eq!(
 			Case("Tauri", "Static", Host, "VinegRPCWeb"),
-
 			Disabled_Policy,
-
 			"VinegRPCWeb with ExtensionHost={Host} must map to Disabled"
 		);
 	}
 
 	assert_eq!(
 		Case("Tauri", "RemoteWeb", "ServerNode", "VinegRPCWeb"),
-
 		Remote_Policy,
-
 		"VinegRPCWeb under RemoteWeb must map to Remote"
 	);
 
 	assert_eq!(
 		Case("Tauri", "Server", "ServerNode", "VinegRPCWeb"),
-
 		Disabled_Policy,
-
 		"VinegRPCWeb under Server must map to Disabled"
 	);
 
@@ -98,7 +87,6 @@ fn Fn() {
 		.and_then(|Rest| Rest.split('}').next())
 		.unwrap_or("")
 		.contains("VinegRPCWeb"),
-
 		"Vine policy enum must not add VinegRPCWeb"
 	);
 }
@@ -114,5 +102,5 @@ use Vine::Route::{
 		Policy_By_Name::Fn as Policy_By_Name,
 		Policy_Of::Fn as Policy_Of,
 	},
-	Record::{RouteRecordRow as Record, RouteRecordBody as RecordBody},
+	Record::{RouteRecordBody as RecordBody, RouteRecordRow as Record},
 };

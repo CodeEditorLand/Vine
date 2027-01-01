@@ -10,8 +10,7 @@
 //! - A predicate only; `Assert_Bind::Fn` turns a refusal into an error.
 
 /// Whether `Address` may be bound under `Policy`.
-pub fn Fn(Policy:&Policy::RoutePolicy, Address:IpAddr) -> bool {
-
+pub fn Fn(Policy: &Policy::RoutePolicy, Address: IpAddr) -> bool {
 	if Address.is_loopback() {
 		return true;
 	}

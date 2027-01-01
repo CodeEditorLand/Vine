@@ -12,6 +12,6 @@
 /// How long an accepted connection may wait for a free connection slot before
 /// it is refused. Applied by `SpawnBindTask::Bind::Fn` through
 /// `ConnectionLimit::Limit::Fn`.
-pub const Const:Duration = crate::Policy::Transport::ConnectionTimeout::Const;
+pub const Const: Duration = crate::Policy::Transport::ConnectionTimeout::Const;
 
 use std::time::Duration;

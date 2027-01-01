@@ -45,12 +45,10 @@ pub mod State;
 pub mod Window;
 
 /// Handles the decoration-type notifications: enqueue one item per call.
-pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
-
+pub async fn Fn(Host: &dyn VineHost, MethodName: &str, Parameter: &Value) {
 	let Suffix = V!(Let_Some(MethodName.strip_prefix("window."), Suffix, {
 		dev_log!(
 			"sky-emit",
-
 			"warn: [DecorationTypeLifecycle] refused a method without the \
 			 window. prefix: {}",
 			MethodName
@@ -72,22 +70,19 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 	if Ch
 		.Sender
 		.try_send(Item::DecorationTypeLifecycleItemRow {
-			Channel:EventName.clone(),
+			Channel: EventName.clone(),
 
-			Emitter:Emitter.clone(),
+			Emitter: Emitter.clone(),
 
-			Payload:Parameter.clone(),
+			Payload: Parameter.clone(),
 		})
 		.is_err()
-
 	{
 		Emitter.Emit(&EventName, json!({ "batch": [Parameter] }));
 
 		dev_log!(
 			"sky-emit",
-
 			"warn: [DecorationTypeLifecycle] queue full/closed; emitted inline channel={}",
-
 			EventName
 		);
 	}

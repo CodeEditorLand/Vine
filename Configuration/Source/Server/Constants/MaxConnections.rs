@@ -14,4 +14,4 @@
 /// `SpawnBindTask::Bind::Fn` applies with this value. An embedder that binds
 /// its own listener can wrap it with `ConnectionLimit::Limit::Fn` using this
 /// value.
-pub const Const:usize = crate::Policy::Capacity::MaxConnections::Const;
+pub const Const: usize = crate::Policy::Capacity::MaxConnections::Const;

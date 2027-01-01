@@ -15,40 +15,33 @@
 
 /// Handles `output.replace` by emitting `sky://output/clear` followed by
 /// `sky://output/append` for the channel named by `channel`.
-pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-
+pub async fn Fn(Host: &dyn VineHost, Parameter: &Value) {
 	let Channel = V!(Parameter |> Key("channel") |> Texted |> Or(""));
 
 	let Text = V!(Parameter |> Key("text") |> Texted |> Or(""));
 
 	Host.EmitToRenderer(
 		"sky://output/clear",
-
-		json!(OutputClearDTO { channel:Channel.to_string() }),
+		json!(OutputClearDTO { channel: Channel.to_string() }),
 	);
 
 	Host.EmitToRenderer(
 		"sky://output/append",
-
 		json!(OutputAppendDTO {
-			channel:Channel.to_string(),
-			value:Text.to_string(),
+			channel: Channel.to_string(),
+			value: Text.to_string(),
 		}),
 	);
 
 	dev_log!(
 		"grpc",
-
 		"[Output] replace channel={} bytes={}",
-
 		Channel,
-
 		Text.len()
 	);
 }
 
 use serde_json::{Value, json};
-
 use Common::Generated::Contract::CrossLanguage::{
 	OutputAppendDTO,
 	OutputClearDTO,

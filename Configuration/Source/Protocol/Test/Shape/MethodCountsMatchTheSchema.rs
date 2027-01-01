@@ -2,27 +2,29 @@
 
 #[test]
 fn Fn() {
-
 	let Files = Set();
 
 	let Methods = Methods(&Files);
 
 	let Mountain = Files[0]
-		.Body.Services
+		.Body
+		.Services
 		.iter()
 		.find(|S| S.Body.Name == "MountainService")
 		.map(|S| S.Body.Methods.len())
 		.unwrap_or(0);
 
 	let Cocoon = Files[0]
-		.Body.Services
+		.Body
+		.Services
 		.iter()
 		.find(|S| S.Body.Name == "CocoonService")
 		.map(|S| S.Body.Methods.len())
 		.unwrap_or(0);
 
 	let Renderer = Files[0]
-		.Body.Services
+		.Body
+		.Services
 		.iter()
 		.find(|S| S.Body.Name == "RendererService")
 		.map(|S| S.Body.Methods.len())
@@ -32,17 +34,11 @@ fn Fn() {
 		"descriptor: files={} methods={} mountain={} cocoon={} \
 		 renderer={} messages={} enums={}",
 		Files.len(),
-
 		Methods.len(),
-
 		Mountain,
-
 		Cocoon,
-
 		Renderer,
-
 		Messages(&Files).len(),
-
 		Files[0].Body.Enums.len()
 	);
 

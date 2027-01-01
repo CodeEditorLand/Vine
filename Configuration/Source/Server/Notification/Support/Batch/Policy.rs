@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `BatchPolicyRow`: the limits one coalescer applies - `MaxItems`, `MaxBytes` and
-//!   `MaxDelay`.
+//! - `BatchPolicyRow`: the limits one coalescer applies - `MaxItems`,
+//!   `MaxBytes` and `MaxDelay`.
 //!
 //! ## Limits
 //!
@@ -12,15 +12,14 @@
 /// The limits one coalescer applies.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct BatchPolicyRow {
-
 	/// The largest number of items in one batch.
-	pub MaxItems:usize,
+	pub MaxItems: usize,
 
 	/// The largest total item size in one batch.
-	pub MaxBytes:usize,
+	pub MaxBytes: usize,
 
 	/// The longest time the first item may wait for the batch to stop.
-	pub MaxDelay:Duration,
+	pub MaxDelay: Duration,
 }
 
 use std::time::Duration;

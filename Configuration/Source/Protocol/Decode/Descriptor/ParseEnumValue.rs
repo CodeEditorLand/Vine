@@ -10,8 +10,7 @@
 //! - Stops at the first malformed field.
 
 /// Decode one `EnumValueDescriptorProto` into its name and number.
-pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<(String, i32)> {
-
+pub(in crate::Protocol) fn Fn(Bytes: &[u8]) -> Option<(String, i32)> {
 	let mut Reader = Reader::DecodeReader::New(Bytes);
 
 	let mut Name = String::new();

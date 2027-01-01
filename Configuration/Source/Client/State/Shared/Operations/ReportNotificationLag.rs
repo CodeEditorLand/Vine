@@ -19,15 +19,12 @@
 ///
 /// * `SubscriberIdentity` - label identifying the lagging subscriber.
 /// * `SkippedFrames` - number of frames that were dropped.
-pub fn Fn(SubscriberIdentity:&str, SkippedFrames:u64) {
-
+pub fn Fn(SubscriberIdentity: &str, SkippedFrames: u64) {
 	dev_log!(
 		"grpc",
-
 		"warn: [VineClient] notification subscriber '{}' lagged; {} frame(s) \
 		 dropped by the broadcast channel",
 		SubscriberIdentity,
-
 		SkippedFrames
 	);
 }

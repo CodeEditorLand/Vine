@@ -15,9 +15,8 @@
 /// The error arm is read first: an error-only response with empty result must
 /// not become a JSON decode failure that loses the structured remote error.
 pub(in crate::Multiplexer) fn Fn(
-	Response:GenericResponse,
+	Response: GenericResponse,
 ) -> Result<Value, Delivery> {
-
 	match Response.error {
 		Some(Error) => {
 			return Err(match Error.code {
@@ -26,7 +25,9 @@ pub(in crate::Multiplexer) fn Fn(
 				Codes::CodeStreamClosed::Const
 				| Codes::CodeLocalClose::Const => Delivery::StreamClosed(Error.message),
 
-				Code => Delivery::RemoteRefused { Code, Message:Error.message },
+				Code => {
+					Delivery::RemoteRefused { Code, Message: Error.message }
+				},
 			});
 		},
 

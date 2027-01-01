@@ -2,7 +2,6 @@
 
 #[tokio::test]
 async fn Fn() {
-
 	let _Guard = ENV_LOCK.lock().unwrap_or_else(|Error| Error.into_inner());
 
 	// rustls has no process-wide default provider when both crypto backends
@@ -11,7 +10,6 @@ async fn Fn() {
 
 	let Certified = rcgen::generate_simple_self_signed(vec![
 		"localhost".to_string(),
-
 		"127.0.0.1".to_string(),
 	])
 	.expect("generate cert");
@@ -22,7 +20,8 @@ async fn Fn() {
 
 	let Dir = TestSupport::Scratch::Dir::Fn("vine-tls", "certs");
 
-	let Cert_Path = TestSupport::Scratch::Write::Fn(&Dir, "cert.pem", &Cert_PEM);
+	let Cert_Path =
+		TestSupport::Scratch::Write::Fn(&Dir, "cert.pem", &Cert_PEM);
 
 	let Key_Path = TestSupport::Scratch::Write::Fn(&Dir, "key.pem", &Key_PEM);
 
@@ -51,7 +50,6 @@ async fn Fn() {
 	let mut Mountain = MountainServiceClient::new(
 		tonic::transport::Endpoint::from_shared(format!(
 			"https://{}",
-
 			Server_.Addr
 		))
 		.expect("https endpoint")
@@ -66,11 +64,11 @@ async fn Fn() {
 
 	let Reply = Mountain
 		.process_cocoon_request(With_Token(GenericRequest {
-			request_identifier:11,
+			request_identifier: 11,
 
-			method:"secure".to_string(),
+			method: "secure".to_string(),
 
-			parameter:Parameter.clone(),
+			parameter: Parameter.clone(),
 		}))
 		.await
 		.expect("tls authorized call")
@@ -86,7 +84,6 @@ async fn Fn() {
 			.await
 			.expect_err("tls missing token")
 			.code(),
-
 		tonic::Code::Unauthenticated
 	);
 
@@ -102,7 +99,6 @@ async fn Fn() {
 			.await
 			.expect_err("tls wrong token")
 			.code(),
-
 		tonic::Code::Unauthenticated
 	);
 
@@ -125,7 +121,6 @@ async fn Fn() {
 }
 
 use tonic::Request;
-
 use Vine::{
 	Generated::{
 		GenericRequest,

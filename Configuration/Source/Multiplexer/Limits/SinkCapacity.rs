@@ -13,5 +13,5 @@
 /// `MaxFrameBytes` this is the declared worst-case queue residency; it is a
 /// ceiling, not a memory guarantee, and a byte-aware admission policy belongs
 /// to the transport owner (Mist/Echo).
-pub(in crate::Multiplexer) const Const:usize =
+pub(in crate::Multiplexer) const Const: usize =
 	crate::Policy::Capacity::SinkCapacity::Const;

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `EnvelopePayloadKind`: the oneof arm: `Notification`, `Request`, `Response` or `Cancel`.
+//! - `EnvelopePayloadKind`: the oneof arm: `Notification`, `Request`,
+//!   `Response` or `Cancel`.
 //!
 //! ## Limits
 //!
@@ -11,7 +12,6 @@
 /// Which arm an envelope carries.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EnvelopePayloadKind {
-
 	/// A notification payload.
 	Notification,
 

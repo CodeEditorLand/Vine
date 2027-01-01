@@ -15,7 +15,7 @@
 ///
 /// Enforced by `Server::ConnectionLimit::Limit::Fn`, which
 /// `Server::SpawnBindTask::Bind::Fn` applies to every listener it binds.
-pub const Const:Duration = Duration::from_millis(
+pub const Const: Duration = Duration::from_millis(
 	Common::Generated::TransportPolicy::gRPC_CONNECTION_TIMEOUT_MILLISECONDS,
 );
 

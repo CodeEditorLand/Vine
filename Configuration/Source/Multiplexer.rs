@@ -5,12 +5,13 @@
 //! - One bidirectional h2 stream per sidecar: inbound notifications fan out to
 //!   `Client::Dispatch::PublishNotification`, responses route to the pending
 //!   `oneshot` sender, reverse-RPC requests dispatch to the installed
-//!   `RequestHandlerFn::RequestHandlerFunction`, and `Cancel` settles the matching pending
-//!   request.
-//! - `Multiplexer::MultiplexerMultiplexer::Request(<Method>, <Parameters>, <Timeout>, <Cancel>)
-//!   -> Result<Value, Delivery>`: one absolute deadline covers queue admission,
-//!   serialisation and the response wait; a `Pending::Lease` removes the
-//!   correlation entry on every exit, including a dropped future.
+//!   `RequestHandlerFn::RequestHandlerFunction`, and `Cancel` settles the
+//!   matching pending request.
+//! - `Multiplexer::MultiplexerMultiplexer::Request(<Method>, <Parameters>,
+//!   <Timeout>, <Cancel>) -> Result<Value, Delivery>`: one absolute deadline
+//!   covers queue admission, serialisation and the response wait; a
+//!   `Pending::Lease` removes the correlation entry on every exit, including a
+//!   dropped future.
 //! - `MUST NOT` retry: every failure is a typed `Delivery`, and only
 //!   `NotAdmitted`/`NotSent` mean the frame never left.
 //! - `MUST` bound the pending map (`Limits::MaxPending::Const`) and the
@@ -46,5 +47,4 @@ pub mod State;
 mod Test;
 
 pub use Core::*;
-
 pub use State::*;

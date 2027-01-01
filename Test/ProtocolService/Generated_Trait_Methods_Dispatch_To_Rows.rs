@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Proto = std::fs::read_to_string(
 		Path::new(env!("CARGO_MANIFEST_DIR"))
 			.join("Configuration")
@@ -11,7 +10,7 @@ fn Fn() {
 	)
 	.expect("read Protocol.proto");
 
-	let RPCs:Vec<String> = Proto
+	let RPCs: Vec<String> = Proto
 		.lines()
 		.filter_map(|Line| {
 			let Trimmed = Line.trim();
@@ -24,22 +23,19 @@ fn Fn() {
 		})
 		.collect();
 
-	let mut Surfaces:bbtree::unsync::BBTreeSet<String> =
+	let mut Surfaces: bbtree::unsync::BBTreeSet<String> =
 		bbtree::unsync::BBTreeSet::new();
 
 	for Name in RPCs.iter() {
 		Surfaces.insert(format!(
 			"ExtHostRPC/{}",
-
 			Name.split("__").next().unwrap_or(Name)
 		));
 	}
 
 	assert_eq!(
 		Surfaces.len(),
-
 		RPC::COUNT,
-
 		"distinct rpc surfaces vs generated rows"
 	);
 
@@ -50,15 +46,12 @@ fn Fn() {
 		assert_eq!(
 			futures::executor::block_on(ProtocolService::Route(
 				Surface,
-
 				tonic::Request::new(Generated::RpcRequest::default()),
 			))
 			.expect("route")
 			.get_ref()
 			.error,
-
 			Outcome(Row.Provider, Surface),
-
 			"{Surface}"
 		);
 	}

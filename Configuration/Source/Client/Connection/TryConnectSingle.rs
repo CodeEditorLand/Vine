@@ -31,11 +31,10 @@
 /// Kept for callers that still pass a string; the string is parsed once by
 /// [`Endpoint::Parse`] and then handed to [`FnWithEndpoint::Fn`].
 pub async fn Fn(
-	SideCarIdentifier:&str,
+	SideCarIdentifier: &str,
 
-	Endpoint:&str,
+	Endpoint: &str,
 ) -> Result<(), VineError> {
-
 	let Parsed = Endpoint::Parse(Endpoint)?;
 
 	FnWithEndpoint::Fn(SideCarIdentifier, &Parsed).await

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `ErrorVineError`: a comprehensive error enum for the Vine IPC layer; each variant
-//!   carries detailed context so callers can choose between retry, fallback,
-//!   and surface-to-user strategies.
+//! - `ErrorVineError`: a comprehensive error enum for the Vine IPC layer; each
+//!   variant carries detailed context so callers can choose between retry,
+//!   fallback, and surface-to-user strategies.
 //! - `IsRecoverable`: `true` for `RequestTimeout`, `ConnectionFailed`,
 //!   `ConnectionLost` and `TonicTransportError`.
 //! - `ToTonicStatus`: maps each variant to a gRPC code; `Delivery` is mapped by
@@ -21,7 +21,6 @@
 /// fallback, and surface-to-user strategies.
 #[derive(Debug, Error)]
 pub enum ErrorVineError {
-
 	/// A gRPC client channel for the specified sidecar could not be found or
 	/// is not ready in the connection pool.
 	#[error("SideCar '{0}' not found or its gRPC client channel is not ready.")]
@@ -32,7 +31,11 @@ pub enum ErrorVineError {
 		"Failed to connect to sidecar '{SideCarIdentifier}' at '{Address}': \
 		 {Reason}"
 	)]
-	ConnectionFailed { SideCarIdentifier:String, Address:String, Reason:String },
+	ConnectionFailed {
+		SideCarIdentifier: String,
+		Address: String,
+		Reason: String,
+	},
 
 	/// An established connection to the sidecar was lost.
 	#[error("Connection to sidecar '{0}' was lost")]
@@ -48,11 +51,11 @@ pub enum ErrorVineError {
 		 timed out after {TimeoutMilliseconds}ms"
 	)]
 	RequestTimeout {
-		SideCarIdentifier:String,
+		SideCarIdentifier: String,
 
-		MethodName:String,
+		MethodName: String,
 
-		TimeoutMilliseconds:u64,
+		TimeoutMilliseconds: u64,
 	},
 
 	/// A request was explicitly cancelled before completion.
@@ -60,7 +63,7 @@ pub enum ErrorVineError {
 		"Request to sidecar '{SideCarIdentifier}' (method: '{MethodName}') \
 		 was canceled"
 	)]
-	RequestCanceled { SideCarIdentifier:String, MethodName:String },
+	RequestCanceled { SideCarIdentifier: String, MethodName: String },
 
 	/// The attempt ended with a typed transport outcome. See
 	/// [`Delivery::ErrorDelivery`](super::Delivery::ErrorDelivery).
@@ -76,7 +79,7 @@ pub enum ErrorVineError {
 		"Message size {ActualSize} bytes exceeds maximum allowed size \
 		 {MaxSize} bytes"
 	)]
-	MessageTooLarge { ActualSize:usize, MaxSize:usize },
+	MessageTooLarge { ActualSize: usize, MaxSize: usize },
 
 	/// Message format validation failed.
 	#[error("Invalid message format: {0}")]

@@ -2,22 +2,17 @@
 
 #[tokio::test]
 async fn Fn() {
-
 	let (Shutdown, ShutdownRx) = tokio::sync::oneshot::channel::<()>();
 
 	let Router = Server::builder().add_service(InterceptedService::new(
 		MountainServiceServer::new(MountainStub),
-
 		SessionInterceptor::FromSession(),
 	));
 
 	let Handle = Vine::Server::SpawnBindTaskWithShutdown::Fn(
 		"Integration".to_string(),
-
 		"127.0.0.1:0".parse().expect("loopback address"),
-
 		Router,
-
 		async move {
 			let _ = ShutdownRx.await;
 		},
@@ -32,17 +27,16 @@ async fn Fn() {
 	assert_eq!(
 		Mountain
 			.process_cocoon_request(With_Token(GenericRequest {
-				request_identifier:21,
+				request_identifier: 21,
 
-				method:"ping".to_string(),
+				method: "ping".to_string(),
 
-				parameter:b"{}".to_vec(),
+				parameter: b"{}".to_vec(),
 			}))
 			.await
 			.expect("authorized call through the bounded listener")
 			.into_inner()
 			.request_identifier,
-
 		21
 	);
 
@@ -52,7 +46,6 @@ async fn Fn() {
 			.await
 			.expect_err("missing token through the bounded listener")
 			.code(),
-
 		tonic::Code::Unauthenticated
 	);
 
@@ -66,7 +59,6 @@ async fn Fn() {
 }
 
 use tonic::{service::interceptor::InterceptedService, transport::Server};
-
 use Vine::{
 	Generated::{
 		GenericRequest,

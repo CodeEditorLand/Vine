@@ -12,7 +12,8 @@
 //!   and that call must happen inside a Tokio runtime (`tokio::spawn`).
 
 /// Process-wide registration queue handle; initialised on first use.
-pub(crate) static Const:OnceLock<Channel::RegisterCommandChannelRow> = OnceLock::new();
+pub(crate) static Const: OnceLock<Channel::RegisterCommandChannelRow> =
+	OnceLock::new();
 
 use std::sync::OnceLock;
 

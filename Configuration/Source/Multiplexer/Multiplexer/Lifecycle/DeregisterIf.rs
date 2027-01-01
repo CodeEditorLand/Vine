@@ -10,9 +10,8 @@
 //! - A stale instance cannot remove a newer generation.
 
 impl MultiplexerMultiplexer {
-
 	/// Drop the registry entry only if it is still `Instance`.
-	pub fn DeregisterIf(SideCarIdentifier:&str, Instance:&Arc<Self>) {
+	pub fn DeregisterIf(SideCarIdentifier: &str, Instance: &Arc<Self>) {
 		let IsSameInstance = Registry::Multiplexers::Const
 			.read(SideCarIdentifier, |_, Existing| {
 				Arc::ptr_eq(Existing, Instance)
@@ -28,5 +27,4 @@ impl MultiplexerMultiplexer {
 use std::sync::Arc;
 
 use super::super::MultiplexerMultiplexer;
-
 use crate::Multiplexer::Registry;

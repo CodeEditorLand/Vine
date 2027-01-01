@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `MultiplexerMultiplexer`: holds the outbound sink, the pending-request correlation map,
-//!   the reverse-RPC permit budget, the optional per-instance handler, the
-//!   detached read-pump handle and a shared-state shutdown flag.
+//! - `MultiplexerMultiplexer`: holds the outbound sink, the pending-request
+//!   correlation map, the reverse-RPC permit budget, the optional per-instance
+//!   handler, the detached read-pump handle and a shared-state shutdown flag.
 //! - `Lifecycle`: `Open`, `Close`, `CloseAll`, `DeregisterIf`, `IsClosed`.
 //! - `Registry`: `Lookup`, `InstallHandler`, `InstallRequestHandler`.
 //! - `Send`: `Notify`, `Request`, `Cancel`, `SendCancel`.
@@ -20,28 +20,28 @@
 /// the pending-request correlation map, and a shared-state shutdown
 /// flag.
 pub struct MultiplexerMultiplexer {
-
 	/// Which sidecar this stream is paired with.
-	pub(in crate::Multiplexer) SideCarIdentifier:String,
+	pub(in crate::Multiplexer) SideCarIdentifier: String,
 
 	/// Outbound frame queue, bounded by `Limits::SinkCapacity::Const`.
-	pub(in crate::Multiplexer) Sink:mpsc::Sender<Envelope>,
+	pub(in crate::Multiplexer) Sink: mpsc::Sender<Envelope>,
 
 	/// Correlation map for outbound requests awaiting a response.
-	pub(in crate::Multiplexer) Pending:Arc<Pending::MultiplexerPending>,
+	pub(in crate::Multiplexer) Pending: Arc<Pending::MultiplexerPending>,
 
 	/// Next correlation identifier; `AllocateIdentifier` refuses `u64::MAX`.
-	pub(in crate::Multiplexer) NextRequestIdentifier:AtomicU64,
+	pub(in crate::Multiplexer) NextRequestIdentifier: AtomicU64,
 
 	/// Set once the stream closed locally or by the read pump.
-	pub(in crate::Multiplexer) Closed:AtomicBool,
+	pub(in crate::Multiplexer) Closed: AtomicBool,
 
 	/// Permits bounding concurrent inbound reverse-RPC tasks.
-	pub(in crate::Multiplexer) Reverse:Arc<Semaphore>,
+	pub(in crate::Multiplexer) Reverse: Arc<Semaphore>,
 
 	/// Per-instance reverse-RPC handler, preferred over
 	/// `Registry::RequestHandler::Const`.
-	pub(in crate::Multiplexer) Handler:Mutex<Option<RequestHandlerFn::RequestHandlerFunction>>,
+	pub(in crate::Multiplexer) Handler:
+		Mutex<Option<RequestHandlerFn::RequestHandlerFunction>>,
 
 	/// Handle of the detached read pump, aborted by `Close`.
 	pub(in crate::Multiplexer) ReadTask:
@@ -66,7 +66,6 @@ use std::sync::{
 };
 
 use parking_lot::Mutex;
-
 use tokio::sync::{Semaphore, mpsc};
 
 use crate::{

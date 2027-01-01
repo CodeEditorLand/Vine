@@ -11,4 +11,4 @@
 /// Default port for the AirService gRPC server.
 ///
 /// Air binds this port; Mountain (and external clients) connect as clients.
-pub const Const:u16 = crate::Policy::Endpoint::AirPort::Const;
+pub const Const: u16 = crate::Policy::Endpoint::AirPort::Const;

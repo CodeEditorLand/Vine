@@ -12,7 +12,8 @@
 //!   and that call must happen inside a Tokio runtime (`tokio::spawn`).
 
 /// Process-wide decoration queue handle; initialised on first use.
-pub(crate) static Const:OnceLock<Channel::DecorationTypeLifecycleChannelRow> = OnceLock::new();
+pub(crate) static Const: OnceLock<Channel::DecorationTypeLifecycleChannelRow> =
+	OnceLock::new();
 
 use std::sync::OnceLock;
 

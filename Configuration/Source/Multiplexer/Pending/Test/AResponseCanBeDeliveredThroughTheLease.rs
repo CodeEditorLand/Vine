@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Pending = Pending::New(1);
 
 	let (Sender, Receiver) = oneshot::channel();
@@ -20,4 +19,7 @@ fn Fn() {
 
 use tokio::sync::oneshot;
 
-use super::{super::MultiplexerPending as Pending, Support::Response::Fn as Response};
+use super::{
+	super::MultiplexerPending as Pending,
+	Support::Response::Fn as Response,
+};

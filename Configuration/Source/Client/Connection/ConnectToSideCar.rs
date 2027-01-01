@@ -40,18 +40,14 @@ lazy_static! {
 /// retry. On success initialises the per-connection metadata tracked by
 /// `Client::State::Shared::Registry::ConnectionMetadataMap::Const`.
 pub async fn Fn(
-	SideCarIdentifier:String,
+	SideCarIdentifier: String,
 
-	Address:String,
+	Address: String,
 ) -> Result<(), VineError> {
-
 	dev_log!(
 		"grpc",
-
 		"[VineClient] Connecting to sidecar '{}' at '{}'...",
-
 		SideCarIdentifier,
-
 		Address
 	);
 
@@ -63,9 +59,7 @@ pub async fn Fn(
 
 		let _ = CONNECT_GATES.update_or_insert(
 			SideCarIdentifier.clone(),
-
 			std::sync::Arc::new(tokio::sync::Mutex::new(())),
-
 			|_, Existing, _| {
 				Gate = Some(Existing.clone());
 			},
@@ -79,9 +73,7 @@ pub async fn Fn(
 	if SIDECAR_CLIENTS.contains_key(&SideCarIdentifier) {
 		dev_log!(
 			"grpc",
-
 			"[VineClient] sidecar '{}' is already connected; reusing it",
-
 			SideCarIdentifier
 		);
 
@@ -106,7 +98,6 @@ pub async fn Fn(
 		// `Policy::Transport::ConnectBudget::Const`.
 		let Result = match tokio::time::timeout(
 			Remaining,
-
 			TryConnectSingle::FnWithEndpoint::Fn(&SideCarIdentifier, &Endpoint),
 		)
 		.await
@@ -115,11 +106,11 @@ pub async fn Fn(
 
 			Err(_) => {
 				LastError = Some(VineError::ConnectionFailed {
-					SideCarIdentifier:SideCarIdentifier.clone(),
+					SideCarIdentifier: SideCarIdentifier.clone(),
 
-					Address:Address.clone(),
+					Address: Address.clone(),
 
-					Reason:format!(
+					Reason: format!(
 						"connect attempt did not finish within the {:?} \
 						 connect budget",
 						ConnectBudget::Const
@@ -133,23 +124,20 @@ pub async fn Fn(
 		if Result.is_ok() {
 			let _ = CONNECTION_METADATA.insert(
 				SideCarIdentifier.clone(),
-
 				ConnectionMetadata::RegistryConnectionMetadata {
-					FailureCount:0,
+					FailureCount: 0,
 
-					Generation:NextGeneration(),
+					Generation: NextGeneration(),
 
-					IsHealthy:true,
+					IsHealthy: true,
 
-					LastActivity:Hosted::Time::System_Clock::Instant_Now(),
+					LastActivity: Hosted::Time::System_Clock::Instant_Now(),
 				},
 			);
 
 			dev_log!(
 				"grpc",
-
 				"[VineClient] Successfully connected to sidecar '{}'",
-
 				SideCarIdentifier
 			);
 
@@ -164,9 +152,7 @@ pub async fn Fn(
 		if Attempt < Attempt::Const {
 			let DelayMilliseconds = Hosted::Backoff::Millis::Fn(
 				Attempt.saturating_sub(1) as u32,
-
 				Retry::Delay::Const,
-
 				Retry::Ceiling::Const,
 			);
 
@@ -193,7 +179,6 @@ pub async fn Fn(
 use std::time::Duration;
 
 use bbtree::BBTreeMap;
-
 use lazy_static::lazy_static;
 
 use crate::{

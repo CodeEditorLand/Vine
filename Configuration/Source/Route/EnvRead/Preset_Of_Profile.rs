@@ -10,8 +10,7 @@
 //! - Reads `Table::Profiles::Const` only.
 
 /// Maps a profile name onto its preset name.
-pub(super) fn Fn(Profile:&str) -> Option<&'static str> {
-
+pub(super) fn Fn(Profile: &str) -> Option<&'static str> {
 	Profiles::Const
 		.iter()
 		.find(|(Name, _)| *Name == Profile)

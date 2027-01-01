@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Files = Set();
 
 	let Envelope = Messages(&Files)
@@ -10,21 +9,20 @@ fn Fn() {
 		.find(|M| M.Body.Name == "Envelope")
 		.expect("Envelope is declared");
 
-	let Tags:Vec<(String, u32)> =
-		Envelope.Body.Field.iter().map(|F| (F.Body.Name.clone(), F.Body.Number)).collect();
+	let Tags: Vec<(String, u32)> = Envelope
+		.Body
+		.Field
+		.iter()
+		.map(|F| (F.Body.Name.clone(), F.Body.Number))
+		.collect();
 
 	assert_eq!(
 		Tags,
-
 		vec![
 			("notification".to_string(), 1),
-
 			("request".to_string(), 2),
-
 			("response".to_string(), 3),
-
 			("cancel".to_string(), 4),
-
 			("ChannelID".to_string(), 5),
 		]
 	);

@@ -96,13 +96,13 @@ pub mod Multiplexer;
 /// Canonical Vine protocol version.
 ///
 /// Declared for envelope versioning; no reader in this tree compares it.
-pub const ProtocolVersion:u32 = 1;
+pub const ProtocolVersion: u32 = 1;
 
 /// Default maximum gRPC message size, in bytes (4 MB).
 ///
 /// A view of [`crate::Policy::Transport::MaxMessageBytes::Const`], which is the
 /// declaration.
-pub const DefaultMaxMessageSize:usize =
+pub const DefaultMaxMessageSize: usize =
 	crate::Policy::Transport::MaxMessageBytes::Const;
 
 /// Default request timeout, in milliseconds, used by the client when a caller
@@ -110,19 +110,19 @@ pub const DefaultMaxMessageSize:usize =
 ///
 /// This is a default, not a ceiling: an explicit non-zero caller value is used
 /// as given.
-pub const DefaultRequestTimeoutMs:u64 =
+pub const DefaultRequestTimeoutMs: u64 =
 	crate::Policy::Transport::RequestTimeoutMs::Const;
 
 /// Default Mountain Vine server bind address.
-pub const DefaultMountainAddress:&str =
+pub const DefaultMountainAddress: &str =
 	crate::Policy::Endpoint::MountainAddress::Const;
 
 /// Default Extension Host Vine server bind address.
-pub const DefaultCocoonAddress:&str =
+pub const DefaultCocoonAddress: &str =
 	crate::Policy::Endpoint::CocoonAddress::Const;
 
 /// Default Air Vine server bind address.
-pub const DefaultAirAddress:&str = crate::Policy::Endpoint::AirAddress::Const;
+pub const DefaultAirAddress: &str = crate::Policy::Endpoint::AirAddress::Const;
 
 // External consumers reach the canonical names via
 // `Vine::Error::{Result, VineError}` and

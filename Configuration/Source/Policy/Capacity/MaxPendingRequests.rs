@@ -10,5 +10,5 @@
 //! - A ceiling; admission refuses once it is reached.
 
 /// The largest number of concurrently pending multiplexed requests.
-pub const Const:usize =
+pub const Const: usize =
 	Common::Generated::TransportPolicy::gRPC_MAX_PENDING_REQUESTS;

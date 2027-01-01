@@ -30,17 +30,16 @@ mod WaitForCancel;
 /// payload, `VineError::RequestCanceled` for a cancel, and
 /// `VineError::RequestTimeout` for an expired deadline.
 pub async fn Fn(
-	SideCarIdentifier:&str,
+	SideCarIdentifier: &str,
 
-	Method:String,
+	Method: String,
 
-	Parameters:Value,
+	Parameters: Value,
 
-	TimeoutMilliseconds:u64,
+	TimeoutMilliseconds: u64,
 
-	CancelSignal:watch::Receiver<bool>,
+	CancelSignal: watch::Receiver<bool>,
 ) -> Result<Value, VineError> {
-
 	if IsShuttingDown::Fn() {
 		return Err(VineError::ClientNotConnected(
 			SideCarIdentifier.to_string(),
@@ -55,8 +54,8 @@ pub async fn Fn(
 
 	if *CancelSignal.borrow() {
 		return Err(VineError::RequestCanceled {
-			MethodName:Method,
-			SideCarIdentifier:SideCarIdentifier.to_string(),
+			MethodName: Method,
+			SideCarIdentifier: SideCarIdentifier.to_string(),
 		});
 	}
 
@@ -172,18 +171,18 @@ pub async fn Fn(
 		));
 	};
 
-	static Sequence:AtomicU64 = AtomicU64::new(1);
+	static Sequence: AtomicU64 = AtomicU64::new(1);
 
 	let RequestIdentifier = Sequence.fetch_add(1, AO::Relaxed);
 
 	let MethodForLog = Method.clone();
 
 	let mut Request = tonic::Request::new(GenericRequest {
-		method:Method,
+		method: Method,
 
-		parameter:ParameterBytes,
+		parameter: ParameterBytes,
 
-		request_identifier:RequestIdentifier,
+		request_identifier: RequestIdentifier,
 	});
 
 	crate::Security::Token::AttachToken::Fn(&mut Request)?;
@@ -263,11 +262,9 @@ pub async fn Fn(
 
 			dev_log!(
 				"grpc",
-
 				"[VineClient] Request sent successfully to sidecar '{}': \
 				 method='{}'",
 				SideCarIdentifier,
-
 				MethodForLog
 			);
 
@@ -279,7 +276,6 @@ pub async fn Fn(
 				return Err(VineError::Delivery(Delivery::ProtocolViolation(
 					format!(
 						"response id {} does not match request id {}",
-
 						InnerResponse.request_identifier, RequestIdentifier
 					),
 				)));
@@ -290,9 +286,9 @@ pub async fn Fn(
 			match InnerResponse.error {
 				Some(ErrorData) => {
 					return Err(VineError::Delivery(Delivery::RemoteRefused {
-						Code:ErrorData.code,
+						Code: ErrorData.code,
 
-						Message:ErrorData.message,
+						Message: ErrorData.message,
 					}));
 				},
 
@@ -308,7 +304,7 @@ pub async fn Fn(
 			}
 
 			Ok({
-				let Eliminated:Value = from_slice(&InnerResponse.result)
+				let Eliminated: Value = from_slice(&InnerResponse.result)
 					.map_err(|Error| {
 						VineError::Delivery(Delivery::ProtocolViolation(
 							format!("result is not JSON: {}", Error),
@@ -332,16 +328,16 @@ pub async fn Fn(
 
 			let _ = Hosted::Execution::Spawn::Owned(
 				Hosted::Execution::Lane::ExecutionLane::Background,
-
 				async move {
 					let mut CancelRequest =
 						tonic::Request::new(CancelOperationRequest {
-							request_identifier_to_cancel:RequestIdentifier,
+							request_identifier_to_cancel: RequestIdentifier,
 						});
 
-					if crate::Security::Token::AttachToken::Fn(&mut CancelRequest)
-						.is_err()
-
+					if crate::Security::Token::AttachToken::Fn(
+						&mut CancelRequest,
+					)
+					.is_err()
 					{
 						return;
 					}
@@ -350,12 +346,10 @@ pub async fn Fn(
 						Err(Status) => {
 							dev_log!(
 								"grpc",
-
 								"warn: [VineClient::SendRequest] \
 								 CancelOperation after timeout for request {} \
 								 failed: {}",
 								RequestIdentifier,
-
 								Status
 							);
 						},
@@ -367,9 +361,9 @@ pub async fn Fn(
 			.expect("Vine task requires a Tokio runtime");
 
 			Err(VineError::RequestTimeout {
-				MethodName:MethodForLog,
-				SideCarIdentifier:SideCarIdentifier.to_string(),
-				TimeoutMilliseconds:TimeoutDuration.as_millis() as u64,
+				MethodName: MethodForLog,
+				SideCarIdentifier: SideCarIdentifier.to_string(),
+				TimeoutMilliseconds: TimeoutDuration.as_millis() as u64,
 			})
 		},
 	}
@@ -378,7 +372,6 @@ pub async fn Fn(
 use std::time::Duration;
 
 use serde_json::{Value, from_slice, to_vec};
-
 use tokio::{sync::watch, time::timeout};
 
 use crate::{
@@ -394,7 +387,10 @@ use crate::{
 			Registry::SideCarClients::Const as SIDECAR_CLIENTS,
 		},
 	},
-	Error::{Delivery::ErrorDelivery as Delivery, VineError::ErrorVineError as VineError},
+	Error::{
+		Delivery::ErrorDelivery as Delivery,
+		VineError::ErrorVineError as VineError,
+	},
 	Generated::{CancelOperationRequest, GenericRequest},
 	dev_log,
 };

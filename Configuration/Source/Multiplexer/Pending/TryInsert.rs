@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(self, <Identifier>, <Sender>) -> Option<Lease::PendingLease>`: reserves a
-//!   slot and inserts the sender; `None` when the budget is exhausted or the
-//!   identifier is already present.
+//! - `Fn(self, <Identifier>, <Sender>) -> Option<Lease::PendingLease>`:
+//!   reserves a slot and inserts the sender; `None` when the budget is
+//!   exhausted or the identifier is already present.
 //!
 //! ## Limits
 //!
@@ -12,7 +12,6 @@
 //! - An existing live sender for the same identifier is left untouched.
 
 impl MultiplexerPending {
-
 	/// Reserve a slot and insert the sender.
 	///
 	/// Returns `None` when the budget is exhausted or `Identifier` is already
@@ -21,9 +20,9 @@ impl MultiplexerPending {
 	pub fn TryInsert(
 		self: &Arc<Self>,
 
-		Identifier:u64,
+		Identifier: u64,
 
-		Sender:oneshot::Sender<GenericResponse>,
+		Sender: oneshot::Sender<GenericResponse>,
 	) -> Option<Lease::PendingLease> {
 		self.Used
 			.try_update(Ordering::AcqRel, Ordering::Acquire, |Used| {
@@ -46,7 +45,7 @@ impl MultiplexerPending {
 			return None;
 		}
 
-		Some(Lease::PendingLease { Identifier, Pending:self.clone() })
+		Some(Lease::PendingLease { Identifier, Pending: self.clone() })
 	}
 }
 
@@ -55,5 +54,4 @@ use std::sync::{Arc, atomic::Ordering};
 use tokio::sync::oneshot;
 
 use crate::Generated::GenericResponse;
-
 use super::{Lease, MultiplexerPending};

@@ -2,15 +2,14 @@
 
 #[test]
 fn Fn() {
-
 	assert!(Delivery::NotAdmitted("full".into()).IsSafeToFallback());
 
 	assert!(Delivery::NotSent("closed".into()).IsSafeToFallback());
 
-	assert!(!Delivery::Timeout { Milliseconds:1 }.IsSafeToFallback());
+	assert!(!Delivery::Timeout { Milliseconds: 1 }.IsSafeToFallback());
 
 	assert!(
-		!Delivery::RemoteRefused { Code:1, Message:"x".into() }
+		!Delivery::RemoteRefused { Code: 1, Message: "x".into() }
 			.IsSafeToFallback()
 	);
 

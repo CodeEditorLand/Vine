@@ -10,4 +10,4 @@
 //! - A default; a caller may bind another port.
 
 /// Default port for the MountainService gRPC server.
-pub const Const:u16 = Common::Generated::Endpoint::MountaingRPC_DefaultPort;
+pub const Const: u16 = Common::Generated::Endpoint::MountaingRPC_DefaultPort;

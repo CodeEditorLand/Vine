@@ -14,8 +14,7 @@
 ///
 /// A dropped sender parks the future forever instead of returning, so a closed
 /// cancel channel is not mistaken for a cancellation.
-pub(in crate::Multiplexer) async fn Fn(Signal:&mut watch::Receiver<bool>) {
-
+pub(in crate::Multiplexer) async fn Fn(Signal: &mut watch::Receiver<bool>) {
 	loop {
 		if *Signal.borrow_and_update() {
 			return;

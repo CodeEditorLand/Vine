@@ -12,13 +12,12 @@
 //!   `HANDLER_SURFACE` column layout.
 
 /// Generated `Surface` names from `RPC.rs` handler rows, sorted.
-pub(in crate::Boundary) fn Fn(Text:&str) -> Vec<String> {
-
+pub(in crate::Boundary) fn Fn(Text: &str) -> Vec<String> {
 	let Strings = Read_Pool(Text);
 
 	let Indices = Read_Column(Text, "HANDLER_SURFACE");
 
-	let mut Out:Vec<String> = Indices
+	let mut Out: Vec<String> = Indices
 		.into_iter()
 		.filter_map(|Index| Strings.get(Index).cloned())
 		.collect();
@@ -29,8 +28,7 @@ pub(in crate::Boundary) fn Fn(Text:&str) -> Vec<String> {
 }
 
 /// The quoted strings of the generated shared pool.
-fn Read_Pool(Text:&str) -> Vec<String> {
-
+fn Read_Pool(Text: &str) -> Vec<String> {
 	let Some(Start) = Text.find("const STRINGS: &[&'static str] = &[") else {
 		return Vec::new();
 	};
@@ -57,8 +55,7 @@ fn Read_Pool(Text:&str) -> Vec<String> {
 }
 
 /// The packed `u16` indices of one generated column.
-fn Read_Column(Text:&str, Name:&str) -> Vec<usize> {
-
+fn Read_Column(Text: &str, Name: &str) -> Vec<usize> {
 	let Marker = format!("const {Name}: &[u16] = &[");
 
 	let Some(Start) = Text.find(&Marker) else {
@@ -72,7 +69,7 @@ fn Read_Column(Text:&str, Name:&str) -> Vec<usize> {
 	};
 
 	Rest[..End]
-		.split(|Character:char| !Character.is_ascii_digit())
+		.split(|Character: char| !Character.is_ascii_digit())
 		.filter(|Part| !Part.is_empty())
 		.filter_map(|Part| Part.parse::<usize>().ok())
 		.collect()

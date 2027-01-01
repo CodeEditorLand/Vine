@@ -16,8 +16,7 @@
 /// Nanoseconds since the first call in this process; monotonic and
 /// process-relative.
 pub fn Fn() -> u64 {
-
-	static Start:once_cell::sync::Lazy<Hosted::Time::System_Clock> =
+	static Start: once_cell::sync::Lazy<Hosted::Time::System_Clock> =
 		once_cell::sync::Lazy::new(Hosted::Time::System_Clock::New);
 
 	Start.Uptime().as_nanos() as u64

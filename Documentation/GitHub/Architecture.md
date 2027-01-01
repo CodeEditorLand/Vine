@@ -99,7 +99,7 @@ graph TB
 | `Configuration/Generated/Protocol.proto` | Generated (Maintain Codegen Protocol) | Generated `ExtHostRPC` service/method entries                                     |
 | `Configuration/Generated/RPC.rs`         | Generated (Maintain Codegen Protocol) | Generated handler rows (`HANDLERS`) for the `ExtHostRPC` shapes                   |
 | `Configuration/Generated/Module.rs`      | Generated (Maintain Codegen Protocol) | Generated module for the Maintain Codegen Protocol tree                           |
-| [Proto/Air.proto][AirProto]              | Source in the [Air][Air] 🪁 Element   | `AirService` background daemon services                                           |
+| [Proto/Air.proto][AirProto]              | Source in the [`Air`][Air] 🪁 Element   | `AirService` background daemon services                                           |
 
 ---
 
@@ -495,8 +495,8 @@ The crate features are:
 | Service                                 | Port  | Default address | Components                                                      |
 | --------------------------------------- | ----- | --------------- | --------------------------------------------------------------- |
 | [Mountain][Mountain] ⛰️ [Vine][Vine] 🌿 | 50051 | `[::1]:50051`   | [`Mountain`][Mountain] (server), [`Cocoon`][Cocoon] 🦋 (client) |
-| [Cocoon][Cocoon] 🦋 [Vine][Vine] 🌿     | 50052 | `[::1]:50052`   | [`Cocoon`][Cocoon] (server), [`Mountain`][Mountain] ⛰️ (client) |
-| [Air][Air] 🪁 [Vine][Vine] 🌿           | 50053 | `[::1]:50053`   | [`Air`][Air] (server)                                           |
+| [`Cocoon`][Cocoon] 🦋 [Vine][Vine] 🌿     | 50052 | `[::1]:50052`   | [`Cocoon`][Cocoon] (server), [`Mountain`][Mountain] ⛰️ (client) |
+| [`Air`][Air] 🪁 [Vine][Vine] 🌿           | 50053 | `[::1]:50053`   | [`Air`][Air] (server)                                           |
 
 The ports and addresses are defaults declared in
 `Configuration/Source/Policy/Endpoint/`; a caller may bind another port, and
@@ -559,7 +559,7 @@ There is no TypeScript proto codegen step. The [`Wind`][Wind] 🍃 Element's
 [Transport/Codec.ts][WindCodec] is the one hand-written proto3 codec and gRPC
 framing module for the generic `Proto/Vine.proto` messages; it compiles to the
 [`Wind`][Wind] 🍃 package's transport codec output and is imported by
-[Cocoon][Cocoon] 🦋's relay and server and by [`Wind`][Wind] 🍃's
+[`Cocoon`][Cocoon] 🦋's relay and server and by [`Wind`][Wind] 🍃's
 `gRPCChannelClient`. The generated `Configuration/Generated/Protocol.proto`
 carries 172 shape-level `ExtHostRPC` RPCs.
 

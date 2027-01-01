@@ -2,15 +2,14 @@
 
 /// Bound loopback server address, shutdown trigger, join handle and call count.
 pub(super) struct Served {
+	pub(super) Addr: SocketAddr,
 
-	pub(super) Addr:SocketAddr,
-
-	pub(super) Shutdown:tokio::sync::oneshot::Sender<()>,
+	pub(super) Shutdown: tokio::sync::oneshot::Sender<()>,
 
 	pub(super) Task:
 		tokio::task::JoinHandle<Result<(), tonic::transport::Error>>,
 
-	pub(super) Cocoon_Calls:Arc<AtomicUsize>,
+	pub(super) Cocoon_Calls: Arc<AtomicUsize>,
 }
 
 use std::{

@@ -2,20 +2,21 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<ServerName>, <Address>, <Router>) -> Result<ServerHandle::SpawnBindTaskServerHandle,
-//!   VineError>`: binds `Address` before spawning, logs, spawns
-//!   `Router.serve_with_incoming`, and returns the bound `Endpoint` with the
-//!   task `Completion`.
+//! - `Fn(<ServerName>, <Address>, <Router>) ->
+//!   Result<ServerHandle::SpawnBindTaskServerHandle, VineError>`: binds
+//!   `Address` before spawning, logs, spawns `Router.serve_with_incoming`, and
+//!   returns the bound `Endpoint` with the task `Completion`.
 //! - `Bind::Fn(<Address>) -> Result<(SocketAddr,
-//!   ConnectionLimit::Incoming::ConnectionLimitIncoming), VineError>`: validates `Address`
-//!   against the resolved route policy (`Route::Guard::Assert_Bind::Fn`), binds
-//!   a non-blocking TCP listener, wraps the accept stream with
-//!   `ConnectionLimit::Limit::Fn` (`Server::Constants::MaxConnections::Const`
-//!   and `Server::Constants::ConnectionTimeout::Const`, views of `Policy`),
-//!   reads the OS-assigned address, and registers it with tokio without
-//!   spawning.
-//! - `MUST` report the OS-bound address in `ServerHandle::SpawnBindTaskServerHandle::Endpoint`;
-//!   with port `0`, this is the assigned ephemeral port.
+//!   ConnectionLimit::Incoming::ConnectionLimitIncoming), VineError>`:
+//!   validates `Address` against the resolved route policy
+//!   (`Route::Guard::Assert_Bind::Fn`), binds a non-blocking TCP listener,
+//!   wraps the accept stream with `ConnectionLimit::Limit::Fn`
+//!   (`Server::Constants::MaxConnections::Const` and
+//!   `Server::Constants::ConnectionTimeout::Const`, views of `Policy`), reads
+//!   the OS-assigned address, and registers it with tokio without spawning.
+//! - `MUST` report the OS-bound address in
+//!   `ServerHandle::SpawnBindTaskServerHandle::Endpoint`; with port `0`, this
+//!   is the assigned ephemeral port.
 //! - `MUST` cap concurrently admitted connections at
 //!   `Policy::Capacity::MaxConnections::Const` and drop an accepted connection
 //!   that waits longer than `Policy::Transport::ConnectionTimeout::Const` for a
@@ -54,29 +55,24 @@ pub mod ServerHandle;
 /// address the route policy refuses, `VineError::RPCError` for a TLS or bind
 /// failure); the error is returned before any task is spawned.
 pub fn Fn(
-	ServerName:String,
+	ServerName: String,
 
-	Address:SocketAddr,
+	Address: SocketAddr,
 
-	Router:Router,
+	Router: Router,
 ) -> Result<ServerHandle::SpawnBindTaskServerHandle, VineError> {
-
 	let (Endpoint, Incoming) = Bind::Fn(Address)?;
 
 	dev_log!(
 		"grpc",
-
 		"[Vine::Server] Starting {} gRPC server on {}",
-
 		ServerName,
-
 		Endpoint
 	);
 
 	Ok(ServerHandle::SpawnBindTaskServerHandle {
-		Completion:Hosted::Execution::Spawn::Owned(
+		Completion: Hosted::Execution::Spawn::Owned(
 			Hosted::Execution::Lane::ExecutionLane::Background,
-
 			async move {
 				let Result_ = Router.serve_with_incoming(Incoming).await;
 
@@ -84,9 +80,7 @@ pub fn Fn(
 					Ok(()) => {
 						dev_log!(
 							"grpc",
-
 							"[Vine::Server] {} server shut down gracefully",
-
 							ServerName
 						);
 					},
@@ -94,11 +88,8 @@ pub fn Fn(
 					Err(Error) => {
 						dev_log!(
 							"grpc",
-
 							"error: [Vine::Server] {} gRPC server error: {}",
-
 							ServerName,
-
 							Error
 						);
 					},
@@ -120,9 +111,7 @@ mod Tests {
 		for Address in ["0.0.0.0:0", "[::]:0", "192.168.1.10:0"] {
 			assert!(
 				Bind::Fn(Address.parse().unwrap()).is_err(),
-
 				"{} must be refused by the loopback bind assertion",
-
 				Address
 			);
 		}

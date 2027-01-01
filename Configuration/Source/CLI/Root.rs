@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `CLIRootRow`: the clap root parser named `DescriptorMain` with one optional
-//!   `CLI::Verb::CLIVerbEnum` subcommand.
+//! - `CLIRootRow`: the clap root parser named `DescriptorMain` with one
+//!   optional `CLI::Verb::CLIVerbEnum` subcommand.
 //! - `MUST` an absent verb yield `None`; `CLI::Run::Fn` refuses it because
 //!   `Export` requires `--Out` (mechanism: `Option` field).
 //! - Refuses a global flag table: the parser has no flag fields; flags belong
@@ -28,7 +28,7 @@
 pub struct CLIRootRow {
 	/// The verb to run, or none when the binary was started bare.
 	#[command(subcommand)]
-	pub Verb:Option<crate::CLI::Verb::CLIVerbEnum>,
+	pub Verb: Option<crate::CLI::Verb::CLIVerbEnum>,
 }
 
 /// Type alias expected by Hosted::CLI_Main!.

@@ -13,8 +13,7 @@
 
 /// Handles `outputChannel.replace` by emitting the generated
 /// `OutputReplaceDTO` on `sky://output/replace`.
-pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
-
+pub async fn Fn(Host: &dyn VineHost, Parameter: &Value) {
 	let Channel = V!(Alias3_Text(Parameter, "channel", "name", "handle", ""));
 
 	let Text = V!(Parameter |> Key("value") |> Texted |> Or(""));
@@ -27,26 +26,21 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	Host.EmitToRenderer(
 		"sky://output/replace",
-
 		json!(OutputReplaceDTO {
-			channel:Channel.to_string(),
-			value:Text.to_string(),
+			channel: Channel.to_string(),
+			value: Text.to_string(),
 		}),
 	);
 
 	dev_log!(
 		"grpc",
-
 		"[OutputChannel] replace channel={} bytes={}",
-
 		Channel,
-
 		Text.len()
 	);
 }
 
 use serde_json::{Value, json};
-
 use Common::Generated::Contract::CrossLanguage::OutputReplaceDTO;
 
 use crate::{Host::VineHost::HostVineHost as VineHost, dev_log};

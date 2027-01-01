@@ -9,4 +9,4 @@
 //! - Decimal only; no sign or grouping.
 
 /// Format a `uint64` as canonical decimal text.
-pub fn Fn(Value:u64) -> String { Value.to_string() }
+pub fn Fn(Value: u64) -> String { Value.to_string() }

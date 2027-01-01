@@ -9,4 +9,4 @@
 //! - A wire constant.
 
 /// gRPC `RESOURCE_EXHAUSTED`.
-pub(in crate::Multiplexer) const Const:i32 = 8;
+pub(in crate::Multiplexer) const Const: i32 = 8;

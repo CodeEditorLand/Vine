@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `ConnectionLimitLimitedConnection`: one admitted TCP connection that owns a connection slot until
-//!   dropped; `Inner` is the accepted stream and `_Permit` frees the slot on
-//!   drop.
+//! - `ConnectionLimitLimitedConnection`: one admitted TCP connection that owns
+//!   a connection slot until dropped; `Inner` is the accepted stream and
+//!   `_Permit` frees the slot on drop.
 //! - `ImplAsyncRead`, `ImplAsyncWrite`, `ImplConnected`: delegate to the inner
 //!   `TcpStream`.
 //!
@@ -14,12 +14,11 @@
 
 /// One admitted TCP connection that owns a connection slot until dropped.
 pub struct ConnectionLimitLimitedConnection {
-
 	/// The accepted stream.
-	pub(in crate::Server::ConnectionLimit) Inner:TcpStream,
+	pub(in crate::Server::ConnectionLimit) Inner: TcpStream,
 
 	/// The connection slot; dropping it frees the slot for the next accept.
-	pub(in crate::Server::ConnectionLimit) _Permit:OwnedSemaphorePermit,
+	pub(in crate::Server::ConnectionLimit) _Permit: OwnedSemaphorePermit,
 }
 
 pub mod ImplAsyncRead;

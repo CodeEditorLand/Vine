@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `SecuritySessionInterceptor`: rejects unauthenticated and (by policy) non-loopback gRPC
-//!   requests.
+//! - `SecuritySessionInterceptor`: rejects unauthenticated and (by policy)
+//!   non-loopback gRPC requests.
 //! - `New(<Token>)`: builds an interceptor for an explicit session token
 //!   (loopback only).
 //! - `FromSession()`: builds an interceptor from the process-wide session token
@@ -22,10 +22,9 @@
 /// Rejects unauthenticated and (by policy) non-loopback gRPC requests.
 #[derive(Clone, Debug)]
 pub struct SecuritySessionInterceptor {
+	Token: String,
 
-	Token:String,
-
-	Policy:Route::Policy::RoutePolicy,
+	Policy: Route::Policy::RoutePolicy,
 }
 
 /// Type alias for the interceptor struct.
@@ -42,16 +41,16 @@ pub mod New;
 #[cfg(test)]
 mod Tests {
 	fn RequestWithPeer(
-		Remote:Option<SocketAddr>,
+		Remote: Option<SocketAddr>,
 
-		Token:Option<&str>,
+		Token: Option<&str>,
 	) -> tonic::Request<()> {
 		let mut Request_ = tonic::Request::new(());
 
 		Request_.extensions_mut().insert(TcpConnectInfo {
-			local_addr:Some("127.0.0.1:50051".parse().unwrap()),
+			local_addr: Some("127.0.0.1:50051".parse().unwrap()),
 
-			remote_addr:Remote,
+			remote_addr: Remote,
 		});
 
 		if let Some(Token) = Token {
@@ -73,7 +72,8 @@ mod Tests {
 	/// A loopback request carrying the right token is accepted.
 	#[test]
 	fn AcceptsAuthenticatedLoopbackRequest() {
-		let mut Interceptor = SecuritySessionInterceptor::New("session-secret".to_string());
+		let mut Interceptor =
+			SecuritySessionInterceptor::New("session-secret".to_string());
 
 		assert!(
 			Interceptor
@@ -85,14 +85,14 @@ mod Tests {
 	/// Missing token metadata is refused with `Unauthenticated`.
 	#[test]
 	fn RejectsMissingToken() {
-		let mut Interceptor = SecuritySessionInterceptor::New("session-secret".to_string());
+		let mut Interceptor =
+			SecuritySessionInterceptor::New("session-secret".to_string());
 
 		assert_eq!(
 			Interceptor
 				.call(RequestWithPeer(Loopback(), None))
 				.expect_err("missing token must be refused")
 				.code(),
-
 			tonic::Code::Unauthenticated
 		);
 	}
@@ -100,14 +100,14 @@ mod Tests {
 	/// A wrong token is refused with `Unauthenticated`.
 	#[test]
 	fn RejectsWrongToken() {
-		let mut Interceptor = SecuritySessionInterceptor::New("session-secret".to_string());
+		let mut Interceptor =
+			SecuritySessionInterceptor::New("session-secret".to_string());
 
 		assert_eq!(
 			Interceptor
 				.call(RequestWithPeer(Loopback(), Some("wrong-secret")))
 				.expect_err("wrong token must be refused")
 				.code(),
-
 			tonic::Code::Unauthenticated
 		);
 	}
@@ -115,23 +115,22 @@ mod Tests {
 	/// A non-loopback peer is refused even with the right token.
 	#[test]
 	fn RejectsRemotePeer() {
-		let mut Interceptor = SecuritySessionInterceptor::New("session-secret".to_string());
+		let mut Interceptor =
+			SecuritySessionInterceptor::New("session-secret".to_string());
 
 		assert_eq!(
 			Interceptor
 				.call(RequestWithPeer(
 					{
-						let Eliminated:Option<SocketAddr> =
+						let Eliminated: Option<SocketAddr> =
 							Some("192.168.1.20:55000".parse().unwrap());
 
 						Eliminated
 					},
-
 					Some("session-secret")
 				))
 				.expect_err("remote peer must be refused")
 				.code(),
-
 			tonic::Code::PermissionDenied
 		);
 	}
@@ -139,14 +138,14 @@ mod Tests {
 	/// A request with no peer address is refused fail-closed.
 	#[test]
 	fn RejectsUnknownPeer() {
-		let mut Interceptor = SecuritySessionInterceptor::New("session-secret".to_string());
+		let mut Interceptor =
+			SecuritySessionInterceptor::New("session-secret".to_string());
 
 		assert_eq!(
 			Interceptor
 				.call(RequestWithPeer(None, Some("session-secret")))
 				.expect_err("unknown peer must be refused")
 				.code(),
-
 			tonic::Code::PermissionDenied
 		);
 	}
@@ -156,7 +155,6 @@ mod Tests {
 	use tonic::{service::Interceptor, transport::server::TcpConnectInfo};
 
 	use super::*;
-
 	use crate::Security;
 }
 

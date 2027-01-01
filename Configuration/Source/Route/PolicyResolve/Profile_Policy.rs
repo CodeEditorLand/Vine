@@ -2,16 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Profile) -> Option<Policy::RoutePolicy>`: maps a build profile name onto
-//!   its Vine policy.
+//! - `Fn(Profile) -> Option<Policy::RoutePolicy>`: maps a build profile name
+//!   onto its Vine policy.
 //!
 //! ## Limits
 //!
 //! - Returns `None` for an unknown profile or preset.
 
 /// Maps a build profile name onto its Vine policy.
-pub fn Fn(Profile:&str) -> Option<Policy::RoutePolicy> {
-
+pub fn Fn(Profile: &str) -> Option<Policy::RoutePolicy> {
 	Profiles::Const
 		.iter()
 		.find(|(Name, _)| *Name == Profile)

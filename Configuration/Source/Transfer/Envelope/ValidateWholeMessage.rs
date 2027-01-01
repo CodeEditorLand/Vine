@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Frame>, <Max>) -> Result<usize, TransferError::TransferTransferError>`: measures
-//!   `encoded_len()` of the whole envelope and returns it when `<= Max`,
-//!   otherwise refuses with the actual and max sizes.
+//! - `Fn(<Frame>, <Max>) -> Result<usize,
+//!   TransferError::TransferTransferError>`: measures `encoded_len()` of the
+//!   whole envelope and returns it when `<= Max`, otherwise refuses with the
+//!   actual and max sizes.
 //!
 //! ## Limits
 //!
@@ -14,14 +15,19 @@
 ///
 /// # Errors
 ///
-/// Returns `TransferError::TransferTransferError::WholeMessageTooLarge` when `encoded_len()`
-/// exceeds `Max`.
-pub fn Fn(Frame:&Envelope, Max:usize) -> Result<usize, TransferError::TransferTransferError> {
-
+/// Returns `TransferError::TransferTransferError::WholeMessageTooLarge` when
+/// `encoded_len()` exceeds `Max`.
+pub fn Fn(
+	Frame: &Envelope,
+	Max: usize,
+) -> Result<usize, TransferError::TransferTransferError> {
 	let Actual = Frame.encoded_len();
 
 	if Actual > Max {
-		Err(TransferError::TransferTransferError::WholeMessageTooLarge { Actual, Max })
+		Err(TransferError::TransferTransferError::WholeMessageTooLarge {
+			Actual,
+			Max,
+		})
 	} else {
 		Ok(Actual)
 	}
@@ -30,5 +36,4 @@ pub fn Fn(Frame:&Envelope, Max:usize) -> Result<usize, TransferError::TransferTr
 use prost::Message;
 
 use super::super::TransferError;
-
 use crate::Generated::Envelope;

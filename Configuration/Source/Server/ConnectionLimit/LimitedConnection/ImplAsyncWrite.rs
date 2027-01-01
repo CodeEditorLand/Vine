@@ -10,13 +10,12 @@
 //! - Delegates only; no buffering of its own.
 
 impl AsyncWrite for ConnectionLimitLimitedConnection {
-
 	fn poll_write(
 		self: Pin<&mut Self>,
 
-		Cx:&mut Context<'_>,
+		Cx: &mut Context<'_>,
 
-		Buf:&[u8],
+		Buf: &[u8],
 	) -> Poll<io::Result<usize>> {
 		Pin::new(&mut self.get_mut().Inner).poll_write(Cx, Buf)
 	}
@@ -24,7 +23,7 @@ impl AsyncWrite for ConnectionLimitLimitedConnection {
 	fn poll_flush(
 		self: Pin<&mut Self>,
 
-		Cx:&mut Context<'_>,
+		Cx: &mut Context<'_>,
 	) -> Poll<io::Result<()>> {
 		Pin::new(&mut self.get_mut().Inner).poll_flush(Cx)
 	}
@@ -32,7 +31,7 @@ impl AsyncWrite for ConnectionLimitLimitedConnection {
 	fn poll_shutdown(
 		self: Pin<&mut Self>,
 
-		Cx:&mut Context<'_>,
+		Cx: &mut Context<'_>,
 	) -> Poll<io::Result<()>> {
 		Pin::new(&mut self.get_mut().Inner).poll_shutdown(Cx)
 	}

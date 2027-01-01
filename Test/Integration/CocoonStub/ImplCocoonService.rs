@@ -2,29 +2,28 @@
 
 #[tonic::async_trait]
 impl CocoonService for CocoonStub {
-
 	async fn process_mountain_request(
 		&self,
 
-		Request_:Request<GenericRequest>,
+		Request_: Request<GenericRequest>,
 	) -> Result<Response<GenericResponse>, Status> {
 		self.Calls.fetch_add(1, Ordering::Relaxed);
 
 		let Request_ = Request_.into_inner();
 
 		Ok(Response::new(GenericResponse {
-			request_identifier:Request_.request_identifier,
+			request_identifier: Request_.request_identifier,
 
-			result:Request_.parameter,
+			result: Request_.parameter,
 
-			error:None,
+			error: None,
 		}))
 	}
 
 	async fn send_mountain_notification(
 		&self,
 
-		_Request:Request<GenericNotification>,
+		_Request: Request<GenericNotification>,
 	) -> Result<Response<Empty>, Status> {
 		self.Calls.fetch_add(1, Ordering::Relaxed);
 
@@ -34,7 +33,7 @@ impl CocoonService for CocoonStub {
 	async fn cancel_operation(
 		&self,
 
-		_Request:Request<CancelOperationRequest>,
+		_Request: Request<CancelOperationRequest>,
 	) -> Result<Response<Empty>, Status> {
 		Ok(Response::new(Empty {}))
 	}
@@ -44,7 +43,7 @@ impl CocoonService for CocoonStub {
 	async fn open_channel_from_mountain(
 		&self,
 
-		_Request:Request<Streaming<Envelope>>,
+		_Request: Request<Streaming<Envelope>>,
 	) -> Result<Response<Self::OpenChannelFromMountainStream>, Status> {
 		Ok(Response::new(Box::pin(futures::stream::empty())))
 	}
@@ -53,9 +52,7 @@ impl CocoonService for CocoonStub {
 use std::sync::atomic::Ordering;
 
 use futures::Stream;
-
 use tonic::{Request, Response, Status, Streaming};
-
 use Vine::Generated::{
 	CancelOperationRequest,
 	Empty,

@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `StatFieldRow`: one typed wire-field row with `Wire` (`Schema::WireField`), the
-//!   `Semantic` meaning and the typed `Unit` (`Schema::Unit`).
+//! - `StatFieldRow`: one typed wire-field row with `Wire`
+//!   (`Schema::WireField`), the `Semantic` meaning and the typed `Unit`
+//!   (`Schema::Unit`).
 //!
 //! ## Limits
 //!
@@ -14,15 +15,14 @@
 /// One wire field and what it means on the semantic side.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct StatFieldRow {
-
 	/// The field name as declared in `Proto/Vine.proto`.
-	pub Wire:WireField::Enum,
+	pub Wire: WireField::Enum,
 
 	/// The semantic attribute this field carries.
-	pub Semantic:&'static str,
+	pub Semantic: &'static str,
 
 	/// The unit or encoding of the value.
-	pub Unit:Unit::Enum,
+	pub Unit: Unit::Enum,
 }
 
 use super::Schema::{Unit, WireField};

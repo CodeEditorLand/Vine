@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `CLIVerbEnum`: the closed set of DescriptorMain verbs, one variant per command
-//!   spelling (`Export`).
+//! - `CLIVerbEnum`: the closed set of DescriptorMain verbs, one variant per
+//!   command spelling (`Export`).
 //! - `MUST` write out every command spelling with `#[command(name = "...")]`
 //!   and every long flag with `#[arg(long = "...")]` (mechanism: explicit
 //!   attributes; no `rename_all`).
@@ -23,13 +23,12 @@
 /// The DescriptorMain verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
 pub enum CLIVerbEnum {
-
 	/// Write the protocol descriptor as a JSON document
 	#[command(name = "Export")]
 	Export {
 		/// The path the descriptor document is written to
 		#[arg(long = "Out", alias = "out")]
-		Out:PathBuf,
+		Out: PathBuf,
 	},
 }
 

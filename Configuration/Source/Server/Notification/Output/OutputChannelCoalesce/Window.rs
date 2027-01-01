@@ -15,6 +15,6 @@
 //! human-perceptible scroll lag.
 
 /// Maximum delay between an append arriving and its flush.
-pub(crate) const Const:Duration = Duration::from_millis(50);
+pub(crate) const Const: Duration = Duration::from_millis(50);
 
 use std::time::Duration;

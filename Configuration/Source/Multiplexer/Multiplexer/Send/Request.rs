@@ -13,7 +13,6 @@
 //! - Does not retry; a frame that may have reached the peer is never replayed.
 
 impl MultiplexerMultiplexer {
-
 	/// Send a request and await the matching response.
 	///
 	/// One absolute deadline covers queue admission, serialisation and the
@@ -22,18 +21,17 @@ impl MultiplexerMultiplexer {
 	pub async fn Request(
 		&self,
 
-		Method:String,
+		Method: String,
 
-		Parameters:Value,
+		Parameters: Value,
 
-		Timeout:Duration,
+		Timeout: Duration,
 
-		mut Cancel:watch::Receiver<bool>,
+		mut Cancel: watch::Receiver<bool>,
 	) -> Result<Value, Delivery> {
 		if self.Closed.load(Ordering::Acquire) {
 			return Err(Delivery::StreamClosed(format!(
 				"multiplexer for '{}' is closed",
-
 				self.SideCarIdentifier
 			)));
 		}
@@ -47,7 +45,6 @@ impl MultiplexerMultiplexer {
 
 		let Identifier = V!(Delivery_Required(
 			self.AllocateIdentifier(),
-
 			"request identifier space exhausted without a free slot"
 		))?;
 
@@ -58,27 +55,25 @@ impl MultiplexerMultiplexer {
 			self.Pending.TryInsert(Identifier, Tx).ok_or_else(|| {
 				Delivery::NotAdmitted(format!(
 					"pending-request budget of {} is exhausted",
-
 					Limits::MaxPending::Const
 				))
 			})?;
 
 		let Frame = Envelope {
-			channel_id:0,
+			channel_id: 0,
 
-			payload:Some(Payload::Request(GenericRequest {
-				method:Method.clone(),
+			payload: Some(Payload::Request(GenericRequest {
+				method: Method.clone(),
 
-				parameter:Bytes,
+				parameter: Bytes,
 
-				request_identifier:Identifier,
+				request_identifier: Identifier,
 			})),
 		};
 
 		V!(Delivery_NotAdmitted(
 			crate::Transfer::Envelope::ValidateWholeMessage::Fn(
 				&Frame,
-
 				Limits::MaxFrameBytes::Const
 			)
 		))?;
@@ -138,7 +133,6 @@ impl MultiplexerMultiplexer {
 				if Response.request_identifier != Identifier {
 					return Err(Delivery::ProtocolViolation(format!(
 						"response id {} does not match pending id {}",
-
 						Response.request_identifier, Identifier
 					)));
 				}
@@ -156,7 +150,7 @@ impl MultiplexerMultiplexer {
 				self.SendCancel(Identifier).await;
 
 				Err(Delivery::Timeout {
-					Milliseconds:Timeout.as_millis() as u64,
+					Milliseconds: Timeout.as_millis() as u64,
 				})
 			},
 
@@ -172,7 +166,6 @@ impl MultiplexerMultiplexer {
 use std::{sync::atomic::Ordering, time::Duration};
 
 use serde_json::Value;
-
 use tokio::sync::{oneshot, watch};
 
 use crate::{
@@ -184,5 +177,4 @@ use crate::{
 		Support::{DecodeResponse, WaitForCancel},
 	},
 };
-
 use super::super::MultiplexerMultiplexer;

@@ -4,14 +4,13 @@
 /// on every top-level message, enum, service and method name.
 #[test]
 fn Fn() {
-
 	let Source = include_str!("../../../../../Proto/Vine.proto");
 
-	let mut Messages:Vec<String> = Vec::new();
+	let mut Messages: Vec<String> = Vec::new();
 
-	let mut Enums:Vec<String> = Vec::new();
+	let mut Enums: Vec<String> = Vec::new();
 
-	let mut Services:Vec<(String, Vec<String>)> = Vec::new();
+	let mut Services: Vec<(String, Vec<String>)> = Vec::new();
 
 	let mut Depth = 0i32;
 
@@ -28,13 +27,11 @@ fn Fn() {
 			} else if let Some(Name) = Trim
 				.strip_prefix("enum ")
 				.and_then(|Rest| Rest.strip_suffix('{'))
-
 			{
 				Enums.push(Name.trim().to_string());
 			} else if let Some(Name) = Trim
 				.strip_prefix("service ")
 				.and_then(|Rest| Rest.strip_suffix('{'))
-
 			{
 				Services.push((Name.trim().to_string(), Vec::new()));
 			}
@@ -54,24 +51,30 @@ fn Fn() {
 
 	let Files = Set();
 
-	let mut Descriptor_Messages:Vec<String> =
-		Files[0].Body.Messages.iter().map(|Message| Message.Body.Name.clone()).collect();
+	let mut Descriptor_Messages: Vec<String> = Files[0]
+		.Body
+		.Messages
+		.iter()
+		.map(|Message| Message.Body.Name.clone())
+		.collect();
 
-	let mut Descriptor_Enums:Vec<String> = Files[0]
-		.Body.Enums
+	let mut Descriptor_Enums: Vec<String> = Files[0]
+		.Body
+		.Enums
 		.iter()
 		.map(|Enumeration| Enumeration.Body.Name.clone())
 		.collect();
 
-	let mut Descriptor_Services:Vec<(String, Vec<String>)> = Files[0]
-		.Body.Services
+	let mut Descriptor_Services: Vec<(String, Vec<String>)> = Files[0]
+		.Body
+		.Services
 		.iter()
 		.map(|Service| {
 			(
 				Service.Body.Name.clone(),
-
 				Service
-					.Body.Methods
+					.Body
+					.Methods
 					.iter()
 					.map(|Method| Method.Body.Name.clone())
 					.collect(),

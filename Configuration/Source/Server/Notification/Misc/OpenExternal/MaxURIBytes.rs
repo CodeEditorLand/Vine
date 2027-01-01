@@ -9,4 +9,4 @@
 //! - Measured with `str::len`, in bytes.
 
 /// The longest URI accepted, in bytes.
-pub const Const:usize = 4096;
+pub const Const: usize = 4096;

@@ -10,14 +10,16 @@
 //!   outcome is terminal or ambiguous.
 
 impl ErrorDelivery {
-
 	/// True only when no frame could have reached the peer.
 	///
 	/// A caller may retry on another transport in exactly this case. Every
 	/// other outcome is either a terminal application result or ambiguous, and
 	/// replaying an ambiguous mutation is never safe.
 	pub fn IsSafeToFallback(&self) -> bool {
-		matches!(self, ErrorDelivery::NotAdmitted(_) | ErrorDelivery::NotSent(_))
+		matches!(
+			self,
+			ErrorDelivery::NotAdmitted(_) | ErrorDelivery::NotSent(_)
+		)
 	}
 }
 

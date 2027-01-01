@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<SideCarIdentifier>, <Method>, <Parameters>, <Direction>)`: builds a
-//!   `NotificationFrame::ContractNotificationFrame` with a fresh sequence and `DevLog::Now::Fn()`
-//!   timestamp and sends it on
+//!   `NotificationFrame::ContractNotificationFrame` with a fresh sequence and
+//!   `DevLog::Now::Fn()` timestamp and sends it on
 //!   `Client::State::Shared::Registry::NotificationBroadcast::Const`.
 //! - `MUST NOT` stall the producer: the broadcast `send` result is discarded.
 //!
@@ -18,28 +18,27 @@
 /// `SendNotification::Fn` after the wire send succeeds and from the streaming
 /// multiplexer; the send result is discarded.
 pub fn Fn(
-	SideCarIdentifier:&str,
+	SideCarIdentifier: &str,
 
-	Method:&str,
+	Method: &str,
 
-	Parameters:&Value,
+	Parameters: &Value,
 
-	Direction:NotificationFrame::Direction::NotificationFrameDirectionEnum,
+	Direction: NotificationFrame::Direction::NotificationFrameDirectionEnum,
 ) {
-
 	let _ = Shared::Registry::NotificationBroadcast::Const.send(
 		NotificationFrame::ContractNotificationFrame {
 			Direction,
 
-			Method:Method.to_string(),
+			Method: Method.to_string(),
 
-			Parameters:Parameters.clone(),
+			Parameters: Parameters.clone(),
 
-			Sequence:NotificationFrame::NextSequence::Fn(),
+			Sequence: NotificationFrame::NextSequence::Fn(),
 
-			SideCarIdentifier:SideCarIdentifier.to_string(),
+			SideCarIdentifier: SideCarIdentifier.to_string(),
 
-			TimestampNanos:DevLog::Now::Fn(),
+			TimestampNanos: DevLog::Now::Fn(),
 		},
 	);
 }

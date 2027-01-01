@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Emitter>, <Channel>, <Value>) -> Outcome::OutputChannelCoalesceOutcomeEnum`: refuses when
-//!   `Disabled::Fn()` is true (`Outcome::OutputChannelCoalesceOutcomeEnum::Disabled`), otherwise enqueues
-//!   through `Drain::Fn()` and `Send_To::Fn`.
+//! - `Fn(<Emitter>, <Channel>, <Value>) ->
+//!   Outcome::OutputChannelCoalesceOutcomeEnum`: refuses when `Disabled::Fn()`
+//!   is true (`Outcome::OutputChannelCoalesceOutcomeEnum::Disabled`), otherwise
+//!   enqueues through `Drain::Fn()` and `Send_To::Fn`.
 //!
 //! ## Limits
 //!
@@ -12,13 +13,12 @@
 
 /// Submit a pending append for coalescing.
 pub fn Fn(
-	Emitter:Arc<dyn RendererEmitter>,
+	Emitter: Arc<dyn RendererEmitter>,
 
-	Channel:String,
+	Channel: String,
 
-	Value:String,
+	Value: String,
 ) -> Outcome::OutputChannelCoalesceOutcomeEnum {
-
 	if Disabled::Fn() {
 		return Outcome::OutputChannelCoalesceOutcomeEnum::Disabled;
 	}
@@ -31,5 +31,4 @@ pub fn Fn(
 use std::sync::Arc;
 
 use crate::Host::RendererEmitter::HostRendererEmitter as RendererEmitter;
-
 use super::{Disabled, Drain, Outcome, Send_To};

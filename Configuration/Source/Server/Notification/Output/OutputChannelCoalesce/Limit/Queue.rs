@@ -10,5 +10,5 @@
 //! - A view of `Support::Queue::Const`; the shared capacity owns the value.
 
 /// Maximum pending appends in the bounded coalescing queue.
-pub(crate) const Const:usize =
+pub(crate) const Const: usize =
 	crate::Server::Notification::Support::Queue::Const;

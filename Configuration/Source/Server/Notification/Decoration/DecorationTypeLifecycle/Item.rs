@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `DecorationTypeLifecycleItemRow`: carries the renderer emitter, the `sky://decoration/<suffix>`
-//!   channel and the payload of one create or dispose call.
+//! - `DecorationTypeLifecycleItemRow`: carries the renderer emitter, the
+//!   `sky://decoration/<suffix>` channel and the payload of one create or
+//!   dispose call.
 //!
 //! ## Limits
 //!
@@ -12,15 +13,14 @@
 
 /// One queued decoration event.
 pub struct DecorationTypeLifecycleItemRow {
-
 	/// The renderer emitter that receives the batch for this owner.
-	pub(crate) Emitter:Arc<dyn RendererEmitter>,
+	pub(crate) Emitter: Arc<dyn RendererEmitter>,
 
 	/// The `sky://decoration/<suffix>` channel this payload belongs to.
-	pub(crate) Channel:String,
+	pub(crate) Channel: String,
 
 	/// The notification payload to batch.
-	pub(crate) Payload:Value,
+	pub(crate) Payload: Value,
 }
 
 use std::sync::Arc;

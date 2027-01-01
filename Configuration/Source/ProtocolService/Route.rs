@@ -15,7 +15,6 @@
 //! - `payload` is always empty; no row has a concrete implementation yet.
 
 impl ProtocolService {
-
 	/// Route one call to the generated handler row for its exact surface.
 	///
 	/// # Errors
@@ -24,16 +23,15 @@ impl ProtocolService {
 	/// `Status::invalid_argument` when the request claims a different non-empty
 	/// `surface`.
 	pub async fn Route(
-		Surface:&str,
+		Surface: &str,
 
-		Request:tonic::Request<Generated::RpcRequest>,
+		Request: tonic::Request<Generated::RpcRequest>,
 	) -> Result<tonic::Response<Generated::RpcResponse>, tonic::Status> {
 		let Claimed = Request.get_ref().surface.as_str();
 
 		if !Claimed.is_empty() && Claimed != Surface {
 			return Err(tonic::Status::invalid_argument(format!(
 				"Surface_Mismatch:{}:{}",
-
 				Surface, Claimed
 			)));
 		}
@@ -41,15 +39,14 @@ impl ProtocolService {
 		let Some(Row) = crate::ProtocolGenerated::RPC::Find(Surface) else {
 			return Err(tonic::Status::not_found(format!(
 				"Unknown_Surface:{}",
-
 				Surface
 			)));
 		};
 
 		Ok(tonic::Response::new(Generated::RpcResponse {
-			payload:String::new(),
+			payload: String::new(),
 
-			error:Outcome::Fn(Row.Provider, Surface),
+			error: Outcome::Fn(Row.Provider, Surface),
 		}))
 	}
 }

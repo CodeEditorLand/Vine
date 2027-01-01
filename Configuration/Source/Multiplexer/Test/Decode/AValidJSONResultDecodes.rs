@@ -2,20 +2,18 @@
 
 #[test]
 fn Fn() {
-
 	assert_eq!(
 		DecodeResponse(GenericResponse {
-			error:None,
+			error: None,
 
-			request_identifier:1,
+			request_identifier: 1,
 
-			result:serde_json::to_vec(&serde_json::json!({"ok":true})).unwrap(),
+			result: serde_json::to_vec(&serde_json::json!({"ok":true}))
+				.unwrap(),
 		}),
-
 		Ok(serde_json::json!({"ok":true}))
 	);
 }
 
 use super::super::super::Support::DecodeResponse::Fn as DecodeResponse;
-
 use crate::Generated::GenericResponse;

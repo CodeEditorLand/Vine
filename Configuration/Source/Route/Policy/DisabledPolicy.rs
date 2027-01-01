@@ -9,15 +9,14 @@
 //! - A preset value only.
 
 /// Disabled policy: Vine gRPC is not in the route path.
-pub const Const:RoutePolicy = RoutePolicy {
+pub const Const: RoutePolicy = RoutePolicy {
+	Transport: Transport::RouteTransport::Disabled,
 
-	Transport:Transport::RouteTransport::Disabled,
+	RequireToken: true,
 
-	RequireToken:true,
+	TLS: TLS::RouteTLS::Optional,
 
-	TLS:TLS::RouteTLS::Optional,
-
-	LoopbackOnly:true,
+	LoopbackOnly: true,
 };
 
 use super::{

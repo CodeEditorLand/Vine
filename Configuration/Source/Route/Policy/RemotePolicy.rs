@@ -9,15 +9,14 @@
 //! - A preset value only.
 
 /// Remote policy: non-loopback gRPC with token and TLS required.
-pub const Const:RoutePolicy = RoutePolicy {
+pub const Const: RoutePolicy = RoutePolicy {
+	Transport: Transport::RouteTransport::Remote,
 
-	Transport:Transport::RouteTransport::Remote,
+	RequireToken: true,
 
-	RequireToken:true,
+	TLS: TLS::RouteTLS::Required,
 
-	TLS:TLS::RouteTLS::Required,
-
-	LoopbackOnly:false,
+	LoopbackOnly: false,
 };
 
 use super::{

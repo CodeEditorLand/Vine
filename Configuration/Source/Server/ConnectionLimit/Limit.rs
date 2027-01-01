@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Source>, <MaxConnections>, <ConnectionTimeout>) -> Incoming::ConnectionLimitIncoming`:
-//!   wraps a `TcpListenerStream` so at most `MaxConnections` accepted
-//!   connections are alive at once. A newly accepted connection waits up to
-//!   `ConnectionTimeout` for a free slot and is dropped (closed) when no slot
-//!   frees in time.
+//! - `Fn(<Source>, <MaxConnections>, <ConnectionTimeout>) ->
+//!   Incoming::ConnectionLimitIncoming`: wraps a `TcpListenerStream` so at most
+//!   `MaxConnections` accepted connections are alive at once. A newly accepted
+//!   connection waits up to `ConnectionTimeout` for a free slot and is dropped
+//!   (closed) when no slot frees in time.
 //! - `MUST` release the permit exactly when the connection is dropped.
 //!
 //! ## Limits
@@ -16,17 +16,16 @@
 
 /// Wrap a listener stream with the connection ceiling and admission timeout.
 pub fn Fn(
-	Source:TcpListenerStream,
+	Source: TcpListenerStream,
 
-	MaxConnections:usize,
+	MaxConnections: usize,
 
-	ConnectionTimeout:Duration,
+	ConnectionTimeout: Duration,
 ) -> Incoming::ConnectionLimitIncoming {
-
 	let Permits = Arc::new(tokio::sync::Semaphore::new(MaxConnections));
 
 	Incoming::ConnectionLimitIncoming {
-		Inner:Box::pin(
+		Inner: Box::pin(
 			Source
 				.then(move |Accepted| {
 					let Permits = Permits.clone();
@@ -90,9 +89,9 @@ pub fn Fn(
 #[cfg(test)]
 mod Tests {
 	async fn Fixture(
-		MaxConnections:usize,
+		MaxConnections: usize,
 
-		ConnectionTimeout:Duration,
+		ConnectionTimeout: Duration,
 	) -> (std::net::SocketAddr, Incoming::ConnectionLimitIncoming) {
 		let Listener =
 			TcpListener::bind("127.0.0.1:0").await.expect("bind loopback");
@@ -101,18 +100,17 @@ mod Tests {
 
 		(
 			Address,
-
 			Limit(
 				TcpListenerStream::new(Listener),
-
 				MaxConnections,
-
 				ConnectionTimeout,
 			),
 		)
 	}
 
-	async fn Admit(Source:&mut Incoming::ConnectionLimitIncoming) -> LimitedConnection::ConnectionLimitLimitedConnection {
+	async fn Admit(
+		Source: &mut Incoming::ConnectionLimitIncoming,
+	) -> LimitedConnection::ConnectionLimitLimitedConnection {
 		timeout(Duration::from_secs(2), Source.next())
 			.await
 			.expect("a connection is admitted in time")
@@ -132,7 +130,6 @@ mod Tests {
 
 		assert!(
 			First.connect_info().remote_addr.is_some(),
-
 			"the wrapped stream preserves the peer address"
 		);
 
@@ -140,7 +137,6 @@ mod Tests {
 
 		assert!(
 			timeout(Duration::from_millis(100), Incoming.next()).await.is_err(),
-
 			"a second connection must not be admitted while the first is live"
 		);
 
@@ -178,9 +174,7 @@ mod Tests {
 				.await
 				.expect("the refused client observes the close")
 				.expect("read result"),
-
 			0,
-
 			"a refused connection is closed by the server"
 		);
 
@@ -194,9 +188,7 @@ mod Tests {
 		net::{TcpListener, TcpStream},
 		time::timeout,
 	};
-
 	use tokio_stream::{StreamExt, wrappers::TcpListenerStream};
-
 	use tonic::transport::server::Connected;
 
 	use super::{
@@ -210,5 +202,4 @@ use std::{sync::Arc, time::Duration};
 use tokio_stream::{StreamExt, wrappers::TcpListenerStream};
 
 use crate::dev_log;
-
 use super::{Incoming, LimitedConnection};

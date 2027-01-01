@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Pending = Pending::New(1);
 
 	assert!(Pending.Remove(99).is_none());

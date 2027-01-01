@@ -10,7 +10,7 @@
 //! - A budget, not a guarantee that a reconnect succeeds.
 
 /// The total wall-clock budget for one connect, including every retry.
-pub(super) const Const:Duration =
+pub(super) const Const: Duration =
 	crate::Policy::Transport::ConnectBudget::Const;
 
 use std::time::Duration;

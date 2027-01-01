@@ -14,4 +14,4 @@
 /// to every service wrapper via `.max_decoding_message_size()` /
 /// `.max_encoding_message_size()` before `add_service` so unary calls fail
 /// fast for oversized payloads.
-pub const Const:usize = crate::Policy::Transport::MaxMessageBytes::Const;
+pub const Const: usize = crate::Policy::Transport::MaxMessageBytes::Const;

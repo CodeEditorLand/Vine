@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `HostVineHost`: the embedder-facing seam between Vine and its host runtime.
-//!   Implementations belong in the embedder crate (Mountain, Air, ...), not in
-//!   Vine.
+//! - `HostVineHost`: the embedder-facing seam between Vine and its host
+//!   runtime. Implementations belong in the embedder crate (Mountain, Air,
+//!   ...), not in Vine.
 //!
 //! ## Limits
 //!
@@ -16,13 +16,14 @@
 /// Implementations belong in the embedder crate (Mountain, Air, ...), not in
 /// Vine.
 pub trait HostVineHost: Send + Sync {
-
 	/// Returns the embedder's application state for handler use.
-	fn ApplicationState(&self) -> &dyn ApplicationStateAccess::HostApplicationStateAccess;
+	fn ApplicationState(
+		&self,
+	) -> &dyn ApplicationStateAccess::HostApplicationStateAccess;
 
 	/// Emits a JSON event on the named renderer channel. No-op for embedders
 	/// that have no renderer (e.g. Air).
-	fn EmitToRenderer(&self, Channel:&str, Payload:Value);
+	fn EmitToRenderer(&self, Channel: &str, Payload: Value);
 
 	/// Returns a cheap-to-clone renderer event sink. Used by handlers
 	/// with long-lived flushers that need to emit from a background
@@ -34,17 +35,23 @@ pub trait HostVineHost: Send + Sync {
 	/// `DebugLifecycle`). The trait is
 	/// `Common::Workbench::IPC::Provider::IPCProviderTrait`; Vine owns no
 	/// second IPC provider trait.
-	fn IPCProvider(&self) -> Arc<dyn Common::Workbench::IPC::Provider::IPCProviderTrait>;
+	fn IPCProvider(
+		&self,
+	) -> Arc<dyn Common::Workbench::IPC::Provider::IPCProviderTrait>;
 
 	/// Unregisters a provider by handle. Embedders that maintain a provider
 	/// registry route this to their `ProviderRegistration` table; embedders
 	/// without a registry silently discard.
-	fn UnregisterProvider(&self, Handle:u32);
+	fn UnregisterProvider(&self, Handle: u32);
 
 	/// Inserts a proxied command into the embedder's command dispatch registry.
 	/// `SideCarIdentifier` is the gRPC sidecar to proxy to (e.g.
 	/// `"cocoon-main"`). No-op for embedders without a command registry.
-	fn RegisterCommandInRegistry(&self, CommandID:&str, SideCarIdentifier:&str);
+	fn RegisterCommandInRegistry(
+		&self,
+		CommandID: &str,
+		SideCarIdentifier: &str,
+	);
 
 	/// Decides whether an external URI may be handed to the operating system.
 	///
@@ -53,21 +60,21 @@ pub trait HostVineHost: Send + Sync {
 	/// before this is called.
 	/// An embedder with a consent UI or a URI policy should override this and
 	/// return `false` for anything it has not authorized.
-	fn AuthorizeExternalURI(&self, _URI:&str) -> bool { true }
+	fn AuthorizeExternalURI(&self, _URI: &str) -> bool { true }
 
 	/// Removes a command from the embedder's dispatch registry.
 	/// No-op for embedders without a command registry.
-	fn UnregisterCommandInRegistry(&self, CommandID:&str);
+	fn UnregisterCommandInRegistry(&self, CommandID: &str);
 
 	// --- Terminal operations ---
 
 	/// Spawns a background task that sends `Text` to the PTY identified by
 	/// `TerminalID`. No-op for embedders without terminal support.
-	fn SpawnSendTextToTerminal(&self, TerminalID:u64, Text:String);
+	fn SpawnSendTextToTerminal(&self, TerminalID: u64, Text: String);
 
 	/// Spawns a background task that disposes the PTY identified by
 	/// `TerminalID`. No-op for embedders without terminal support.
-	fn SpawnDisposeTerminal(&self, TerminalID:u64);
+	fn SpawnDisposeTerminal(&self, TerminalID: u64);
 
 	/// Creates a new PTY terminal with the given options JSON and returns
 	/// `Some({ "id": u64, "pid": u64, "name": string })` on success, `None`
@@ -75,7 +82,7 @@ pub trait HostVineHost: Send + Sync {
 	fn CreateTerminal<'a>(
 		&'a self,
 
-		Options:&'a Value,
+		Options: &'a Value,
 	) -> futures::future::BoxFuture<'a, Option<Value>>;
 
 	// --- Language-feature provider registration ---
@@ -89,11 +96,11 @@ pub trait HostVineHost: Send + Sync {
 	fn RegisterLanguageProvider(
 		&self,
 
-		Handle:u32,
+		Handle: u32,
 
-		TypeName:&str,
+		TypeName: &str,
 
-		Payload:&Value,
+		Payload: &Value,
 	) -> bool;
 }
 

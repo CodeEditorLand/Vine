@@ -10,4 +10,4 @@
 //! - A table view only; `PolicyResolve::Profile_Policy::Fn` reads it.
 
 /// Build profile -> route preset mapping borrowed from Common's authored table.
-pub const Const:&[(&str, &str)] = &Common::Domain::Route::Profiles::Const;
+pub const Const: &[(&str, &str)] = &Common::Domain::Route::Profiles::Const;

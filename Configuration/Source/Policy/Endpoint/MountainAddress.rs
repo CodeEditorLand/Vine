@@ -10,5 +10,5 @@
 //! - A default; route policy may refuse a non-loopback override.
 
 /// Default Mountain bind address (loopback).
-pub const Const:&str =
+pub const Const: &str =
 	Common::Generated::Endpoint::MountaingRPC_LoopbackV6Address;

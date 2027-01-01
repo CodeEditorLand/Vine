@@ -10,9 +10,8 @@
 //! - Text scan only; a line without an `rpc ` prefix is ignored.
 
 /// `rpc` method names from the generated `Protocol.proto`, sorted.
-pub(in crate::Boundary) fn Fn(Text:&str) -> Vec<String> {
-
-	let mut Out:Vec<String> = Vec::new();
+pub(in crate::Boundary) fn Fn(Text: &str) -> Vec<String> {
+	let mut Out: Vec<String> = Vec::new();
 
 	for Line in Text.lines() {
 		let Trimmed = Line.trim();

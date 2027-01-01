@@ -7,15 +7,16 @@
 //!   `Env::EnvTransport::Const`/`Env::EnvCompile::Const`: the flat environment
 //!   names of the single Route record (`LandRoute`, `LandProfile`, `LandShell`,
 //!   ...).
-//! - `Record::RouteRecordRow`: one resolved route (`Route`, `Shell`, `Workbench`,
-//!   `ExtensionHost`, `Transport`, `Compile`).
-//! - `EnvRead::From_Env::Fn() -> Record::RouteRecordRow`: reads `LandRoute` (preset) or
-//!   `LandProfile` (profile mapped through `Table::Profiles::Const` onto its
-//!   preset) with the Sidecar defaults (`Route=Sidecar`, `Shell=Tauri`,
-//!   `Workbench=Static`, `ExtensionHost=CocoonNode`, `Transport=TauriIPC`,
-//!   `Compile=[Static, ExtensionHost]`).
-//! - `Transport::RouteTransport`: `Disabled` (Vine gRPC is not in the route path),
-//!   `Loopback` (gRPC over loopback: Sidecar/IPC/static/embedded/headless/
+//! - `Record::RouteRecordRow`: one resolved route (`Route`, `Shell`,
+//!   `Workbench`, `ExtensionHost`, `Transport`, `Compile`).
+//! - `EnvRead::From_Env::Fn() -> Record::RouteRecordRow`: reads `LandRoute`
+//!   (preset) or `LandProfile` (profile mapped through `Table::Profiles::Const`
+//!   onto its preset) with the Sidecar defaults (`Route=Sidecar`,
+//!   `Shell=Tauri`, `Workbench=Static`, `ExtensionHost=CocoonNode`,
+//!   `Transport=TauriIPC`, `Compile=[Static, ExtensionHost]`).
+//! - `Transport::RouteTransport`: `Disabled` (Vine gRPC is not in the route
+//!   path), `Loopback` (gRPC over loopback:
+//!   Sidecar/IPC/static/embedded/headless/
 //!   multi-window/workspace/host/portable/offline/hot-reload/smoke), `Bridge`
 //!   (generic `ProcessCocoonRequest` envelope hop, R24 NodeBridge), `Remote`
 //!   (non-loopback gRPC, R12/R20/R28/R38).
@@ -34,11 +35,12 @@
 //! - `Table::Profiles::Const` and `Table::Overlays::Const`: the build profile
 //!   and `.env.Land.*` overlay tables borrowing the canonical Route record (48
 //!   profiles, 17 overlays with flavor/tier deltas);
-//!   `PolicyResolve::Profile_Policy::Fn` and `PolicyResolve::Overlay_Policy::Fn`
-//!   map them onto Vine policies, tier-only overlays return `None` (route
-//!   unchanged).
-//! - `PolicyResolve::Policy_Of::Fn(Record::RouteRecordRow) -> Policy::RoutePolicy`: the
-//!   named `Route` row first, else dimension inference (`Workbench=Server` or
+//!   `PolicyResolve::Profile_Policy::Fn` and
+//!   `PolicyResolve::Overlay_Policy::Fn` map them onto Vine policies, tier-only
+//!   overlays return `None` (route unchanged).
+//! - `PolicyResolve::Policy_Of::Fn(Record::RouteRecordRow) ->
+//!   Policy::RoutePolicy`: the named `Route` row first, else dimension
+//!   inference (`Workbench=Server` or
 //!   `ExtensionHost=None|WebWorker|ExtensionHostWorker|GroveWASM` =>
 //!   `Disabled`; `Workbench=RemoteWeb` => `Remote`; `Transport=Bridge` =>
 //!   `Bridge`; else `Loopback`).
@@ -47,14 +49,15 @@
 //!   `Guard::Allows_Peer::Fn(Policy::RoutePolicy, IpAddr) -> bool`: loopback
 //!   addresses always; non-loopback only for a `Remote` policy with
 //!   `TLS=Required`. `Allows_Peer` gates
-//!   `Server::Security::SessionInterceptor::SecuritySessionInterceptor` peer admission.
-//! - `Guard::Assert_Bind::Fn(Address, ServerName, Policy::RoutePolicy) -> Result<(),
-//!   VineError>`: refuses a non-loopback bind unless the policy allows remote,
-//!   and refuses a `Remote` policy while TLS is disabled in the environment;
-//!   used by `Server::SpawnBindTask::Bind::Fn`.
-//! - `Guard::Require_TLS::Fn(Policy::RoutePolicy) -> Result<(), VineError>`: refuses
-//!   a `TLS=Required` policy while TLS is disabled (clients call it before a
-//!   plaintext connect).
+//!   `Server::Security::SessionInterceptor::SecuritySessionInterceptor` peer
+//!   admission.
+//! - `Guard::Assert_Bind::Fn(Address, ServerName, Policy::RoutePolicy) ->
+//!   Result<(), VineError>`: refuses a non-loopback bind unless the policy
+//!   allows remote, and refuses a `Remote` policy while TLS is disabled in the
+//!   environment; used by `Server::SpawnBindTask::Bind::Fn`.
+//! - `Guard::Require_TLS::Fn(Policy::RoutePolicy) -> Result<(), VineError>`:
+//!   refuses a `TLS=Required` policy while TLS is disabled (clients call it
+//!   before a plaintext connect).
 //!
 //! ## Limits
 //!
@@ -82,5 +85,4 @@ pub mod Environment;
 pub mod Security;
 
 pub use Environment::*;
-
 pub use Security::*;

@@ -9,10 +9,9 @@
 //! - Snapshots the registry before closing, so each instance is closed once.
 
 impl MultiplexerMultiplexer {
-
 	/// Close every registered multiplexer. Used on process shutdown.
 	pub fn CloseAll() {
-		let Instances:Vec<Arc<Self>> = Registry::Multiplexers::Const
+		let Instances: Vec<Arc<Self>> = Registry::Multiplexers::Const
 			.range_cloned::<String, _>(..)
 			.map(|(_, Instance)| Instance)
 			.collect();
@@ -26,5 +25,4 @@ impl MultiplexerMultiplexer {
 use std::sync::Arc;
 
 use crate::Multiplexer::Registry;
-
 use super::super::MultiplexerMultiplexer;

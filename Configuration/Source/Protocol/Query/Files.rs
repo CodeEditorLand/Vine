@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Vec<File::FileRow>`: decodes the embedded `FileDescriptorSet` from
-//!   `Artifact::Const` through `Decode::ParseSet::Fn`.
+//! - `Fn() -> Vec<File::FileRow>`: decodes the embedded `FileDescriptorSet`
+//!   from `Artifact::Const` through `Decode::ParseSet::Fn`.
 //!
 //! ## Limits
 //!

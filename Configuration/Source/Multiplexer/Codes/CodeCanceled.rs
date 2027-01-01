@@ -9,4 +9,4 @@
 //! - A wire constant.
 
 /// gRPC `CANCELLED`.
-pub(in crate::Multiplexer) const Const:i32 = 1;
+pub(in crate::Multiplexer) const Const: i32 = 1;

@@ -10,4 +10,4 @@
 //! - A constant; callers cannot override it.
 
 /// The longest method name accepted on the wire, in bytes.
-pub const Const:usize = 128;
+pub const Const: usize = 128;

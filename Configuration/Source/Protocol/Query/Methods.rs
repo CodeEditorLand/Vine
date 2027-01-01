@@ -2,16 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Files>) -> Vec<(String, Method::MethodRow)>`: every service and method
-//!   in the set.
+//! - `Fn(<Files>) -> Vec<(String, Method::MethodRow)>`: every service and
+//!   method in the set.
 //!
 //! ## Limits
 //!
 //! - Clones each method; order follows declaration order.
 
 /// Every service and method in the set.
-pub fn Fn(Files:&[File::FileRow]) -> Vec<(String, Method::MethodRow)> {
-
+pub fn Fn(Files: &[File::FileRow]) -> Vec<(String, Method::MethodRow)> {
 	let mut Out = Vec::new();
 
 	for File in Files {

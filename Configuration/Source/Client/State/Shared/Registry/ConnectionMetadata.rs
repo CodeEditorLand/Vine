@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `RegistryConnectionMetadata`: tracks health and last activity for one sidecar connection.
-//! - Classification: operational connection metadata (holds `Instant`/generation
-//!   runtime state), not a Container row.
+//! - `RegistryConnectionMetadata`: tracks health and last activity for one
+//!   sidecar connection.
+//! - Classification: operational connection metadata (holds
+//!   `Instant`/generation runtime state), not a Container row.
 //!
 //! ## Limits
 //!
@@ -12,19 +13,18 @@
 
 /// Per-sidecar connection metadata tracking health and last activity.
 pub struct RegistryConnectionMetadata {
-
 	/// The connection generation that owns this entry. A completion from an
 	/// older generation must not update it.
-	pub Generation:u64,
+	pub Generation: u64,
 
 	/// Instant of the most recent successful RPC activity.
-	pub LastActivity:Instant,
+	pub LastActivity: Instant,
 
 	/// Consecutive failure count since last success.
-	pub FailureCount:usize,
+	pub FailureCount: usize,
 
 	/// Whether the connection is currently considered healthy.
-	pub IsHealthy:bool,
+	pub IsHealthy: bool,
 }
 
 use std::time::Instant;

@@ -16,8 +16,8 @@
 //! - Refuses an unbounded batch: `MaxItems` and `MaxBytes` stop collection
 //!   (mechanism: loop bounds and early returns).
 //! - Refuses a silent drop: a closed channel returns buffered items with
-//!   `Reason::BatchReason::Closed` (mechanism: `TryRecvError::Disconnected` / `recv`
-//!   `None`).
+//!   `Reason::BatchReason::Closed` (mechanism: `TryRecvError::Disconnected` /
+//!   `recv` `None`).
 //!
 //! ## Limits
 //!

@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `State::CheckSideCarHealthStateEnum::Of(<SideCarIdentifier>) -> Result<State::CheckSideCarHealthStateEnum, VineError>`:
-//!   returns `Absent` when no metadata entry exists, `Degraded` when
-//!   `IsHealthy` is false or `FailureCount >= Attempt::Const`, and `Ready`
-//!   otherwise; always returns `Ok`.
+//! - `State::CheckSideCarHealthStateEnum::Of(<SideCarIdentifier>) ->
+//!   Result<State::CheckSideCarHealthStateEnum, VineError>`: returns `Absent`
+//!   when no metadata entry exists, `Degraded` when `IsHealthy` is false or
+//!   `FailureCount >= Attempt::Const`, and `Ready` otherwise; always returns
+//!   `Ok`.
 //! - `Fn(<SideCarIdentifier>) -> Result<bool, VineError>`: `true` for `Ready`,
 //!   `false` for `Degraded`, and `Err(VineError::ClientNotConnected)` for
 //!   `Absent`.
@@ -25,8 +26,7 @@
 ///
 /// Returns `VineError::ClientNotConnected` when no metadata entry is
 /// registered for `SideCarIdentifier`.
-pub fn Fn(SideCarIdentifier:&str) -> Result<bool, VineError> {
-
+pub fn Fn(SideCarIdentifier: &str) -> Result<bool, VineError> {
 	match HealthState::Of(SideCarIdentifier)? {
 		HealthState::Ready => Ok(true),
 
@@ -44,24 +44,23 @@ pub mod State;
 
 #[cfg(test)]
 mod Tests {
-	static Counter:AtomicUsize = AtomicUsize::new(0);
+	static Counter: AtomicUsize = AtomicUsize::new(0);
 
 	fn Identifier() -> String {
 		format!("health-test-{}", Counter.fetch_add(1, Ordering::AcqRel))
 	}
 
-	fn Install(Name:&str, Failures:usize, Healthy:bool, Idle:Duration) {
+	fn Install(Name: &str, Failures: usize, Healthy: bool, Idle: Duration) {
 		let _ = CONNECTION_METADATA.insert(
 			Name.to_string(),
-
 			ConnectionMetadata::RegistryConnectionMetadata {
-				FailureCount:Failures,
+				FailureCount: Failures,
 
-				Generation:NextGeneration(),
+				Generation: NextGeneration(),
 
-				IsHealthy:Healthy,
+				IsHealthy: Healthy,
 
-				LastActivity:Hosted::Time::System_Clock::Instant_Now() - Idle,
+				LastActivity: Hosted::Time::System_Clock::Instant_Now() - Idle,
 			},
 		);
 	}
@@ -70,7 +69,6 @@ mod Tests {
 	fn AnAbsentConnectionIsAbsent() {
 		assert_eq!(
 			HealthState::Of(&Identifier()).ok(),
-
 			Some(HealthState::Absent)
 		);
 
@@ -105,11 +103,8 @@ mod Tests {
 
 		Install(
 			&Name,
-
 			crate::Client::State::Shared::Limits::Attempt::Const - 1,
-
 			true,
-
 			Duration::from_secs(1),
 		);
 
@@ -117,11 +112,8 @@ mod Tests {
 
 		Install(
 			&Name,
-
 			crate::Client::State::Shared::Limits::Attempt::Const,
-
 			true,
-
 			Duration::from_secs(1),
 		);
 
@@ -133,8 +125,11 @@ mod Tests {
 		time::Duration,
 	};
 
-	use super::{Fn, IdleFor, State::CheckSideCarHealthStateEnum as HealthState};
-
+	use super::{
+		Fn,
+		IdleFor,
+		State::CheckSideCarHealthStateEnum as HealthState,
+	};
 	use crate::Client::State::Shared::{
 		Operations::NextGeneration::Fn as NextGeneration,
 		Registry::{

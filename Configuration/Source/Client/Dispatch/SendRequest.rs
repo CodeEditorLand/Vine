@@ -39,24 +39,19 @@ mod NeverCancelled;
 ///
 /// Returns the error of `Cancellable::Fn`; this call cannot be cancelled.
 pub async fn Fn(
-	SideCarIdentifier:&str,
+	SideCarIdentifier: &str,
 
-	Method:String,
+	Method: String,
 
-	Parameters:Value,
+	Parameters: Value,
 
-	TimeoutMilliseconds:u64,
+	TimeoutMilliseconds: u64,
 ) -> Result<Value, VineError> {
-
 	Cancellable::Fn(
 		SideCarIdentifier,
-
 		Method,
-
 		Parameters,
-
 		TimeoutMilliseconds,
-
 		NeverCancelled::Fn(),
 	)
 	.await

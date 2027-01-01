@@ -17,13 +17,11 @@
 /// # Parameters
 ///
 /// * `SideCarIdentifier` - identifies the sidecar whose metadata to update.
-pub fn Fn(SideCarIdentifier:&str, Generation:Option<u64>) {
-
+pub fn Fn(SideCarIdentifier: &str, Generation: Option<u64>) {
 	CONNECTION_METADATA.update(SideCarIdentifier, |_, Connection| {
 		// A completion from an older generation is not activity of this
 		// one.
 		if Generation.is_some_and(|Expected| Connection.Generation != Expected)
-
 		{
 			return;
 		}

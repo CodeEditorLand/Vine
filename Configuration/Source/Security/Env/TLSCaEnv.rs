@@ -12,4 +12,4 @@
 
 /// Environment variable naming the optional PEM CA certificate path used by
 /// clients to verify the server certificate.
-pub const Const:&str = "MOUNTAIN_TLS_CA";
+pub const Const: &str = "MOUNTAIN_TLS_CA";

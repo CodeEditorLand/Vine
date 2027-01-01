@@ -13,7 +13,7 @@
 //! - Does not wait for in-flight calls to settle and does not reset the flag.
 
 /// Process-wide shutdown flag; `false` until `Store::Fn` sets it.
-pub static Const:AtomicBool = AtomicBool::new(false);
+pub static Const: AtomicBool = AtomicBool::new(false);
 
 pub mod Load;
 

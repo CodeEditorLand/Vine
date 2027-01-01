@@ -2,8 +2,8 @@
 
 [Vine][Vine] 🌿 is the gRPC protocol definition and transport layer of
 CodeEditorLand. It defines the strongly-typed IPC contracts between
-[Mountain][Mountain] ⛰️ and [Cocoon][Cocoon] 🦋, ships the shared Rust
-transport, route, and security scaffolding, and serves [Air][Air] 🪁 and
+[Mountain][Mountain] ⛰️ and [`Cocoon`][Cocoon] 🦋, ships the shared Rust
+transport, route, and security scaffolding, and serves [`Air`][Air] 🪁 and
 [`Wind`][Wind] 🍃 as additional gRPC consumers.
 
 Refer to [Architecture.md][Architecture] for protocol-layer diagrams, service
@@ -37,10 +37,10 @@ protocol inventory.
   Codegen Protocol writes all three. `Protocol_Generated` is off by default and
   compiles the generated bindings and handler rows when enabled.
 - **TypeScript.** There is no generated TypeScript proto tree.
-  [Cocoon][Cocoon] 🦋 and [`Wind`][Wind] 🍃 use the shared [`Wind`][Wind] 🍃
+  [`Cocoon`][Cocoon] 🦋 and [`Wind`][Wind] 🍃 use the shared [`Wind`][Wind] 🍃
   generic proto3 codec and gRPC framing over `node:http2` / `fetch`.
 - **Transport.** TCP loopback `[::1]` by default: [Mountain][Mountain] ⛰️ on
-  `50051`, [Cocoon][Cocoon] 🦋 on `50052`, [Air][Air] 🪁 on `50053`. Route
+  `50051`, [`Cocoon`][Cocoon] 🦋 on `50052`, [`Air`][Air] 🪁 on `50053`. Route
   policy (`LandRoute` / `LandProfile`) selects `Disabled`, `Loopback`, `Bridge`,
   or `Remote`; `Remote` allows non-loopback only with `TLS=Required`.
 - **Security.** Per-session token `VINE_AUTH_TOKEN` sent as the
@@ -54,7 +54,7 @@ protocol inventory.
 - **Binary.** `DescriptorMain` (`Configuration/Source/Bin/DescriptorMain.rs`)
   exposes `Export --Out <path>` to write the protocol descriptor as JSON.
 - **Consumers.** [Mountain][Mountain] ⛰️ hosts the gRPC server;
-  [Cocoon][Cocoon] 🦋 is the client and `CocoonService` server; [Air][Air] 🪁
+  [`Cocoon`][Cocoon] 🦋 is the client and `CocoonService` server; [`Air`][Air] 🪁
   hosts `AirService` on `50053`; [`Wind`][Wind] 🍃's `gRPCChannelClient` calls
   `RendererService` on the `VinegRPC` / `VinegRPCWeb` routes.
 - **Telemetry.** Land telemetry is OTLP-only and dev opt-in; [Vine][Vine] 🌿
@@ -98,8 +98,8 @@ protocol inventory.
 
 ## Boundaries 🚧
 
-- **Not the concrete services.** [Mountain][Mountain] ⛰️, [Cocoon][Cocoon] 🦋,
-  and [Air][Air] 🪁 own the service implementations; [Vine][Vine] 🌿 owns the
+- **Not the concrete services.** [Mountain][Mountain] ⛰️, [`Cocoon`][Cocoon] 🦋,
+  and [`Air`][Air] 🪁 own the service implementations; [Vine][Vine] 🌿 owns the
   schema and the shared Rust scaffolding.
 - **Not the default renderer transport.** Tauri invoke is the default;
   [`Wind`][Wind] 🍃 selects `Vine.RendererService` only for `VinegRPC` /

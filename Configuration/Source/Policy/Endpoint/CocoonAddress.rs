@@ -10,5 +10,5 @@
 //! - A default; route policy may refuse a non-loopback override.
 
 /// Default Extension Host bind address (loopback).
-pub const Const:&str =
+pub const Const: &str =
 	Common::Generated::Endpoint::CocoongRPC_LoopbackV6Address;

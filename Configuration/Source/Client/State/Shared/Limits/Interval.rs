@@ -11,4 +11,4 @@
 //!   past this window is not reported unhealthy.
 
 /// A 30000 millisecond window constant.
-pub const Const:u64 = 30000;
+pub const Const: u64 = 30000;

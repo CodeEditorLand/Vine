@@ -10,13 +10,11 @@
 //! - The caller owns the token string; no validation is performed here.
 
 impl SecuritySessionInterceptor {
-
 	/// Build an interceptor for an explicit session token (loopback only).
-	pub fn New(Token:String) -> Self {
-		Self { Token, Policy:Route::Policy::LoopbackPolicy::Const }
+	pub fn New(Token: String) -> Self {
+		Self { Token, Policy: Route::Policy::LoopbackPolicy::Const }
 	}
 }
 
 use super::SecuritySessionInterceptor;
-
 use crate::Route;

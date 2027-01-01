@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `DecorationTypeLifecycleChannelRow`: holds the bounded sender into the decoration flusher task.
+//! - `DecorationTypeLifecycleChannelRow`: holds the bounded sender into the
+//!   decoration flusher task.
 //!
 //! ## Limits
 //!
@@ -11,10 +12,9 @@
 
 /// Sending half of the decoration queue.
 pub struct DecorationTypeLifecycleChannelRow {
-
 	/// Bounded queue into the decoration flusher task
 	/// (`Support::Queue::Const`).
-	pub(crate) Sender:Sender<Item::DecorationTypeLifecycleItemRow>,
+	pub(crate) Sender: Sender<Item::DecorationTypeLifecycleItemRow>,
 }
 
 use tokio::sync::mpsc::Sender;

@@ -29,8 +29,7 @@
 /// For breakpoint mutations it also fans back on `cocoon-main` so
 /// `vscode.debug.onDidChangeBreakpoints` subscribers in other extensions
 /// observe the change.
-pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
-
+pub async fn Fn(Host: &dyn VineHost, MethodName: &str, Parameter: &Value) {
 	let Some(Suffix) = MethodName.strip_prefix("debug.") else {
 		return;
 	};
@@ -40,13 +39,13 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 	if MethodName == "debug.addBreakpoints"
 		|| MethodName == "debug.removeBreakpoints"
 	{
-		let Added:Vec<Value> = if MethodName == "debug.addBreakpoints" {
+		let Added: Vec<Value> = if MethodName == "debug.addBreakpoints" {
 			V!(Parameter |> Key("breakpoints") |> Listed |> Clone |> Default)
 		} else {
 			Vec::new()
 		};
 
-		let Removed:Vec<Value> = if MethodName == "debug.removeBreakpoints" {
+		let Removed: Vec<Value> = if MethodName == "debug.removeBreakpoints" {
 			V!(Parameter |> Key("breakpoints") |> Listed |> Clone |> Default)
 		} else {
 			Vec::new()
@@ -54,13 +53,9 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 
 		dev_log!(
 			"grpc",
-
 			"[DebugLifecycle] fan-back {} added={} removed={}",
-
 			MethodName,
-
 			Added.len(),
-
 			Removed.len()
 		);
 
@@ -68,9 +63,7 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 			.IPCProvider()
 			.SendNotificationToSideCar(
 				"cocoon-main".to_string(),
-
 				"$onDidChangeBreakpoints".to_string(),
-
 				json!({
 					"added": Added,
 					"changed": [],
@@ -81,9 +74,7 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 		{
 			dev_log!(
 				"grpc",
-
 				"[DebugLifecycle] breakpoint fan-back failed: {:?}",
-
 				Error
 			);
 		}
@@ -91,7 +82,6 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 }
 
 use serde_json::{Value, json};
-
 use Common::Workbench::IPC::Provider::IPCProviderTrait as _;
 
 use crate::{Host::VineHost::HostVineHost as VineHost, dev_log};

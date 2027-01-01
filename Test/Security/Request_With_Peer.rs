@@ -2,18 +2,17 @@
 
 /// One request with a `TcpConnectInfo` peer and an optional token.
 pub(super) fn Fn(
-	Peer:Option<std::net::SocketAddr>,
+	Peer: Option<std::net::SocketAddr>,
 
-	Token:Option<&str>,
+	Token: Option<&str>,
 ) -> Request<()> {
-
 	let mut Request_ = Request::new(());
 
 	Request_.extensions_mut().insert(
 		tonic::transport::server::TcpConnectInfo {
-			local_addr:Some("127.0.0.1:50051".parse().expect("local")),
+			local_addr: Some("127.0.0.1:50051".parse().expect("local")),
 
-			remote_addr:Peer,
+			remote_addr: Peer,
 		},
 	);
 
@@ -27,5 +26,4 @@ pub(super) fn Fn(
 }
 
 use tonic::Request;
-
 use Vine::Security::Env::AuthTokenMetadataKey::Const as AuthTokenMetadataKey;

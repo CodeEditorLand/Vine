@@ -4,12 +4,12 @@
 //!
 //! - `Query::Files::Fn() -> Vec<File::ContractFile>`: decodes the embedded
 //!   `FileDescriptorSet` that `Build.rs` emits to `OUT_DIR`.
-//! - `Decode::ParseSet::Fn(<Bytes>) -> Vec<File::ContractFile>`: walks the protobuf
-//!   wire format directly, without depending on the generator that produced the
-//!   file, so the inventory it reports is an independent witness.
+//! - `Decode::ParseSet::Fn(<Bytes>) -> Vec<File::ContractFile>`: walks the
+//!   protobuf wire format directly, without depending on the generator that
+//!   produced the file, so the inventory it reports is an independent witness.
 //! - `Query::Messages::Fn(<Files>) -> Vec<Message::ContractMessageRow>` /
-//!   `Query::Methods::Fn(<Files>) -> Vec<(String, Method::ContractMethod)>`: flatten
-//!   messages (including nested and map entries) and service methods.
+//!   `Query::Methods::Fn(<Files>) -> Vec<(String, Method::ContractMethod)>`:
+//!   flatten messages (including nested and map entries) and service methods.
 //! - `MUST` stop on a malformed byte sequence and return what was decoded so
 //!   far: a truncated varint, a length past the buffer or an unsupported wire
 //!   type ends the walk (`Option` / `break`) and never invents a field.
