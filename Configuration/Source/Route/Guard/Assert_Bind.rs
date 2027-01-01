@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Address, ServerName, Policy::Struct) -> Result<(), VineError>`:
+//! - `Fn(Address, ServerName, Policy::RoutePolicy) -> Result<(), VineError>`:
 //!   refuses a bind address the policy does not allow, and a `Remote` policy
 //!   while TLS is disabled in the environment.
 //!

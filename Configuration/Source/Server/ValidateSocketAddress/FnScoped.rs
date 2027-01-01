@@ -9,7 +9,7 @@
 //!   256 bytes.
 //! - Refuses an empty or oversize address: returns
 //!   `VineError::InvalidMessageFormat`.
-//! - Refuses a non-loopback address under `BindScope::Enum::Loopback`.
+//! - Refuses a non-loopback address under `BindScope::ValidateSocketAddressBindScope::Loopback`.
 //!
 //! ## Limits
 //!
@@ -20,7 +20,7 @@
 /// # Errors
 ///
 /// Returns `VineError` when the address is empty, longer than 256 bytes,
-/// unparseable, or non-loopback under `BindScope::Enum::Loopback`.
+/// unparseable, or non-loopback under `BindScope::ValidateSocketAddressBindScope::Loopback`.
 pub fn Fn(
 	AddressString:&str,
 

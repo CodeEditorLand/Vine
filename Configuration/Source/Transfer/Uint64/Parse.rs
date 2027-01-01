@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Text>) -> Result<u64, TransferError::Enum>`: parses canonical decimal
+//! - `Fn(<Text>) -> Result<u64, TransferError::TransferTransferError>`: parses canonical decimal
 //!   text (no leading zero except `"0"`, ASCII digits only, at most 20 bytes)
 //!   into `u64`.
 //! - Refuses a non-canonical string: empty, leading zero, sign, whitespace, or
-//!   non-digit returns `TransferError::Enum::NotCanonical`.
+//!   non-digit returns `TransferError::TransferTransferError::NotCanonical`.
 //! - Refuses an overflowing string: more than 20 bytes or a parse overflow
-//!   returns `TransferError::Enum::Overflow`.
+//!   returns `TransferError::TransferTransferError::Overflow`.
 //!
 //! ## Limits
 //!
@@ -18,8 +18,8 @@
 ///
 /// # Errors
 ///
-/// Returns `TransferError::Enum::NotCanonical` for empty text, non-digits, or a
-/// leading zero, and `TransferError::Enum::Overflow` for text longer than 20
+/// Returns `TransferError::TransferTransferError::NotCanonical` for empty text, non-digits, or a
+/// leading zero, and `TransferError::TransferTransferError::Overflow` for text longer than 20
 /// bytes or a value above `u64::MAX`.
 pub fn Fn(Text:&str) -> Result<u64, TransferError::TransferTransferError> {
 	if Text.is_empty() || Text.len() > 20 {

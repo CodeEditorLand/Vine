@@ -7,7 +7,7 @@
 //! ## Limits
 //!
 //! - The message is the flattened text used by
-//!   `VineError::Enum::ToTonicStatus`.
+//!   `VineError::ErrorVineError::ToTonicStatus`.
 
 impl std::fmt::Display for ErrorDelivery {
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {

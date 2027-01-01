@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Implements `From<PoisonError<MutexGuard<'_, T>>>` for `VineError::Enum`,
+//! - Implements `From<PoisonError<MutexGuard<'_, T>>>` for `VineError::ErrorVineError`,
 //!   mapping to `InternalLockError`.
 //!
 //! ## Limits

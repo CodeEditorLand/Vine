@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<Status>) -> bool`: `true` only when `Of::Fn` returns
-//!   `Class::Enum::Transport`.
+//!   `Class::ClassificationClass::Transport`.
 //!
 //! ## Limits
 //!

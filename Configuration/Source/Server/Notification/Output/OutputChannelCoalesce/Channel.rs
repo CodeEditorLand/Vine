@@ -6,7 +6,7 @@
 //! - `Struct`: the sending half of the coalescing queue; each entry carries the
 //!   emitter that will flush it. The queue is bounded at `Limit::Queue::Const`,
 //!   so a flood of appends cannot grow memory without limit: a full queue
-//!   returns `Outcome::Enum::Full` and the caller emits inline.
+//!   returns `Outcome::OutputChannelCoalesceOutcomeEnum::Full` and the caller emits inline.
 //!
 //! ## Limits
 //!

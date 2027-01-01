@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Sender>, <Emitter>, <Channel>, <Value>) -> Outcome::Enum`: tries to
+//! - `Fn(<Sender>, <Emitter>, <Channel>, <Value>) -> Outcome::OutputChannelCoalesceOutcomeEnum`: tries to
 //!   enqueue one append on `Sender` without blocking and reports `Queued`,
 //!   `Full` or `Closed`.
 //!

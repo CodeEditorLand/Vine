@@ -9,7 +9,7 @@
 //! ## Limits
 //!
 //! - Counts queued items, not bytes; each coalescer also bounds its batch bytes
-//!   (`Limit::Const::Const`, `Batch::Policy::Struct`).
+//!   (`Limit::Const::Const`, `Batch::Policy::BatchPolicyRow`).
 //! - A full queue never blocks a handler: callers fall back to an inline emit
 //!   or a logged drop.
 

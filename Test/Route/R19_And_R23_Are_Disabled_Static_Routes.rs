@@ -78,12 +78,12 @@ fn Fn() {
 		),
 	] {
 		let Start = Text
-			.find(&format!("{Name}: {{"))
+			.find(&format!("CreateRouteRow(\"RouteCatalog:{Name}\""))
 			.unwrap_or_else(|| panic!("Wind catalog has {Name}"));
 
 		let Block = &Text[Start..];
 
-		let End = Block.find("\n\t},").unwrap_or(Block.len());
+		let End = Block.find('\n').unwrap_or(Block.len());
 
 		let Block = &Block[..End];
 

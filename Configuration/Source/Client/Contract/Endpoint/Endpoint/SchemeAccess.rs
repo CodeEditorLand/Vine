@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&self) -> Scheme::Enum`: the transport scheme.
+//! - `Fn(&self) -> Scheme::EndpointSchemeEnum`: the transport scheme.
 //!
 //! ## Limits
 //!

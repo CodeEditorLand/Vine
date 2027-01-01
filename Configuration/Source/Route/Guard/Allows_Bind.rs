@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Policy::Struct, IpAddr) -> bool`: loopback addresses always;
+//! - `Fn(Policy::RoutePolicy, IpAddr) -> bool`: loopback addresses always;
 //!   non-loopback only for a `Remote` policy with `TLS=Required`.
 //!
 //! ## Limits

@@ -6,7 +6,7 @@
 //!   stream; notifications fan out to the process-wide broadcast, responses
 //!   wake the parked `Request` future, cancellations settle the matching
 //!   pending request, reverse-RPC requests dispatch to the installed
-//!   `RequestHandlerFn::Type` on a bounded task.
+//!   `RequestHandlerFn::RequestHandlerFunction` on a bounded task.
 //! - `MUST` log and skip a malformed frame, never map it to a null value.
 //! - `MUST` settle every waiting caller with an explicit, typed outcome when
 //!   the stream ends and deregister this instance.
@@ -19,7 +19,7 @@
 ///
 /// Notifications fan out to the process-wide broadcast; responses wake the
 /// parked `Request` future; cancellations settle the matching pending request;
-/// reverse-RPC requests dispatch to the installed `RequestHandlerFn::Type` on a
+/// reverse-RPC requests dispatch to the installed `RequestHandlerFn::RequestHandlerFunction` on a
 /// bounded task. A malformed frame is logged and skipped, never mapped to a
 /// null value.
 pub(in crate::Multiplexer) async fn Fn(

@@ -216,7 +216,7 @@ graph TB
 
     `Configuration/Source/Host.rs` holds the `VineHost` trait plus
     `ApplicationStateAccess` and `RendererEmitter` as one contract;
-    `VineHost::Trait::IPCProvider` returns the shared
+    `VineHost::HostVineHost::IPCProvider` returns the shared
     `Common::Workbench::IPC::Provider::IPCProviderTrait`. Notification handlers
     operate on `&dyn VineHost`, so the same
     handler tree works in [`Mountain`][Mountain] ⛰️ (`Tauri` renderer dispatch)
@@ -630,7 +630,7 @@ RUST_LOG=debug cargo test
 ```rust
 use Vine::{
     Client::{Connection::ConnectToSideCar, Dispatch::{SendNotification, SendRequest}},
-    Error::VineError::Enum as VineError,
+    Error::VineError::ErrorVineError as VineError,
     Generated::mountain_service_server::MountainServiceServer,
     Server::{Constants, SpawnBindTask, ValidateSocketAddress},
 };

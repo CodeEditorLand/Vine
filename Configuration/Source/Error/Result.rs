@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Type<T>`: alias for `std::result::Result<T, VineError::Enum>`.
+//! - `Type<T>`: alias for `std::result::Result<T, VineError::ErrorVineError>`.
 //!
 //! ## Limits
 //!
@@ -10,7 +10,7 @@
 
 /// Convenience `Result` alias for Vine operations.
 ///
-/// Shortens `Result<T, VineError::Enum>` throughout the crate and for
+/// Shortens `Result<T, VineError::ErrorVineError>` throughout the crate and for
 /// consumers.
 pub type ErrorResultType<T> = std::result::Result<T, VineError::ErrorVineError>;
 

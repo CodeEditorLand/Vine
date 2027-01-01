@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> &'static Channel::Struct`: initialises (once per process) and
+//! - `Fn() -> &'static Channel::RegisterCommandChannelRow`: initialises (once per process) and
 //!   returns the registration queue, starting the coalescer on first call; the
 //!   spawned task collects batches with `MaxBytes = 1 MiB`, `MaxDelay =
 //!   Window::Const`, `MaxItems = 4096`.

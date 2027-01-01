@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Frame>) -> Result<PayloadKind::Enum, TransferError::Enum>`:
+//! - `Fn(<Frame>) -> Result<PayloadKind::EnvelopePayloadKind, TransferError::TransferTransferError>`:
 //!   classifies the oneof arm and refuses an unset payload.
 //!
 //! ## Limits
@@ -13,7 +13,7 @@
 ///
 /// # Errors
 ///
-/// Returns `TransferError::Enum::UnsetPayload` when `payload` is `None`.
+/// Returns `TransferError::TransferTransferError::UnsetPayload` when `payload` is `None`.
 pub fn Fn(Frame:&Envelope) -> Result<PayloadKind::EnvelopePayloadKind, TransferError::TransferTransferError> {
 	match &Frame.payload {
 		Some(Payload::Notification(_)) => Ok(PayloadKind::EnvelopePayloadKind::Notification),

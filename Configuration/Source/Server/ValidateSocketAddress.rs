@@ -4,7 +4,7 @@
 //!
 //! - `Fn(<AddressString>, <ServerName>) -> Result<SocketAddr, VineError>`:
 //!   validates and parses `AddressString` for a loopback-only listener
-//!   (`BindScope::Enum::Loopback`).
+//!   (`BindScope::ValidateSocketAddressBindScope::Loopback`).
 //! - `FnScoped::Fn(<AddressString>, <ServerName>, <Scope>) ->
 //!   Result<SocketAddr, VineError>`: validates and parses against `Scope`,
 //!   logging a note for port `0` and a warning for privileged ports below 1024.
@@ -15,7 +15,7 @@
 //!   `VineError::InvalidMessageFormat` (mechanism: `Result`).
 //! - Refuses an unparseable address: returns the parse error converted into
 //!   `VineError` (mechanism: `Result` and `?`).
-//! - Refuses a non-loopback address under `BindScope::Enum::Loopback`: returns
+//! - Refuses a non-loopback address under `BindScope::ValidateSocketAddressBindScope::Loopback`: returns
 //!   `VineError::InvalidMessageFormat` (mechanism: `if` guard).
 //!
 //! ## Limits

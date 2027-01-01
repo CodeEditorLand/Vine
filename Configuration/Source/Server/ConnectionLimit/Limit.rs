@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Source>, <MaxConnections>, <ConnectionTimeout>) -> Incoming::Struct`:
+//! - `Fn(<Source>, <MaxConnections>, <ConnectionTimeout>) -> Incoming::ConnectionLimitIncoming`:
 //!   wraps a `TcpListenerStream` so at most `MaxConnections` accepted
 //!   connections are alive at once. A newly accepted connection waits up to
 //!   `ConnectionTimeout` for a free slot and is dropped (closed) when no slot

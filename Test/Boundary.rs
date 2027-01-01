@@ -10,7 +10,7 @@
 //!   ledgers or facades, the generated tree has every file marked generated,
 //!   `README.md` declares the Product plane, the generated contract agrees
 //!   (`RPC.rs` shape rows ↔ `Protocol.proto` `rpc` entries, 0 mismatches), and
-//!   `Summary::Struct::Passed` / `Check::Fn` are true.
+//!   `Summary::BoundarySummaryRow::Passed` / `Check::Fn` are true.
 //! - `DebugLifecycle_Strips_Debug_Prefix`: `Server/Notification/Misc/
 //!   DebugLifecycle.rs` validates the `debug.` prefix with `strip_prefix` and
 //!   returns without emitting or fanning back when the prefix is absent.

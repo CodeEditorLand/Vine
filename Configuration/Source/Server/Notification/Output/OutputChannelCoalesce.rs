@@ -3,14 +3,14 @@
 //!
 //! ## Contract
 //!
-//! - `Submit::Fn(<Emitter>, <Channel>, <Value>) -> Outcome::Enum`: refuses when
-//!   `Disabled::Fn()` is true (`Outcome::Enum::Disabled`), otherwise
-//!   `try_send`s the `(Emitter, Item::Struct)` pair into the bounded queue
-//!   (`Limit::Queue::Const` capacity) and reports `Outcome::Enum::Queued`,
-//!   `Outcome::Enum::Full` when the queue is full, or `Outcome::Enum::Closed`
+//! - `Submit::Fn(<Emitter>, <Channel>, <Value>) -> Outcome::OutputChannelCoalesceOutcomeEnum`: refuses when
+//!   `Disabled::Fn()` is true (`Outcome::OutputChannelCoalesceOutcomeEnum::Disabled`), otherwise
+//!   `try_send`s the `(Emitter, Item::OutputChannelCoalesceItemRow)` pair into the bounded queue
+//!   (`Limit::Queue::Const` capacity) and reports `Outcome::OutputChannelCoalesceOutcomeEnum::Queued`,
+//!   `Outcome::OutputChannelCoalesceOutcomeEnum::Full` when the queue is full, or `Outcome::OutputChannelCoalesceOutcomeEnum::Closed`
 //!   when the flusher is gone.
 //! - `Fn(<Emitter>, <Channel>, <Value>) -> bool`: `true` only when `Submit::Fn`
-//!   returned `Outcome::Enum::Queued`.
+//!   returned `Outcome::OutputChannelCoalesceOutcomeEnum::Queued`.
 //! - `MUST` buffer per `(owner, channel)` and flush the concatenated text as
 //!   one `sky://output/append` emit plus one dev-log line per group, preserving
 //!   first-seen order.

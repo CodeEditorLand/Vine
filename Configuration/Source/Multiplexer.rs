@@ -5,9 +5,9 @@
 //! - One bidirectional h2 stream per sidecar: inbound notifications fan out to
 //!   `Client::Dispatch::PublishNotification`, responses route to the pending
 //!   `oneshot` sender, reverse-RPC requests dispatch to the installed
-//!   `RequestHandlerFn::Type`, and `Cancel` settles the matching pending
+//!   `RequestHandlerFn::RequestHandlerFunction`, and `Cancel` settles the matching pending
 //!   request.
-//! - `Multiplexer::Struct::Request(<Method>, <Parameters>, <Timeout>, <Cancel>)
+//! - `Multiplexer::MultiplexerMultiplexer::Request(<Method>, <Parameters>, <Timeout>, <Cancel>)
 //!   -> Result<Value, Delivery>`: one absolute deadline covers queue admission,
 //!   serialisation and the response wait; a `Pending::Lease` removes the
 //!   correlation entry on every exit, including a dropped future.

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> tokio::sync::broadcast::Receiver<NotificationFrame::Struct>`:
+//! - `Fn() -> tokio::sync::broadcast::Receiver<NotificationFrame::ContractNotificationFrame>`:
 //!   returns a fresh receiver on
 //!   `Client::State::Shared::Registry::NotificationBroadcast::Const`.
 //! - `MUST` deliver only frames published after the call: broadcast semantics,

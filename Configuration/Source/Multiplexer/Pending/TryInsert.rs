@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(self, <Identifier>, <Sender>) -> Option<Lease::Struct>`: reserves a
+//! - `Fn(self, <Identifier>, <Sender>) -> Option<Lease::PendingLease>`: reserves a
 //!   slot and inserts the sender; `None` when the budget is exhausted or the
 //!   identifier is already present.
 //!

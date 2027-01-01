@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> &'static Channel::Struct`: initialises (once per process) and
+//! - `Fn() -> &'static Channel::OutputChannelCoalesceChannelRow`: initialises (once per process) and
 //!   returns the queue handle; the spawned task collects batches with `MaxBytes
 //!   = 1 MiB`, `MaxDelay = Window::Const`, `MaxItems = 4096`.
 //! - `MUST` use a bounded mpsc channel of `Limit::Queue::Const` capacity; a

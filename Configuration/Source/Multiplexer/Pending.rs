@@ -5,13 +5,13 @@
 //! - `Struct`: correlation map from request identifier to the one-shot sender
 //!   that wakes the awaiting caller, plus the hard ceiling `Limit` on live
 //!   entries.
-//! - `TryInsert::Fn(<Identifier>, <Sender>) -> Option<Lease::Struct>`: reserves
+//! - `TryInsert::Fn(<Identifier>, <Sender>) -> Option<Lease::PendingLease>`: reserves
 //!   a slot and inserts; `None` once `Limit` entries are live or the identifier
 //!   is already present.
 //! - `Remove::Fn(<Identifier>) -> Option<Sender>`: removes the entry and
 //!   decrements the counter only when one was present; `MUST` be the only place
 //!   the counter is decremented.
-//! - `MUST` remove a live entry exactly once: a `Lease::Struct`'s `Drop` calls
+//! - `MUST` remove a live entry exactly once: a `Lease::PendingLease`'s `Drop` calls
 //!   `Remove`.
 //!
 //! ## Limits

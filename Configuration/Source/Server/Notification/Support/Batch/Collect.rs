@@ -9,7 +9,7 @@
 //! - `MUST` treat `MaxItems` and `MaxBytes` as hard stopping ceilings; both are
 //!   checked as items are pushed.
 //! - Refuses a silent drop: a closed channel returns buffered items with
-//!   `Reason::Enum::Closed`.
+//!   `Reason::BatchReason::Closed`.
 //!
 //! ## Limits
 //!
@@ -165,7 +165,7 @@ mod Tests {
 	}
 
 	/// The item budget stops the batch at `MaxItems` with
-	/// `Reason::Enum::Items`.
+	/// `Reason::BatchReason::Items`.
 	#[tokio::test]
 	async fn TheItemBudgetStopsTheBatch() {
 		let (Tx, mut Rx) = unbounded_channel::<u64>();
@@ -191,7 +191,7 @@ mod Tests {
 	}
 
 	/// The byte budget stops the batch at `MaxBytes` with
-	/// `Reason::Enum::Bytes`.
+	/// `Reason::BatchReason::Bytes`.
 	#[tokio::test]
 	async fn TheByteBudgetStopsTheBatch() {
 		let (Tx, mut Rx) = unbounded_channel::<Vec<u8>>();
@@ -217,7 +217,7 @@ mod Tests {
 		assert_eq!(Reason, Reason::BatchReason::Bytes);
 	}
 
-	/// A closed channel returns the buffered items with `Reason::Enum::Closed`.
+	/// A closed channel returns the buffered items with `Reason::BatchReason::Closed`.
 	#[tokio::test]
 	async fn AClosedChannelReturnsWhatWasBuffered() {
 		let (Tx, mut Rx) = unbounded_channel::<u64>();

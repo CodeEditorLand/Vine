@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Emitter>, <Channel>, <Value>) -> Outcome::Enum`: refuses when
-//!   `Disabled::Fn()` is true (`Outcome::Enum::Disabled`), otherwise enqueues
+//! - `Fn(<Emitter>, <Channel>, <Value>) -> Outcome::OutputChannelCoalesceOutcomeEnum`: refuses when
+//!   `Disabled::Fn()` is true (`Outcome::OutputChannelCoalesceOutcomeEnum::Disabled`), otherwise enqueues
 //!   through `Drain::Fn()` and `Send_To::Fn`.
 //!
 //! ## Limits

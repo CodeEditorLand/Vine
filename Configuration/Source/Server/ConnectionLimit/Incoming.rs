@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Struct`: the connection-limited stream handed to a tonic `Router`.
-//! - `ImplStream`: yields `Result<LimitedConnection::Struct, io::Error>`.
+//! - `ImplStream`: yields `Result<LimitedConnection::ConnectionLimitLimitedConnection, io::Error>`.
 //!
 //! ## Limits
 //!

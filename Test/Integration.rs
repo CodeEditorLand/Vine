@@ -35,7 +35,7 @@
 //!   `Unauthenticated`.
 //! - `Vine_Client_Pool_Refuses_Oversized_Payload`: a parameter JSON larger than
 //!   `Client::State::Shared::Limits::Message::Const` is refused client-side
-//!   with `VineError::Enum::MessageTooLarge` for both `SendRequest` and
+//!   with `VineError::ErrorVineError::MessageTooLarge` for both `SendRequest` and
 //!   `SendNotification` before any wire call.
 //! - `Vine_Client_Pool_Roundtrips_Over_TLS`: serves with
 //!   `SessionInterceptor::FromPolicy(&Remote_Policy())` plus

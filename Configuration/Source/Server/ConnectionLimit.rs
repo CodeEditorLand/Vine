@@ -3,13 +3,13 @@
 //! ## Contract
 //!
 //! - `Limit::Fn(<Incoming>, <MaxConnections>, <ConnectionTimeout>) ->
-//!   Incoming::Struct`: wraps a `TcpListenerStream` so at most `MaxConnections`
+//!   Incoming::ConnectionLimitIncoming`: wraps a `TcpListenerStream` so at most `MaxConnections`
 //!   accepted connections are alive at once. A newly accepted connection waits
 //!   up to `ConnectionTimeout` for a free slot and is dropped (closed) when no
 //!   slot frees in time.
-//! - `Incoming::Struct`: the bounded accept stream handed to a tonic `Router`'s
+//! - `Incoming::ConnectionLimitIncoming`: the bounded accept stream handed to a tonic `Router`'s
 //!   `serve_with_incoming` / `serve_with_incoming_shutdown`.
-//! - `LimitedConnection::Struct`: one admitted connection; holds its slot
+//! - `LimitedConnection::ConnectionLimitLimitedConnection`: one admitted connection; holds its slot
 //!   permit for its lifetime and delegates `AsyncRead`, `AsyncWrite` and
 //!   `Connected` (`TcpConnectInfo`) to the inner `TcpStream`.
 //! - `MUST` release the permit exactly when the connection is dropped, so a

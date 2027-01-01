@@ -1,6 +1,6 @@
-//! # Vine::Transfer::Envelope::Test::EveryArmIsRecognised: each oneof arm maps to its matching `PayloadKind::Enum`
+//! # Vine::Transfer::Envelope::Test::EveryArmIsRecognised: each oneof arm maps to its matching `PayloadKind::EnvelopePayloadKind`
 
-/// Each oneof arm maps to its matching `PayloadKind::Enum`.
+/// Each oneof arm maps to its matching `PayloadKind::EnvelopePayloadKind`.
 #[test]
 fn Fn() {
 	assert_eq!(

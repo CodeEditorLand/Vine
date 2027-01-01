@@ -24,7 +24,7 @@
 //! - `Scan::Scan_Text::Fn` / `Scan::Deps_Of::Fn` / `Scan::Facades_Of::Fn`: the
 //!   `Common::Boundary_Helper_Tests!` shape, delegating to
 //!   `Rule::Scan_Text::Fn`, `Rule::Deps_Of::Fn` and `Rule::Facades_Of::Fn`.
-//! - `Report::Fn(VineRoot) -> Result<Summary::Struct, String>`: scans
+//! - `Report::Fn(VineRoot) -> Result<Summary::BoundarySummaryRow, String>`: scans
 //!   `Configuration/Source`, `Configuration/Override`,
 //!   `Configuration/Generated`, `Configuration/Build.rs` and `Proto` for
 //!   forbidden references, `Keys`/`Research` files, forbidden dependencies,
@@ -40,7 +40,7 @@
 //!   cross-plane facade scan, skips `Common::Boundary::Rule::TokenAllowed` and
 //!   `FacadeAllowed` product-owned sites, and collects `Keys`/`Research` files
 //!   through `Common::Boundary::Files::Research_Files::Fn`.
-//! - `Summary::Struct`: `Passed::Fn` is true when no forbidden references,
+//! - `Summary::BoundarySummaryRow`: `Passed::Fn` is true when no forbidden references,
 //!   files, dependencies, local ledgers or facades, the generated tree is
 //!   non-empty with every file marked generated, `Generated_Rows > 0`,
 //!   `Proto_RPCs > 0`, `Proto_Mismatches` empty, and `Plane_Declared`.

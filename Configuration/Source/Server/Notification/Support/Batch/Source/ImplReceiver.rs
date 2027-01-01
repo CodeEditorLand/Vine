@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Implements `Source::Trait<Item>` for `Receiver<Item>` by delegating `Recv`
+//! - Implements `Source::BatchSourceTrait<Item>` for `Receiver<Item>` by delegating `Recv`
 //!   and `Try_Recv` to the receiver.
 //!
 //! ## Limits

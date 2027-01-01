@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Endpoint::Struct::Parse(<Text>) -> Result<Endpoint::Struct, VineError>`:
+//! - `Endpoint::EndpointEndpoint::Parse(<Text>) -> Result<Endpoint::EndpointEndpoint, VineError>`:
 //!   accepts `host:port`, `http://host:port` and `https://host:port`; a bare
-//!   authority defaults to `Scheme::Enum::HTTP`.
-//! - `Endpoint::Struct::URL() -> String`: renders `scheme://authority`.
+//!   authority defaults to `Scheme::EndpointSchemeEnum::HTTP`.
+//! - `Endpoint::EndpointEndpoint::URL() -> String`: renders `scheme://authority`.
 //! - Refuses an empty string, a string longer than 256 bytes, whitespace, a
 //!   scheme other than `http`/`https`, an empty authority, and an authority
 //!   carrying a path (`Result` + `match`).

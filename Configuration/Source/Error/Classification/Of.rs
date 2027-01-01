@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Status>) -> Class::Enum`: reads the gRPC code; `Unavailable` is
-//!   `Class::Enum::Transport`, every other code is `Class::Enum::Application`.
+//! - `Fn(<Status>) -> Class::ClassificationClass`: reads the gRPC code; `Unavailable` is
+//!   `Class::ClassificationClass::Transport`, every other code is `Class::ClassificationClass::Application`.
 //! - `MUST NOT` guess from the message text.
 //!
 //! ## Limits

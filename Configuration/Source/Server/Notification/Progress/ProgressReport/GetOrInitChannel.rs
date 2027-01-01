@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> &'static Channel::Struct`: initialises (once per process) and
+//! - `Fn() -> &'static Channel::ProgressReportChannelRow`: initialises (once per process) and
 //!   returns the progress queue, starting the flusher on first call; the
 //!   spawned task collects batches with `MaxBytes = 1 MiB`, `MaxDelay =
 //!   Window::Const`, `MaxItems = 4096`.

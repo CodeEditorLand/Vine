@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Profile) -> Option<Policy::Struct>`: maps a build profile name onto
+//! - `Fn(Profile) -> Option<Policy::RoutePolicy>`: maps a build profile name onto
 //!   its Vine policy.
 //!
 //! ## Limits

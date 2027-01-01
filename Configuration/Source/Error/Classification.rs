@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Of::Fn(<Status>) -> Class::Enum`: reads the gRPC code; `Unavailable` is
-//!   `Class::Enum::Transport`, every other code is `Class::Enum::Application`.
+//! - `Of::Fn(<Status>) -> Class::ClassificationClass`: reads the gRPC code; `Unavailable` is
+//!   `Class::ClassificationClass::Transport`, every other code is `Class::ClassificationClass::Application`.
 //! - `IsTransportFailure::Fn(<Status>) -> bool`: `true` only when `Of::Fn`
-//!   returns `Class::Enum::Transport`.
+//!   returns `Class::ClassificationClass::Transport`.
 //! - `MUST NOT` guess from the message text.
 //!
 //! ## Limits

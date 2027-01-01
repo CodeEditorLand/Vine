@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Content>) -> Result<Vec<u8>, TransferError::Enum>`: encodes a
+//! - `Fn(<Content>) -> Result<Vec<u8>, TransferError::TransferTransferError>`: encodes a
 //!   `ReadFileResponse` carrying `Content` with an empty `encoding`, decodes
 //!   it, and returns the decoded `content` bytes.
 //! - `MUST` preserve every byte value, including invalid UTF-8, without text
 //!   conversion.
-//! - Refuses a codec decode failure: returns `TransferError::Enum::Codec`
+//! - Refuses a codec decode failure: returns `TransferError::TransferTransferError::Codec`
 //!   (mechanism: `Result`).
 //!
 //! ## Limits
@@ -25,7 +25,7 @@
 ///
 /// # Errors
 ///
-/// Returns `TransferError::Enum::Codec` when decoding the encoded
+/// Returns `TransferError::TransferTransferError::Codec` when decoding the encoded
 /// `ReadFileResponse` fails.
 pub fn Fn(Content:&[u8]) -> Result<Vec<u8>, TransferTransferError> {
 	let Frame =

@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Encoded>) -> Result<u64, TransferError::Enum>`: accepts a JSON string
+//! - `Fn(<Encoded>) -> Result<u64, TransferError::TransferTransferError>`: accepts a JSON string
 //!   through `Parse::Fn`, and a JSON number only when it is an unsigned integer
 //!   `<= MaxSafeInteger::Const`.
 //! - Refuses a JSON number above `MaxSafeInteger::Const`: returns
-//!   `TransferError::Enum::RequiresString`; a non-integer or other JSON value
+//!   `TransferError::TransferTransferError::RequiresString`; a non-integer or other JSON value
 //!   returns `NotCanonical`.
 //!
 //! ## Limits
@@ -17,8 +17,8 @@
 ///
 /// # Errors
 ///
-/// Returns `TransferError::Enum::RequiresString` for an integer above
-/// `MaxSafeInteger::Const`, and `TransferError::Enum::NotCanonical` for a
+/// Returns `TransferError::TransferTransferError::RequiresString` for an integer above
+/// `MaxSafeInteger::Const`, and `TransferError::TransferTransferError::NotCanonical` for a
 /// string that fails `Parse::Fn` or any other JSON value.
 pub fn Fn(Encoded:&Value) -> Result<u64, TransferError::TransferTransferError> {
 	match Encoded {

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> &'static Channel::Struct`: initialises (once per process) and
+//! - `Fn() -> &'static Channel::DecorationTypeLifecycleChannelRow`: initialises (once per process) and
 //!   returns the decoration queue, starting the flusher on first call; the
 //!   spawned task collects batches with `MaxBytes = 4 MiB`, `MaxDelay =
 //!   Window::Const`, `MaxItems = 4096`.

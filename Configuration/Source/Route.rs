@@ -7,20 +7,20 @@
 //!   `Env::EnvTransport::Const`/`Env::EnvCompile::Const`: the flat environment
 //!   names of the single Route record (`LandRoute`, `LandProfile`, `LandShell`,
 //!   ...).
-//! - `Record::Struct`: one resolved route (`Route`, `Shell`, `Workbench`,
+//! - `Record::RouteRecordRow`: one resolved route (`Route`, `Shell`, `Workbench`,
 //!   `ExtensionHost`, `Transport`, `Compile`).
-//! - `EnvRead::From_Env::Fn() -> Record::Struct`: reads `LandRoute` (preset) or
+//! - `EnvRead::From_Env::Fn() -> Record::RouteRecordRow`: reads `LandRoute` (preset) or
 //!   `LandProfile` (profile mapped through `Table::Profiles::Const` onto its
 //!   preset) with the Sidecar defaults (`Route=Sidecar`, `Shell=Tauri`,
 //!   `Workbench=Static`, `ExtensionHost=CocoonNode`, `Transport=TauriIPC`,
 //!   `Compile=[Static, ExtensionHost]`).
-//! - `Transport::Enum`: `Disabled` (Vine gRPC is not in the route path),
+//! - `Transport::RouteTransport`: `Disabled` (Vine gRPC is not in the route path),
 //!   `Loopback` (gRPC over loopback: Sidecar/IPC/static/embedded/headless/
 //!   multi-window/workspace/host/portable/offline/hot-reload/smoke), `Bridge`
 //!   (generic `ProcessCocoonRequest` envelope hop, R24 NodeBridge), `Remote`
 //!   (non-loopback gRPC, R12/R20/R28/R38).
-//! - `TLS::Enum`: `Optional` or `Required`.
-//! - `Policy::Struct`: `Transport`, `RequireToken`, `TLS`, `LoopbackOnly`.
+//! - `TLS::RouteTLS`: `Optional` or `Required`.
+//! - `Policy::RoutePolicy`: `Transport`, `RequireToken`, `TLS`, `LoopbackOnly`.
 //! - `Table::Routes::Const`: mapping table for every named route in the route
 //!   matrix (R1-R43), the canonical Mountain presets (`Bundled`, `Electron`,
 //!   `Embedded`, `Grove`, `GroveWeb`, `Headless`, `HeadlessWorker`, `IPC`,
@@ -37,22 +37,22 @@
 //!   `PolicyResolve::Profile_Policy::Fn` and `PolicyResolve::Overlay_Policy::Fn`
 //!   map them onto Vine policies, tier-only overlays return `None` (route
 //!   unchanged).
-//! - `PolicyResolve::Policy_Of::Fn(Record::Struct) -> Policy::Struct`: the
+//! - `PolicyResolve::Policy_Of::Fn(Record::RouteRecordRow) -> Policy::RoutePolicy`: the
 //!   named `Route` row first, else dimension inference (`Workbench=Server` or
 //!   `ExtensionHost=None|WebWorker|ExtensionHostWorker|GroveWASM` =>
 //!   `Disabled`; `Workbench=RemoteWeb` => `Remote`; `Transport=Bridge` =>
 //!   `Bridge`; else `Loopback`).
-//! - `PolicyResolve::Policy_From_Env::Fn() -> Policy::Struct`.
-//! - `Guard::Allows_Bind::Fn(Policy::Struct, IpAddr) -> bool` and
-//!   `Guard::Allows_Peer::Fn(Policy::Struct, IpAddr) -> bool`: loopback
+//! - `PolicyResolve::Policy_From_Env::Fn() -> Policy::RoutePolicy`.
+//! - `Guard::Allows_Bind::Fn(Policy::RoutePolicy, IpAddr) -> bool` and
+//!   `Guard::Allows_Peer::Fn(Policy::RoutePolicy, IpAddr) -> bool`: loopback
 //!   addresses always; non-loopback only for a `Remote` policy with
 //!   `TLS=Required`. `Allows_Peer` gates
-//!   `Server::Security::SessionInterceptor::Struct` peer admission.
-//! - `Guard::Assert_Bind::Fn(Address, ServerName, Policy::Struct) -> Result<(),
+//!   `Server::Security::SessionInterceptor::SecuritySessionInterceptor` peer admission.
+//! - `Guard::Assert_Bind::Fn(Address, ServerName, Policy::RoutePolicy) -> Result<(),
 //!   VineError>`: refuses a non-loopback bind unless the policy allows remote,
 //!   and refuses a `Remote` policy while TLS is disabled in the environment;
 //!   used by `Server::SpawnBindTask::Bind::Fn`.
-//! - `Guard::Require_TLS::Fn(Policy::Struct) -> Result<(), VineError>`: refuses
+//! - `Guard::Require_TLS::Fn(Policy::RoutePolicy) -> Result<(), VineError>`: refuses
 //!   a `TLS=Required` policy while TLS is disabled (clients call it before a
 //!   plaintext connect).
 //!

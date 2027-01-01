@@ -4,7 +4,7 @@
 //!
 //! - `Fn(<Text>) -> Result<Struct, VineError>`: accepts `host:port`, `http://host:port`
 //!   and `https://host:port`; a bare authority defaults to
-//!   `Scheme::Enum::HTTP`.
+//!   `Scheme::EndpointSchemeEnum::HTTP`.
 //! - Refuses an empty string, a string longer than 256 bytes, whitespace, a
 //!   scheme other than `http`/`https`, an empty authority, and an authority
 //!   carrying a path.

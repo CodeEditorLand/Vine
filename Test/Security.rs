@@ -27,7 +27,7 @@
 //! - `Consumers_Use_Vine_Security_Helpers`: reads Mountain's
 //!   `Vine/Server/Initialize.rs` and Air's `Binary/Support/Daemon/RunDaemon.rs`
 //!   and asserts both servers use
-//!   `Server::Security::SessionInterceptor::Struct::FromPolicy`,
+//!   `Server::Security::SessionInterceptor::SecuritySessionInterceptor::FromPolicy`,
 //!   `Security::TLS::ServerTLSFromEnv` and a Vine interceptor wrapper
 //!   (`InterceptedService::new` or tonic `with_interceptor`), and neither
 //!   hand-rolls the `x-vine-auth-token` header.

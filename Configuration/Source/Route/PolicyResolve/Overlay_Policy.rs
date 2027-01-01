@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Overlay) -> Option<Policy::Struct>`: maps an overlay name onto the
+//! - `Fn(Overlay) -> Option<Policy::RoutePolicy>`: maps an overlay name onto the
 //!   policy of the route it implies (`None` for tier-only overlays).
 //!
 //! ## Limits

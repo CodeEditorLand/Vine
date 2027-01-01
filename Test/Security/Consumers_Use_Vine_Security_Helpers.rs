@@ -32,9 +32,9 @@ fn Fn() {
 
 		assert!(
 			Text.contains(
-				"Server::Security::SessionInterceptor::Struct::FromPolicy"
+				"Server::Security::SessionInterceptor::SecuritySessionInterceptor::FromPolicy"
 			),
-			"{Name} must use Vine SessionInterceptor::Struct::FromPolicy"
+			"{Name} must use Vine SessionInterceptor::SecuritySessionInterceptor::FromPolicy"
 		);
 
 		assert!(

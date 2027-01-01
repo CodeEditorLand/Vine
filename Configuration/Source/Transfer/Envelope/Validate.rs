@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Frame>, <Max>) -> Result<(PayloadKind::Enum, usize),
-//!   TransferError::Enum>`: runs `KindOf::Fn` then `ValidateWholeMessage::Fn`
+//! - `Fn(<Frame>, <Max>) -> Result<(PayloadKind::EnvelopePayloadKind, usize),
+//!   TransferError::TransferTransferError>`: runs `KindOf::Fn` then `ValidateWholeMessage::Fn`
 //!   and returns the kind and measured size.
 //!
 //! ## Limits

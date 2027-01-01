@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Name) -> Option<Policy::Struct>`: the policy row for a named route, if
+//! - `Fn(Name) -> Option<Policy::RoutePolicy>`: the policy row for a named route, if
 //!   the table declares one.
 //!
 //! ## Limits

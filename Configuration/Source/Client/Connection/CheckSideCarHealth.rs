@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `State::Enum::Of(<SideCarIdentifier>) -> Result<State::Enum, VineError>`:
+//! - `State::CheckSideCarHealthStateEnum::Of(<SideCarIdentifier>) -> Result<State::CheckSideCarHealthStateEnum, VineError>`:
 //!   returns `Absent` when no metadata entry exists, `Degraded` when
 //!   `IsHealthy` is false or `FailureCount >= Attempt::Const`, and `Ready`
 //!   otherwise; always returns `Ok`.

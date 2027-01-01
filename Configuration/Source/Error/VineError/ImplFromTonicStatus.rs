@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Implements `From<tonic::Status>` for `VineError::Enum`, mapping each code
+//! - Implements `From<tonic::Status>` for `VineError::ErrorVineError`, mapping each code
 //!   to the matching variant (`DeadlineExceeded` -> `RPCError`, `NotFound` ->
 //!   `ClientNotConnected`, `AlreadyExists`/`InvalidArgument`/`OutOfRange` ->
 //!   `InvalidMessageFormat`, `FailedPrecondition`/`Aborted` ->

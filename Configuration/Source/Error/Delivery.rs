@@ -8,7 +8,7 @@
 //!
 //! ## Limits
 //!
-//! - A value type only; `VineError::Enum::ToTonicStatus` maps its variants to
+//! - A value type only; `VineError::ErrorVineError::ToTonicStatus` maps its variants to
 //!   gRPC codes.
 
 /// The transport outcome of one attempt.

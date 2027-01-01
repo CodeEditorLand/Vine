@@ -2,17 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `VineError::Enum`: the canonical structured error enum for every fallible
+//! - `VineError::ErrorVineError`: the canonical structured error enum for every fallible
 //!   Vine operation - connection, RPC, serialization, transport and internal
 //!   categories.
-//! - `Delivery::Enum`: the typed transport outcome of one attempt;
+//! - `Delivery::ErrorDelivery`: the typed transport outcome of one attempt;
 //!   `Delivery::IsSafeToFallback` is `true` only for `NotAdmitted` and
 //!   `NotSent`.
 //! - `VineError::IsRecoverable`: `true` for `RequestTimeout`,
 //!   `ConnectionFailed`, `ConnectionLost` and `TonicTransportError`.
 //! - `VineError::ToTonicStatus`: maps each variant to a gRPC code; `Delivery`
 //!   is mapped by its own variant.
-//! - `Result::Type<T>`: alias for `std::result::Result<T, VineError::Enum>`.
+//! - `Result::ErrorResultType<T>`: alias for `std::result::Result<T, VineError::ErrorVineError>`.
 //!
 //! ## Limits
 //!

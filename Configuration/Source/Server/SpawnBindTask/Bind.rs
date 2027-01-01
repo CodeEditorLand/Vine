@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Address>) -> Result<(SocketAddr, ConnectionLimit::Incoming::Struct),
+//! - `Fn(<Address>) -> Result<(SocketAddr, ConnectionLimit::Incoming::ConnectionLimitIncoming),
 //!   VineError>`: validates `Address` against the resolved route policy
 //!   (`Route::Guard::Assert_Bind::Fn`), binds a non-blocking TCP listener,
 //!   wraps the accept stream with `ConnectionLimit::Limit::Fn`
@@ -19,7 +19,7 @@
 
 /// Bind `Address` without spawning anything.
 ///
-/// Returns the OS-assigned address and a `ConnectionLimit::Incoming::Struct`
+/// Returns the OS-assigned address and a `ConnectionLimit::Incoming::ConnectionLimitIncoming`
 /// ready to serve; at most `Policy::Capacity::MaxConnections::Const`
 /// connections are admitted, each waiting at most
 /// `Policy::Transport::ConnectionTimeout::Const` for a slot.

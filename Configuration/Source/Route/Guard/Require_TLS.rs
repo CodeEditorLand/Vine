@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Policy::Struct) -> Result<(), VineError>`: refuses a `TLS=Required`
+//! - `Fn(Policy::RoutePolicy) -> Result<(), VineError>`: refuses a `TLS=Required`
 //!   policy while TLS is disabled in the environment.
 //!
 //! ## Limits

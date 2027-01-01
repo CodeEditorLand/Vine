@@ -2,25 +2,25 @@
 //!
 //! ## Contract
 //!
-//! - `KindOf::Fn(<Frame>) -> Result<PayloadKind::Enum, TransferError::Enum>`:
+//! - `KindOf::Fn(<Frame>) -> Result<PayloadKind::EnvelopePayloadKind, TransferError::TransferTransferError>`:
 //!   classifies the oneof arm (`Notification`, `Request`, `Response`, `Cancel`)
 //!   and refuses an unset payload.
-//! - `ValidateMethod::Fn(<Method>) -> Result<(), TransferError::Enum>`:
+//! - `ValidateMethod::Fn(<Method>) -> Result<(), TransferError::TransferTransferError>`:
 //!   requires a method name of 1..=128 bytes (`MaxMethodBytes::Const`),
 //!   measured with `str::len`.
 //! - `ValidateWholeMessage::Fn(<Frame>, <Max>) -> Result<usize,
-//!   TransferError::Enum>`: measures `encoded_len()` of the whole envelope and
+//!   TransferError::TransferTransferError>`: measures `encoded_len()` of the whole envelope and
 //!   returns it when `<= Max`, otherwise refuses with the actual and max sizes.
-//! - `Validate::Fn(<Frame>, <Max>) -> Result<(PayloadKind::Enum, usize),
-//!   TransferError::Enum>`: runs `KindOf::Fn` then `ValidateWholeMessage::Fn`
+//! - `Validate::Fn(<Frame>, <Max>) -> Result<(PayloadKind::EnvelopePayloadKind, usize),
+//!   TransferError::TransferTransferError>`: runs `KindOf::Fn` then `ValidateWholeMessage::Fn`
 //!   and returns the kind and measured size.
-//! - Refuses an unset payload: returns `TransferError::Enum::UnsetPayload`
+//! - Refuses an unset payload: returns `TransferError::TransferTransferError::UnsetPayload`
 //!   (mechanism: `match` on `payload`).
 //! - Refuses a method name of length 0 or above 128 bytes: returns
-//!   `TransferError::Enum::MethodLength` (mechanism: `if Length == 0 || Length
+//!   `TransferError::TransferTransferError::MethodLength` (mechanism: `if Length == 0 || Length
 //!   > MaxMethodBytes::Const`).
 //! - Refuses an envelope whose encoded size exceeds `Max`: returns
-//!   `TransferError::Enum::WholeMessageTooLarge { Actual, Max }` (mechanism:
+//!   `TransferError::TransferTransferError::WholeMessageTooLarge { Actual, Max }` (mechanism:
 //!   `if Actual > Max`).
 //!
 //! ## Limits

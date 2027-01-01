@@ -2,19 +2,19 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<ServerName>, <Address>, <Router>) -> Result<ServerHandle::Struct,
+//! - `Fn(<ServerName>, <Address>, <Router>) -> Result<ServerHandle::SpawnBindTaskServerHandle,
 //!   VineError>`: binds `Address` before spawning, logs, spawns
 //!   `Router.serve_with_incoming`, and returns the bound `Endpoint` with the
 //!   task `Completion`.
 //! - `Bind::Fn(<Address>) -> Result<(SocketAddr,
-//!   ConnectionLimit::Incoming::Struct), VineError>`: validates `Address`
+//!   ConnectionLimit::Incoming::ConnectionLimitIncoming), VineError>`: validates `Address`
 //!   against the resolved route policy (`Route::Guard::Assert_Bind::Fn`), binds
 //!   a non-blocking TCP listener, wraps the accept stream with
 //!   `ConnectionLimit::Limit::Fn` (`Server::Constants::MaxConnections::Const`
 //!   and `Server::Constants::ConnectionTimeout::Const`, views of `Policy`),
 //!   reads the OS-assigned address, and registers it with tokio without
 //!   spawning.
-//! - `MUST` report the OS-bound address in `ServerHandle::Struct::Endpoint`;
+//! - `MUST` report the OS-bound address in `ServerHandle::SpawnBindTaskServerHandle::Endpoint`;
 //!   with port `0`, this is the assigned ephemeral port.
 //! - `MUST` cap concurrently admitted connections at
 //!   `Policy::Capacity::MaxConnections::Const` and drop an accepted connection

@@ -62,7 +62,7 @@ pub enum ErrorVineError {
 	RequestCanceled { SideCarIdentifier:String, MethodName:String },
 
 	/// The attempt ended with a typed transport outcome. See
-	/// [`Delivery::Enum`](super::Delivery::Enum).
+	/// [`Delivery::ErrorDelivery`](super::Delivery::ErrorDelivery).
 	#[error("{0}")]
 	Delivery(Delivery::ErrorDelivery),
 
