@@ -8,10 +8,10 @@ fn Fn() {
 
 	let Recorded:Vec<String> =
 		Schema::StatResponse
- 			.Fields
- 			.iter()
- 			.map(|Item| Item.Wire.As_Str().to_string())
- 			.collect();
+			.Fields
+			.iter()
+			.map(|Item| Item.Wire.As_Str().to_string())
+			.collect();
 
 	assert_eq!(Wire, Recorded);
 }

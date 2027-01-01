@@ -4,7 +4,6 @@
 #[test]
 fn Fn() {
 	for Row in Schema::StatResponse.Fields {
-
 		assert!(!Row.Semantic.trim().is_empty(), "{}", Row.Wire.As_Str());
 
 		assert!(!Row.Unit.Text().trim().is_empty(), "{}", Row.Wire.As_Str());

@@ -5,13 +5,13 @@
 fn Fn() {
 	let Obligations = Schema::StatResponse.Obligations;
 
- 	assert!(
- 		Obligations.iter().any(|Row| Row.Duty == Obligation::Enum::ReportAbsent)
- 	);
+	assert!(
+		Obligations.iter().any(|Row| Row.Duty == Obligation::Enum::ReportAbsent)
+	);
 
- 	assert!(
- 		Obligations.iter().any(|Row| Row.Duty == Obligation::Enum::LinkIsNotFile)
- 	);
+	assert!(
+		Obligations.iter().any(|Row| Row.Duty == Obligation::Enum::LinkIsNotFile)
+	);
 }
 
 use super::super::Schema::{self, Obligation};
