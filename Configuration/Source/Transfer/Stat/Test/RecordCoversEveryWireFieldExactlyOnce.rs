@@ -7,9 +7,13 @@ fn Fn() {
 		StatField().iter().map(|Item| Item.Name.clone()).collect();
 
 	let Recorded:Vec<String> =
-		Field::Const::Const.iter().map(|Item| Item.Wire.to_string()).collect();
+		Schema::StatResponse
+ 			.Fields
+ 			.iter()
+ 			.map(|Item| Item.Wire.As_Str().to_string())
+ 			.collect();
 
 	assert_eq!(Wire, Recorded);
 }
 
-use super::{super::Field, Support::StatField::Fn as StatField};
+use super::{super::Schema, Support::StatField::Fn as StatField};

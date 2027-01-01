@@ -4,16 +4,17 @@
 //!
 //! - `Policy::Fn(<URI>) -> Result<(), String>`: accepts only a non-empty URI of
 //!   at most `MaxURIBytes::Const` bytes with a non-empty scheme and body, a
-//!   scheme in `AllowedSchemes::Const`, and - for `http`/`https` - a parseable
-//!   `http::Uri` with an authority.
+//!   scheme admitted by the one shared
+//!   `Common::URI::Scheme::Capability::OpenExternal` policy, and - for
+//!   `http`/`https` - a parseable `http::Uri` with an authority.
 //! - `Fn(<Host>, <Parameter>)`: reads `uri`, validates it with `Policy::Fn`,
 //!   asks the embedder through `VineHost::AuthorizeExternalURI`, evaluates the
 //!   answer through `Hosted::Authorization` (`Requirement::UserConsent`), and
 //!   only then hands the URI to `open::that` on a blocking task.
 //! - Refuses an empty URI, a URI without a scheme or body, an over-long URI, a
-//!   scheme outside `AllowedSchemes::Const`, an `http`/`https` URI without
-//!   authority (`Policy::Fn`, `Result`) and a URI the embedder does not
-//!   authorize (`if`).
+//!   scheme refused by `Common::URI::Scheme::Capability::OpenExternal`, an
+//!   `http`/`https` URI without authority (`Policy::Fn`, `Result`) and a URI
+//!   the embedder does not authorize (`if`).
 //!
 //! ## Limits
 //!
@@ -23,9 +24,6 @@
 //! Because: the allowlist makes the accepted schemes a declaration and the host
 //! hook gives the embedder a consent point; before it, any non-empty string was
 //! handed to the opener.
-
-#[path = "OpenExternal/AllowedSchemes.rs"]
-pub mod AllowedSchemes;
 
 #[path = "OpenExternal/MaxURIBytes.rs"]
 pub mod MaxURIBytes;
@@ -114,12 +112,17 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 #[cfg(test)]
 mod Tests {
 	#[test]
-	fn AllowedSchemesPass() {
+	fn SharedOpenExternalPolicyPasses() {
 		for URI in [
 			"https://example.test/a",
 			"http://example.test",
 			"mailto:someone@example.test",
 			"vscode:extension/foo.bar",
+			"ftp://example.test/file",
+			"ssh://host/path",
+			"git:revision",
+			"fcd://localhost/a",
+			"my-extension:value",
 		] {
 			assert!(Policy(URI).is_ok(), "{}", URI);
 		}
@@ -136,10 +139,16 @@ mod Tests {
 	}
 
 	#[test]
-	fn AnUnlistedSchemeIsRefused() {
+	fn InternalAndFileSchemesAreRefused() {
 		assert!(Policy("file:///etc/passwd").is_err());
 
-		assert!(Policy("ssh://host").is_err());
+		assert!(Policy("untitled:Untitled-1").is_err());
+
+		assert!(Policy("vscode-userdata:/tmp/a").is_err());
+
+		assert!(Policy("tauri://localhost").is_err());
+
+		assert!(Policy("sky://event/x").is_err());
 	}
 
 	#[test]

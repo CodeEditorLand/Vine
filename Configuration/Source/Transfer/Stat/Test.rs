@@ -1,9 +1,9 @@
-//! # Vine::Transfer::Stat::Test: the StatResponse record tests
+//! # Vine::Transfer::Stat::Test: the StatResponse Schema descriptor tests
 //!
 //! ## Contract
 //!
-//! - Exercises `Field::Const`, `Field::Struct`, `Absent::Const` and
-//!   `Obligations::Const` against the compiled descriptor.
+//! - Exercises `Schema::StatResponse` (typed field, absent and obligation rows)
+//!   and `Schema::Validate` against the compiled `Proto/Vine.proto` descriptor.
 //!
 //! ## Limits
 //!
@@ -19,6 +19,8 @@ mod EveryFieldHasASemanticMeaningAndUnit;
 mod NoFabricationIsDeclared;
 
 mod RecordCoversEveryWireFieldExactlyOnce;
+
+mod SchemaDescriptorValidates;
 
 mod SizeIsBytesAndMtimeIsMilliseconds;
 

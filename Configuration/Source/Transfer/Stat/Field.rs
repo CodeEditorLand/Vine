@@ -1,29 +1,27 @@
-//! # Vine::Transfer::Stat::Field: one wire field and its meaning
+//! # Vine::Transfer::Stat::Field: one StatResponse wire-field row
 //!
 //! ## Contract
 //!
-//! - `Struct`: one wire field with its `Wire` name, `Semantic` meaning, and
-//!   `Unit`.
-//! - `Const: &[Struct]`: maps the four `StatResponse` wire fields to their
-//!   semantic meaning and unit.
+//! - `Struct`: one typed wire-field row with `Wire` (`Schema::WireField`), the
+//!   `Semantic` meaning and the typed `Unit` (`Schema::Unit`).
 //!
 //! ## Limits
 //!
-//! - A declaration only; the mapping is asserted in tests.
-//! - Classification: closed const wire-field descriptor table (`Copy`,
-//!   `Field::Const`) - descriptor/value payload, not a Container row.
-
-pub mod Const;
+//! - A row type only; the rows live in `Schema::StatResponse.Fields`.
+//! - Classification: closed typed wire-field descriptor row (`Copy`,
+//!   `StatFieldRow`) - descriptor/value payload, not a Container row.
 
 /// One wire field and what it means on the semantic side.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct StatFieldRow {
 	/// The field name as declared in `Proto/Vine.proto`.
-	pub Wire:&'static str,
+	pub Wire:WireField::Enum,
 
 	/// The semantic attribute this field carries.
 	pub Semantic:&'static str,
 
 	/// The unit or encoding of the value.
-	pub Unit:&'static str,
+	pub Unit:Unit::Enum,
 }
+
+use super::Schema::{Unit, WireField};

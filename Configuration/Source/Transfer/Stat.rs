@@ -2,15 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Field::Struct`: one wire field with its `Wire` name, `Semantic` meaning,
-//!   and `Unit`.
-//! - `Field::Const: &[Field::Struct]`: maps the four `StatResponse` wire fields
-//!   (`IsFile`, `IsDirectory`, `Size`, `Mtime`) to their semantic meaning and
-//!   unit.
-//! - `Absent::Const: &[&str]`: lists semantic attributes the wire cannot carry
-//!   (`creationTime`, link type, `permissions`).
-//! - `Obligations::Const: &[&str]`: states consumer obligations for absent
-//!   values, link reporting, large `Size`, and combined native file type.
+//! - `Schema::StatResponse`: the one typed `StatResponse` Schema descriptor row
+//!   owner: four typed wire-field rows (`Field::StatFieldRow`), three absent
+//!   attribute rows and four consumer obligation rows, validated by
+//!   `Schema::Validate`.
 //! - `MUST` report an absent attribute as absent, never as zero or `now()`.
 //! - `MUST NOT` change units: `Size` is bytes and `Mtime` is milliseconds.
 //!
@@ -27,11 +22,9 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-pub mod Absent;
-
 pub mod Field;
 
-pub mod Obligations;
+pub mod Schema;
 
 #[cfg(test)]
 mod Test;

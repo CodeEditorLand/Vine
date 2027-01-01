@@ -4,7 +4,7 @@
 //!
 //! - `Emoji`: the emoji the index card leads with.
 //! - `Template(<Model>) -> impl View`: renders the card as `(Emoji) "`
-//!   `[**Name**](URL)"` from `TemplateCore::Model::Struct`.
+//!   `[**Name**](URL)"` from `TemplateCore::Model::TemplateCoreModelRow`.
 //! - `MUST` take the name and URL from `Model.Name` and `Model.URL`; the
 //!   Element does not hand-type them.
 //! - Refuses a hand-typed name or link: both come from the supplied `Model`

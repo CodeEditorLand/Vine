@@ -48,7 +48,8 @@ pub trait HostVineHost: Send + Sync {
 	/// Decides whether an external URI may be handed to the operating system.
 	///
 	/// The default returns `true` so existing embedders keep compiling; the
-	/// scheme allowlist in `OpenExternal` still applies before this is called.
+	/// shared URI-scheme external-open policy in `OpenExternal` still applies
+	/// before this is called.
 	/// An embedder with a consent UI or a URI policy should override this and
 	/// return `false` for anything it has not authorized.
 	fn AuthorizeExternalURI(&self, _URI:&str) -> bool { true }

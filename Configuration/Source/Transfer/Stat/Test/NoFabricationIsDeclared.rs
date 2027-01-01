@@ -3,13 +3,15 @@
 /// The obligations forbid fabricating absent values and misreporting links.
 #[test]
 fn Fn() {
-	assert!(Obligations::Const.iter().any(|Rule| Rule.contains("never zero")));
+	let Obligations = Schema::StatResponse.Obligations;
 
-	assert!(
-		Obligations::Const
-			.iter()
-			.any(|Rule| Rule.contains("not reported as a regular file"))
-	);
+ 	assert!(
+ 		Obligations.iter().any(|Row| Row.Duty == Obligation::Enum::ReportAbsent)
+ 	);
+
+ 	assert!(
+ 		Obligations.iter().any(|Row| Row.Duty == Obligation::Enum::LinkIsNotFile)
+ 	);
 }
 
-use super::super::Obligations;
+use super::super::Schema::{self, Obligation};

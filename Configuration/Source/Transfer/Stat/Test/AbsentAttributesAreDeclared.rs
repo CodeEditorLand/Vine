@@ -3,11 +3,19 @@
 /// `creationTime`, symbolic links, and permissions are declared absent.
 #[test]
 fn Fn() {
-	assert!(Absent::Const.iter().any(|Name| Name.contains("creationTime")));
+	let Absent = Schema::StatResponse.Absent;
 
-	assert!(Absent::Const.iter().any(|Name| Name.contains("symbolic link")));
+	assert!(
+		Absent.iter().any(|Row| Row.Attribute == AbsentAttribute::Enum::CreationTime)
+	);
 
-	assert!(Absent::Const.iter().any(|Name| Name.contains("permissions")));
+	assert!(
+		Absent.iter().any(|Row| Row.Attribute == AbsentAttribute::Enum::LinkType)
+	);
+
+	assert!(
+		Absent.iter().any(|Row| Row.Attribute == AbsentAttribute::Enum::Permissions)
+	);
 }
 
-use super::super::Absent;
+use super::super::Schema::{self, AbsentAttribute};
