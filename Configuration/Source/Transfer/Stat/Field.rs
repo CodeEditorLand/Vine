@@ -11,7 +11,7 @@
 //!
 //! - A declaration only; the mapping is asserted in tests.
 //! - Classification: closed const wire-field descriptor table (`Copy`,
-//!   `Field::Const`) — descriptor/value payload, not a Container row.
+//!   `Field::Const`) - descriptor/value payload, not a Container row.
 
 pub mod Const;
 
