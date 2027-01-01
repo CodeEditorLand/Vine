@@ -126,6 +126,7 @@ pub const DefaultAirAddress:&str = crate::Policy::Endpoint::AirAddress::Const;
 
 // External consumers reach the canonical names via
 // `Vine::Error::{Result, VineError}` and
-// `Vine::Host::{VineHost, IPCProvider, ApplicationStateAccess}` - the
+// `Vine::Host::{VineHost, ApplicationStateAccess, RendererEmitter}` - the
 // canonical paths live exactly where the items are declared, with no
-// crate-root re-exports.
+// crate-root re-exports. The IPC provider contract is owned by Common at
+// `Common::Workbench::IPC::Provider::IPCProviderTrait`.

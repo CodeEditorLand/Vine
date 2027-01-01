@@ -28,10 +28,12 @@ pub trait HostVineHost: Send + Sync {
 	/// task without borrowing the full host.
 	fn RendererEmitter(&self) -> Arc<dyn RendererEmitter::HostRendererEmitter>;
 
-	/// Returns the cross-channel IPC provider. Used by handlers that need to
-	/// re-enter the IPC bus (e.g. tree-view registration that needs to call
-	/// `sky:replay-events`).
-	fn IPCProvider(&self) -> Arc<dyn IPCProvider::HostIPCProvider>;
+	/// Returns the shared IPC provider owned by Common. Used by handlers that
+	/// need to re-enter the IPC bus (e.g. breakpoint fan-back in
+	/// `DebugLifecycle`). The trait is
+	/// `Common::Workbench::IPC::Provider::IPCProviderTrait`; Vine owns no
+	/// second IPC provider trait.
+	fn IPCProvider(&self) -> Arc<dyn Common::Workbench::IPC::Provider::IPCProviderTrait>;
 
 	/// Unregisters a provider by handle. Embedders that maintain a provider
 	/// registry route this to their `ProviderRegistration` table; embedders
@@ -97,4 +99,4 @@ use std::sync::Arc;
 
 use serde_json::Value;
 
-use super::{ApplicationStateAccess, IPCProvider, RendererEmitter};
+use super::{ApplicationStateAccess, RendererEmitter};

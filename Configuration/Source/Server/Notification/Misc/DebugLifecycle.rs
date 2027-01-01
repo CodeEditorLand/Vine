@@ -7,8 +7,10 @@
 //!   `MethodName` without the `debug.` prefix is ignored (no emit, no fan-back)
 //!   instead of slicing at a fixed offset.
 //! - For `debug.addBreakpoints` / `debug.removeBreakpoints` it also sends
-//!   `$onDidChangeBreakpoints` on the `cocoon-main` channel with the added or
-//!   removed breakpoints, so other extensions' subscribers observe the change.
+//!   `$onDidChangeBreakpoints` to the `cocoon-main` sidecar through
+//!   `Common::Workbench::IPC::Provider::IPCProviderTrait::SendNotificationToSideCar`
+//!   with the added or removed breakpoints, so other extensions' subscribers
+//!   observe the change.
 //! - `MUST` default a missing breakpoint list to empty.
 //!
 //! ## Limits
@@ -57,18 +59,30 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 			Removed.len()
 		);
 
-		Host.IPCProvider().SendNotification(
-			"cocoon-main",
-			"$onDidChangeBreakpoints",
-			json!({
-				"added": Added,
-				"changed": [],
-				"removed": Removed,
-			}),
-		);
+		if let Err(Error) = Host
+			.IPCProvider()
+			.SendNotificationToSideCar(
+				"cocoon-main".to_string(),
+				"$onDidChangeBreakpoints".to_string(),
+				json!({
+					"added": Added,
+					"changed": [],
+					"removed": Removed,
+				}),
+			)
+			.await
+		{
+			dev_log!(
+				"grpc",
+				"[DebugLifecycle] breakpoint fan-back failed: {:?}",
+				Error
+			);
+		}
 	}
 }
 
 use serde_json::{Value, json};
+
+use Common::Workbench::IPC::Provider::IPCProviderTrait as _;
 
 use crate::{Host::VineHost::HostVineHost as VineHost, dev_log};
