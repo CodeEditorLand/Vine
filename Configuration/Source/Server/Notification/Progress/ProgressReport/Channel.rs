@@ -13,6 +13,7 @@
 
 /// Sending half of the progress queue.
 pub struct ProgressReportChannelRow {
+
 	/// Bounded queue into the progress flusher task
 	/// (`Support::Queue::Const`).
 	pub(crate) Sender:Sender<Item::ProgressReportItemRow>,

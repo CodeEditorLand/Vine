@@ -17,6 +17,7 @@
 /// Returns `TransferError::TransferTransferError::WholeMessageTooLarge` when `encoded_len()`
 /// exceeds `Max`.
 pub fn Fn(Frame:&Envelope, Max:usize) -> Result<usize, TransferError::TransferTransferError> {
+
 	let Actual = Frame.encoded_len();
 
 	if Actual > Max {
@@ -29,4 +30,5 @@ pub fn Fn(Frame:&Envelope, Max:usize) -> Result<usize, TransferError::TransferTr
 use prost::Message;
 
 use super::super::TransferError;
+
 use crate::Generated::Envelope;

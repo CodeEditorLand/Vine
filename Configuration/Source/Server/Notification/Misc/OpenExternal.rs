@@ -33,14 +33,18 @@ pub mod Policy;
 
 /// Handles `openExternal`: validate, authorize, then launch off the runtime.
 pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
+
 	let URI = V!(Parameter |> Key("uri") |> Texted |> Or(""));
 
 	match Policy::Fn(URI) {
 		Err(Reason) => {
 			dev_log!(
 				"grpc",
+
 				"warn: [OpenExternal] refused uri={} reason={}",
+
 				URI,
+
 				Reason
 			);
 
@@ -67,6 +71,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	let Outcome = Hosted::Authorization::Evaluate(
 		&[Hosted::Authorization::Requirement::UserConsent],
+
 		&Policy,
 	);
 
@@ -75,6 +80,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 		dev_log!(
 			"grpc",
+
 			"warn: [OpenExternal] refused uri={} reason=host did not \
 			 authorize it",
 			URI
@@ -87,6 +93,7 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 
 	let Task = Hosted::Execution::Spawn::Blocking(
 		Hosted::Execution::Lane::ExecutionLane::Background,
+
 		move || open::that(&Owned),
 	)
 	.await;
@@ -101,8 +108,11 @@ pub async fn Fn(Host:&dyn VineHost, Parameter:&Value) {
 		Err(JoinError) => {
 			dev_log!(
 				"grpc",
+
 				"[OpenExternal] uri={} join err={}",
+
 				URI,
+
 				JoinError
 			)
 		},
@@ -115,13 +125,21 @@ mod Tests {
 	fn SharedOpenExternalPolicyPasses() {
 		for URI in [
 			"https://example.test/a",
+
 			"http://example.test",
+
 			"mailto:someone@example.test",
+
 			"vscode:extension/foo.bar",
+
 			"ftp://example.test/file",
+
 			"ssh://host/path",
+
 			"git:revision",
+
 			"fcd://localhost/a",
+
 			"my-extension:value",
 		] {
 			assert!(Policy(URI).is_ok(), "{}", URI);
@@ -156,6 +174,7 @@ mod Tests {
 		assert!(
 			Policy(&format!(
 				"https://example.test/{}",
+
 				"a".repeat(MaxURIBytes)
 			))
 			.is_err()

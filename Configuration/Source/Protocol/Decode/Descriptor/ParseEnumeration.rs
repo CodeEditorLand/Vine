@@ -19,6 +19,7 @@ pub(in crate::Protocol) fn Fn(
 
 	Parent:&str,
 ) -> Option<Enumeration::EnumerationRow> {
+
 	let mut Reader = Reader::DecodeReader::New(Bytes);
 
 	let mut Enumeration = Enumeration::ContractEnumeration::default();
@@ -43,6 +44,7 @@ pub(in crate::Protocol) fn Fn(
 		} else {
 			format!("{}.{}", Package, Parent)
 		}),
+
 		&Enumeration.Name,
 	);
 
@@ -52,6 +54,7 @@ pub(in crate::Protocol) fn Fn(
 }
 
 use crate::Protocol::Contract::Enumeration;
+
 use super::{
 	super::super::{
 		Reader,

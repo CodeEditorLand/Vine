@@ -3,7 +3,7 @@
 [Vine][Vine] 🌿 provides the gRPC protocol layer within the Land ecosystem.
 [**Vine**][Vine] 🌿 defines the strongly-typed inter-process communication
 contracts used between [Mountain][Mountain] ⛰️ and [Cocoon][Cocoon] 🦋, with
-[Air][Air] 🪁 and [Wind][Wind] 🍃 as additional gRPC consumers, and ships the
+[Air][Air] 🪁 and [`Wind`][Wind] 🍃 as additional gRPC consumers, and ships the
 shared Rust transport, route, and security scaffolding those embedders use.
 
 ---
@@ -65,64 +65,60 @@ graph TB
 
 ## Key Modules 🗺️
 
-| Path                                         | Description                                                                                                                                       |
-| :------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Proto/Vine.proto`                           | Hand-authored gRPC schema (three services, 13 RPCs, 182 messages, 3 enums)                                                                        |
-| `Configuration/Generated/`                   | Maintain Codegen Protocol output: `Configuration/Generated/Protocol.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs` |
-| `Configuration/Build.rs`                     | Build script: compiles `Proto/Vine.proto` and, under `Protocol_Generated`, the Maintain Codegen Protocol `Configuration/Generated/Protocol.proto` |
-| `Configuration/Source/Library.rs`            | Crate root: module tree, `ProtocolVersion`, default address/size/timeout views of `Policy`                                                        |
-| `Configuration/Source/Host.rs`               | `VineHost` + `ApplicationStateAccess` / `RendererEmitter` embedder seam; IPC provider contract is `Common::Workbench::IPC::Provider::IPCProviderTrait`                                                           |
-| `Configuration/Source/Generated.rs`          | Includes the generated `OUT_DIR` bindings: prost-built types + tonic clients/servers                                                              |
-| `Configuration/Source/ProtocolService.rs`    | `ProtocolService::Route` / `Outcome` + generated `ExtHostRpc` trait dispatch into the `Configuration/Generated/RPC.rs` rows                       |
-| `Configuration/Source/Boundary.rs`           | Product-plane boundary gate (`Report`, `Check`): generated-tree markers, `README.md` Product plane, proto↔rows parity                             |
-| `Configuration/Source/Route.rs`              | Route-aware transport/security policy: `LandRoute*` record -> `Policy`; `ROUTES` maps R1-R43 and every profile name                               |
-| `Configuration/Source/Policy.rs`             | One home for ports, addresses, timeouts, and capacity ceilings                                                                                    |
-| `Configuration/Source/Security.rs`           | Session token, loopback assertion, and optional TLS helpers                                                                                       |
-| `Configuration/Source/Protocol.rs`           | Decodes the embedded `FileDescriptorSet` and queries files, messages, and methods                                                                 |
-| `Configuration/Source/Transfer.rs`           | Declared representation transfers: `Bytes`, `Envelope`, `Stat`, `Uint64`, `TransferError`                                                         |
-| `Configuration/Source/Multiplexer.rs`        | Bidirectional streaming envelope multiplexer (`LAND_VINE_STREAMING=1`)                                                                            |
-| `Configuration/Source/Client.rs`             | Client categories: `Connection`, `Contract`, `Dispatch`, `Lifecycle`, `State`                                                                     |
-| `Configuration/Source/Server.rs`             | Server scaffolding: `Constants`, `ConnectionLimit`, `ValidateSocketAddress`, `SpawnBindTask`, `Notification`, `Security`                          |
-| `Configuration/Source/Error.rs`              | Canonical `VineError` variants and `Delivery` outcomes                                                                                            |
-| `Configuration/Source/DevLog.rs`             | Tag-gated, debug-only logging (`LAND_DEV_LOG`)                                                                                                    |
-| `Configuration/Source/Assembly.rs`           | Composite assembly for the Element                                                                                                                |
-| `Configuration/Source/CLI.rs`                | `DescriptorMain` parser and dispatch (`Export --Out`)                                                                                             |
-| `Configuration/Source/Bin/DescriptorMain.rs` | `DescriptorMain` binary entry                                                                                                                     |
-| `Configuration/Source/Client/`               | Connection pool, dispatch, lifecycle, and contract types                                                                                          |
-| `Configuration/Source/Server/`               | Connection limit, bind helpers, notification handlers, session interceptor                                                                        |
-| `Configuration/Source/Multiplexer/`          | `Core` and `State` categories for the streaming path                                                                                              |
-| `Configuration/Source/Route/`                | `Environment` and `Security` categories: env names, tables, guards, policy resolution                                                             |
-| `Configuration/Source/Security/`             | `Env`, `Loopback`, `TLS`, and `Token` modules                                                                                                     |
-| `Configuration/Source/Protocol/`             | `Artifact`, `Contract`, `Decode`, and `Query` modules                                                                                             |
-| `Configuration/Source/Transfer/`             | Transfer validation for bytes, envelopes, stats, and uint64 values                                                                                |
-| `Configuration/Source/ProtocolService/`      | `Generated`, `Outcome`, and `Route` modules                                                                                                       |
-| `Configuration/Source/Boundary/`             | `Check`, `Inspect`, `Report`, `Rule`, `Scan`, and `Summary`                                                                                       |
-| `Configuration/Source/Policy/`               | `Capacity`, `Endpoint`, and `Transport` constants                                                                                                 |
-| `Test/`                                      | Gate, integration, route, security, and ProtocolService test targets                                                                              |
-| `Test/Run.sh`                                | [Vine][Vine] 🌿 gate chain: gate targets, multiplexer tests, library tests, builds                                                                |
+| Path                                         | Description                                                                                                                                            |
+| :------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Proto/Vine.proto`                           | Hand-authored gRPC schema (three services, 13 RPCs, 182 messages, 3 enums)                                                                             |
+| `Configuration/Generated/`                   | Maintain Codegen Protocol output: `Configuration/Generated/Protocol.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs`      |
+| `Configuration/Build.rs`                     | Build script: compiles `Proto/Vine.proto` and, under `Protocol_Generated`, the Maintain Codegen Protocol `Configuration/Generated/Protocol.proto`      |
+| `Configuration/Source/Library.rs`            | Crate root: module tree, `ProtocolVersion`, default address/size/timeout views of `Policy`                                                             |
+| `Configuration/Source/Host.rs`               | `VineHost` + `ApplicationStateAccess` / `RendererEmitter` embedder seam; IPC provider contract is `Common::Workbench::IPC::Provider::IPCProviderTrait` |
+| `Configuration/Source/Generated.rs`          | Includes the generated `OUT_DIR` bindings: prost-built types + tonic clients/servers                                                                   |
+| `Configuration/Source/ProtocolService.rs`    | `ProtocolService::Route` / `Outcome` + generated `ExtHostRpc` trait dispatch into the `Configuration/Generated/RPC.rs` rows                            |
+| `Configuration/Source/Boundary.rs`           | Product-plane boundary gate (`Report`, `Check`): generated-tree markers, `README.md` Product plane, proto↔rows parity                                  |
+| `Configuration/Source/Route.rs`              | Route-aware transport/security policy: `LandRoute*` record -> `Policy`; `Route::Table::Routes` maps the canonical route rows and every profile name    |
+| `Configuration/Source/Policy.rs`             | One home for ports, addresses, timeouts, and capacity ceilings                                                                                         |
+| `Configuration/Source/Security.rs`           | Session token, loopback assertion, and optional TLS helpers                                                                                            |
+| `Configuration/Source/Protocol.rs`           | Decodes the embedded `FileDescriptorSet` and queries files, messages, and methods                                                                      |
+| `Configuration/Source/Transfer.rs`           | Declared representation transfers: `Bytes`, `Envelope`, `Stat`, `Uint64`, `TransferError`                                                              |
+| `Configuration/Source/Multiplexer.rs`        | Bidirectional streaming envelope multiplexer (`LAND_VINE_STREAMING=1`)                                                                                 |
+| `Configuration/Source/Client.rs`             | Client categories: `Connection`, `Contract`, `Dispatch`, `Lifecycle`, `State`                                                                          |
+| `Configuration/Source/Server.rs`             | Server scaffolding: `Constants`, `ConnectionLimit`, `ValidateSocketAddress`, `SpawnBindTask`, `Notification`, `Security`                               |
+| `Configuration/Source/Error.rs`              | Canonical `VineError` variants and `Delivery` outcomes                                                                                                 |
+| `Configuration/Source/DevLog.rs`             | Tag-gated, debug-only logging (`LAND_DEV_LOG`)                                                                                                         |
+| `Configuration/Source/Assembly.rs`           | Composite assembly for the Element                                                                                                                     |
+| `Configuration/Source/CLI.rs`                | `DescriptorMain` parser and dispatch (`Export --Out`)                                                                                                  |
+| `Configuration/Source/Bin/DescriptorMain.rs` | `DescriptorMain` binary entry                                                                                                                          |
+| `Configuration/Source/Client/`               | Connection pool, dispatch, lifecycle, and contract types                                                                                               |
+| `Configuration/Source/Server/`               | Connection limit, bind helpers, notification handlers, session interceptor                                                                             |
+| `Configuration/Source/Multiplexer/`          | `Core` and `State` categories for the streaming path                                                                                                   |
+| `Configuration/Source/Route/`                | `Environment` and `Security` categories: env names, tables, guards, policy resolution                                                                  |
+| `Configuration/Source/Security/`             | `Env`, `Loopback`, `TLS`, and `Token` modules                                                                                                          |
+| `Configuration/Source/Protocol/`             | `Artifact`, `Contract`, `Decode`, and `Query` modules                                                                                                  |
+| `Configuration/Source/Transfer/`             | Transfer validation for bytes, envelopes, stats, and uint64 values                                                                                     |
+| `Configuration/Source/ProtocolService/`      | `Generated`, `Outcome`, and `Route` modules                                                                                                            |
+| `Configuration/Source/Boundary/`             | `Check`, `Inspect`, `Report`, `Rule`, `Scan`, and `Summary`                                                                                            |
+| `Configuration/Source/Policy/`               | `Capacity`, `Endpoint`, and `Transport` constants                                                                                                      |
+| `Test/`                                      | Gate, integration, route, security, and ProtocolService test targets                                                                                   |
+| `Test/Run.sh`                                | [Vine][Vine] 🌿 gate chain: gate targets, multiplexer tests, library tests, builds                                                                     |
 
 The protocol implementation spans [Mountain][Mountain] ⛰️'s
-[Vine/Server](https://github.com/CodeEditorLand/Mountain/tree/Current/Configuration/Source/Vine/Server)
-(server), [Air][Air] 🪁's
-[Vine](https://github.com/CodeEditorLand/Air/tree/Current/Configuration/Source/Vine) 🌿
-(server and client), and [Cocoon][Cocoon] 🦋's
-[Protocol/Relay.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Protocol/Relay.ts)
-(client) and
-[Protocol/Server.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Protocol/Server.ts)
-(server). The [Vine][Vine] 🌿 Element owns the schema and shared Rust types; the
-`ExtHostRPC/*` handler rows and `Configuration/Generated/Protocol.proto` are
-generated by Maintain Codegen Protocol from the Rest `Upstream.VSCodeProtocol`
-facts and the typed protocol policy, and consumed by `ProtocolService`.
+[Vine/Server][MountainVineServer] (server), [Air][Air] 🪁's [Vine][AirVine] 🌿
+(server and client), and [Cocoon][Cocoon] 🦋's [Protocol/Relay.ts][CocoonRelay]
+(client) and [Protocol/Server.ts][CocoonServer] (server). The [Vine][Vine] 🌿
+Element owns the schema and shared Rust types; the `ExtHostRPC/*` handler rows
+and `Configuration/Generated/Protocol.proto` are generated by Maintain Codegen
+Protocol from the Rest `Upstream.VSCodeProtocol` facts and the typed protocol
+policy, and consumed by `ProtocolService`.
 
 ---
 
 ## Data Flow 🔄
 
-The following diagram shows how a renderer request travels from [Wind][Wind] 🍃
-through [Mountain][Mountain] ⛰️ and the [Vine][Vine] 🌿 protocol to
-[Cocoon][Cocoon] 🦋 and back. The Tauri invoke transport is the default;
-[Wind][Wind] 🍃 selects `Vine.RendererService` only for the `VinegRPC` and
-`VinegRPCWeb` routes.
+The following diagram shows how a renderer request travels from
+[`Wind`][Wind] 🍃 through [Mountain][Mountain] ⛰️ and the [Vine][Vine] 🌿
+protocol to [Cocoon][Cocoon] 🦋 and back. The Tauri invoke transport is the
+default; [`Wind`][Wind] 🍃 selects `Vine.RendererService` only for the
+`VinegRPC` and `VinegRPCWeb` routes.
 
 ```mermaid
 sequenceDiagram
@@ -157,14 +153,14 @@ channel so subscribers observe the same flow concurrently.
 
 ## Protocol Inventory 📊
 
-| Item                                                  | Count / Detail                                                                                                  |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `Proto/Vine.proto` services                           | 3 (`MountainService`, `CocoonService`, `RendererService`)                                                       |
-| `Proto/Vine.proto` RPCs                               | 13                                                                                                              |
-| `Proto/Vine.proto` messages / enums                   | 182 / 3                                                                                                         |
-| `Configuration/Generated/Protocol.proto` `ExtHostRPC` | 172 shape-level RPCs                                                                                            |
-| Route matrix                                          | R1-R43 plus two R24 variants (45 route descriptors, derived from `Common::Domain::Route::Routes`); 25 presets (23 named + 2 extra), 48 profiles, 17 overlays |
-| Generated tree                                        | `Configuration/Generated/Protocol.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs` |
+| Item                                                  | Count / Detail                                                                                                                                                                                            |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Proto/Vine.proto` services                           | 3 (`MountainService`, `CocoonService`, `RendererService`)                                                                                                                                                 |
+| `Proto/Vine.proto` RPCs                               | 13                                                                                                                                                                                                        |
+| `Proto/Vine.proto` messages / enums                   | 182 / 3                                                                                                                                                                                                   |
+| `Configuration/Generated/Protocol.proto` `ExtHostRPC` | 172 shape-level RPCs                                                                                                                                                                                      |
+| Route matrix                                          | 52 numbered/variant descriptors (`R1`-`R50` plus two `R24` variants) and 35 named rows (87 rows), derived from `Common::Domain::Route::Routes`; 25 presets (23 named + 2 extra), 48 profiles, 17 overlays |
+| Generated tree                                        | `Configuration/Generated/Protocol.proto`, `Configuration/Generated/RPC.rs`, `Configuration/Generated/Module.rs`                                                                                           |
 
 - `Configuration/Source/Protocol/` decodes the embedded `FileDescriptorSet` that
   `Configuration/Build.rs` emits to `OUT_DIR`. It walks the protobuf wire format
@@ -259,15 +255,12 @@ Addresses are listed in [Integration Points](#integration-points).
 
 ## Related Documentation 📖
 
-- [Vine Architecture](./Architecture.md) - protocol layer diagrams, services,
-  routes, and build details
-- [Vine README](./README.md) - index, current shape, source map, and boundaries
-- [InterComponentProtocol](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/InterComponentProtocol.md) -
-  full protocol specification
-- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) ⛰️ -
-  `gRPC` server implementation
-- [Cocoon](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md) 🦋 -
-  `gRPC` client and server implementation
+- [Vine Architecture][Architecture] - protocol layer diagrams, services, routes,
+  and build details
+- [Vine README][README] - index, current shape, source map, and boundaries
+- [InterComponentProtocol][InterComponentProtocol] - full protocol specification
+- [Mountain][MountainArchitecture] ⛰️ - `gRPC` server implementation
+- [Cocoon][CocoonArchitecture] 🦋 - `gRPC` client and server implementation
 
 ---
 
@@ -280,21 +273,56 @@ Addresses are listed in [Integration Points](#integration-points).
 
 ## Reference Links 🔗
 
-[Air]: https://github.com/CodeEditorLand/Air
-[Cache]: https://github.com/CodeEditorLand/Cache
-[Cocoon]: https://github.com/CodeEditorLand/Cocoon
-[Common]: https://github.com/CodeEditorLand/Common
-[Echo]: https://github.com/CodeEditorLand/Echo
+[Air]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/README.md
+[AirVine]:
+	https://github.com/CodeEditorLand/Air/tree/Current/Configuration/Source/Vine
+[Architecture]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/Architecture.md
+[Cache]:
+	https://github.com/CodeEditorLand/Cache/blob/Current/Documentation/GitHub/README.md
+[Cocoon]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/README.md
+[CocoonArchitecture]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/Architecture.md
+[CocoonRelay]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Source/Protocol/Relay.ts
+[CocoonServer]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Source/Protocol/Server.ts
+[Common]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/README.md
+[Echo]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/README.md
 [Editor]: https://github.com/DependencyCodeEditorLand/Editor
-[Exchange]: https://github.com/CodeEditorLand/Exchange
-[Grove]: https://github.com/CodeEditorLand/Grove
+[Exchange]:
+	https://github.com/CodeEditorLand/Exchange/blob/Current/Documentation/GitHub/README.md
+[Grove]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/README.md
+[InterComponentProtocol]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/InterComponentProtocol.md
 [Land]: https://github.com/CodeEditorLand/Land
-[Maintain]: https://github.com/CodeEditorLand/Maintain
-[Mist]: https://github.com/CodeEditorLand/Mist
-[Mountain]: https://github.com/CodeEditorLand/Mountain
-[Rest]: https://github.com/CodeEditorLand/Rest
-[SideCar]: https://github.com/CodeEditorLand/SideCar
-[Sky]: https://github.com/CodeEditorLand/Sky
-[Vine]: https://github.com/CodeEditorLand/Vine
-[Wind]: https://github.com/CodeEditorLand/Wind
-[Worker]: https://github.com/CodeEditorLand/Worker
+[Maintain]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/README.md
+[Mist]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/README.md
+[Mountain]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/README.md
+[MountainArchitecture]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/Architecture.md
+[MountainVineServer]:
+	https://github.com/CodeEditorLand/Mountain/tree/Current/Configuration/Source/Vine/Server
+[README]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/README.md
+[Rest]:
+	https://github.com/CodeEditorLand/Rest/blob/Current/Documentation/GitHub/README.md
+[SideCar]:
+	https://github.com/CodeEditorLand/SideCar/blob/Current/Documentation/GitHub/README.md
+[Sky]:
+	https://github.com/CodeEditorLand/Sky/blob/Current/Documentation/GitHub/README.md
+[Vine]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/README.md
+[Water]: https://github.com/CodeEditorLand/Water
+[Wind]:
+	https://github.com/CodeEditorLand/Wind/blob/Current/Documentation/GitHub/README.md
+[Worker]:
+	https://github.com/CodeEditorLand/Worker/blob/Current/Documentation/GitHub/README.md

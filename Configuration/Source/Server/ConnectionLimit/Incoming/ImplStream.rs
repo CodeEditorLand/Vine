@@ -10,6 +10,7 @@
 //! - Delegates only.
 
 impl Stream for ConnectionLimitIncoming {
+
 	type Item = Result<LimitedConnection::ConnectionLimitLimitedConnection, io::Error>;
 
 	fn poll_next(

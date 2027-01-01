@@ -9,6 +9,7 @@
 //! - Borrows the stored scheme.
 
 impl EndpointEndpoint {
+
 	/// The scheme.
 	pub fn Scheme(&self) -> Scheme::EndpointSchemeEnum { self.Scheme }
 }

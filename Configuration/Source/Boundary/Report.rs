@@ -23,6 +23,7 @@
 /// Returns an error when `Cargo.toml`, `README.md`, the generated `RPC.rs` or
 /// `Protocol.proto`, or a scanned source file is unreadable.
 pub fn Fn(VineRoot:&Path) -> Result<SummaryRow, String> {
+
 	let Configuration = VineRoot.join("Configuration");
 
 	let mut Body = BoundarySummaryBody::default();
@@ -54,6 +55,7 @@ pub fn Fn(VineRoot:&Path) -> Result<SummaryRow, String> {
 	for Path in Files.iter() {
 		if std::fs::canonicalize(Path).ok().is_some_and(|Item| {
 			Some(&Item) == Own.as_ref()
+
 				|| Own_Directory
 					.as_ref()
 					.is_some_and(|Directory| Item.starts_with(Directory))
@@ -88,10 +90,12 @@ pub fn Fn(VineRoot:&Path) -> Result<SummaryRow, String> {
 			.ok()
 			.and_then(|Rest| Rest.to_str())
 			.is_some_and(|Rest| Rest.starts_with("Source"))
+
 		{
 			for (Line, Text) in Facades_Of::Fn(&Text) {
 				if let Some(Root) =
 					Common::Boundary::Rule::FacadeRoot::Fn(&Text)
+
 				{
 					if Common::Boundary::Rule::FacadeAllowed::Fn(
 						&Relative, &Root,
@@ -137,6 +141,7 @@ pub fn Fn(VineRoot:&Path) -> Result<SummaryRow, String> {
 				.file_name()
 				.and_then(|Item| Item.to_str())
 				.map(str::to_string)
+
 			else {
 				continue;
 			};
@@ -160,6 +165,7 @@ pub fn Fn(VineRoot:&Path) -> Result<SummaryRow, String> {
 	let Readme = V!((std::fs::read_to_string(VineRoot.join("README.md"))) |> Context("boundary: README.md"))?;
 
 	Body.Plane_Declared = Readme.contains("Product plane")
+
 		&& (Readme.contains("owner `Vine`")
 			|| Readme.contains("owner [`Vine`]"));
 
@@ -219,6 +225,7 @@ pub fn Fn(VineRoot:&Path) -> Result<SummaryRow, String> {
 
 	Row.Measure = Common::Notice::ContainerMeasure {
 		Count:Common::Notice::ContainerCount::New(Row.Body.Files_Scanned as u64),
+
 		Weight:Common::Notice::ContainerWeight::New(Row.Body.Generated_Rows as u64),
 		..Common::Notice::ContainerMeasure::default()
 	};

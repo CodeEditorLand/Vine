@@ -11,6 +11,7 @@
 
 /// Every message in the set, including nested messages and map entries.
 pub fn Fn(Files:&[File::FileRow]) -> Vec<Message::MessageRow> {
+
 	fn Walk(Message:&Message::MessageRow, Out:&mut Vec<Message::MessageRow>) {
 		Out.push(Message.clone());
 

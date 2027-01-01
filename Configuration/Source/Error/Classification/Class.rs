@@ -12,6 +12,7 @@
 /// What a status is evidence about.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ClassificationClass {
+
 	/// The transport is not carrying calls (`Unavailable`).
 	Transport,
 

@@ -20,6 +20,7 @@
 /// the pending-request correlation map, and a shared-state shutdown
 /// flag.
 pub struct MultiplexerMultiplexer {
+
 	/// Which sidecar this stream is paired with.
 	pub(in crate::Multiplexer) SideCarIdentifier:String,
 
@@ -65,6 +66,7 @@ use std::sync::{
 };
 
 use parking_lot::Mutex;
+
 use tokio::sync::{Semaphore, mpsc};
 
 use crate::{

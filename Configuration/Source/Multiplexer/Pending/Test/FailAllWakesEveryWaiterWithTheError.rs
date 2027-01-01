@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Pending = Pending::New(4);
 
 	let (FirstSender, mut FirstReceiver) = oneshot::channel();
@@ -21,6 +22,7 @@ fn Fn() {
 			.error
 			.as_ref()
 			.map(|Error| Error.code),
+
 		Some(-32099)
 	);
 
@@ -31,6 +33,7 @@ fn Fn() {
 			.error
 			.as_ref()
 			.map(|Error| Error.code),
+
 		Some(-32099)
 	);
 

@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Loopback:std::net::IpAddr = "127.0.0.1".parse().unwrap();
 
 	let Non_Loopback:std::net::IpAddr = "10.0.0.5".parse().unwrap();
@@ -23,13 +24,17 @@ fn Fn() {
 
 		assert_eq!(
 			Allows_Bind(Policy, Non_Loopback),
+
 			Is_Remote,
+
 			"{Name}: non-loopback bind"
 		);
 
 		assert_eq!(
 			Allows_Peer(Policy, Non_Loopback),
+
 			Is_Remote,
+
 			"{Name}: non-loopback peer"
 		);
 	}

@@ -30,6 +30,7 @@
 /// `vscode.debug.onDidChangeBreakpoints` subscribers in other extensions
 /// observe the change.
 pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
+
 	let Some(Suffix) = MethodName.strip_prefix("debug.") else {
 		return;
 	};
@@ -53,9 +54,13 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 
 		dev_log!(
 			"grpc",
+
 			"[DebugLifecycle] fan-back {} added={} removed={}",
+
 			MethodName,
+
 			Added.len(),
+
 			Removed.len()
 		);
 
@@ -63,7 +68,9 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 			.IPCProvider()
 			.SendNotificationToSideCar(
 				"cocoon-main".to_string(),
+
 				"$onDidChangeBreakpoints".to_string(),
+
 				json!({
 					"added": Added,
 					"changed": [],
@@ -74,7 +81,9 @@ pub async fn Fn(Host:&dyn VineHost, MethodName:&str, Parameter:&Value) {
 		{
 			dev_log!(
 				"grpc",
+
 				"[DebugLifecycle] breakpoint fan-back failed: {:?}",
+
 				Error
 			);
 		}

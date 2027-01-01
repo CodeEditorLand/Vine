@@ -11,8 +11,10 @@
 
 /// Resolves the Vine policy for one route record.
 pub fn Fn(Record:&Record::RouteRecordRow) -> Policy::RoutePolicy {
+
 	if let Some((_, Policy)) =
 		Routes::Const.iter().find(|(Name, _)| *Name == Record.Body.Route.as_str())
+
 	{
 		return *Policy;
 	}
@@ -20,6 +22,7 @@ pub fn Fn(Record:&Record::RouteRecordRow) -> Policy::RoutePolicy {
 	if Record.Body.Workbench == "Server"
 		|| matches!(
 			Record.Body.ExtensionHost.as_str(),
+
 			"None" | "WebWorker" | "ExtensionHostWorker" | "GroveWASM"
 		) {
 		return Policy::DisabledPolicy::Const;

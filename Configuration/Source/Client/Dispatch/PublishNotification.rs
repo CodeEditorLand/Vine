@@ -26,6 +26,7 @@ pub fn Fn(
 
 	Direction:NotificationFrame::Direction::NotificationFrameDirectionEnum,
 ) {
+
 	let _ = Shared::Registry::NotificationBroadcast::Const.send(
 		NotificationFrame::ContractNotificationFrame {
 			Direction,

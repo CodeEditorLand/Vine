@@ -3,6 +3,7 @@
 /// The obligations forbid fabricating absent values and misreporting links.
 #[test]
 fn Fn() {
+
 	let Obligations = Schema::StatResponse.Obligations;
 
 	assert!(

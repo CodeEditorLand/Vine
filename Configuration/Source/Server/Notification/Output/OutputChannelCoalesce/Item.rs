@@ -12,6 +12,7 @@
 
 /// One queued output append.
 pub(crate) struct OutputChannelCoalesceItemRow {
+
 	/// The renderer channel name the text belongs to.
 	pub(crate) Channel:String,
 

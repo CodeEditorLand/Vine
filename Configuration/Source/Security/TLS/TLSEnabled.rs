@@ -11,6 +11,7 @@
 
 /// Whether optional TLS is enabled through `MOUNTAIN_ENABLE_TLS`.
 pub fn Fn() -> bool {
+
 	match Hosted::Environment::Read::String(EnableTLSEnv::Const) {
 		Some(Value) => Hosted::Text::Truthy::Fn(&Value),
 

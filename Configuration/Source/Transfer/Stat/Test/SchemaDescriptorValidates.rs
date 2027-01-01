@@ -3,6 +3,7 @@
 /// The typed `StatResponse` descriptor validates and refuses an incomplete one.
 #[test]
 fn Fn() {
+
 	assert!(Schema::Validate(&Schema::StatResponse).is_ok());
 
 	let Broken = Schema::Descriptor {

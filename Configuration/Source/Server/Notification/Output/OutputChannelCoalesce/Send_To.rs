@@ -20,6 +20,7 @@ pub(crate) fn Fn(
 
 	Value:String,
 ) -> Outcome::OutputChannelCoalesceOutcomeEnum {
+
 	match Sender.try_send((Emitter, Item::OutputChannelCoalesceItemRow { Channel, Value })) {
 		Ok(()) => Outcome::OutputChannelCoalesceOutcomeEnum::Queued,
 
@@ -34,4 +35,5 @@ use std::sync::Arc;
 use tokio::sync::mpsc::{Sender, error::TrySendError};
 
 use crate::Host::RendererEmitter::HostRendererEmitter as RendererEmitter;
+
 use super::{Item, Outcome};

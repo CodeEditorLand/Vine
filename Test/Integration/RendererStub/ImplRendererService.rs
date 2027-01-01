@@ -2,6 +2,7 @@
 
 #[tonic::async_trait]
 impl RendererServiceTrait for RendererStub {
+
 	async fn call(
 		&self,
 
@@ -100,7 +101,9 @@ impl RendererServiceTrait for RendererStub {
 use std::sync::atomic::Ordering;
 
 use futures::Stream;
+
 use tonic::{Request, Response, Status, Streaming};
+
 use Vine::Generated::{
 	CancelOperationRequest,
 	Empty,

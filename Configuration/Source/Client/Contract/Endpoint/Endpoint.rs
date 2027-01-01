@@ -18,6 +18,7 @@
 /// A parsed endpoint: scheme plus authority (`host:port`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct EndpointEndpoint {
+
 	Scheme:Scheme::EndpointSchemeEnum,
 
 	Authority:String,

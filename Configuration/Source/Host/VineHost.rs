@@ -16,6 +16,7 @@
 /// Implementations belong in the embedder crate (Mountain, Air, ...), not in
 /// Vine.
 pub trait HostVineHost: Send + Sync {
+
 	/// Returns the embedder's application state for handler use.
 	fn ApplicationState(&self) -> &dyn ApplicationStateAccess::HostApplicationStateAccess;
 

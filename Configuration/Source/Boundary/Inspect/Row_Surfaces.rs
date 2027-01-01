@@ -13,6 +13,7 @@
 
 /// Generated `Surface` names from `RPC.rs` handler rows, sorted.
 pub(in crate::Boundary) fn Fn(Text:&str) -> Vec<String> {
+
 	let Strings = Read_Pool(Text);
 
 	let Indices = Read_Column(Text, "HANDLER_SURFACE");
@@ -29,6 +30,7 @@ pub(in crate::Boundary) fn Fn(Text:&str) -> Vec<String> {
 
 /// The quoted strings of the generated shared pool.
 fn Read_Pool(Text:&str) -> Vec<String> {
+
 	let Some(Start) = Text.find("const STRINGS: &[&'static str] = &[") else {
 		return Vec::new();
 	};
@@ -56,6 +58,7 @@ fn Read_Pool(Text:&str) -> Vec<String> {
 
 /// The packed `u16` indices of one generated column.
 fn Read_Column(Text:&str, Name:&str) -> Vec<usize> {
+
 	let Marker = format!("const {Name}: &[u16] = &[");
 
 	let Some(Start) = Text.find(&Marker) else {

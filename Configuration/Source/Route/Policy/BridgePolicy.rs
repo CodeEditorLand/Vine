@@ -10,6 +10,7 @@
 
 /// Bridge policy: generic envelope hop on loopback.
 pub const Const:RoutePolicy = RoutePolicy {
+
 	Transport:Transport::RouteTransport::Bridge,
 
 	RequireToken:true,

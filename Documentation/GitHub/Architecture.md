@@ -44,7 +44,7 @@ files:
 | --------------- | ----------------------------------------------------------------------------------------------------- |
 | Language        | `protobuf` (`.proto`)                                                                                 |
 | Rust impl       | `tonic` (server) + built `prost` types; `tonic-prost-build` at compile time                           |
-| TypeScript impl | shared [Wind][Wind] 🍃 generic codec over `node:http2` / `fetch`                                      |
+| TypeScript impl | shared [`Wind`][Wind] 🍃 generic codec over `node:http2` / `fetch`                                    |
 | Transport       | TCP loopback (`[::1]` by default); route policy selects `Disabled`, `Loopback`, `Bridge`, or `Remote` |
 | Security        | Per-session token auth (`VINE_AUTH_TOKEN`) + optional TLS (`MOUNTAIN_ENABLE_TLS`)                     |
 
@@ -93,13 +93,13 @@ graph TB
 
 ### Protocol Files 📋
 
-| File                                                                                  | Origin                                | Defines                                                                           |
-| ------------------------------------------------------------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------- |
-| `Proto/Vine.proto`                                                                    | Source                                | Core [`Mountain`][Mountain] ⛰️<->[`Cocoon`][Cocoon] 🦋 and renderer gRPC services |
-| `Configuration/Generated/Protocol.proto`                                              | Generated (Maintain Codegen Protocol) | Generated `ExtHostRPC` service/method entries                                     |
-| `Configuration/Generated/RPC.rs`                                                      | Generated (Maintain Codegen Protocol) | Generated handler rows (`HANDLERS`) for the `ExtHostRPC` shapes                   |
-| `Configuration/Generated/Module.rs`                                                   | Generated (Maintain Codegen Protocol) | Generated module for the Maintain Codegen Protocol tree                           |
-| [Proto/Air.proto](https://github.com/CodeEditorLand/Air/tree/Current/Proto/Air.proto) | Source in the [Air][Air] 🪁 Element   | `AirService` background daemon services                                           |
+| File                                     | Origin                                | Defines                                                                           |
+| ---------------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------- |
+| `Proto/Vine.proto`                       | Source                                | Core [`Mountain`][Mountain] ⛰️<->[`Cocoon`][Cocoon] 🦋 and renderer gRPC services |
+| `Configuration/Generated/Protocol.proto` | Generated (Maintain Codegen Protocol) | Generated `ExtHostRPC` service/method entries                                     |
+| `Configuration/Generated/RPC.rs`         | Generated (Maintain Codegen Protocol) | Generated handler rows (`HANDLERS`) for the `ExtHostRPC` shapes                   |
+| `Configuration/Generated/Module.rs`      | Generated (Maintain Codegen Protocol) | Generated module for the Maintain Codegen Protocol tree                           |
+| [Proto/Air.proto][AirProto]              | Source in the [Air][Air] 🪁 Element   | `AirService` background daemon services                                           |
 
 ---
 
@@ -179,14 +179,13 @@ message CancelOperationRequest { ... }
 
 `MountainService` and `CocoonService` expose four generic RPCs each, and
 `RendererService` exposes five. `MainContext` methods travel through
-`ProcessMountainRequest`/`OpenChannelFromMountain`; [Wind][Wind] 🍃's
+`ProcessMountainRequest`/`OpenChannelFromMountain`; [`Wind`][Wind] 🍃's
 `gRPCChannelClient` selects `RendererService` only for
 `Transport=VinegRPC|VinegRPCWeb`, while the Tauri invoke transport stays the
 default.
 
 [`Air`][Air] 🪁 speaks [`Vine`][Vine] 🌿 via its own `AirService` (see
-[Air.proto](https://github.com/CodeEditorLand/Air/tree/Current/Proto/Air.proto))
-on port `50053`.
+[Air.proto][AirProto]) on port `50053`.
 
 Streaming (`OpenChannelFromMountain` / `OpenChannelFromCocoon` / `OpenStream`)
 multiplexes concurrent requests, notifications, responses, and cancels over one
@@ -338,14 +337,10 @@ implements so [Vine][Vine] 🌿's notification handlers can reach application
 state, emit renderer events, and re-enter the IPC bus through the shared
 `Common::Workbench::IPC::Provider::IPCProviderTrait`.
 
-[`Cocoon`][Cocoon] 🦋's gRPC client is
-[Protocol/Relay.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Protocol/Relay.ts)
-and its server is
-[Protocol/Server.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Protocol/Server.ts);
-both use `node:http2` and the shared generic codec
-[Transport/Codec.ts](https://github.com/CodeEditorLand/Wind/tree/Current/Source/Transport/Codec.ts)
-in the [Wind][Wind] 🍃 Element. There is no `@grpc/grpc-js` client or generated
-TypeScript proto tree:
+[`Cocoon`][Cocoon] 🦋's gRPC client is [Protocol/Relay.ts][CocoonRelay] and its
+server is [Protocol/Server.ts][CocoonServer]; both use `node:http2` and the
+shared generic codec [Transport/Codec.ts][WindCodec] in the [`Wind`][Wind] 🍃
+Element. There is no `@grpc/grpc-js` client or generated TypeScript proto tree:
 
 ```typescript
 import {
@@ -365,10 +360,9 @@ const Request = Frame(
 // write Request on the node:http2 stream, then Unframe/DecodeGenericResponse
 ```
 
-[Wind][Wind] 🍃's renderer client
-[gRPCChannelClient.ts](https://github.com/CodeEditorLand/Wind/tree/Current/Source/Service/gRPCChannelClient.ts)
-speaks `Vine.RendererService` over the same codec (`NativeH2` for Node,
-`ConnectWeb` for Browser/Tauri webviews).
+[`Wind`][Wind] 🍃's renderer client
+[gRPCChannelClient.ts][WindgRPCChannelClient] speaks `Vine.RendererService` over
+the same codec (`NativeH2` for Node, `ConnectWeb` for Browser/Tauri webviews).
 
 ---
 
@@ -389,11 +383,11 @@ embedder shares:
 
 [`Mountain`][Mountain] ⛰️ mounts `MountainService`, `CocoonService`, and
 `RendererService` on one authenticated router in its
-[Vine/Server/Initialize.rs](https://github.com/CodeEditorLand/Mountain/tree/Current/Configuration/Source/Vine/Server/Initialize.rs).
-The router accepts HTTP/1.1 and installs the gRPC-Web adapter, keeps the
-session-token interceptor and the 4 MB message cap on every mounted service, and
-binds through `Vine::Server::SpawnBindTask::Fn`, which applies
-`Route::Guard::Assert_Bind` and `ConnectionLimit::Limit::Fn`.
+[Vine/Server/Initialize.rs][MountainVineServerInitialize]. The router accepts
+HTTP/1.1 and installs the gRPC-Web adapter, keeps the session-token interceptor
+and the 4 MB message cap on every mounted service, and binds through
+`Vine::Server::SpawnBindTask::Fn`, which applies `Route::Guard::Assert_Bind` and
+`ConnectionLimit::Limit::Fn`.
 
 ```rust
 #[tonic::async_trait]
@@ -428,14 +422,14 @@ graph LR
 | `Bridge`   | Generic `ProcessCocoonRequest` envelope hop (R24 NodeBridge)                                                                       |
 | `Remote`   | Non-loopback gRPC (R12/R20/R28/R38); requires TLS                                                                                  |
 
-`Table::Routes` is a const-fn derived view over
-`Common::Domain::Route::Routes` (45 descriptors: R1-R43 plus two R24 variants;
-80 rows) and every canonical [Mountain][Mountain] ⛰️ preset and route profile;
+`Table::Routes` is a const-fn derived view over `Common::Domain::Route::Routes`:
+52 numbered/variant descriptors (`R1`-`R50` plus two `R24` variants) and 35
+named rows (23 route presets plus 12 route aliases), 87 rows in canonical order.
 `Table::Profiles` and `Table::Overlays` mirror the build profile and
-`.env.Land.*` overlay tables (48 profiles, 25 presets (23 named + 2 extra), 17
-overlays).
-`Route::Guard` allows loopback addresses always, and non-loopback only for a
-`Remote` policy with `TLS=Required`.
+`.env.Land.*` overlay tables (48 profiles, 25 presets (23 named
+
+- 2 extra), 17 overlays). `Route::Guard` allows loopback addresses always, and
+  non-loopback only for a `Remote` policy with `TLS=Required`.
 
 | Environment name    | Meaning                                        |
 | ------------------- | ---------------------------------------------- |
@@ -561,14 +555,13 @@ one `ExtHostRpc` method per generated RPC, keyed by the exact
 
 ### `TypeScript` (shared generic codec) ⚙️
 
-There is no TypeScript proto codegen step. The [Wind][Wind] 🍃 Element's
-[Transport/Codec.ts](https://github.com/CodeEditorLand/Wind/tree/Current/Source/Transport/Codec.ts)
-is the one hand-written proto3 codec and gRPC framing module for the generic
-`Proto/Vine.proto` messages; it compiles to the [Wind][Wind] 🍃 package's
-transport codec output and is imported by [Cocoon][Cocoon] 🦋's relay and server
-and by [Wind][Wind] 🍃's `gRPCChannelClient`. The generated
-`Configuration/Generated/Protocol.proto` carries 172 shape-level `ExtHostRPC`
-RPCs.
+There is no TypeScript proto codegen step. The [`Wind`][Wind] 🍃 Element's
+[Transport/Codec.ts][WindCodec] is the one hand-written proto3 codec and gRPC
+framing module for the generic `Proto/Vine.proto` messages; it compiles to the
+[`Wind`][Wind] 🍃 package's transport codec output and is imported by
+[Cocoon][Cocoon] 🦋's relay and server and by [`Wind`][Wind] 🍃's
+`gRPCChannelClient`. The generated `Configuration/Generated/Protocol.proto`
+carries 172 shape-level `ExtHostRPC` RPCs.
 
 ### Binary and Tests 🧪
 
@@ -593,8 +586,7 @@ library tests, and the default and all-features builds.
 > This Element supports the [`Land`][Land] 🏞️ deep-shim interception system. The
 > shim intercepts VS Code engine events at both the JavaScript prototype level
 > (orange) and the application service level (blue). Gated behind `TierShim` env
-> var (default: `None` - zero overhead). See the
-> [Shim documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Shim.md).
+> var (default: `None` - zero overhead). See the [Shim documentation][Shim].
 
 **Shim Modules:** No shim-specific modules - events routed through
 [`Wind`][Wind] 🍃/[`Mountain`][Mountain] ⛰️/[`Cocoon`][Cocoon] 🦋.
@@ -603,18 +595,13 @@ library tests, and the default and all-features builds.
 
 ## Related Documentation 📖
 
-- [Vine DeepDive](./DeepDive.md) - module-by-module walkthrough and data flow
-- [Vine README](./README.md) - index, current shape, source map, and boundaries
-- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) ⛰️ -
-  `gRPC` server implementation
-- [Cocoon](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md) 🦋 -
-  `gRPC` client and server implementation
-- [Air](https://github.com/CodeEditorLand/Air/tree/Current/Documentation/GitHub/Architecture.md) 🪁 -
-  Background daemon (`gRPC` server and client)
-- [Grove](https://github.com/CodeEditorLand/Grove/tree/Current/Documentation/GitHub/Architecture.md) 🌳 -
-  WASM host (`gRPC` consumer)
-- [InterComponentProtocol](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/InterComponentProtocol.md) -
-  Full protocol specification
+- [Vine DeepDive][DeepDive] - module-by-module walkthrough and data flow
+- [Vine README][README] - index, current shape, source map, and boundaries
+- [Mountain][MountainArchitecture] ⛰️ - `gRPC` server implementation
+- [Cocoon][CocoonArchitecture] 🦋 - `gRPC` client and server implementation
+- [Air][AirArchitecture] 🪁 - Background daemon (`gRPC` server and client)
+- [Grove][GroveArchitecture] 🌳 - WASM host (`gRPC` consumer)
+- [InterComponentProtocol][InterComponentProtocol] - Full protocol specification
 
 ---
 
@@ -627,21 +614,65 @@ library tests, and the default and all-features builds.
 
 ## Reference Links 🔗
 
-[Air]: https://github.com/CodeEditorLand/Air
-[Cache]: https://github.com/CodeEditorLand/Cache
-[Cocoon]: https://github.com/CodeEditorLand/Cocoon
-[Common]: https://github.com/CodeEditorLand/Common
-[Echo]: https://github.com/CodeEditorLand/Echo
+[Air]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/README.md
+[AirArchitecture]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/Architecture.md
+[AirProto]: https://github.com/CodeEditorLand/Air/blob/Current/Proto/Air.proto
+[Cache]:
+	https://github.com/CodeEditorLand/Cache/blob/Current/Documentation/GitHub/README.md
+[Cocoon]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/README.md
+[CocoonArchitecture]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/Architecture.md
+[CocoonRelay]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Source/Protocol/Relay.ts
+[CocoonServer]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Source/Protocol/Server.ts
+[Common]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/README.md
+[DeepDive]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/DeepDive.md
+[Echo]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/README.md
 [Editor]: https://github.com/DependencyCodeEditorLand/Editor
-[Exchange]: https://github.com/CodeEditorLand/Exchange
-[Grove]: https://github.com/CodeEditorLand/Grove
+[Exchange]:
+	https://github.com/CodeEditorLand/Exchange/blob/Current/Documentation/GitHub/README.md
+[Grove]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/README.md
+[GroveArchitecture]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/Architecture.md
+[InterComponentProtocol]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/InterComponentProtocol.md
 [Land]: https://github.com/CodeEditorLand/Land
-[Maintain]: https://github.com/CodeEditorLand/Maintain
-[Mist]: https://github.com/CodeEditorLand/Mist
-[Mountain]: https://github.com/CodeEditorLand/Mountain
-[Rest]: https://github.com/CodeEditorLand/Rest
-[SideCar]: https://github.com/CodeEditorLand/SideCar
-[Sky]: https://github.com/CodeEditorLand/Sky
-[Vine]: https://github.com/CodeEditorLand/Vine
-[Wind]: https://github.com/CodeEditorLand/Wind
-[Worker]: https://github.com/CodeEditorLand/Worker
+[Maintain]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/README.md
+[Mist]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/README.md
+[Mountain]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/README.md
+[MountainArchitecture]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/Architecture.md
+[MountainVineServerInitialize]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Configuration/Source/Vine/Server/Initialize.rs
+[README]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/README.md
+[Rest]:
+	https://github.com/CodeEditorLand/Rest/blob/Current/Documentation/GitHub/README.md
+[Shim]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/Shim.md
+[SideCar]:
+	https://github.com/CodeEditorLand/SideCar/blob/Current/Documentation/GitHub/README.md
+[Sky]:
+	https://github.com/CodeEditorLand/Sky/blob/Current/Documentation/GitHub/README.md
+[Vine]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/README.md
+[Water]: https://github.com/CodeEditorLand/Water
+[Wind]:
+	https://github.com/CodeEditorLand/Wind/blob/Current/Documentation/GitHub/README.md
+[WindCodec]:
+	https://github.com/CodeEditorLand/Wind/blob/Current/Source/Transport/Codec.ts
+[WindgRPCChannelClient]:
+	https://github.com/CodeEditorLand/Wind/blob/Current/Source/Service/gRPCChannelClient.ts
+[Worker]:
+	https://github.com/CodeEditorLand/Worker/blob/Current/Documentation/GitHub/README.md

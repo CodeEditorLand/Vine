@@ -16,25 +16,29 @@
 /// Returns the process-wide decoration-range queue, starting the flusher on
 /// first call.
 pub(super) fn Fn() -> &'static Channel::SetTextEditorDecorationsChannelRow {
+
 	State::Const.get_or_init(|| {
 		let (Tx, mut Rx) =
 			channel::<(Arc<dyn RendererEmitter>, Value)>(Queue::Const);
 
 		let _ = Hosted::Execution::Spawn::Owned(
 			Hosted::Execution::Lane::ExecutionLane::Background,
+
 			async move {
 				let Policy = Batch::Policy::BatchPolicyRow {
 					MaxBytes:4 << 20,
-	
+
 					MaxDelay:Window::Const,
-	
+
 					MaxItems:4096,
 				};
-	
+
 				loop {
 					let Some((Collected, _Reason)) = Batch::Collect::Fn(
 						&mut Rx,
+
 						&Policy,
+
 						|(_, Value):&(Arc<dyn RendererEmitter>, Value)| {
 							Batch::Estimate::Fn(Value)
 						},
@@ -43,31 +47,34 @@ pub(super) fn Fn() -> &'static Channel::SetTextEditorDecorationsChannelRow {
 					else {
 						break;
 					};
-	
+
 					let mut Groups:Vec<(
 						usize,
+
 						Arc<dyn RendererEmitter>,
+
 						Vec<Value>,
 					)> = Vec::new();
-	
+
 					for (Emitter, Value) in Collected {
 						let Owner = Batch::OwnerKey::Fn(&Emitter);
-	
+
 						match Groups.iter_mut().find(|(Key, ..)| *Key == Owner) {
 							Some((_, _, Values)) => Values.push(Value),
-	
+
 							None => Groups.push((Owner, Emitter, vec![Value])),
 						}
 					}
-	
+
 					for (_, Emitter, Values) in Groups.drain(..) {
 						let Count = Values.len();
-	
+
 						Emitter.Emit(
 							"sky://decoration/set-ranges",
+
 							json!({ "batch": Values }),
 						);
-	
+
 						dev_log!("sky-emit", "[DecoSet] emitted batch={}", Count);
 					}
 				}
@@ -82,6 +89,7 @@ pub(super) fn Fn() -> &'static Channel::SetTextEditorDecorationsChannelRow {
 use std::{sync::Arc, time::Duration};
 
 use serde_json::{Value, json};
+
 use tokio::sync::mpsc::channel;
 
 use crate::{
@@ -89,4 +97,5 @@ use crate::{
 	Server::Notification::Support::{Batch, Queue},
 	dev_log,
 };
+
 use super::{Channel, State, Window};

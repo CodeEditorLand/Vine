@@ -12,6 +12,7 @@
 
 /// Classify a status by its gRPC code.
 pub fn Fn(Status:&tonic::Status) -> Class::ClassificationClass {
+
 	match Status.code() {
 		tonic::Code::Unavailable => Class::ClassificationClass::Transport,
 
@@ -25,6 +26,7 @@ mod Tests {
 	fn UnavailableIsTheTransport() {
 		assert_eq!(
 			Class::ClassificationClass::Transport,
+
 			Of(&tonic::Status::unavailable("down"))
 		);
 	}
@@ -33,18 +35,28 @@ mod Tests {
 	fn AnApplicationRefusalIsNotAConnectionFailure() {
 		for Status in [
 			tonic::Status::invalid_argument("bad"),
+
 			tonic::Status::permission_denied("no"),
+
 			tonic::Status::not_found("missing"),
+
 			tonic::Status::cancelled("stopped"),
+
 			tonic::Status::deadline_exceeded("late"),
+
 			tonic::Status::internal("bug"),
+
 			tonic::Status::resource_exhausted("full"),
+
 			tonic::Status::unknown("?"),
 		] {
 			assert_eq!(
 				Class::ClassificationClass::Application,
+
 				Of(&Status),
+
 				"{:?}",
+
 				Status.code()
 			);
 

@@ -12,6 +12,7 @@
 
 /// Per-sidecar connection metadata tracking health and last activity.
 pub struct RegistryConnectionMetadata {
+
 	/// The connection generation that owns this entry. A completion from an
 	/// older generation must not update it.
 	pub Generation:u64,

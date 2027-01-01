@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Summary = Report::Fn(Root).expect("vine boundary report");
@@ -18,16 +19,21 @@ fn Fn() {
 
 	assert_eq!(
 		Summary.Body.Generated_Files,
+
 		vec![
 			"Module.rs".to_string(),
+
 			"Protocol.proto".to_string(),
+
 			"RPC.rs".to_string(),
 		]
 	);
 
 	assert!(
 		Summary.Body.Generated_Unmarked.is_empty(),
+
 		"{:?}",
+
 		Summary.Body.Generated_Unmarked
 	);
 
@@ -39,7 +45,9 @@ fn Fn() {
 
 	assert!(
 		Summary.Body.Proto_Mismatches.is_empty(),
+
 		"{:?}",
+
 		Summary.Body.Proto_Mismatches
 	);
 

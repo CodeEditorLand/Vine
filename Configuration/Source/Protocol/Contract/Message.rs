@@ -13,6 +13,7 @@
 /// Body of one `DescriptorProto` Container row, flattened with its fully qualified name.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ContractMessageRow {
+
 	/// Message name without its package or parent prefix.
 	pub Name:String,
 

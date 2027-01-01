@@ -16,6 +16,7 @@
 /// Returns `TransferError::TransferTransferError::MethodLength` when the length is `0` or above
 /// `MaxMethodBytes::Const`.
 pub fn Fn(Method:&str) -> Result<(), TransferError::TransferTransferError> {
+
 	let Length = Method.len();
 
 	if Length == 0 || Length > MaxMethodBytes::Const {

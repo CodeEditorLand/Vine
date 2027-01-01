@@ -18,6 +18,7 @@ pub fn Fn(
 
 	Value:String,
 ) -> Outcome::OutputChannelCoalesceOutcomeEnum {
+
 	if Disabled::Fn() {
 		return Outcome::OutputChannelCoalesceOutcomeEnum::Disabled;
 	}
@@ -30,4 +31,5 @@ pub fn Fn(
 use std::sync::Arc;
 
 use crate::Host::RendererEmitter::HostRendererEmitter as RendererEmitter;
+
 use super::{Disabled, Drain, Outcome, Send_To};

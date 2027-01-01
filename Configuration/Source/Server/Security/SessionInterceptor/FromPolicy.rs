@@ -11,6 +11,7 @@
 //! - Copies the policy value; later policy changes do not affect it.
 
 impl SecuritySessionInterceptor {
+
 	/// Build an interceptor for a route policy: peer admission is decided by
 	/// `Route::Guard::Allows_Peer::Fn`.
 	pub fn FromPolicy(Policy:&Route::Policy::RoutePolicy) -> Self {
@@ -23,4 +24,5 @@ impl SecuritySessionInterceptor {
 }
 
 use super::SecuritySessionInterceptor;
+
 use crate::{Route, Security};

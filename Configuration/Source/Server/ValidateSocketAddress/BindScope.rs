@@ -12,6 +12,7 @@
 /// Which addresses a listener may bind.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ValidateSocketAddressBindScope {
+
 	/// Only a loopback address (`127.0.0.0/8`, `::1`).
 	Loopback,
 

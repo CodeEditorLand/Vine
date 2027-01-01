@@ -21,6 +21,7 @@
 /// `MaxSafeInteger::Const`, and `TransferError::TransferTransferError::NotCanonical` for a
 /// string that fails `Parse::Fn` or any other JSON value.
 pub fn Fn(Encoded:&Value) -> Result<u64, TransferError::TransferTransferError> {
+
 	match Encoded {
 		Value::Number(Number) => {
 			match Number.as_u64() {

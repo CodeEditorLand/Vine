@@ -13,6 +13,7 @@
 
 #[test]
 fn Fn() {
+
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Manifest = std::fs::read_to_string(Root.join("Cargo.toml"))
@@ -25,12 +26,14 @@ fn Fn() {
 
 	assert!(
  		!Names.is_empty(),
+
  		"the manifest must declare at least one test target"
 	);
 
 	for Name in &Names {
 		assert!(
 			Script.contains(&format!("--test {Name}")),
+
 			"Test/Run.sh must run --test {Name}"
 		);
 	}
@@ -41,6 +44,7 @@ fn Fn() {
 
 	assert!(
 		Script.contains("--no-default-features --features multiplexer --lib"),
+
 		"Test/Run.sh must run the multiplexer feature library tests"
 	);
 
@@ -48,6 +52,7 @@ fn Fn() {
 
 	assert!(
 		Script.contains("--all-features"),
+
 		"Test/Run.sh must check the all-features build"
 	);
 }

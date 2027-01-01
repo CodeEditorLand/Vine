@@ -13,5 +13,6 @@
 ///
 /// `//` comments are not facts and are skipped.
 pub fn Fn(Text:&str) -> Vec<(usize, &'static str)> {
+
 	Common::Boundary::Scan_Text(Text)
 }

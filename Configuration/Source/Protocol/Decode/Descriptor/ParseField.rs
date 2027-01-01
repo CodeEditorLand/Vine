@@ -12,6 +12,7 @@
 /// Decode one `FieldDescriptorProto`, trimming the leading dot from
 /// `type_name`.
 pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<Field::FieldRow> {
+
 	let mut Reader = Reader::DecodeReader::New(Bytes);
 
 	let mut Field = Field::ContractField::default();
@@ -44,6 +45,7 @@ pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<Field::FieldRow> {
 }
 
 use crate::Protocol::Contract::Field;
+
 use super::super::super::{
 	Reader,
 	Text::{Text, TrimDot},

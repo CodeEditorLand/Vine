@@ -17,6 +17,7 @@
 /// receiver that observes every notification fanned out after the call;
 /// dropping the receiver unsubscribes.
 pub fn Fn() -> tokio::sync::broadcast::Receiver<NotificationFrame::ContractNotificationFrame> {
+
 	Shared::Registry::NotificationBroadcast::Const.subscribe()
 }
 

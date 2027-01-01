@@ -10,6 +10,7 @@
 //! - Reads `Security::Token::SessionToken::Fn()` once at construction.
 
 impl SecuritySessionInterceptor {
+
 	/// Build an interceptor from the process-wide session token (loopback
 	/// only).
 	pub fn FromSession() -> Self {
@@ -22,4 +23,5 @@ impl SecuritySessionInterceptor {
 }
 
 use super::SecuritySessionInterceptor;
+
 use crate::{Route, Security};

@@ -13,6 +13,7 @@
 /// Body of one `FileDescriptorProto` Container row.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ContractFile {
+
 	/// File name as the compiler recorded it.
 	pub Name:String,
 

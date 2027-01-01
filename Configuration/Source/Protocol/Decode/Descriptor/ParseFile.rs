@@ -11,6 +11,7 @@
 
 /// Decode one `FileDescriptorProto`; `None` on a malformed field.
 pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<File::FileRow> {
+
 	let mut Reader = Reader::DecodeReader::New(Bytes);
 
 	let mut File = File::ContractFile::default();
@@ -31,7 +32,9 @@ pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<File::FileRow> {
 			(5, 2) => {
 				let Enumeration = ParseEnumeration::Fn(
 					Reader.BytesField()?,
+
 					&File.Package,
+
 					"",
 				)?;
 
@@ -54,6 +57,7 @@ pub(in crate::Protocol) fn Fn(Bytes:&[u8]) -> Option<File::FileRow> {
 }
 
 use crate::Protocol::Contract::File;
+
 use super::{
 	super::{
 		super::{Reader, Text::Text},

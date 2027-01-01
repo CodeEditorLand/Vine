@@ -14,6 +14,7 @@
 /// One wire field and what it means on the semantic side.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct StatFieldRow {
+
 	/// The field name as declared in `Proto/Vine.proto`.
 	pub Wire:WireField::Enum,
 

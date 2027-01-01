@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Session = SessionToken();
 
 	let Loopback_Peer:Option<std::net::SocketAddr> =
@@ -14,8 +15,11 @@ fn Fn() {
 	// non-loopback peer unless it is Remote, and fails closed without a peer.
 	for (Name, Policy) in [
 		("Disabled", &Disabled_Policy),
+
 		("Loopback", &Loopback_Policy),
+
 		("Bridge", &Bridge_Policy),
+
 		("Remote", &Remote_Policy),
 	] {
 		let Is_Remote = std::ptr::eq(Policy, &Remote_Policy);
@@ -24,6 +28,7 @@ fn Fn() {
 
 		assert!(
 			Guard.call(Request_With_Peer(Loopback_Peer, Some(Session))).is_ok(),
+
 			"{Name}: loopback + token"
 		);
 
@@ -32,7 +37,9 @@ fn Fn() {
 				.call(Request_With_Peer(Loopback_Peer, None))
 				.expect_err("missing token")
 				.code(),
+
 			tonic::Code::Unauthenticated,
+
 			"{Name}: loopback missing token"
 		);
 
@@ -41,7 +48,9 @@ fn Fn() {
 				.call(Request_With_Peer(Loopback_Peer, Some("wrong-token")))
 				.expect_err("wrong token")
 				.code(),
+
 			tonic::Code::Unauthenticated,
+
 			"{Name}: loopback wrong token"
 		);
 
@@ -55,7 +64,9 @@ fn Fn() {
 				Remote_Result
 					.expect_err("non-remote policy refuses remote peer")
 					.code(),
+
 				tonic::Code::PermissionDenied,
+
 				"{Name}: remote peer + token"
 			);
 		}
@@ -65,11 +76,13 @@ fn Fn() {
 				.call(Request_With_Peer(Remote_Peer, None))
 				.expect_err("remote peer no token")
 				.code(),
+
 			if Is_Remote {
 				tonic::Code::Unauthenticated
 			} else {
 				tonic::Code::PermissionDenied
 			},
+
 			"{Name}: remote peer no token"
 		);
 
@@ -78,13 +91,16 @@ fn Fn() {
 				.call(Request_With_Peer(None, Some(Session)))
 				.expect_err("missing peer")
 				.code(),
+
 			tonic::Code::PermissionDenied,
+
 			"{Name}: missing peer"
 		);
 	}
 }
 
 use tonic::service::Interceptor;
+
 use Vine::{
 	Route::Policy::{
 		BridgePolicy::Const as Bridge_Policy,

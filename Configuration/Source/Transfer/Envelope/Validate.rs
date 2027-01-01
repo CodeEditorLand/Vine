@@ -20,10 +20,12 @@ pub fn Fn(
 
 	Max:usize,
 ) -> Result<(PayloadKind::EnvelopePayloadKind, usize), TransferError::TransferTransferError> {
+
 	let PayloadKind = KindOf::Fn(Frame)?;
 
 	Ok((PayloadKind, ValidateWholeMessage::Fn(Frame, Max)?))
 }
 
 use super::{super::TransferError, KindOf, PayloadKind, ValidateWholeMessage};
+
 use crate::Generated::Envelope;

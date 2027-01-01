@@ -12,6 +12,7 @@
 /// Which direction a frame crossed the boundary.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NotificationFrameDirectionEnum {
+
 	/// Received from the peer.
 	Inbound,
 

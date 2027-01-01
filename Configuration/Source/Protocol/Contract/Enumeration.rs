@@ -13,6 +13,7 @@
 /// Body of one `EnumDescriptorProto` Container row.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ContractEnumeration {
+
 	/// Enum name without its package or parent prefix.
 	pub Name:String,
 

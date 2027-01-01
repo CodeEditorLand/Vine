@@ -13,6 +13,7 @@
 /// Body of one `ServiceDescriptorProto` Container row.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ContractService {
+
 	/// Service name.
 	pub Name:String,
 

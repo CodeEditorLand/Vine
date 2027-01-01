@@ -14,6 +14,7 @@
 /// Body of one resolved route record Container row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RouteRecordBody {
+
 	/// Route name (`Server`, `Sidecar`, `IPC`, `Remote`, `NodeBridge`, ...).
 	pub Route:String,
 

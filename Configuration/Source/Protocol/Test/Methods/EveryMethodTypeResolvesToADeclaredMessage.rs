@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Files = Set();
 
 	let Declared:BBTreeSet<String> =
@@ -10,17 +11,25 @@ fn Fn() {
 	for (Service, Method) in Methods(&Files) {
 		assert!(
 			Declared.contains(&Method.Body.InputType),
+
 			"{}::{} input {} is not a declared message",
+
 			Service,
+
 			Method.Body.Name,
+
 			Method.Body.InputType
 		);
 
 		assert!(
 			Declared.contains(&Method.Body.OutputType),
+
 			"{}::{} output {} is not a declared message",
+
 			Service,
+
 			Method.Body.Name,
+
 			Method.Body.OutputType
 		);
 	}

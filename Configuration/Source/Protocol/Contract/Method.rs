@@ -13,6 +13,7 @@
 /// Body of one `MethodDescriptorProto` Container row.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ContractMethod {
+
 	/// Method name.
 	pub Name:String,
 

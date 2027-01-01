@@ -13,6 +13,7 @@
 /// Body of one `FieldDescriptorProto` Container row.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ContractField {
+
 	/// Field name as declared in the `.proto`.
 	pub Name:String,
 

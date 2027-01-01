@@ -16,28 +16,42 @@
 pub const Const:&[(&str, Policy::RoutePolicy)] = &Build();
 
 const fn Policy_Of(Policy: Common::Domain::Route::Routes::PolicyKind::Enum) -> Policy::RoutePolicy {
+
 	match Policy {
 		Common::Domain::Route::Routes::PolicyKind::Enum::Disabled => Policy::RoutePolicy { Transport: Transport::RouteTransport::Disabled, RequireToken: true, TLS: TLS::RouteTLS::Optional, LoopbackOnly: true },
+
 		Common::Domain::Route::Routes::PolicyKind::Enum::Loopback => Policy::RoutePolicy { Transport: Transport::RouteTransport::Loopback, RequireToken: true, TLS: TLS::RouteTLS::Optional, LoopbackOnly: true },
+
 		Common::Domain::Route::Routes::PolicyKind::Enum::Bridge => Policy::RoutePolicy { Transport: Transport::RouteTransport::Bridge, RequireToken: true, TLS: TLS::RouteTLS::Optional, LoopbackOnly: true },
+
 		Common::Domain::Route::Routes::PolicyKind::Enum::Remote => Policy::RoutePolicy { Transport: Transport::RouteTransport::Remote, RequireToken: true, TLS: TLS::RouteTLS::Required, LoopbackOnly: false },
 	}
 }
 
 const fn Build() -> [(&'static str, Policy::RoutePolicy); 87] {
+
 	let mut Rows:[(&'static str, Policy::RoutePolicy); 87] = [("", Policy::RoutePolicy { Transport: Transport::RouteTransport::Disabled, RequireToken: true, TLS: TLS::RouteTLS::Optional, LoopbackOnly: true }); 87];
+
 	let mut Index = 0usize;
+
 	while Index < Common::Domain::Route::Routes::Const.len() {
 		let Row = Common::Domain::Route::Routes::Const[Index];
+
 		Rows[Index] = (Row.ID, Policy_Of(Row.Policy));
+
 		Index += 1;
 	}
+
 	let mut Named = 0usize;
+
 	while Named < Common::Domain::Route::Routes::Named_Rows.len() {
 		let Row = Common::Domain::Route::Routes::Named_Rows[Named];
+
 		Rows[52 + Named] = (Row.Name, Policy_Of(Row.Policy));
+
 		Named += 1;
 	}
+
 	Rows
 }
 

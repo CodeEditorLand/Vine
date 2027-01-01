@@ -19,6 +19,7 @@ pub type RequestHandlerFunction = Arc<
 		) -> futures::future::BoxFuture<'static, GenericResponse>
 		+ Send
 		+ Sync,
+
 >;
 
 use std::sync::Arc;

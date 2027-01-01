@@ -12,12 +12,15 @@
 
 /// The connection-limited stream handed to a tonic `Router`.
 pub struct ConnectionLimitIncoming {
+
 	/// The bounded accept stream.
 	pub(in crate::Server::ConnectionLimit) Inner: Pin<
 		Box<
 			dyn Stream<Item = Result<LimitedConnection::ConnectionLimitLimitedConnection, io::Error>>
 				+ Send,
+
 		>,
+
 	>,
 }
 

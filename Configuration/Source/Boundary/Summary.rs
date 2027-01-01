@@ -20,6 +20,7 @@ pub mod Passed;
 /// Body of the product-plane boundary report Container row.
 #[derive(Clone, Debug, Default)]
 pub struct BoundarySummaryBody {
+
 	/// Product source files scanned.
 	pub Files_Scanned:usize,
 

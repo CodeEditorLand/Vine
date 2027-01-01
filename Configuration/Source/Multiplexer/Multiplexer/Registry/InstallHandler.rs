@@ -10,6 +10,7 @@
 //! - Replaces any previously installed instance handler.
 
 impl MultiplexerMultiplexer {
+
 	/// Install a handler for this multiplexer only.
 	///
 	/// The read pump prefers an instance handler over the process-wide one, so
@@ -20,4 +21,5 @@ impl MultiplexerMultiplexer {
 }
 
 use crate::Multiplexer::RequestHandlerFn;
+
 use super::super::MultiplexerMultiplexer;

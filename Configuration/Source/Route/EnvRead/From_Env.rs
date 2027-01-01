@@ -11,6 +11,7 @@
 
 /// Reads the route record from the environment with the Sidecar defaults.
 pub fn Fn() -> RecordRow {
+
 	let Compile = Env_Value::Fn(Env::EnvCompile::Const, "Static,ExtensionHost");
 
 	let Body = RouteRecordBody {
@@ -19,6 +20,7 @@ pub fn Fn() -> RecordRow {
 
 			_ => {
 				match Hosted::Environment::Read::String(Env::EnvProfile::Const)
+
 				{
 					Some(Profile) if !Profile.trim().is_empty() => {
 						let Profile = Profile.trim();

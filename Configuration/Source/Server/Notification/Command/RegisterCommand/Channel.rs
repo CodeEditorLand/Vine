@@ -13,6 +13,7 @@
 
 /// The queue handle.
 pub struct RegisterCommandChannelRow {
+
 	/// Bounded queue into the registration coalescer
 	/// (`Support::Queue::Const`).
 	pub(crate) Sender:Sender<Item::ChannelItemEnum>,
