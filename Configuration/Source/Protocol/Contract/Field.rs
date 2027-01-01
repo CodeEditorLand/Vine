@@ -40,7 +40,7 @@ pub struct ContractField {
 	pub Proto3Optional:bool,
 }
 
-/// Kind subject for one decoded field descriptor.
+// Kind subject for one decoded field descriptor.
 // Kind subject for one field row.
 Common::Define_Container_Kind!(FieldKind, "VineField", ContractField, Columns = ["Name", "JSONName", "Number", "Label", "Type", "TypeName", "OneofIndex", "Proto3Optional"]);
 

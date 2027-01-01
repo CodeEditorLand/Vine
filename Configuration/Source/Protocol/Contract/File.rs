@@ -32,7 +32,7 @@ pub struct ContractFile {
 	pub Services:Vec<ServiceRow>,
 }
 
-/// Kind subject for one decoded file descriptor.
+// Kind subject for one decoded file descriptor.
 // Kind subject for one file row.
 Common::Define_Container_Kind!(FileKind, "VineFile", ContractFile, Columns = ["Name", "Package", "Syntax", "Messages", "Enums", "Services"]);
 

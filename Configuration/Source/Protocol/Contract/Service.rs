@@ -20,7 +20,7 @@ pub struct ContractService {
 	pub Methods:Vec<MethodRow>,
 }
 
-/// Kind subject for one decoded service descriptor.
+// Kind subject for one decoded service descriptor.
 // Kind subject for one service row.
 Common::Define_Container_Kind!(ServiceKind, "VineService", ContractService, Columns = ["Name", "Methods"]);
 

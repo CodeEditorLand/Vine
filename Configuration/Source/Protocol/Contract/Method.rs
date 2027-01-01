@@ -29,7 +29,7 @@ pub struct ContractMethod {
 	pub ServerStreaming:bool,
 }
 
-/// Kind subject for one decoded method descriptor.
+// Kind subject for one decoded method descriptor.
 // Kind subject for one method row.
 Common::Define_Container_Kind!(MethodKind, "VineMethod", ContractMethod, Columns = ["Name", "InputType", "OutputType", "ClientStreaming", "ServerStreaming"]);
 

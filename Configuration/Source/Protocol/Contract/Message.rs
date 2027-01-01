@@ -37,7 +37,7 @@ pub struct ContractMessageRow {
 	pub MapEntry:bool,
 }
 
-/// Kind subject for one decoded message descriptor.
+// Kind subject for one decoded message descriptor.
 // Kind subject for one message row.
 Common::Define_Container_Kind!(MessageKind, "VineMessage", ContractMessageRow, Columns = ["Name", "FullName", "Field", "Oneofs", "Nested", "Enums", "MapEntry"]);
 

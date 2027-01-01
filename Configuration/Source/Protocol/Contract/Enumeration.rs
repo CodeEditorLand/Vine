@@ -23,7 +23,7 @@ pub struct ContractEnumeration {
 	pub Values:Vec<(String, i32)>,
 }
 
-/// Kind subject for one decoded enum descriptor.
+// Kind subject for one decoded enum descriptor.
 // Kind subject for one enumeration row.
 Common::Define_Container_Kind!(EnumerationKind, "VineEnumeration", ContractEnumeration, Columns = ["Name", "FullName", "Values"]);
 
