@@ -278,7 +278,8 @@ graph TB
 
     `Configuration/Source/Transfer.rs` declares the wire-to-value transfers
     [Vine][Vine] 🌿 carries: `Uint64` canonical decimal strings, `Envelope`
-    payload/length/size, `Stat` field/unit/loss records and `Bytes` round-trips,
+    payload/length/size, `Stat` typed `StatResponse` Schema descriptor rows
+    (field, absent and obligation rows) and `Bytes` round-trips,
     with `TransferError` naming what a transfer refused.
 
 - **Alias Lexicon.**
