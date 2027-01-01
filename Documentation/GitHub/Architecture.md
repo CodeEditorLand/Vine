@@ -333,7 +333,7 @@ bounded by what remains), and `SendRequest` bounds unary calls by a timeout
 
 `Configuration/Source/Host.rs` is the embedder-facing seam: `VineHost`,
 `ApplicationStateAccess`, and `RendererEmitter` are the traits an embedder
-implements so [Vine][Vine] 🌿's notification handlers can reach application
+implements so [`Vine`][Vine] 🌿's notification handlers can reach application
 state, emit renderer events, and re-enter the IPC bus through the shared
 `Common::Workbench::IPC::Provider::IPCProviderTrait`.
 
@@ -417,7 +417,7 @@ graph LR
 
 | Transport  | Meaning                                                                                                                            |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `Disabled` | [Vine][Vine] 🌿 gRPC is not in the route path                                                                                      |
+| `Disabled` | [`Vine`][Vine] 🌿 gRPC is not in the route path                                                                                      |
 | `Loopback` | gRPC over loopback (Sidecar, IPC, static, embedded, headless, multi-window, workspace, host, portable, offline, hot-reload, smoke) |
 | `Bridge`   | Generic `ProcessCocoonRequest` envelope hop (R24 NodeBridge)                                                                       |
 | `Remote`   | Non-loopback gRPC (R12/R20/R28/R38); requires TLS                                                                                  |
@@ -494,9 +494,9 @@ The crate features are:
 
 | Service                                 | Port  | Default address | Components                                                      |
 | --------------------------------------- | ----- | --------------- | --------------------------------------------------------------- |
-| [Mountain][Mountain] ⛰️ [Vine][Vine] 🌿 | 50051 | `[::1]:50051`   | [`Mountain`][Mountain] (server), [`Cocoon`][Cocoon] 🦋 (client) |
-| [`Cocoon`][Cocoon] 🦋 [Vine][Vine] 🌿     | 50052 | `[::1]:50052`   | [`Cocoon`][Cocoon] (server), [`Mountain`][Mountain] ⛰️ (client) |
-| [`Air`][Air] 🪁 [Vine][Vine] 🌿           | 50053 | `[::1]:50053`   | [`Air`][Air] (server)                                           |
+| [`Mountain`][Mountain] ⛰️ [`Vine`][Vine] 🌿 | 50051 | `[::1]:50051`   | [`Mountain`][Mountain] (server), [`Cocoon`][Cocoon] 🦋 (client) |
+| [`Cocoon`][Cocoon] 🦋 [`Vine`][Vine] 🌿     | 50052 | `[::1]:50052`   | [`Cocoon`][Cocoon] (server), [`Mountain`][Mountain] ⛰️ (client) |
+| [`Air`][Air] 🪁 [`Vine`][Vine] 🌿           | 50053 | `[::1]:50053`   | [`Air`][Air] (server)                                           |
 
 The ports and addresses are defaults declared in
 `Configuration/Source/Policy/Endpoint/`; a caller may bind another port, and
@@ -569,7 +569,7 @@ carries 172 shape-level `ExtHostRPC` RPCs.
 entry. Its verb surface is `Export --Out <path>`, which writes the protocol
 descriptor as a JSON document (`Configuration/Source/CLI/`).
 
-[Vine][Vine] 🌿 keeps its own test gate script `Test/Run.sh`; it runs the gate
+[`Vine`][Vine] 🌿 keeps its own test gate script `Test/Run.sh`; it runs the gate
 targets with `--features Protocol_Generated`, the multiplexer library tests, the
 library tests, and the default and all-features builds.
 

@@ -1,8 +1,8 @@
-# [Vine][Vine] 🌿 - gRPC Protocol Element
+# [`Vine`][Vine] 🌿 - gRPC Protocol Element
 
-[Vine][Vine] 🌿 is the gRPC protocol definition and transport layer of
+[`Vine`][Vine] 🌿 is the gRPC protocol definition and transport layer of
 CodeEditorLand. It defines the strongly-typed IPC contracts between
-[Mountain][Mountain] ⛰️ and [`Cocoon`][Cocoon] 🦋, ships the shared Rust
+[`Mountain`][Mountain] ⛰️ and [`Cocoon`][Cocoon] 🦋, ships the shared Rust
 transport, route, and security scaffolding, and serves [`Air`][Air] 🪁 and
 [`Wind`][Wind] 🍃 as additional gRPC consumers.
 
@@ -39,7 +39,7 @@ protocol inventory.
 - **TypeScript.** There is no generated TypeScript proto tree.
   [`Cocoon`][Cocoon] 🦋 and [`Wind`][Wind] 🍃 use the shared [`Wind`][Wind] 🍃
   generic proto3 codec and gRPC framing over `node:http2` / `fetch`.
-- **Transport.** TCP loopback `[::1]` by default: [Mountain][Mountain] ⛰️ on
+- **Transport.** TCP loopback `[::1]` by default: [`Mountain`][Mountain] ⛰️ on
   `50051`, [`Cocoon`][Cocoon] 🦋 on `50052`, [`Air`][Air] 🪁 on `50053`. Route
   policy (`LandRoute` / `LandProfile`) selects `Disabled`, `Loopback`, `Bridge`,
   or `Remote`; `Remote` allows non-loopback only with `TLS=Required`.
@@ -53,14 +53,14 @@ protocol inventory.
   not retry.
 - **Binary.** `DescriptorMain` (`Configuration/Source/Bin/DescriptorMain.rs`)
   exposes `Export --Out <path>` to write the protocol descriptor as JSON.
-- **Consumers.** [Mountain][Mountain] ⛰️ hosts the gRPC server;
+- **Consumers.** [`Mountain`][Mountain] ⛰️ hosts the gRPC server;
   [`Cocoon`][Cocoon] 🦋 is the client and `CocoonService` server; [`Air`][Air] 🪁
   hosts `AirService` on `50053`; [`Wind`][Wind] 🍃's `gRPCChannelClient` calls
   `RendererService` on the `VinegRPC` / `VinegRPCWeb` routes.
-- **Telemetry.** Land telemetry is OTLP-only and dev opt-in; [Vine][Vine] 🌿
+- **Telemetry.** Land telemetry is OTLP-only and dev opt-in; [`Vine`][Vine] 🌿
   carries no telemetry emitter, only tag-gated debug logging (`LAND_DEV_LOG`).
-- **Build scripts.** [Maintain][Maintain] 💪🏻 owns the build/update/format CLI;
-  [Vine][Vine] 🌿 keeps its own test gate script `Test/Run.sh`. Land builds a
+- **Build scripts.** [`Maintain`][Maintain] 💪🏻 owns the build/update/format CLI;
+  [`Vine`][Vine] 🌿 keeps its own test gate script `Test/Run.sh`. Land builds a
   single Variant through `Maintain Build --Variant <name>` (with
   `--Profile <name>` selecting the profile).
 
@@ -92,26 +92,26 @@ protocol inventory.
 | `Configuration/Source/DevLog.rs`             | Tag-gated, debug-only logging                                                                                                                                         |
 | `Configuration/Source/Assembly.rs`           | Composite assembly for the Element                                                                                                                                    |
 | `Test/`                                      | Gate, integration, route, security, and ProtocolService tests                                                                                                         |
-| `Test/Run.sh`                                | [Vine][Vine] 🌿 gate chain                                                                                                                                            |
+| `Test/Run.sh`                                | [`Vine`][Vine] 🌿 gate chain                                                                                                                                            |
 
 ---
 
 ## Boundaries 🚧
 
-- **Not the concrete services.** [Mountain][Mountain] ⛰️, [`Cocoon`][Cocoon] 🦋,
-  and [`Air`][Air] 🪁 own the service implementations; [Vine][Vine] 🌿 owns the
+- **Not the concrete services.** [`Mountain`][Mountain] ⛰️, [`Cocoon`][Cocoon] 🦋,
+  and [`Air`][Air] 🪁 own the service implementations; [`Vine`][Vine] 🌿 owns the
   schema and the shared Rust scaffolding.
 - **Not the default renderer transport.** Tauri invoke is the default;
   [`Wind`][Wind] 🍃 selects `Vine.RendererService` only for `VinegRPC` /
   `VinegRPCWeb`.
 - **Not a TypeScript proto generator.** The shared [`Wind`][Wind] 🍃 generic
   codec is the one TypeScript wire implementation.
-- **Not the build driver.** [Maintain][Maintain] 💪🏻 owns build orchestration,
-  profiles, and variants; [Vine][Vine] 🌿 keeps its own test gate script.
+- **Not the build driver.** [`Maintain`][Maintain] 💪🏻 owns build orchestration,
+  profiles, and variants; [`Vine`][Vine] 🌿 keeps its own test gate script.
 - **Generated tree is Maintain Codegen Protocol output.**
   `Configuration/Generated/` is generated; hand edits are refused by the
   boundary gate.
-- **Scope.** [Vine][Vine] 🌿 does not edit `Documentation/Rust/**`,
+- **Scope.** [`Vine`][Vine] 🌿 does not edit `Documentation/Rust/**`,
   `Configuration/Generated/**`, `Source/Generated/**`, or `Target/**` as source;
   those are generated or build-artifact surfaces.
 
