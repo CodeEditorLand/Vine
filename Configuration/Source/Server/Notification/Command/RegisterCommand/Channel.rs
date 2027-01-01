@@ -4,7 +4,7 @@
 //!
 //! - `Item`: one queue entry - a `Registration { Emitter, Descriptor }` from
 //!   one owner, or a `Barrier` marking a flush point.
-//! - `Struct`: holds the bounded sender into the registration coalescer.
+//! - `RegisterCommandChannelRow`: holds the bounded sender into the registration coalescer.
 //!
 //! ## Limits
 //!

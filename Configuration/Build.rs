@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `main() -> Result<(), Box<dyn std::error::Error>>`: declares the watch
-//!   list through `Compositional::Build::Build::Struct` and compiles
+//!   list through `Compositional::Build::Build::BuildBuild` and compiles
 //!   `Proto/Vine.proto` with `tonic_prost_build`, writing `vine.rs` (messages,
 //!   clients and servers, included by `crate::Generated`) and
 //!   `VineDescriptor.bin` (the `FileDescriptorSet`, read by `crate::Protocol`)

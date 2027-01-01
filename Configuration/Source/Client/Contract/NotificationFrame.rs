@@ -4,7 +4,7 @@
 //!
 //! - `NextSequence::Fn() -> u64`: returns the next process-wide sequence number
 //!   from an `AtomicU64` starting at 1.
-//! - `Struct` carries `Direction::NotificationFrameDirectionEnum`, `Sequence`, `SideCarIdentifier`,
+//! - `ContractNotificationFrame` carries `Direction::NotificationFrameDirectionEnum`, `Sequence`, `SideCarIdentifier`,
 //!   `Method`, `Parameters` and `TimestampNanos`; subscribers read it from
 //!   `Client::State::Shared::Registry::NotificationBroadcast::Const`.
 //! - `MUST` assign each frame a unique sequence number within the process.

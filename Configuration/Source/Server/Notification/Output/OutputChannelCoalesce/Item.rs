@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: carries the channel name and the text one `output.append` call
+//! - `OutputChannelCoalesceItemRow`: carries the channel name and the text one `output.append` call
 //!   delivered.
 //!
 //! ## Limits

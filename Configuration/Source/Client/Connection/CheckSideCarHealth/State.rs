@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: `Absent`, `Ready` or `Degraded`.
+//! - `CheckSideCarHealthStateEnum`: `Absent`, `Ready` or `Degraded`.
 //! - `Of::Fn`: classifies a connection from its metadata.
 //! - `IsReady::Fn`: true only for `Ready`.
 //!

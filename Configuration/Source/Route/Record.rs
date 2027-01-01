@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one resolved route (`Route`, `Shell`, `Workbench`,
+//! - `RouteRecordRow`: one resolved route (`Route`, `Shell`, `Workbench`,
 //!   `ExtensionHost`, `Transport`, `Compile`).
 //!
 //! ## Limits

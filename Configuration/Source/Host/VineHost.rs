@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Trait`: the embedder-facing seam between Vine and its host runtime.
+//! - `HostVineHost`: the embedder-facing seam between Vine and its host runtime.
 //!   Implementations belong in the embedder crate (Mountain, Air, ...), not in
 //!   Vine.
 //!

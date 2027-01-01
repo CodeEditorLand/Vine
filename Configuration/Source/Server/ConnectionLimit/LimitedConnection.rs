@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one admitted TCP connection that owns a connection slot until
+//! - `ConnectionLimitLimitedConnection`: one admitted TCP connection that owns a connection slot until
 //!   dropped; `Inner` is the accepted stream and `_Permit` frees the slot on
 //!   drop.
 //! - `ImplAsyncRead`, `ImplAsyncWrite`, `ImplConnected`: delegate to the inner

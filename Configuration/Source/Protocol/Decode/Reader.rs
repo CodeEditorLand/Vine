@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: cursor over a protobuf wire buffer; every read returns `None`
+//! - `DecodeReader`: cursor over a protobuf wire buffer; every read returns `None`
 //!   past the end or on an unsupported wire type instead of panicking.
 //! - `New`, `Tag`, `Varint`, `BytesField`, `Skip`: the cursor operations.
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: `Transport`, `RequireToken`, `TLS`, `LoopbackOnly`.
+//! - `RoutePolicy`: `Transport`, `RequireToken`, `TLS`, `LoopbackOnly`.
 //! - `LoopbackPolicy::Const`, `BridgePolicy::Const`, `RemotePolicy::Const`,
 //!   `DisabledPolicy::Const`: the four named policy presets.
 //!

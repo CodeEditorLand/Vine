@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: names why a representation transfer refused its input:
+//! - `TransferTransferError`: names why a representation transfer refused its input:
 //!   non-canonical or overflowing `uint64`, an unsafe JSON number, an unset
 //!   envelope payload, an oversized whole message, an invalid method length, or
 //!   a codec failure.
-//! - Refuses invalid transfers: each condition maps to a named `Enum` variant
+//! - Refuses invalid transfers: each condition maps to a named `TransferTransferError` variant
 //!   (mechanism: `Result` and the `thiserror` enum).
 //!
 //! ## Limits

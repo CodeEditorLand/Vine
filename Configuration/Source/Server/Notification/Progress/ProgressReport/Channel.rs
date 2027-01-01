@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: holds the bounded sender into the progress flusher task.
+//! - `ProgressReportChannelRow`: holds the bounded sender into the progress flusher task.
 //! - Classification: operational channel handle (bounded sender), not a
 //!   Container row; typed transport rows live in `Common::Notice::Channel`.
 //!

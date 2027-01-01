@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Type`: handler for inbound reverse-RPC `Request` frames; the embedder
+//! - `RequestHandlerFunction`: handler for inbound reverse-RPC `Request` frames; the embedder
 //!   (Mountain) installs one process-wide via
 //!   `Multiplexer::MultiplexerMultiplexer::InstallRequestHandler`, and the read pump invokes it
 //!   for every inbound `Payload::Request` and pushes the returned

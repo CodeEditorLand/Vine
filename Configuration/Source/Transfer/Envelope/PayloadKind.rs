@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the oneof arm: `Notification`, `Request`, `Response` or `Cancel`.
+//! - `EnvelopePayloadKind`: the oneof arm: `Notification`, `Request`, `Response` or `Cancel`.
 //!
 //! ## Limits
 //!

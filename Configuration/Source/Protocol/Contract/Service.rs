@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: body of one decoded service with its name and methods in
+//! - `ContractService`: body of one decoded service with its name and methods in
 //!   declaration order; `ServiceKind`/`ServiceRow` are the canonical Container
 //!   row (`Common::Notice::Container<ServiceKind>`).
 //!

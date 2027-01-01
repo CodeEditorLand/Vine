@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: `Optional` or `Required`.
+//! - `RouteTLS`: `Optional` or `Required`.
 //!
 //! ## Limits
 //!

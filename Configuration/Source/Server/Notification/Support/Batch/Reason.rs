@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: `Deadline`, `Items`, `Bytes` or `Closed`.
+//! - `BatchReason`: `Deadline`, `Items`, `Bytes` or `Closed`.
 //!
 //! ## Limits
 //!

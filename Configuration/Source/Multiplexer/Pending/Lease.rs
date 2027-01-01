@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one live pending entry; dropping it removes the entry and frees
+//! - `PendingLease`: one live pending entry; dropping it removes the entry and frees
 //!   its slot through `ImplDrop`.
 //! - Classification: operational RAII lease (Arc pending map + identifier), not
 //!   a Container row.

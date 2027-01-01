@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: holds the outbound sink, the pending-request correlation map,
+//! - `MultiplexerMultiplexer`: holds the outbound sink, the pending-request correlation map,
 //!   the reverse-RPC permit budget, the optional per-instance handler, the
 //!   detached read-pump handle and a shared-state shutdown flag.
 //! - `Lifecycle`: `Open`, `Close`, `CloseAll`, `DeregisterIf`, `IsClosed`.

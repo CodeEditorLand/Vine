@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the typed transport outcome of one attempt.
+//! - `ErrorDelivery`: the typed transport outcome of one attempt.
 //! - `IsSafeToFallback`: `true` only when no frame could have reached the peer.
 //! - `ImplDisplay`: each variant owns its message.
 //!

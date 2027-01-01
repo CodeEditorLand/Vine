@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the product-plane boundary report fields.
+//! - `BoundarySummaryRow`: the product-plane boundary report fields.
 //! - `Passed::Fn`: whether every product-plane boundary condition holds.
 //! - `Detail::Fn`: deterministic one-line detail with every count.
 //!

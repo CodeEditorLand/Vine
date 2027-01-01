@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: `HTTP` (plaintext) or `HTTPS` (TLS).
+//! - `EndpointSchemeEnum`: `HTTP` (plaintext) or `HTTPS` (TLS).
 //! - `AsStr::Fn(self) -> &'static str`: the scheme as it appears in a URL.
 //!
 //! ## Limits

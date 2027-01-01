@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Trait`: emits `Payload` on the renderer's `Channel`; embedders without a
+//! - `HostRendererEmitter`: emits `Payload` on the renderer's `Channel`; embedders without a
 //!   renderer leave this a no-op.
 //!
 //! ## Limits

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: `Disabled`, `Loopback`, `Bridge` or `Remote`.
+//! - `RouteTransport`: `Disabled`, `Loopback`, `Bridge` or `Remote`.
 //!
 //! ## Limits
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: carries the renderer emitter, the progress handle, the message
+//! - `ProgressReportItemRow`: carries the renderer emitter, the progress handle, the message
 //!   and the increment of one `progress.report` call.
 //!
 //! ## Limits

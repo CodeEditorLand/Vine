@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: `Inbound` (received from the peer) or `Outbound` (sent to the
+//! - `NotificationFrameDirectionEnum`: `Inbound` (received from the peer) or `Outbound` (sent to the
 //!   peer).
 //!
 //! ## Limits

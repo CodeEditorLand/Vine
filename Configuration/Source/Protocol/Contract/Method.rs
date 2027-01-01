@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: body of one decoded method with its name, input/output types
+//! - `ContractMethod`: body of one decoded method with its name, input/output types
 //!   and streaming flags; `MethodKind`/`MethodRow` are the canonical Container
 //!   row.
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: `Queued`, `Disabled`, `Full` or `Closed`.
+//! - `OutputChannelCoalesceOutcomeEnum`: `Queued`, `Disabled`, `Full` or `Closed`.
 //!
 //! ## Limits
 //!

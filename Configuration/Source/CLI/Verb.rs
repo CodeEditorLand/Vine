@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the closed set of DescriptorMain verbs, one variant per command
+//! - `CLIVerbEnum`: the closed set of DescriptorMain verbs, one variant per command
 //!   spelling (`Export`).
 //! - `MUST` write out every command spelling with `#[command(name = "...")]`
 //!   and every long flag with `#[arg(long = "...")]` (mechanism: explicit

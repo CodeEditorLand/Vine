@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: `Loopback` (only a loopback address) or `Any` (any address the
+//! - `ValidateSocketAddressBindScope`: `Loopback` (only a loopback address) or `Any` (any address the
 //!   operator selected).
 //!
 //! ## Limits

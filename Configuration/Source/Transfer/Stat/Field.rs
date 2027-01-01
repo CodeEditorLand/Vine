@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one typed wire-field row with `Wire` (`Schema::WireField`), the
+//! - `StatFieldRow`: one typed wire-field row with `Wire` (`Schema::WireField`), the
 //!   `Semantic` meaning and the typed `Unit` (`Schema::Unit`).
 //!
 //! ## Limits

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Trait`: the opaque application-state handle exposed to Vine handlers.
+//! - `HostApplicationStateAccess`: the opaque application-state handle exposed to Vine handlers.
 //!   Embedders downcast or call sub-trait methods declared in their own crate.
 //!
 //! ## Limits

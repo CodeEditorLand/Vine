@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: rejects unauthenticated and (by policy) non-loopback gRPC
+//! - `SecuritySessionInterceptor`: rejects unauthenticated and (by policy) non-loopback gRPC
 //!   requests.
 //! - `New(<Token>)`: builds an interceptor for an explicit session token
 //!   (loopback only).

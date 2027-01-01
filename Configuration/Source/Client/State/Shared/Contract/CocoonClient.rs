@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Type`: `CocoonServiceClient<tonic::transport::Channel>`.
+//! - `ContractCocoonClient`: `CocoonServiceClient<tonic::transport::Channel>`.
 //!
 //! ## Limits
 //!

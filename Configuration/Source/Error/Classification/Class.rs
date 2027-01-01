@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: `Transport` (the transport is not carrying calls) or `Application`
+//! - `ClassificationClass`: `Transport` (the transport is not carrying calls) or `Application`
 //!   (the peer answered and refused the call).
 //!
 //! ## Limits

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: correlation map from request identifier to the one-shot sender
+//! - `MultiplexerPending`: correlation map from request identifier to the one-shot sender
 //!   that wakes the awaiting caller, plus the hard ceiling `Limit` on live
 //!   entries.
 //! - `TryInsert::Fn(<Identifier>, <Sender>) -> Option<Lease::PendingLease>`: reserves

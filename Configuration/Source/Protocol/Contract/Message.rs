@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: body of one message flattened with its fully qualified name,
+//! - `ContractMessageRow`: body of one message flattened with its fully qualified name,
 //!   fields, oneofs, nested messages, enums and map-entry flag; `MessageKind`/
 //!   `MessageRow` are the canonical Container row.
 //!

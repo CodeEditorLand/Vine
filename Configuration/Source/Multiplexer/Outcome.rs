@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: `Response` (a response arrived, or the pending sender was
+//! - `MultiplexerOutcomeEnum`: `Response` (a response arrived, or the pending sender was
 //!   dropped), `TimedOut` (the absolute deadline elapsed) or `Canceled` (the
 //!   caller's cancel signal fired).
 //!

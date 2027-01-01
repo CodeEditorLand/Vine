@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: tracks health and last activity for one sidecar connection.
+//! - `RegistryConnectionMetadata`: tracks health and last activity for one sidecar connection.
 //! - Classification: operational connection metadata (holds `Instant`/generation
 //!   runtime state), not a Container row.
 //!

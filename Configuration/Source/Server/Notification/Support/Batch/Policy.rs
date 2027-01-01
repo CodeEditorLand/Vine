@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the limits one coalescer applies - `MaxItems`, `MaxBytes` and
+//! - `BatchPolicyRow`: the limits one coalescer applies - `MaxItems`, `MaxBytes` and
 //!   `MaxDelay`.
 //!
 //! ## Limits

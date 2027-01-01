@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: a `Registration { Emitter, Descriptor }` from one owner, or a
+//! - `ChannelItemEnum`: a `Registration { Emitter, Descriptor }` from one owner, or a
 //!   `Barrier` marking a flush point.
 //!
 //! ## Limits

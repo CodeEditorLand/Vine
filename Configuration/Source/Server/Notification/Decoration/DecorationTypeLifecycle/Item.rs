@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: carries the renderer emitter, the `sky://decoration/<suffix>`
+//! - `DecorationTypeLifecycleItemRow`: carries the renderer emitter, the `sky://decoration/<suffix>`
 //!   channel and the payload of one create or dispose call.
 //!
 //! ## Limits

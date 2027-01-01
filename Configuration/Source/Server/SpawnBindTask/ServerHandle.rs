@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the address the OS actually bound and the serving task's
+//! - `SpawnBindTaskServerHandle`: the address the OS actually bound and the serving task's
 //!   completion handle.
 //! - Classification: operational server handle (bound endpoint + task join
 //!   handle), not a Container row.

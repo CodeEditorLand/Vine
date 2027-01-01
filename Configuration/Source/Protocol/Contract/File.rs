@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: body of one decoded file with its name, package, syntax,
+//! - `ContractFile`: body of one decoded file with its name, package, syntax,
 //!   top-level messages, enums and services; `FileKind`/`FileRow` are the
 //!   canonical Container row.
 //!

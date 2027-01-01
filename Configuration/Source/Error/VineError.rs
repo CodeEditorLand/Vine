@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: a comprehensive error enum for the Vine IPC layer; each variant
+//! - `ErrorVineError`: a comprehensive error enum for the Vine IPC layer; each variant
 //!   carries detailed context so callers can choose between retry, fallback,
 //!   and surface-to-user strategies.
 //! - `IsRecoverable`: `true` for `RequestTimeout`, `ConnectionFailed`,

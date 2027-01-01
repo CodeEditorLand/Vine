@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: body of one decoded enum with its name, fully qualified name
+//! - `ContractEnumeration`: body of one decoded enum with its name, fully qualified name
 //!   and value pairs in declaration order; `EnumerationKind`/`EnumerationRow`
 //!   are the canonical Container row.
 //!

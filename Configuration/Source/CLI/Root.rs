@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the clap root parser named `DescriptorMain` with one optional
+//! - `CLIRootRow`: the clap root parser named `DescriptorMain` with one optional
 //!   `CLI::Verb::CLIVerbEnum` subcommand.
 //! - `MUST` an absent verb yield `None`; `CLI::Run::Fn` refuses it because
 //!   `Export` requires `--Out` (mechanism: `Option` field).

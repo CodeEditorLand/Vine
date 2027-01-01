@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: body of one decoded field with its name, JSON name, number,
+//! - `ContractField`: body of one decoded field with its name, JSON name, number,
 //!   label, type, resolved type name, oneof index and proto3-optional flag;
 //!   `FieldKind`/`FieldRow` are the canonical Container row.
 //!

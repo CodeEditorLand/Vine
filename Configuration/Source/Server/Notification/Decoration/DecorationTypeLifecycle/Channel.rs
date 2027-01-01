@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: holds the bounded sender into the decoration flusher task.
+//! - `DecorationTypeLifecycleChannelRow`: holds the bounded sender into the decoration flusher task.
 //!
 //! ## Limits
 //!
