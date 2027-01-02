@@ -43,16 +43,18 @@ pub fn Fn(VineRoot: &Path) -> Result<SummaryRow, String> {
 
 	Files.sort();
 
-	let Own_Directory =
-		std::fs::canonicalize(Configuration.join("Source").join("Boundary"))
-			.ok();
+	let Own_Directory = Hosted::File::Reads::Canonical::Resolve(
+		&Configuration.join("Source").join("Boundary"),
+	)
+	.ok();
 
-	let Own =
-		std::fs::canonicalize(Configuration.join("Source").join("Boundary.rs"))
-			.ok();
+	let Own = Hosted::File::Reads::Canonical::Resolve(
+		&Configuration.join("Source").join("Boundary.rs"),
+	)
+	.ok();
 
 	for Path in Files.iter() {
-		if std::fs::canonicalize(Path).ok().is_some_and(|Item| {
+		if Hosted::File::Reads::Canonical::Resolve(Path).ok().is_some_and(|Item| {
 			Some(&Item) == Own.as_ref()
 				|| Own_Directory
 					.as_ref()
@@ -61,7 +63,7 @@ pub fn Fn(VineRoot: &Path) -> Result<SummaryRow, String> {
 			continue;
 		}
 
-		let Text = std::fs::read_to_string(Path).map_err(|Error| {
+		let Text = Hosted::File::Reads::Read::IO(Path).map_err(|Error| {
 			format!("boundary: {}: {Error}", Path.display())
 		})?;
 
@@ -114,7 +116,7 @@ pub fn Fn(VineRoot: &Path) -> Result<SummaryRow, String> {
 	Body.Research_Files = Research;
 
 	Body.Research_Deps = Deps_Of::Fn(
-		&V!((std::fs::read_to_string(VineRoot.join("Cargo.toml"))) |> Context("boundary: Cargo.toml"))?,
+		&V!((Hosted::File::Reads::Read::IO(&VineRoot.join("Cargo.toml"))) |> Context("boundary: Cargo.toml"))?,
 	);
 
 	for Name in ["Classification.json", "RouteState.json"] {
@@ -143,7 +145,7 @@ pub fn Fn(VineRoot: &Path) -> Result<SummaryRow, String> {
 				continue;
 			}
 
-			if !Marked_Generated::Fn(&std::fs::read_to_string(&Path).map_err(
+			if !Marked_Generated::Fn(&Hosted::File::Reads::Read::IO(&Path).map_err(
 				|Error| format!("boundary: {}: {Error}", Path.display()),
 			)?) {
 				Body.Generated_Unmarked.push(Name.clone());
@@ -155,7 +157,7 @@ pub fn Fn(VineRoot: &Path) -> Result<SummaryRow, String> {
 
 	Body.Generated_Files = On_Disk.into_iter().collect();
 
-	let Readme = V!((std::fs::read_to_string(VineRoot.join("README.md"))) |> Context("boundary: README.md"))?;
+	let Readme = V!((Hosted::File::Reads::Read::IO(&VineRoot.join("README.md"))) |> Context("boundary: README.md"))?;
 
 	Body.Plane_Declared = Readme.contains("Product plane")
 		&& (Readme.contains("owner `Vine`")
@@ -163,7 +165,7 @@ pub fn Fn(VineRoot: &Path) -> Result<SummaryRow, String> {
 
 	let RPCPath = Generated.join("RPC.rs");
 
-	let RPCText = std::fs::read_to_string(&RPCPath)
+	let RPCText = Hosted::File::Reads::Read::IO(&RPCPath)
 		.map_err(|Error| format!("boundary: {}: {Error}", RPCPath.display()))?;
 
 	let Rows = Row_Surfaces::Fn(&RPCText);
@@ -172,7 +174,7 @@ pub fn Fn(VineRoot: &Path) -> Result<SummaryRow, String> {
 
 	let ProtoPath = Generated.join("Protocol.proto");
 
-	let ProtoText = std::fs::read_to_string(&ProtoPath).map_err(|Error| {
+	let ProtoText = Hosted::File::Reads::Read::IO(&ProtoPath).map_err(|Error| {
 		format!("boundary: {}: {Error}", ProtoPath.display())
 	})?;
 
