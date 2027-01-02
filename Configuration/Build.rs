@@ -21,9 +21,11 @@
 //!   fails the build instead of returning `unimplemented`.
 //! - `MUST` write all artifacts under `OUT_DIR`; no path outside the build
 //!   directory is written.
-//! - `MUST` build the dispatch impl as `quote!` tokens rendered by
-//!   `Hosted::Code::Pretty` under the provenance header, never by string
-//!   splicing (mechanism: `quote!` and `Hosted::Code::Pretty::Fn`).
+//! - `MUST` build the dispatch impl as `quote!` tokens rendered by strict
+//!   `Hosted::Code::Try_Pretty` under the provenance header, never by string
+//!   splicing (mechanism: `quote!` and `Hosted::Code::Try_Pretty::Fn`); tokens
+//!   that do not parse as one Rust file fail the build before the file is
+//!   written instead of emitting a raw token fallback.
 //! - Refuses a build without `OUT_DIR`, a missing generated `Protocol.proto`
 //!   when `Protocol_Generated` is on, a protobuf compile error (`Result` from
 //!   the environment lookup and `compile_protos`), or a generated
@@ -188,18 +190,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 			);
 		}
 
-		std::fs::write(
-			OutDir.join("vine.protocol.service.rs"),
-			Hosted::Code::Pretty::Fn(
-				quote! {
-					#[tonic::async_trait]
-					impl Generated::ext_host_rpc_server::ExtHostRpc for ProtocolService {
-						#(#Methods)*
-					}
-				},
-				HEADER,
-			),
-		)?;
+		let Service = Hosted::Code::Try_Pretty::Fn(quote! {
+			#[tonic::async_trait]
+			impl Generated::ext_host_rpc_server::ExtHostRpc for ProtocolService {
+				#(#Methods)*
+			}
+		})
+		.map(|Body| format!("{HEADER}\n{Body}"))
+		.map_err(|Why| {
+			format!(
+				"Protocol_Generated: vine.protocol.service.rs does not parse as one Rust file: {Why}"
+			)
+		})?;
+
+		std::fs::write(OutDir.join("vine.protocol.service.rs"), Service)?;
 	}
 
 	Ok(())
