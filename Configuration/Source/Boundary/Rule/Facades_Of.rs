@@ -7,7 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Reads text, not a Rust AST; a view of `Common::Boundary::Facades_Of`.
+//! - Parses Rust with `syn` through `Common::Boundary::Facades_Of` (not text
+//!   scanning).
 
 /// `pub use` facade lines found in product source, line-numbered.
 pub fn Fn(Text: &str) -> Vec<(usize, String)> {

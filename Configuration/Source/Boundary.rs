@@ -50,7 +50,8 @@
 //!
 //! ## Limits
 //!
-//! - Scans text, not a Rust AST; only `//` comments are stripped.
+//! - `Scan_Text`/`Deps_Of` scan text, not a Rust AST; `//` comments are
+//!   stripped. `Facades_Of` parses Rust with `syn`.
 //! - Does not resolve or author rows; `Maintain.Codegen.Protocol` owns the
 //!   generated row set and its typed `Derived::Protocol` rows.
 //!
