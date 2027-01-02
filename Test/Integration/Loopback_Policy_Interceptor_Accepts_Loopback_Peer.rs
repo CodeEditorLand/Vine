@@ -1,4 +1,4 @@
-//! # Integration::Loopback_Policy_Interceptor_Accepts_Loopback_Peer
+//! # Integration::Loopback_Policy_Interceptor_Accepts_Loopback_Peer: loopback policy interceptor accepts loopback peer
 
 #[tokio::test]
 async fn Fn() {

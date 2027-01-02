@@ -1,4 +1,4 @@
-//! # Gate::GateScriptIsAllowlisted
+//! # Gate::GateScriptIsAllowlisted: gate script is allowlisted
 
 #[test]
 fn Fn() {

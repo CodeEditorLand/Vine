@@ -1,4 +1,4 @@
-//! # ProtocolService::Generated_Trait_Methods_Dispatch_To_Rows
+//! # ProtocolService::Generated_Trait_Methods_Dispatch_To_Rows: generated trait methods dispatch to rows
 
 #[test]
 fn Fn() {

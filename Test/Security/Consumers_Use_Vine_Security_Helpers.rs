@@ -1,4 +1,4 @@
-//! # Security::Consumers_Use_Vine_Security_Helpers
+//! # Security::Consumers_Use_Vine_Security_Helpers: consumers use vine security helpers
 
 #[test]
 fn Fn() {

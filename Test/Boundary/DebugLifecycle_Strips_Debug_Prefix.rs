@@ -1,4 +1,4 @@
-//! # Boundary::DebugLifecycle_Strips_Debug_Prefix
+//! # Boundary::DebugLifecycle_Strips_Debug_Prefix: debug lifecycle strips debug prefix
 
 #[test]
 fn Fn() {

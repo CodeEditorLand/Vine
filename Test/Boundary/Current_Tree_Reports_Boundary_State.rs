@@ -1,4 +1,4 @@
-//! # Boundary::Current_Tree_Reports_Boundary_State
+//! # Boundary::Current_Tree_Reports_Boundary_State: current tree reports boundary state
 
 #[test]
 fn Fn() {

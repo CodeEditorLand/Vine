@@ -1,4 +1,4 @@
-//! # ProtocolService::Route_Generated_Row_Returns_Provider_Outcome
+//! # ProtocolService::Route_Generated_Row_Returns_Provider_Outcome: route generated row returns provider outcome
 
 #[test]
 fn Fn() {

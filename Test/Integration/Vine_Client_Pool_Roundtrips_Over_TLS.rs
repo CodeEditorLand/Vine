@@ -1,4 +1,4 @@
-//! # Integration::Vine_Client_Pool_Roundtrips_Over_TLS
+//! # Integration::Vine_Client_Pool_Roundtrips_Over_TLS: vine client pool roundtrips over tls
 
 #[tokio::test]
 async fn Fn() {

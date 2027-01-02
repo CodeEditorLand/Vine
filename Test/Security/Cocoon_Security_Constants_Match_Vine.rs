@@ -1,4 +1,4 @@
-//! # Security::Cocoon_Security_Constants_Match_Vine
+//! # Security::Cocoon_Security_Constants_Match_Vine: cocoon security constants match vine
 
 #[test]
 fn Fn() {

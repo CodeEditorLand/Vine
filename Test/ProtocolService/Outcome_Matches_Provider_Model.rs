@@ -1,4 +1,4 @@
-//! # ProtocolService::Outcome_Matches_Provider_Model
+//! # ProtocolService::Outcome_Matches_Provider_Model: outcome matches provider model
 
 #[test]
 fn Fn() {

@@ -1,4 +1,4 @@
-//! # Security::Interceptor_New_Uses_Explicit_Token
+//! # Security::Interceptor_New_Uses_Explicit_Token: interceptor new uses explicit token
 
 #[tokio::test]
 async fn Fn() {

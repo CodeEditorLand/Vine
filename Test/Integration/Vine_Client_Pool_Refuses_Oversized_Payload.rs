@@ -1,4 +1,4 @@
-//! # Integration::Vine_Client_Pool_Refuses_Oversized_Payload
+//! # Integration::Vine_Client_Pool_Refuses_Oversized_Payload: vine client pool refuses oversized payload
 
 #[tokio::test]
 async fn Fn() {
