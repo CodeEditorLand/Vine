@@ -21,17 +21,11 @@
 /// The emoji this Element's index card leads with.
 pub const Emoji: &str = "🌿";
 
-/// Render this Element's index card from `Model`.
+/// Render this Element's index card from `Model` through the shared
+/// `TemplateCore::Card::Fn`.
 pub fn Template(Model: &Model) -> impl View + use<'_> {
-	let cx = Cx::new();
-
-	view! {
-		(Emoji) " [**" (Model.Name.clone()) "**](" (Model.URL.clone()) ")"
-	}
+	::TemplateCore::Card::Fn(Emoji, Model)
 }
 
-use topcoat::{
-	context::Cx,
-	view::{View, view},
-};
+use topcoat::view::View;
 use ::TemplateCore::Model::TemplateCoreModelRow as Model;
