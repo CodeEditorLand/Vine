@@ -73,7 +73,7 @@ fn Fn() {
 	}
 }
 
-use Common::Domain::Route::Routes::Const as COMMON_ROUTES;
+use Common::Domain::Route::Routes::Const::Const as COMMON_ROUTES;
 
 use Vine::Route::{
 	PolicyResolve::Policy_By_Name::Fn as Policy_By_Name,

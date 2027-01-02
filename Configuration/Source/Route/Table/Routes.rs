@@ -83,8 +83,8 @@ const fn Build() -> [(&'static str, Policy::RoutePolicy); 87] {
 
 	let mut Index = 0usize;
 
-	while Index < Common::Domain::Route::Routes::Const.len() {
-		let Row = Common::Domain::Route::Routes::Const[Index];
+	while Index < Common::Domain::Route::Routes::Const::Const.len() {
+		let Row = Common::Domain::Route::Routes::Const::Const[Index];
 
 		Rows[Index] = (Row.ID, Policy_Of(Row.Policy));
 
@@ -93,8 +93,8 @@ const fn Build() -> [(&'static str, Policy::RoutePolicy); 87] {
 
 	let mut Named = 0usize;
 
-	while Named < Common::Domain::Route::Routes::Named_Rows.len() {
-		let Row = Common::Domain::Route::Routes::Named_Rows[Named];
+	while Named < Common::Domain::Route::Routes::Named_Rows::Const.len() {
+		let Row = Common::Domain::Route::Routes::Named_Rows::Const[Named];
 
 		Rows[52 + Named] = (Row.Name, Policy_Of(Row.Policy));
 
