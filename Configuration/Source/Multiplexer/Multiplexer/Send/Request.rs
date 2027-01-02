@@ -172,9 +172,9 @@ use crate::{
 	Error::Delivery::ErrorDelivery as Delivery,
 	Generated::{Envelope, GenericRequest, envelope::Payload},
 	Multiplexer::{
-		State as Limits,
-		State as Outcome,
-		Core as Support::{DecodeResponse, WaitForCancel},
+		State::Limits,
+		State::Outcome,
+		Core::Support::{DecodeResponse, WaitForCancel},
 	},
 };
 use super::super::MultiplexerMultiplexer;

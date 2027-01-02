@@ -11,8 +11,8 @@
 //!   `StatusBar`, `Webview`) and the `Actions` category (`Command`, `Language`,
 //!   `Misc`, `Support`, `Terminal`); each category router declares its children
 //!   from `Notification/<Child>.rs`.
-//! - Public re-export contract: `pub use UI::*;`, `pub use Actions::*;`
-//!   preserve every old path `Notification::<Child>`.
+//! - Children are reached path-qualified as `Notification::UI::<Child>` and
+//!   `Notification::Actions::<Child>`; no re-export barrel is kept.
 //!
 //! ## Limits
 //!
@@ -27,6 +27,3 @@
 pub mod UI;
 
 pub mod Actions;
-
-pub use UI::*;
-pub use Actions::*;

@@ -30,7 +30,7 @@ pub(crate) fn Fn(
 	);
 
 	let IsGitFamily =
-		crate::Server::Notification::UI::OutputChannelFamily::Fn(Channel);
+		crate::Server::Notification::UI::Output::OutputChannelFamily::Fn(Channel);
 
 	let LineCount = Payload.matches('\n').count();
 

@@ -27,4 +27,4 @@ impl MultiplexerMultiplexer {
 use std::sync::Arc;
 
 use super::super::MultiplexerMultiplexer;
-use crate::Multiplexer::Core;
+use crate::Multiplexer::Core::Registry;

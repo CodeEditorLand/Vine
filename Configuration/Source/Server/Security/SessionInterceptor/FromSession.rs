@@ -16,7 +16,7 @@ impl SecuritySessionInterceptor {
 		Self {
 			Token: Security::Token::SessionToken::Fn().to_string(),
 
-			Policy: Route::Security::LoopbackPolicy::Const,
+			Policy: Route::Security::Policy::LoopbackPolicy::Const,
 		}
 	}
 }

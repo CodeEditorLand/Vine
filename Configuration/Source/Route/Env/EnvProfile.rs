@@ -11,4 +11,4 @@
 //!   `Table::Profiles::Const`.
 
 /// Environment variable naming a build profile mapped onto a route preset.
-pub use Common::Domain::Route::Environment::Profile as Const;
+pub const Const: &str = Common::Domain::Route::Environment::Profile;

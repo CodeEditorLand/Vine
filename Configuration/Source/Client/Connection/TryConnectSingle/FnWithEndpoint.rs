@@ -30,8 +30,8 @@ pub async fn Fn(
 ) -> Result<(), VineError> {
 	let UseTLS = crate::Security::TLS::TLSEnabled::Fn();
 
-	crate::Route::Security::Require_TLS::Fn(
-		&crate::Route::Security::Policy_From_Env::Fn(),
+	crate::Route::Security::Guard::Require_TLS::Fn(
+		&crate::Route::Security::PolicyResolve::Policy_From_Env::Fn(),
 	)?;
 
 	let EndpointURL = if UseTLS {
@@ -85,7 +85,7 @@ pub async fn Fn(
 	#[cfg(feature = "multiplexer")]
 	{
 		if crate::Client::Dispatch::StreamingEnabled::Fn() {
-			match crate::Multiplexer::Core::MultiplexerMultiplexer::Open(
+			match crate::Multiplexer::Core::Multiplexer::MultiplexerMultiplexer::Open(
 				SideCarIdentifier.to_string(),
 				Client,
 			)

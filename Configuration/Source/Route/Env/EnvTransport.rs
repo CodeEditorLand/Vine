@@ -10,4 +10,4 @@
 //! - A name only.
 
 /// Environment variable naming the renderer transport dimension.
-pub use Common::Domain::Route::Environment::Transport as Const;
+pub const Const: &str = Common::Domain::Route::Environment::Transport;

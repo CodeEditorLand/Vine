@@ -115,7 +115,7 @@ mod Tests {
 
 		Tx.send(1).expect("sent");
 
-		let Started = Hosted::Time::System_Clock::Instant_Now();
+		let Started = Hosted::Time::System_Clock::System_Clock::Instant_Now();
 
 		let (Batch, Reason) =
 			Collect(&mut Rx, &TestPolicy(), |_| 0).await.expect("one batch");
@@ -150,7 +150,7 @@ mod Tests {
 			MaxItems: 4096,
 		};
 
-		let Started = Hosted::Time::System_Clock::Instant_Now();
+		let Started = Hosted::Time::System_Clock::System_Clock::Instant_Now();
 
 		let (Batch, Reason) =
 			Collect(&mut Rx, &Slow, |_| 0).await.expect("batch");

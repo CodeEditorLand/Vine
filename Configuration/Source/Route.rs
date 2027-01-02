@@ -2,11 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Env::EnvRoute::Const`/`Env::EnvProfile::Const`/`Env::EnvShell::Const`/
-//!   `Env::EnvWorkbench::Const`/`Env::EnvExtensionHost::Const`/
-//!   `Env::EnvTransport::Const`/`Env::EnvCompile::Const`: the flat environment
-//!   names of the single Route record (`LandRoute`, `LandProfile`, `LandShell`,
-//!   ...).
+//! - `Common::Domain::Route::Environment::{Route,Profile,Shell,Workbench,ExtensionHost,Transport,Compile}`
+//!   constants (and `Default`): the flat environment names of the single Route
+//!   record (`LandRoute`, `LandProfile`, `LandShell`, ...).
 //! - `Record::RouteRecordRow`: one resolved route (`Route`, `Shell`,
 //!   `Workbench`, `ExtensionHost`, `Transport`, `Compile`).
 //! - `EnvRead::From_Env::Fn() -> Record::RouteRecordRow`: reads `LandRoute`
@@ -74,8 +72,8 @@
 //! - `Security` groups `Guard`, `Policy`, `PolicyResolve`, `TLS` and
 //!   `Transport`.
 //!
-//! Both categories are public and re-exported at this root, so every original
-//! path (`Route::<Child>`) remains valid.
+//! Children are reached path-qualified as `Route::Environment::<Child>` and
+//! `Route::Security::<Child>`; no re-export barrel is kept.
 //!
 //! Schema index: this file declares its category routers and holds no
 //! definition of its own.
@@ -83,6 +81,3 @@
 pub mod Environment;
 
 pub mod Security;
-
-pub use Environment::*;
-pub use Security::*;

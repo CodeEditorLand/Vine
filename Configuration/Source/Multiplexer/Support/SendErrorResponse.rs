@@ -57,5 +57,5 @@ use std::sync::Arc;
 
 use crate::{
 	Generated::{Envelope, GenericResponse, RpcError, envelope::Payload},
-	Multiplexer::Core::MultiplexerMultiplexer as Multiplexer,
+	Multiplexer::Core::Multiplexer::MultiplexerMultiplexer as Multiplexer,
 };

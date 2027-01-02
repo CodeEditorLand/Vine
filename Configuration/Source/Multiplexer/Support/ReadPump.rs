@@ -244,10 +244,10 @@ use tonic::Streaming;
 use crate::{
 	Generated::{Envelope, GenericResponse, RpcError, envelope::Payload},
 	Multiplexer::{
-		Core as Codes,
-		Core::MultiplexerMultiplexer as Multiplexer,
-		Core as Registry,
-		Core as Support::SendErrorResponse,
+		Core::Codes,
+		Core::Multiplexer::MultiplexerMultiplexer as Multiplexer,
+		Core::Registry,
+		Core::Support::SendErrorResponse,
 	},
 	dev_log,
 };

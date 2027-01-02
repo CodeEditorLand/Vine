@@ -13,7 +13,7 @@
 impl SecuritySessionInterceptor {
 	/// Build an interceptor for a route policy: peer admission is decided by
 	/// `Route::Guard::Allows_Peer::Fn`.
-	pub fn FromPolicy(Policy: &Route::Security::RoutePolicy) -> Self {
+	pub fn FromPolicy(Policy: &Route::Security::Policy::RoutePolicy) -> Self {
 		Self {
 			Token: Security::Token::SessionToken::Fn().to_string(),
 

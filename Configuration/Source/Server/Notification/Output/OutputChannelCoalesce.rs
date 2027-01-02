@@ -121,10 +121,10 @@ mod Tests {
 	fn QueueCapacityIsShared() {
 		assert_eq!(
 			super::Limit::Queue::Const,
-			crate::Server::Notification::Actions::Queue::Const
+			crate::Server::Notification::Actions::Support::Queue::Const
 		);
 
-		assert_eq!(crate::Server::Notification::Actions::Queue::Const, 1024);
+		assert_eq!(crate::Server::Notification::Actions::Support::Queue::Const, 1024);
 	}
 
 	/// A burst of appends across channels coalesces into a few emits while

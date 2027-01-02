@@ -10,4 +10,4 @@
 //! - A name only.
 
 /// Environment variable naming the workbench dimension.
-pub use Common::Domain::Route::Environment::Workbench as Const;
+pub const Const: &str = Common::Domain::Route::Environment::Workbench;

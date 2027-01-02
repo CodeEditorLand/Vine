@@ -72,7 +72,7 @@ pub async fn Fn(
 	#[cfg(feature = "multiplexer")]
 	{
 		if crate::Client::Dispatch::StreamingEnabled::Fn() {
-			match crate::Multiplexer::Core::MultiplexerMultiplexer::Lookup(
+			match crate::Multiplexer::Core::Multiplexer::MultiplexerMultiplexer::Lookup(
 				SideCarIdentifier,
 			) {
 				Some(Mux) => {

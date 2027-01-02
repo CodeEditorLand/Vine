@@ -65,12 +65,12 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Vine::Route::Security::Overlay_Policy::Fn("Bundled"),
+		Vine::Route::Security::PolicyResolve::Overlay_Policy::Fn("Bundled"),
 		Some(Loopback_Policy)
 	);
 
 	assert_eq!(
-		Vine::Route::Security::Overlay_Policy::Fn("RustOnly"),
+		Vine::Route::Security::PolicyResolve::Overlay_Policy::Fn("RustOnly"),
 		None
 	);
 
@@ -83,22 +83,22 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Vine::Route::Security::Overlay_Policy::Fn("Reactor"),
+		Vine::Route::Security::PolicyResolve::Overlay_Policy::Fn("Reactor"),
 		None
 	);
 
-	assert_eq!(Vine::Route::Security::Overlay_Policy::Fn("Full"), None);
+	assert_eq!(Vine::Route::Security::PolicyResolve::Overlay_Policy::Fn("Full"), None);
 }
 
 use Vine::Route::{
-	Security::{
+	Security::Policy::{
 		DisabledPolicy::Const as Disabled_Policy,
 		LoopbackPolicy::Const as Loopback_Policy,
 		RemotePolicy::Const as Remote_Policy,
 	},
-	Security::{
+	Security::PolicyResolve::{
 		Policy_By_Name::Fn as Policy_By_Name,
 		Profile_Policy::Fn as Profile_Policy,
 	},
-	Environment::{Overlays::Const as OVERLAYS, Profiles::Const as PROFILES},
+	Environment::Table::{Overlays::Const as OVERLAYS, Profiles::Const as PROFILES},
 };

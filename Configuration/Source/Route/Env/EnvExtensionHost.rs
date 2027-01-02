@@ -10,4 +10,4 @@
 //! - A name only.
 
 /// Environment variable naming the extension-host dimension.
-pub use Common::Domain::Route::Environment::ExtensionHost as Const;
+pub const Const: &str = Common::Domain::Route::Environment::ExtensionHost;

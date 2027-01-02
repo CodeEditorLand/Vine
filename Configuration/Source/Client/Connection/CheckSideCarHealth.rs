@@ -60,7 +60,7 @@ mod Tests {
 
 				IsHealthy: Healthy,
 
-				LastActivity: Hosted::Time::System_Clock::Instant_Now() - Idle,
+				LastActivity: Hosted::Time::System_Clock::System_Clock::Instant_Now() - Idle,
 			},
 		);
 	}

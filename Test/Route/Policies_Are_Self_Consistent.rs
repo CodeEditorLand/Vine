@@ -36,8 +36,8 @@ fn Fn() {
 }
 
 use Vine::Route::{
-	Security::{Allows_Bind::Fn as Allows_Bind, Allows_Peer::Fn as Allows_Peer},
-	Security::RouteTLS as TLS,
-	Environment::Routes::Const as ROUTES,
-	Security::RouteTransport as Transport,
+	Security::Guard::{Allows_Bind::Fn as Allows_Bind, Allows_Peer::Fn as Allows_Peer},
+	Security::TLS::RouteTLS as TLS,
+	Environment::Table::Routes::Const as ROUTES,
+	Security::Transport::RouteTransport as Transport,
 };

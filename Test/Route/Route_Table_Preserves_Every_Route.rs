@@ -76,7 +76,7 @@ fn Fn() {
 use Common::Domain::Route::Routes::Const::Const as COMMON_ROUTES;
 
 use Vine::Route::{
-	Security::Policy_By_Name::Fn as Policy_By_Name,
-	Environment::Routes::Const as ROUTES,
-	Security::RouteTransport as Transport,
+	Security::PolicyResolve::Policy_By_Name::Fn as Policy_By_Name,
+	Environment::Table::Routes::Const as ROUTES,
+	Security::Transport::RouteTransport as Transport,
 };

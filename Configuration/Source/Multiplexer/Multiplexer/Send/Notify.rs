@@ -103,6 +103,6 @@ use tokio::sync::mpsc;
 use crate::{
 	Error::Delivery::ErrorDelivery as Delivery,
 	Generated::{Envelope, GenericNotification, envelope::Payload},
-	Multiplexer::State,
+	Multiplexer::State::Limits,
 };
 use super::super::MultiplexerMultiplexer;

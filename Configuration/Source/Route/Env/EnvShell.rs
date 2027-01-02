@@ -10,4 +10,4 @@
 //! - A name only.
 
 /// Environment variable naming the shell dimension.
-pub use Common::Domain::Route::Environment::Shell as Const;
+pub const Const: &str = Common::Domain::Route::Environment::Shell;

@@ -43,7 +43,7 @@ pub async fn Fn(SideCarIdentifier: &str, BudgetMilliseconds: u64) -> bool {
 	let Notifier =
 		crate::Client::State::Shared::Notify::Get::Fn(SideCarIdentifier);
 
-	let Clock = Hosted::Time::System_Clock::New();
+	let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 	let Deadline = Clock.Uptime() + Duration::from_millis(BudgetMilliseconds);
 

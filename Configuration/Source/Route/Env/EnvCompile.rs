@@ -10,4 +10,4 @@
 //! - A name only.
 
 /// Environment variable naming the compile flavours (comma-separated).
-pub use Common::Domain::Route::Environment::Compile as Const;
+pub const Const: &str = Common::Domain::Route::Environment::Compile;

@@ -80,7 +80,7 @@ pub async fn Fn(
 		return Ok(());
 	}
 
-	let Clock = Hosted::Time::System_Clock::New();
+	let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 	let Deadline = Clock.Uptime() + ConnectBudget::Const;
 
@@ -131,7 +131,7 @@ pub async fn Fn(
 
 					IsHealthy: true,
 
-					LastActivity: Hosted::Time::System_Clock::Instant_Now(),
+					LastActivity: Hosted::Time::System_Clock::System_Clock::Instant_Now(),
 				},
 			);
 

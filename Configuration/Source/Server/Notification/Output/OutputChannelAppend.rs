@@ -106,6 +106,6 @@ use crate::{
 		RendererEmitter::HostRendererEmitter as RendererEmitter,
 		VineHost::HostVineHost as VineHost,
 	},
-	Server::Notification::UI::OutputChannelCoalesce,
+	Server::Notification::UI::Output::OutputChannelCoalesce,
 	dev_log,
 };

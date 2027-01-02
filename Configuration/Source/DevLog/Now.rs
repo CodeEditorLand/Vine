@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn() -> u64`: monotonic nanoseconds elapsed since the first call, read
-//!   from a `Lazy<Hosted::Time::System_Clock>` initialized once per process.
+//!   from a `Lazy<Hosted::Time::System_Clock::System_Clock>` initialized once per process.
 //!
 //! ## Limits
 //!
@@ -16,8 +16,8 @@
 /// Nanoseconds since the first call in this process; monotonic and
 /// process-relative.
 pub fn Fn() -> u64 {
-	static Start: once_cell::sync::Lazy<Hosted::Time::System_Clock> =
-		once_cell::sync::Lazy::new(Hosted::Time::System_Clock::New);
+	static Start: once_cell::sync::Lazy<Hosted::Time::System_Clock::System_Clock> =
+		once_cell::sync::Lazy::new(Hosted::Time::System_Clock::System_Clock::New);
 
 	Start.Uptime().as_nanos() as u64
 }

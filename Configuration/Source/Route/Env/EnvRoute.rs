@@ -11,4 +11,4 @@
 
 /// Environment variable naming the route (`Server`, `Sidecar`, `IPC`,
 /// ...).
-pub use Common::Domain::Route::Environment::Route as Const;
+pub const Const: &str = Common::Domain::Route::Environment::Route;

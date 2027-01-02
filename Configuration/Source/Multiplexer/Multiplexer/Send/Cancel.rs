@@ -56,6 +56,6 @@ use std::sync::atomic::Ordering;
 use crate::{
 	Error::Delivery::ErrorDelivery as Delivery,
 	Generated::{CancelOperationRequest, Envelope, envelope::Payload},
-	Multiplexer::State,
+	Multiplexer::State::Limits,
 };
 use super::super::MultiplexerMultiplexer;

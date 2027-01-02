@@ -24,7 +24,7 @@
 pub struct SecuritySessionInterceptor {
 	Token: String,
 
-	Policy: Route::Security::RoutePolicy,
+	Policy: Route::Security::Policy::RoutePolicy,
 }
 
 /// Type alias for the interceptor struct.

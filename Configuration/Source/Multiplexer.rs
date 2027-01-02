@@ -32,9 +32,9 @@
 //!   `Support`.
 //! - `State` groups `Limits`, `Outcome` and `Pending`.
 //!
-//! Both categories are public and re-exported at this root, so every original
-//! path (`Multiplexer::<Child>`) remains valid. The `#[cfg(test)]` `Test`
-//! module stays private at this root.
+//! Children are reached path-qualified as `Multiplexer::Core::<Child>` and
+//! `Multiplexer::State::<Child>`; no re-export barrel is kept. The
+//! `#[cfg(test)]` `Test` module stays private at this root.
 //!
 //! Schema index: this file declares its category routers and holds no
 //! definition of its own.
@@ -45,6 +45,3 @@ pub mod State;
 
 #[cfg(test)]
 mod Test;
-
-pub use Core::*;
-pub use State::*;

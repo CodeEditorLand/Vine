@@ -26,7 +26,7 @@ pub fn Fn(SideCarIdentifier: &str, Generation: Option<u64>) {
 			return;
 		}
 
-		Connection.LastActivity = Hosted::Time::System_Clock::Instant_Now();
+		Connection.LastActivity = Hosted::Time::System_Clock::System_Clock::Instant_Now();
 
 		Connection.FailureCount = 0;
 

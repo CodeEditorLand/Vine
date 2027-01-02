@@ -20,7 +20,7 @@ impl Interceptor for SecuritySessionInterceptor {
 			));
 		};
 
-		if !Route::Security::Allows_Peer::Fn(&self.Policy, Remote.ip()) {
+		if !Route::Security::Guard::Allows_Peer::Fn(&self.Policy, Remote.ip()) {
 			return Err(Status::permission_denied(
 				"Vine gRPC request rejected: caller is not allowed by the route \
 				 policy",
