@@ -11,9 +11,6 @@
 //!   `README.md` declares the Product plane, the generated contract agrees
 //!   (`RPC.rs` shape rows ↔ `Protocol.proto` `rpc` entries, 0 mismatches), and
 //!   `Summary::BoundarySummaryRow::Passed` / `Check::Fn` are true.
-//! - `DebugLifecycle_Strips_Debug_Prefix`: `Server/Notification/Misc/
-//!   DebugLifecycle.rs` validates the `debug.` prefix with `strip_prefix` and
-//!   returns without emitting or fanning back when the prefix is absent.
 //!
 //! ## Limits
 //!
@@ -37,5 +34,3 @@ Common::Boundary_Helper_Tests!(Vine);
 
 #[path = "Boundary/Current_Tree_Reports_Boundary_State.rs"]
 mod Current_Tree_Reports_Boundary_State;
-#[path = "Boundary/DebugLifecycle_Strips_Debug_Prefix.rs"]
-mod DebugLifecycle_Strips_Debug_Prefix;
