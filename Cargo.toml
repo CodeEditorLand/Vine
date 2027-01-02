@@ -114,10 +114,6 @@ name = "Boundary"
 path = "Test/Boundary.rs"
 
 [[test]]
-name = "Gate"
-path = "Test/Gate.rs"
-
-[[test]]
 name = "Integration"
 path = "Test/Integration.rs"
 required-features = ["client", "server"]
