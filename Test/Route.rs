@@ -33,7 +33,7 @@
 //!   (`debug-remote` -> Remote, `debug-server` -> Disabled, `debug-mountain` ->
 //!   Loopback).
 //! - `Presets_Profiles_And_Overlays_Are_Preserved`: all 23 canonical presets,
-//!   47 profiles and 17 overlays are mapped; tier-only overlays return `None`.
+//!   47 profiles and 18 overlays are mapped; tier-only overlays return `None`.
 //! - `Policies_Are_Self_Consistent`: for every row in `ROUTES` the policy
 //!   requires a token, `Remote` iff `TLS=Required` and not loopback-only, the
 //!   other transports are loopback-only with optional TLS, and
