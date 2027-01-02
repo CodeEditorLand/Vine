@@ -1,4 +1,4 @@
-//! # ProtocolService::Outcome_Matches_Provider_Model: outcome matches provider model
+//! # ProtocolService::Outcome_Matches_Provider_Model: the outcome mapping matches the provider model for discard, relay, native, passthrough and other
 
 #[test]
 fn Fn() {

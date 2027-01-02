@@ -1,4 +1,4 @@
-//! # Integration::Vine_Client_Pool_Roundtrips_With_Token: vine client pool roundtrips with token
+//! # Integration::Vine_Client_Pool_Roundtrips_With_Token: the Vine client pool round-trips a request and notification with a token
 
 #[tokio::test]
 async fn Fn() {

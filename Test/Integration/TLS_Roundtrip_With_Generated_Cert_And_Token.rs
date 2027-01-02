@@ -1,4 +1,4 @@
-//! # Integration::TLS_Roundtrip_With_Generated_Cert_And_Token: roundtrip with generated cert and token
+//! # Integration::TLS_Roundtrip_With_Generated_Cert_And_Token: a TLS round-trip with a generated certificate and token succeeds
 
 #[tokio::test]
 async fn Fn() {

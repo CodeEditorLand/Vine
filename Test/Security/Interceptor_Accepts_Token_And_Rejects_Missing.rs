@@ -1,4 +1,4 @@
-//! # Security::Interceptor_Accepts_Token_And_Rejects_Missing: interceptor accepts token and rejects missing
+//! # Security::Interceptor_Accepts_Token_And_Rejects_Missing: the session interceptor accepts the attached token and rejects a wrong or missing one
 
 #[tokio::test]
 async fn Fn() {

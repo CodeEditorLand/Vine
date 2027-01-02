@@ -1,4 +1,4 @@
-//! # Integration::Mountain_And_Cocoon_Services_Share_One_Authenticated_Server: mountain and cocoon services share one authenticated server
+//! # Integration::Mountain_And_Cocoon_Services_Share_One_Authenticated_Server: Mountain and Cocoon services share one authenticated server
 
 #[tokio::test]
 async fn Fn() {

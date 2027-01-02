@@ -1,4 +1,4 @@
-//! # Security::Cocoon_Security_Constants_Match_Vine: cocoon security constants match vine
+//! # Security::Cocoon_Security_Constants_Match_Vine: Vine's security env constants and header names match Cocoon's TypeScript values
 
 #[test]
 fn Fn() {

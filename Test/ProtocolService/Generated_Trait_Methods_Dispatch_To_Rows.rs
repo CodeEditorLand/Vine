@@ -1,4 +1,4 @@
-//! # ProtocolService::Generated_Trait_Methods_Dispatch_To_Rows: generated trait methods dispatch to rows
+//! # ProtocolService::Generated_Trait_Methods_Dispatch_To_Rows: every generated protocol trait method dispatches to a provider outcome matching its RPC row
 
 #[test]
 fn Fn() {

@@ -1,4 +1,4 @@
-//! # Integration::Renderer_Service_Surface_And_Streams_With_Token: renderer service surface and streams with token
+//! # Integration::Renderer_Service_Surface_And_Streams_With_Token: the renderer service surface, events and streamed requests work with a token
 
 #[tokio::test]
 async fn Fn() {

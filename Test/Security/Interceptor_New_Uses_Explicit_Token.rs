@@ -1,4 +1,4 @@
-//! # Security::Interceptor_New_Uses_Explicit_Token: interceptor new uses explicit token
+//! # Security::Interceptor_New_Uses_Explicit_Token: an interceptor built with `New` accepts its explicit token and rejects the session token
 
 #[tokio::test]
 async fn Fn() {

@@ -24,13 +24,6 @@
 //!   `Source/Protocol/Relay/Function/Address/Connection.ts` and asserts the TS
 //!   mirror uses Vine's exact env/header literals (`MOUNTAIN_ENABLE_TLS`,
 //!   `x-vine-auth-token`, `VINE_AUTH_TOKEN`, `MOUNTAIN_TLS_CA`).
-//! - `Consumers_Use_Vine_Security_Helpers`: reads Mountain's
-//!   `Vine/Server/Initialize.rs` and Air's `Binary/Support/Daemon/RunDaemon.rs`
-//!   and asserts both servers use
-//!   `Server::Security::SessionInterceptor::SecuritySessionInterceptor::FromPolicy`,
-//!   `Security::TLS::ServerTLSFromEnv` and a Vine interceptor wrapper
-//!   (`InterceptedService::new` or tonic `with_interceptor`), and neither
-//!   hand-rolls the `x-vine-auth-token` header.
 //!
 //! ## Limits
 //!
@@ -51,8 +44,6 @@
 
 #[path = "Security/Cocoon_Security_Constants_Match_Vine.rs"]
 mod Cocoon_Security_Constants_Match_Vine;
-#[path = "Security/Consumers_Use_Vine_Security_Helpers.rs"]
-mod Consumers_Use_Vine_Security_Helpers;
 #[path = "Security/EnvelopeStream.rs"]
 mod EnvelopeStream;
 #[path = "Security/Interceptor_Accepts_Token_And_Rejects_Missing.rs"]

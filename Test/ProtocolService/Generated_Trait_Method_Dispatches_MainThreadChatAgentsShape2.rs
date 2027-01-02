@@ -1,4 +1,4 @@
-//! # ProtocolService::Generated_Trait_Method_Dispatches_MainThreadChatAgentsShape2: generated trait method dispatches main thread chat agents shape 2
+//! # ProtocolService::Generated_Trait_Method_Dispatches_MainThreadChatAgentsShape2: the generated trait method dispatches to the MainThreadChatAgentsShape2 row's provider outcome
 
 #[test]
 fn Fn() {

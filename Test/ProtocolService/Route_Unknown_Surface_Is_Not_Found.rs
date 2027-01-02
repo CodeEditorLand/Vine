@@ -1,4 +1,4 @@
-//! # ProtocolService::Route_Unknown_Surface_Is_Not_Found: route unknown surface is not found
+//! # ProtocolService::Route_Unknown_Surface_Is_Not_Found: routing an unknown surface reports `NotFound` naming it
 
 #[test]
 fn Fn() {

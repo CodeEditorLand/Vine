@@ -1,4 +1,4 @@
-//! # Gate::GateScriptIsAllowlisted: gate script is allowlisted
+//! # Gate::GateScriptIsAllowlisted: the gate script under `Test/Run.sh` is allowlisted
 
 #[test]
 fn Fn() {

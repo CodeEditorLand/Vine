@@ -1,4 +1,4 @@
-//! # ProtocolService::Route_Refuses_Surface_Mismatch: route refuses surface mismatch
+//! # ProtocolService::Route_Refuses_Surface_Mismatch: routing refuses a surface mismatch with `InvalidArgument`
 
 #[test]
 fn Fn() {

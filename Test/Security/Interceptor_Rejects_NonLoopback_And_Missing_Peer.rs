@@ -1,4 +1,4 @@
-//! # Security::Interceptor_Rejects_NonLoopback_And_Missing_Peer: interceptor rejects non loopback and missing peer
+//! # Security::Interceptor_Rejects_NonLoopback_And_Missing_Peer: the interceptor rejects a non-loopback peer and a missing peer
 
 #[test]
 fn Fn() {

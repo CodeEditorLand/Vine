@@ -1,4 +1,4 @@
-//! # Integration::SpawnBindTask_Serves_Through_ConnectionLimit_And_Preserves_Peer_Info: spawn bind task serves through connection limit and preserves peer info
+//! # Integration::SpawnBindTask_Serves_Through_ConnectionLimit_And_Preserves_Peer_Info: the spawned bind task serves through the connection limit and preserves peer info
 
 #[tokio::test]
 async fn Fn() {

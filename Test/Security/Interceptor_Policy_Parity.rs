@@ -1,4 +1,4 @@
-//! # Security::Interceptor_Policy_Parity: interceptor policy parity
+//! # Security::Interceptor_Policy_Parity: the interceptor's allow and deny decisions match the route policy for loopback and remote peers
 
 #[test]
 fn Fn() {
