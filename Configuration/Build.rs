@@ -77,7 +77,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	Directives.Watch_Existing("Proto/Vine.proto");
 	Directives.Watch_Existing("Configuration/Build.rs");
 
-	Identity::Emit::Fn(&mut Directives, &std::env::current_dir()?)?;
+	Identity::Emit::Fn(
+		&mut Directives,
+		&Hosted::Environment::Current_Directory::Fn()?,
+	)?;
 
 	let ProtocolProto = "Configuration/Generated/Protocol.proto";
 
