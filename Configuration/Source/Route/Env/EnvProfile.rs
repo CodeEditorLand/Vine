@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - A name only; `From_Env::Fn` maps the profile through
+//! - A name only; `Route::Environment::EnvRead::From_Env::Fn` maps the profile through
 //!   `Table::Profiles::Const`.
 
 /// Environment variable naming a build profile mapped onto a route preset.

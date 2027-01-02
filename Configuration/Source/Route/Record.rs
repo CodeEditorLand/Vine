@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - A data shape only; `From_Env::Fn` fills it.
+//! - A data shape only; `Route::Environment::EnvRead::From_Env::Fn` fills it.
 //! - Classification: resolved route dimension record (value shape); Container
 //!   row conversion tracked as follow-up (RouteRecordKind/RouteRecordRow).
 

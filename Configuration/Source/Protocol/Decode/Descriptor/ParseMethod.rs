@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Bytes>) -> Option<Method::MethodRow>`: decodes one
+//! - `Fn(<Bytes>) -> Option<Protocol::Contract::Method::MethodRow>`: decodes one
 //!   `MethodDescriptorProto`, trimming the leading dot from its input and
 //!   output type names.
 //!

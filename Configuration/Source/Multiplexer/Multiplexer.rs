@@ -23,7 +23,7 @@ pub struct MultiplexerMultiplexer {
 	/// Which sidecar this stream is paired with.
 	pub(in crate::Multiplexer) SideCarIdentifier: String,
 
-	/// Outbound frame queue, bounded by `Limits::SinkCapacity::Const`.
+	/// Outbound frame queue, bounded by `Multiplexer::State::Limits::SinkCapacity::Const`.
 	pub(in crate::Multiplexer) Sink: mpsc::Sender<Envelope>,
 
 	/// Correlation map for outbound requests awaiting a response.
@@ -39,7 +39,7 @@ pub struct MultiplexerMultiplexer {
 	pub(in crate::Multiplexer) Reverse: Arc<Semaphore>,
 
 	/// Per-instance reverse-RPC handler, preferred over
-	/// `Registry::RequestHandler::Const`.
+	/// `Multiplexer::Core::Registry::RequestHandler::Const`.
 	pub(in crate::Multiplexer) Handler:
 		Mutex<Option<RequestHandlerFn::RequestHandlerFunction>>,
 

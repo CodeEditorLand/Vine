@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Bytes>) -> Option<Field::FieldRow>`: decodes one
+//! - `Fn(<Bytes>) -> Option<Protocol::Contract::Field::FieldRow>`: decodes one
 //!   `FieldDescriptorProto`, trimming the leading dot from `type_name`.
 //!
 //! ## Limits

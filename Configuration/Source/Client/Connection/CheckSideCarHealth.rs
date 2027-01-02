@@ -5,7 +5,7 @@
 //! - `State::CheckSideCarHealthStateEnum::Of(<SideCarIdentifier>) ->
 //!   Result<State::CheckSideCarHealthStateEnum, VineError>`: returns `Absent`
 //!   when no metadata entry exists, `Degraded` when `IsHealthy` is false or
-//!   `FailureCount >= Attempt::Const`, and `Ready` otherwise; always returns
+//!   `FailureCount >= Client::State::Shared::Limits::Attempt::Const`, and `Ready` otherwise; always returns
 //!   `Ok`.
 //! - `Fn(<SideCarIdentifier>) -> Result<bool, VineError>`: `true` for `Ready`,
 //!   `false` for `Degraded`, and `Err(VineError::ClientNotConnected)` for

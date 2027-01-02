@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Bytes>) -> Vec<File::FileRow>`: walks field 1 length-delimited file
-//!   entries through `Reader` and `ParseFile::Fn`.
+//! - `Fn(<Bytes>) -> Vec<Protocol::Contract::File::FileRow>`: walks field 1 length-delimited file
+//!   entries through `Reader` and `Protocol::Decode::Descriptor::Messages::ParseFile::Fn`.
 //! - `MUST` stop on a malformed byte sequence and return what was decoded so
 //!   far.
 //!

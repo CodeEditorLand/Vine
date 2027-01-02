@@ -9,7 +9,7 @@
 //!
 //! ## Limits
 //!
-//! - A table view only; `PolicyResolve::Overlay_Policy::Fn` reads it.
+//! - A table view only; `Route::Security::PolicyResolve::Overlay_Policy::Fn` reads it.
 
 /// `.env.Land.*` overlays borrowed from Common.
 pub const Const: &[Common::Domain::Route::Overlays::Overlay] =

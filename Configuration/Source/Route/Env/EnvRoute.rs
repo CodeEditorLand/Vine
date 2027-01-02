@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - A name only; `From_Env::Fn` reads it.
+//! - A name only; `Route::Environment::EnvRead::From_Env::Fn` reads it.
 
 /// Environment variable naming the route (`Server`, `Sidecar`, `IPC`,
 /// ...).

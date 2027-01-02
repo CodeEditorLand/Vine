@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - Reads `Registry::ConnectionMetadataMap::Const` only.
+//! - Reads `Client::State::Shared::Registry::ConnectionMetadataMap::Const` only.
 
 /// The generation currently owning `SideCarIdentifier`, if any.
 pub fn Fn(SideCarIdentifier: &str) -> Option<u64> {

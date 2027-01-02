@@ -8,7 +8,7 @@
 //!
 //! ## Limits
 //!
-//! - A row shape only; `Decode::Descriptor::ParseField::Fn` builds it.
+//! - A row shape only; `Protocol::Decode::Descriptor::Messages::ParseField::Fn` builds it.
 
 /// Body of one `FieldDescriptorProto` Container row.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

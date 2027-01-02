@@ -10,7 +10,7 @@
 //!
 //! ## Limits
 //!
-//! - A full queue waits up to `Limits::NotifyBudget::Const`; a closed sink
+//! - A full queue waits up to `Multiplexer::State::Limits::NotifyBudget::Const`; a closed sink
 //!   returns `NotSent`.
 
 impl MultiplexerMultiplexer {

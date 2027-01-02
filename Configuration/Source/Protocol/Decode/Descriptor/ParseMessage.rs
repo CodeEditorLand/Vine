@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Bytes>, <Package>, <Parent>) -> Option<Message::MessageRow>`: decodes
+//! - `Fn(<Bytes>, <Package>, <Parent>) -> Option<Protocol::Contract::Message::MessageRow>`: decodes
 //!   one `DescriptorProto` and qualifies its name with `Package` and `Parent`.
 //! - `MUST` decode nested messages and enums after this message's own name is
 //!   known, because their `FullName` resolves against it.

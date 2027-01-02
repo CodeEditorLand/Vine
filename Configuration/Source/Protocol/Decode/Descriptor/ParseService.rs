@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Bytes>) -> Option<Service::ServiceRow>`: decodes one
+//! - `Fn(<Bytes>) -> Option<Protocol::Contract::Service::ServiceRow>`: decodes one
 //!   `ServiceDescriptorProto` and its methods.
 //!
 //! ## Limits

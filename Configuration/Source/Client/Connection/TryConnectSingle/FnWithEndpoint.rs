@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<SideCarIdentifier>, <Endpoint>) -> Result<(), VineError>`: builds a
-//!   tonic channel, connects, pins the codec limits to `Message::Const`, stores
+//!   tonic channel, connects, pins the codec limits to `Client::State::Shared::Limits::Message::Const`, stores
 //!   the client in `SIDECAR_CLIENTS` and, under `LAND_VINE_STREAMING=1` with
 //!   the `multiplexer` feature, opens the streaming multiplexer.
 //! - `MUST` tune the channel unless `LAND_TONIC_TUNED=0`: `tcp_nodelay`, 4 MB
@@ -70,7 +70,7 @@ pub async fn Fn(
 			.connect_timeout(Duration::from_secs(5));
 	}
 
-	// Pin the codec limits to `Message::Const` so the wire bound
+	// Pin the codec limits to `Client::State::Shared::Limits::Message::Const` so the wire bound
 	// matches `ValidateMessageSize` instead of tonic's implicit defaults.
 	let Client = CocoonClient::new(V!(RPC_Error(
 		Channel.connect().await,

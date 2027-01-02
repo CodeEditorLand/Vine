@@ -13,7 +13,7 @@
 /// Sending half of the decoration queue.
 pub struct DecorationTypeLifecycleChannelRow {
 	/// Bounded queue into the decoration flusher task
-	/// (`Support::Queue::Const`).
+	/// (`Server::Notification::Actions::Support::Queue::Const`).
 	pub(crate) Sender: Sender<Item::DecorationTypeLifecycleItemRow>,
 }
 

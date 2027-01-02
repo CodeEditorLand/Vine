@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Implements `Drop` by calling `Pending::Remove::Fn(self.Identifier)`.
+//! - Implements `Drop` by calling `Multiplexer::State::Pending::Remove::Fn(self.Identifier)`.
 //!
 //! ## Limits
 //!

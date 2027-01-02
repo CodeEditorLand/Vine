@@ -5,17 +5,17 @@
 //! - One bidirectional h2 stream per sidecar: inbound notifications fan out to
 //!   `Client::Dispatch::PublishNotification`, responses route to the pending
 //!   `oneshot` sender, reverse-RPC requests dispatch to the installed
-//!   `RequestHandlerFn::RequestHandlerFunction`, and `Cancel` settles the
+//!   `Multiplexer::Core::RequestHandlerFn::RequestHandlerFunction`, and `Cancel` settles the
 //!   matching pending request.
 //! - `Multiplexer::Core::Multiplexer::MultiplexerMultiplexer::Request(<Method>, <Parameters>,
 //!   <Timeout>, <Cancel>) -> Result<Value, Delivery>`: one absolute deadline
 //!   covers queue admission, serialisation and the response wait; a
-//!   `Pending::Lease` removes the correlation entry on every exit, including a
+//!   `Multiplexer::State::Pending::Lease` removes the correlation entry on every exit, including a
 //!   dropped future.
 //! - `MUST NOT` retry: every failure is a typed `Delivery`, and only
 //!   `NotAdmitted`/`NotSent` mean the frame never left.
-//! - `MUST` bound the pending map (`Limits::MaxPending::Const`) and the
-//!   reverse-RPC task set (`Limits::MaxReverseTasks::Const`).
+//! - `MUST` bound the pending map (`Multiplexer::State::Limits::MaxPending::Const`) and the
+//!   reverse-RPC task set (`Multiplexer::State::Limits::MaxReverseTasks::Const`).
 //! - `MUST` remove a registry entry only when it is still its own instance:
 //!   `DeregisterIf` compares with `Arc::ptr_eq`.
 //! - Activated when `LAND_VINE_STREAMING=1` and the `multiplexer` feature are

@@ -8,7 +8,7 @@
 //!   `4096` items) and emit one `sky://decoration/set-ranges` with `{ "batch":
 //!   [...] }` per owner.
 //! - `MUST NOT` merge two emitters' batches: groups are keyed by emitter
-//!   identity (`Batch::OwnerKey::Fn`).
+//!   identity (`Server::Notification::Actions::Support::Batch::OwnerKey::Fn`).
 //!
 //! ## Limits
 //!

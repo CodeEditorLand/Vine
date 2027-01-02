@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Holds the connection pool `Registry::SideCarClients::Const`,
-//!   per-connection metadata `Registry::ConnectionMetadataMap::Const` and the
-//!   notification broadcast `Registry::NotificationBroadcast::Const`, plus the
+//! - Holds the connection pool `Client::State::Shared::Registry::SideCarClients::Const`,
+//!   per-connection metadata `Client::State::Shared::Registry::ConnectionMetadataMap::Const` and the
+//!   notification broadcast `Client::State::Shared::Registry::NotificationBroadcast::Const`, plus the
 //!   operations over them in `Operations`.
 //! - `RecordSideCarFailure` evicts the pooled client when `FailureCount`
 //!   reaches `Limits::Attempt::Const`, and ignores a stale generation;

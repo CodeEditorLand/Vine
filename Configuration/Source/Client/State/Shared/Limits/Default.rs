@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Const: u64 = crate::Policy::Transport::RequestTimeoutMs::Const`: timeout
-//!   in milliseconds used by `SendRequest::Cancellable::Fn` when the caller
+//!   in milliseconds used by `Client::Dispatch::SendRequest::Cancellable::Fn` when the caller
 //!   passes `0`.
 //! - `MUST NOT` treat `0` as "no timeout"; the `if TimeoutMilliseconds > 0`
 //!   branch selects this value.

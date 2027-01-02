@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Record::RouteRecordRow) -> Policy::RoutePolicy`: the named `Route` row
+//! - `Fn(Route::Environment::Record::RouteRecordRow) -> Policy::RoutePolicy`: the named `Route` row
 //!   first, else dimension inference.
 //!
 //! ## Limits

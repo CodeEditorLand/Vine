@@ -8,7 +8,7 @@
 //!
 //! ## Limits
 //!
-//! - A row shape only; `Decode::Descriptor::ParseMethod::Fn` builds it.
+//! - A row shape only; `Protocol::Decode::Descriptor::Messages::ParseMethod::Fn` builds it.
 
 /// Body of one `MethodDescriptorProto` Container row.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

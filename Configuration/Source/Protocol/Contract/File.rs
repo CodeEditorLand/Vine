@@ -8,7 +8,7 @@
 //!
 //! ## Limits
 //!
-//! - A row shape only; `Decode::Descriptor::ParseFile::Fn` builds it.
+//! - A row shape only; `Protocol::Decode::Descriptor::Messages::ParseFile::Fn` builds it.
 
 /// Body of one `FileDescriptorProto` Container row.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

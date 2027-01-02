@@ -8,7 +8,7 @@
 //!
 //! ## Limits
 //!
-//! - A row shape only; `Decode::Descriptor::ParseService::Fn` builds it.
+//! - A row shape only; `Protocol::Decode::Descriptor::Messages::ParseService::Fn` builds it.
 
 /// Body of one `ServiceDescriptorProto` Container row.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

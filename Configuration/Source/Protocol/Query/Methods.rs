@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Files>) -> Vec<(String, Method::MethodRow)>`: every service and
+//! - `Fn(<Files>) -> Vec<(String, Protocol::Contract::Method::MethodRow)>`: every service and
 //!   method in the set.
 //!
 //! ## Limits

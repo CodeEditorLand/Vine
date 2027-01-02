@@ -4,11 +4,11 @@
 //!
 //! - `Fn(SideCarIdentifier) -> Result<Enum, VineError>`: returns `Absent` when
 //!   no metadata entry exists, `Degraded` when `IsHealthy` is false or
-//!   `FailureCount >= Attempt::Const`, and `Ready` otherwise.
+//!   `FailureCount >= Client::State::Shared::Limits::Attempt::Const`, and `Ready` otherwise.
 //!
 //! ## Limits
 //!
-//! - Reads `Client::State::Shared::Registry::ConnectionMetadataMap::ref::Const`
+//! - Reads `Client::State::Shared::Registry::ConnectionMetadataMap::Const`
 //!   only.
 
 impl CheckSideCarHealthStateEnum {

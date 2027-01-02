@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Bytes>, <Package>, <Parent>) -> Option<Enumeration::EnumerationRow>`:
+//! - `Fn(<Bytes>, <Package>, <Parent>) -> Option<Protocol::Contract::Enumeration::EnumerationRow>`:
 //!   decodes one `EnumDescriptorProto` and qualifies its name with `Package`
 //!   and `Parent`.
 //!

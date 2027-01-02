@@ -3,16 +3,16 @@
 //! ## Contract
 //!
 //! - `Fn(<SideCarIdentifier>, <Address>) -> Result<(), VineError>`: parses
-//!   `Address` through `Endpoint::Parse`, serialises attempts per identifier
+//!   `Address` through `Client::Contract::Endpoint::Endpoint::Parse`, serialises attempts per identifier
 //!   behind a `tokio` mutex, returns `Ok(())` when the identifier is already
 //!   pooled, and otherwise calls `TryConnectSingle::FnWithEndpoint::Fn` up to
-//!   `Attempt::Const` times before the
+//!   `Client::State::Shared::Limits::Attempt::Const` times before the
 //!   `Policy::Transport::ConnectBudget::Const` deadline; each attempt is
 //!   bounded by what remains of that budget.
-//! - `MUST` clamp each wait to `Delay::Const * 2^(Attempt - 1)`, to
-//!   `Ceiling::Const`, and to the remaining budget.
+//! - `MUST` clamp each wait to `Client::State::Shared::Retry::Delay::Const * 2^(Attempt - 1)`, to
+//!   `Client::State::Shared::Retry::Ceiling::Const`, and to the remaining budget.
 //! - On success inserts `ConnectionMetadata` (fresh generation, healthy, zero
-//!   failures) and fires `Notify::Fire::Fn`.
+//!   failures) and fires `Client::State::Shared::Notify::Fire::Fn`.
 //! - Refuses an unparsable endpoint and a connect that exhausts the budget
 //!   (`Result`; the last attempt error, `VineError::ConnectionFailed` when an
 //!   attempt outlives the remaining budget, or `VineError::RPCError` when no
@@ -21,7 +21,7 @@
 //! ## Limits
 //!
 //! - Does not verify the peer beyond the connect handshake, and does not retry
-//!   past `Attempt::Const`.
+//!   past `Client::State::Shared::Limits::Attempt::Const`.
 //! - A timed-out attempt spends the remaining budget; the call returns
 //!   `VineError::ConnectionFailed` instead of retrying past the deadline.
 
@@ -38,7 +38,7 @@ lazy_static! {
 
 /// Establish a gRPC connection to a Cocoon sidecar with exponential back-off
 /// retry. On success initialises the per-connection metadata tracked by
-/// `Client::State::Shared::Registry::ConnectionMetadataMap::ref::Const`.
+/// `Client::State::Shared::Registry::ConnectionMetadataMap::Const`.
 pub async fn Fn(
 	SideCarIdentifier: String,
 

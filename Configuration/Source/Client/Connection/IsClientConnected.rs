@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<SideCarIdentifier>) -> bool`: `false` while `IsShuttingDown::Fn()` is
+//! - `Fn(<SideCarIdentifier>) -> bool`: `false` while `Client::Lifecycle::IsShuttingDown::Fn()` is
 //!   true, otherwise `SIDECAR_CLIENTS.contains_key`; no RPC is issued.
 //! - `MUST NOT` treat a pooled entry as reachable; this only reports the map.
 //!

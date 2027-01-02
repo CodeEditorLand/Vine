@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Exercises `Support::DecodeResponse::Fn`, `Delivery::IsSafeToFallback`,
+//! - Exercises `Multiplexer::Core::Support::DecodeResponse::Fn`, `Delivery::IsSafeToFallback`,
 //!   `DeregisterIf` and `AllocateIdentifier`.
 //!
 //! ## Limits

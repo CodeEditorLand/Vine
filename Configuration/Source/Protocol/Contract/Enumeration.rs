@@ -8,7 +8,7 @@
 //!
 //! ## Limits
 //!
-//! - A row shape only; `Decode::Descriptor::ParseEnumeration::Fn` builds it.
+//! - A row shape only; `Protocol::Decode::Descriptor::Enums::ParseEnumeration::Fn` builds it.
 
 /// Body of one `EnumDescriptorProto` Container row.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

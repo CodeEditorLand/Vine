@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Bytes>) -> Option<File::FileRow>`: decodes one `FileDescriptorProto`;
+//! - `Fn(<Bytes>) -> Option<Protocol::Contract::File::FileRow>`: decodes one `FileDescriptorProto`;
 //!   `None` on a malformed field.
 //!
 //! ## Limits

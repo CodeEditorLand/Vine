@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn()`: stores `true` in `Shared::Shutdown::Const` and, under the
+//! - `Fn()`: stores `true` in `Client::State::Shared::Shutdown::Const` and, under the
 //!   `multiplexer` feature, calls `Multiplexer::Core::Multiplexer::Lifecycle::CloseAll`, which fails pending
 //!   requests locally and deregisters each multiplexer.
 //! - `MUST` make later `SendNotification` and `SendRequest` calls fail: they

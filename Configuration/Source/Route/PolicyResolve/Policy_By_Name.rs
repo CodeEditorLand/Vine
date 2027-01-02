@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - Looks up `Table::Routes::Const` only.
+//! - Looks up `Route::Environment::Table::Routes::Const` only.
 
 /// The policy row for a named route, if the table declares one.
 pub fn Fn(Name: &str) -> Option<Policy::RoutePolicy> {

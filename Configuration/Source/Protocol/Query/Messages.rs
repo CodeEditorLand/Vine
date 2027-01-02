@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Files>) -> Vec<Message::MessageRow>`: every message in the set,
+//! - `Fn(<Files>) -> Vec<Protocol::Contract::Message::MessageRow>`: every message in the set,
 //!   including nested messages and map entries.
 //!
 //! ## Limits

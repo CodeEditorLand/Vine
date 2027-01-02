@@ -8,7 +8,7 @@
 //!   streaming multiplexer first and falls back to unary only for a delivery
 //!   error that `IsSafeToFallback`; after a successful send it publishes the
 //!   frame via `PublishNotification::Fn` and updates the connection metadata.
-//! - `MUST NOT` send while `IsShuttingDown::Fn()` is true.
+//! - `MUST NOT` send while `Client::Lifecycle::IsShuttingDown::Fn()` is true.
 //! - Refuses a shutdown send with `VineError::Delivery(NotSent)`, a method name
 //!   outside 1..=128 bytes with `VineError::RPCError`, an oversized payload
 //!   with `VineError::MessageTooLarge`, an unknown sidecar with

@@ -11,7 +11,7 @@
 //! - `MUST` keep the latest non-empty `message`: an empty one never overwrites
 //!   a non-empty one, and `increment` values are summed.
 //! - `MUST NOT` merge two emitters' updates: the group key includes the emitter
-//!   identity (`Batch::OwnerKey::Fn`).
+//!   identity (`Server::Notification::Actions::Support::Batch::OwnerKey::Fn`).
 //!
 //! ## Limits
 //!

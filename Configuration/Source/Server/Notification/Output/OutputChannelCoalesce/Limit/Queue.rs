@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - A view of `Support::Queue::Const`; the shared capacity owns the value.
+//! - A view of `Server::Notification::Actions::Support::Queue::Const`; the shared capacity owns the value.
 
 /// Maximum pending appends in the bounded coalescing queue.
 pub(crate) const Const: usize =

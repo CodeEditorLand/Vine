@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - Reads the environment through `EnvRead::From_Env::Fn`.
+//! - Reads the environment through `Route::Environment::EnvRead::From_Env::Fn`.
 
 /// Resolves the Vine policy from the environment.
 pub fn Fn() -> Policy::RoutePolicy { Policy_Of::Fn(&From_Env::Fn()) }

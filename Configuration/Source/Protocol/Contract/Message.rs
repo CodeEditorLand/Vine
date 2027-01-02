@@ -8,7 +8,7 @@
 //!
 //! ## Limits
 //!
-//! - A row shape only; `Decode::Descriptor::ParseMessage::Fn` builds it.
+//! - A row shape only; `Protocol::Decode::Descriptor::Messages::ParseMessage::Fn` builds it.
 
 /// Body of one `DescriptorProto` Container row, flattened with its fully
 /// qualified name.

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> bool`: reads the process-wide flag in `Shared::Shutdown::Const`
-//!   through `Shared::Shutdown::Load::Fn`.
+//! - `Fn() -> bool`: reads the process-wide flag in `Client::State::Shared::Shutdown::Const`
+//!   through `Client::State::Shared::Shutdown::Load::Fn`.
 //! - `MUST NOT` set the flag; only `Client::Lifecycle::MarkShutdown` stores it.
 //!
 //! ## Limits

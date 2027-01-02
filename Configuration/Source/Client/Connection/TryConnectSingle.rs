@@ -3,11 +3,11 @@
 //! ## Contract
 //!
 //! - `Fn(<SideCarIdentifier>, <Endpoint>) -> Result<(), VineError>`: parses the
-//!   endpoint string with `Endpoint::Parse` and delegates to
+//!   endpoint string with `Client::Contract::Endpoint::Endpoint::Parse` and delegates to
 //!   `FnWithEndpoint::Fn`.
 //! - `FnWithEndpoint::Fn(<SideCarIdentifier>, <Endpoint>) -> Result<(),
 //!   VineError>`: builds a tonic channel, connects, pins the codec limits to
-//!   `Message::Const`, stores the client in `SIDECAR_CLIENTS` and, under
+//!   `Client::State::Shared::Limits::Message::Const`, stores the client in `SIDECAR_CLIENTS` and, under
 //!   `LAND_VINE_STREAMING=1` with the `multiplexer` feature, opens the
 //!   streaming multiplexer.
 //! - `MUST` tune the channel unless `LAND_TONIC_TUNED=0`: `tcp_nodelay`, 4 MB
@@ -15,7 +15,7 @@
 //!   request timeout and 5 s connect timeout.
 //! - `MUST` tolerate a multiplexer open failure: it is logged and the unary
 //!   client stays in the pool.
-//! - Refuses a malformed endpoint (`Endpoint::Parse`), a channel build or
+//! - Refuses a malformed endpoint (`Client::Contract::Endpoint::Endpoint::Parse`), a channel build or
 //!   connect failure (`VineError` via `V!`).
 //!
 //! ## Limits
@@ -29,7 +29,7 @@
 /// Single connection attempt from an endpoint string.
 ///
 /// Kept for callers that still pass a string; the string is parsed once by
-/// [`Endpoint::Parse`] and then handed to [`FnWithEndpoint::Fn`].
+/// [`Client::Contract::Endpoint::Endpoint::Parse`] and then handed to [`FnWithEndpoint::Fn`].
 pub async fn Fn(
 	SideCarIdentifier: &str,
 

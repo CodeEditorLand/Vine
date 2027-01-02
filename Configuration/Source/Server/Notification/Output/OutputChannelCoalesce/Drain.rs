@@ -13,7 +13,7 @@
 //! - `MUST` flush a channel immediately when its buffered text reaches
 //!   `Limit::Const::Const`, without waiting for the window.
 //! - `MUST NOT` merge two owners' text: the buffer key includes the emitter
-//!   identity (`Batch::OwnerKey`).
+//!   identity (`Server::Notification::Actions::Support::Batch::OwnerKey`).
 //!
 //! ## Limits
 //!
