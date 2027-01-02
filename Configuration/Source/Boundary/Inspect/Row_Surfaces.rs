@@ -8,14 +8,18 @@
 //!
 //! ## Limits
 //!
-//! - Text scan only; relies on the generated `STRINGS` pool and
-//!   `HANDLER_SURFACE` column layout.
+//! - Parses generated `RPC.rs` with `syn`; malformed source or a missing
+//!   `STRINGS` pool / `HANDLER_SURFACE` column yields no rows.
 
 /// Generated `Surface` names from `RPC.rs` handler rows, sorted.
 pub(in crate::Boundary) fn Fn(Text: &str) -> Vec<String> {
-	let Strings = Read_Pool(Text);
+	let Ok(File) = syn::parse_file(Text) else {
+		return Vec::new();
+	};
 
-	let Indices = Read_Column(Text, "HANDLER_SURFACE");
+	let Strings = Read_Pool(&File);
+
+	let Indices = Read_Column(&File, "HANDLER_SURFACE");
 
 	let mut Out: Vec<String> = Indices
 		.into_iter()
@@ -27,50 +31,69 @@ pub(in crate::Boundary) fn Fn(Text: &str) -> Vec<String> {
 	Out
 }
 
-/// The quoted strings of the generated shared pool.
-fn Read_Pool(Text: &str) -> Vec<String> {
-	let Some(Start) = Text.find("const STRINGS: &[&'static str] = &[") else {
+/// The strings of one generated `const NAME: &[&'static str] = &[...]` pool.
+fn Read_Pool(File: &syn::File) -> Vec<String> {
+	let Some(Array) = Const_Array(File, "STRINGS") else {
 		return Vec::new();
 	};
 
-	let Rest = &Text[Start..];
+	Array
+		.elems
+		.iter()
+		.filter_map(|Element| match Element {
+			syn::Expr::Lit(Literal) => match &Literal.lit {
+				syn::Lit::Str(Value) => Some(Value.value()),
 
-	let Some(End) = Rest.find("\n];") else {
-		return Vec::new();
-	};
+				_ => None,
+			},
 
-	Rest[..End]
-		.lines()
-		.skip(1)
-		.map(str::trim)
-		.filter(|Line| !Line.is_empty())
-		.filter_map(|Line| {
-			let Value = Line.strip_suffix(',')?.trim();
-
-			let Value = Value.strip_prefix('"')?.strip_suffix('"')?;
-
-			Some(Value.to_string())
+			_ => None,
 		})
 		.collect()
 }
 
 /// The packed `u16` indices of one generated column.
-fn Read_Column(Text: &str, Name: &str) -> Vec<usize> {
-	let Marker = format!("const {Name}: &[u16] = &[");
-
-	let Some(Start) = Text.find(&Marker) else {
+fn Read_Column(File: &syn::File, Name: &str) -> Vec<usize> {
+	let Some(Array) = Const_Array(File, Name) else {
 		return Vec::new();
 	};
 
-	let Rest = &Text[Start + Marker.len()..];
+	Array
+		.elems
+		.iter()
+		.filter_map(|Element| match Element {
+			syn::Expr::Lit(Literal) => match &Literal.lit {
+				syn::Lit::Int(Value) => Value.base10_parse::<usize>().ok(),
 
-	let Some(End) = Rest.find("];") else {
-		return Vec::new();
-	};
+				_ => None,
+			},
 
-	Rest[..End]
-		.split(|Character: char| !Character.is_ascii_digit())
-		.filter(|Part| !Part.is_empty())
-		.filter_map(|Part| Part.parse::<usize>().ok())
+			_ => None,
+		})
 		.collect()
+}
+
+/// One generated `const <Name>: &[T] = &[...]` array.
+fn Const_Array<'a>(File: &'a syn::File, Name: &str) -> Option<&'a syn::ExprArray> {
+	for Item in &File.items {
+		let syn::Item::Const(Constant) = Item else {
+			continue;
+		};
+
+		if Constant.ident != Name {
+			continue;
+		}
+
+		let syn::Expr::Reference(Reference) = &*Constant.expr else {
+			continue;
+		};
+
+		let syn::Expr::Array(Array) = &*Reference.expr else {
+			continue;
+		};
+
+		return Some(Array);
+	}
+
+	None
 }
