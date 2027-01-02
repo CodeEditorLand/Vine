@@ -97,3 +97,37 @@ fn Const_Array<'a>(File: &'a syn::File, Name: &str) -> Option<&'a syn::ExprArray
 
 	None
 }
+
+#[cfg(test)]
+mod Tests {
+	use super::Fn;
+
+	#[test]
+	fn ReadsGeneratedSynPoolsAndRefusesMalformedOrMissingColumns() {
+		let Valid = [
+			"// pub const HANDLER_SURFACE: &[u16] = &[0, 0];",
+			"#[doc = \"pub const STRINGS: &[&str] = &[\\\"docFake\\\"];\"]",
+			"fn Ignored() {}",
+			"const _: &str = r#\"pub const HANDLER_SURFACE: &[u16] = &[0];\"#;",
+			"pub const STRINGS: &[&'static str] = &[\"zeta\", \"alpha\"];",
+			"pub const HANDLER_SURFACE: &[u16] = &[1, 0, 9];",
+		]
+		.join("\n");
+
+		assert_eq!(
+			Fn(&Valid),
+			vec![String::from("alpha"), String::from("zeta")]
+		);
+
+		let Missing_Strings = "pub const HANDLER_SURFACE: &[u16] = &[0];\n";
+
+		assert!(Fn(Missing_Strings).is_empty());
+
+		let Missing_Column =
+			"pub const STRINGS: &[&'static str] = &[\"alpha\"];\n";
+
+		assert!(Fn(Missing_Column).is_empty());
+
+		assert!(Fn("pub const STRINGS: &[&str] = &[\n").is_empty());
+	}
+}
