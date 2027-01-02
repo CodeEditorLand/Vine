@@ -54,7 +54,7 @@ fn Fn() {
 
 	assert_eq!(Profile_Policy("web-browser"), Some(Disabled_Policy));
 
-	assert_eq!(OVERLAYS.len(), 17);
+ 	assert_eq!(OVERLAYS.len(), 18);
 
 	assert_eq!(
 		OVERLAYS
@@ -73,6 +73,19 @@ fn Fn() {
 		Vine::Route::PolicyResolve::Overlay_Policy::Fn("RustOnly"),
 		None
 	);
+
+ 	assert_eq!(
+ 		OVERLAYS
+ 			.iter()
+ 			.find(|Row| Row.Name == "Reactor")
+ 			.and_then(|Row| Row.Preset),
+ 		None
+ 	);
+
+ 	assert_eq!(
+ 		Vine::Route::PolicyResolve::Overlay_Policy::Fn("Reactor"),
+ 		None
+ 	);
 
 	assert_eq!(Vine::Route::PolicyResolve::Overlay_Policy::Fn("Full"), None);
 }

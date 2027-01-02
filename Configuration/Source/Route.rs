@@ -34,7 +34,7 @@
 //!   configuration is preserved as a row, none deleted.
 //! - `Table::Profiles::Const` and `Table::Overlays::Const`: the build profile
 //!   and `.env.Land.*` overlay tables borrowing the canonical Route record (47
-//!   profiles, 17 overlays with flavor/tier deltas);
+//!   profiles, 18 overlays with flavor/tier deltas);
 //!   `PolicyResolve::Profile_Policy::Fn` and
 //!   `PolicyResolve::Overlay_Policy::Fn` map them onto Vine policies, tier-only
 //!   overlays return `None` (route unchanged).
