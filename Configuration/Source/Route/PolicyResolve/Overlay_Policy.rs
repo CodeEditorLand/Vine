@@ -1,4 +1,4 @@
-//! # Vine::Route::PolicyResolve::Overlay_Policy: overlay to policy
+//! # Vine::Route::Security::PolicyResolve::Overlay_Policy: overlay to policy
 //!
 //! ## Contract
 //!

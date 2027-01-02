@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Support::DecodeResponse: classify one response
+//! # Vine::Multiplexer::Core::Support::DecodeResponse: classify one response
 //!
 //! ## Contract
 //!

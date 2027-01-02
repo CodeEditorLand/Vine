@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Multiplexer::Registry: lookup and handler install
+//! # Vine::Multiplexer::Core::Multiplexer::Registry: lookup and handler install
 //!
 //! ## Contract
 //!

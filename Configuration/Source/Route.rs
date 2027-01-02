@@ -19,7 +19,7 @@
 //!   (generic `ProcessCocoonRequest` envelope hop, R24 NodeBridge), `Remote`
 //!   (non-loopback gRPC, R12/R20/R28/R38).
 //! - `TLS::RouteTLS`: `Optional` or `Required`.
-//! - `Policy::RoutePolicy`: `Transport`, `RequireToken`, `TLS`, `LoopbackOnly`.
+//! - `Route::Security::Policy::RoutePolicy`: `Transport`, `RequireToken`, `TLS`, `LoopbackOnly`.
 //! - `Table::Routes::Const`: mapping table for every named route in the route
 //!   matrix (R1-R50), the canonical Mountain presets (`Bundled`, `Electron`,
 //!   `Embedded`, `Grove`, `GroveWeb`, `Headless`, `HeadlessWorker`, `IPC`,
@@ -37,23 +37,23 @@
 //!   `PolicyResolve::Overlay_Policy::Fn` map them onto Vine policies, tier-only
 //!   overlays return `None` (route unchanged).
 //! - `PolicyResolve::Policy_Of::Fn(Record::RouteRecordRow) ->
-//!   Policy::RoutePolicy`: the named `Route` row first, else dimension
+//!   Route::Security::Policy::RoutePolicy`: the named `Route` row first, else dimension
 //!   inference (`Workbench=Server` or
 //!   `ExtensionHost=None|WebWorker|ExtensionHostWorker|GroveWASM` =>
 //!   `Disabled`; `Workbench=RemoteWeb` => `Remote`; `Transport=Bridge` =>
 //!   `Bridge`; else `Loopback`).
-//! - `PolicyResolve::Policy_From_Env::Fn() -> Policy::RoutePolicy`.
-//! - `Guard::Allows_Bind::Fn(Policy::RoutePolicy, IpAddr) -> bool` and
-//!   `Guard::Allows_Peer::Fn(Policy::RoutePolicy, IpAddr) -> bool`: loopback
+//! - `PolicyResolve::Policy_From_Env::Fn() -> Route::Security::Policy::RoutePolicy`.
+//! - `Guard::Allows_Bind::Fn(Route::Security::Policy::RoutePolicy, IpAddr) -> bool` and
+//!   `Guard::Allows_Peer::Fn(Route::Security::Policy::RoutePolicy, IpAddr) -> bool`: loopback
 //!   addresses always; non-loopback only for a `Remote` policy with
 //!   `TLS=Required`. `Allows_Peer` gates
 //!   `Server::Security::SessionInterceptor::SecuritySessionInterceptor` peer
 //!   admission.
-//! - `Guard::Assert_Bind::Fn(Address, ServerName, Policy::RoutePolicy) ->
+//! - `Guard::Assert_Bind::Fn(Address, ServerName, Route::Security::Policy::RoutePolicy) ->
 //!   Result<(), VineError>`: refuses a non-loopback bind unless the policy
 //!   allows remote, and refuses a `Remote` policy while TLS is disabled in the
 //!   environment; used by `Server::SpawnBindTask::Bind::Fn`.
-//! - `Guard::Require_TLS::Fn(Policy::RoutePolicy) -> Result<(), VineError>`:
+//! - `Guard::Require_TLS::Fn(Route::Security::Policy::RoutePolicy) -> Result<(), VineError>`:
 //!   refuses a `TLS=Required` policy while TLS is disabled (clients call it
 //!   before a plaintext connect).
 //!

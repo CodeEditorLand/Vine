@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Misc: misc notification handlers
+//! # Vine::Server::Notification::Actions::Misc: misc notification handlers
 //!
 //! ## Contract
 //!

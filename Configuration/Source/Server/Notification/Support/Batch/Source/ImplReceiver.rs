@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Support::Batch::Source::ImplReceiver: bounded source
+//! # Vine::Server::Notification::Actions::Support::Batch::Source::ImplReceiver: bounded source
 //!
 //! ## Contract
 //!

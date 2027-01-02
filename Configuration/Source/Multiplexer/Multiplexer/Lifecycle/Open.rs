@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Multiplexer::Lifecycle::Open: open the stream
+//! # Vine::Multiplexer::Core::Multiplexer::Lifecycle::Open: open the stream
 //!
 //! ## Contract
 //!

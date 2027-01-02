@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Terminal: terminal notification handlers
+//! # Vine::Server::Notification::Actions::Terminal: terminal notification handlers
 //!
 //! ## Contract
 //!

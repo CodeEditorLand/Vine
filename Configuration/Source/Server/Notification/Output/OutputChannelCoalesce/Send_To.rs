@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Output::OutputChannelCoalesce::Send_To: non-blocking send
+//! # Vine::Server::Notification::UI::Output::OutputChannelCoalesce::Send_To: non-blocking send
 //!
 //! ## Contract
 //!

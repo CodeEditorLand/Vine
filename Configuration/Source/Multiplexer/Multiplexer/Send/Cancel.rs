@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Multiplexer::Send::Cancel: send a cancel frame
+//! # Vine::Multiplexer::Core::Multiplexer::Send::Cancel: send a cancel frame
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Pending::IsEmpty: emptiness predicate
+//! # Vine::Multiplexer::State::Pending::IsEmpty: emptiness predicate
 //!
 //! ## Contract
 //!

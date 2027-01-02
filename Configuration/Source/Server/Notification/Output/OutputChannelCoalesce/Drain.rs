@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Output::OutputChannelCoalesce::Drain: the flusher task
+//! # Vine::Server::Notification::UI::Output::OutputChannelCoalesce::Drain: the flusher task
 //!
 //! ## Contract
 //!

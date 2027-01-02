@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Pending::Remove: remove one pending entry
+//! # Vine::Multiplexer::State::Pending::Remove: remove one pending entry
 //!
 //! ## Contract
 //!

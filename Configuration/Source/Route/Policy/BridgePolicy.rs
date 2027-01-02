@@ -1,4 +1,4 @@
-//! # Vine::Route::Policy::BridgePolicy: bridge preset
+//! # Vine::Route::Security::Policy::BridgePolicy: bridge preset
 //!
 //! ## Contract
 //!

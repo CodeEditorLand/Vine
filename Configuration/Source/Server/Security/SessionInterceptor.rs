@@ -9,7 +9,7 @@
 //! - `FromSession()`: builds an interceptor from the process-wide session token
 //!   (loopback only).
 //! - `FromPolicy(<Policy>)`: builds an interceptor for a route policy; peer
-//!   admission is decided by `Route::Guard::Allows_Peer::Fn`.
+//!   admission is decided by `Route::Security::Guard::Allows_Peer::Fn`.
 //! - `ImplInterceptor`: rejects a missing peer, a disallowed peer, a missing
 //!   token or a mismatched token.
 //! - Classification: operational request interceptor (auth state/mechanism),

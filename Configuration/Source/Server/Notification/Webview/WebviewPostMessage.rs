@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Webview::WebviewPostMessage: `webview.postMessage`
+//! # Vine::Server::Notification::UI::Webview::WebviewPostMessage: `webview.postMessage`
 //!
 //! ## Contract
 //!

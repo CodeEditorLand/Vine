@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Progress::ProgressReport::State: the process-wide queue
+//! # Vine::Server::Notification::UI::Progress::ProgressReport::State: the process-wide queue
 //!
 //! ## Contract
 //!

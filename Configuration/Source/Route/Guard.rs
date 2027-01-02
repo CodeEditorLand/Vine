@@ -1,4 +1,4 @@
-//! # Vine::Route::Guard: bind and peer policy guards
+//! # Vine::Route::Security::Guard: bind and peer policy guards
 //!
 //! ## Contract
 //!

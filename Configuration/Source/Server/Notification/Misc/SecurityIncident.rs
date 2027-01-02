@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Misc::SecurityIncident: `security.incident`
+//! # Vine::Server::Notification::Actions::Misc::SecurityIncident: `security.incident`
 //!
 //! ## Contract
 //!

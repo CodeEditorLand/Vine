@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Support::Batch::Policy: batch limits
+//! # Vine::Server::Notification::Actions::Support::Batch::Policy: batch limits
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Progress::ProgressReport::Item: one queued progress event
+//! # Vine::Server::Notification::UI::Progress::ProgressReport::Item: one queued progress event
 //!
 //! ## Contract
 //!

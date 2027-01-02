@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Misc::OpenExternal::Policy: URI policy
+//! # Vine::Server::Notification::Actions::Misc::OpenExternal::Policy: URI policy
 //!
 //! ## Contract
 //!

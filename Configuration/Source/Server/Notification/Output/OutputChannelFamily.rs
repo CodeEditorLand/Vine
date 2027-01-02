@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Output::OutputChannelFamily: git-family channel names
+//! # Vine::Server::Notification::UI::Output::OutputChannelFamily: git-family channel names
 //!
 //! ## Contract
 //!

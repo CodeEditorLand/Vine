@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Misc::OpenExternal: `openExternal`
+//! # Vine::Server::Notification::Actions::Misc::OpenExternal: `openExternal`
 //!
 //! ## Contract
 //!

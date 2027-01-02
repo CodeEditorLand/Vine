@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Decoration: editor decoration handlers
+//! # Vine::Server::Notification::UI::Decoration: editor decoration handlers
 //!
 //! ## Contract
 //!

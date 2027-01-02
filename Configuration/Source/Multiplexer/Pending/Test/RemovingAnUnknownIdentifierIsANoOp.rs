@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Pending::Test::RemovingAnUnknownIdentifierIsANoOp: removing an unknown identifier is a no-op
+//! # Vine::Multiplexer::State::Pending::Test::RemovingAnUnknownIdentifierIsANoOp: removing an unknown identifier is a no-op
 
 #[test]
 fn Fn() {

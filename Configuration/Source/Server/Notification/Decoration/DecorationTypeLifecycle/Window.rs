@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Decoration::DecorationTypeLifecycle::Window: the batch window
+//! # Vine::Server::Notification::UI::Decoration::DecorationTypeLifecycle::Window: the batch window
 //!
 //! ## Contract
 //!

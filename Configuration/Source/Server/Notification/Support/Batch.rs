@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Support::Batch: bounded collection, bounded latency
+//! # Vine::Server::Notification::Actions::Support::Batch: bounded collection, bounded latency
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Output::OutputChannelCoalesce::State: the process-wide queue
+//! # Vine::Server::Notification::UI::Output::OutputChannelCoalesce::State: the process-wide queue
 //!
 //! ## Contract
 //!

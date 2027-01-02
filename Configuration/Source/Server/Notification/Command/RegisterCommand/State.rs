@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Command::RegisterCommand::State: the process-wide queue
+//! # Vine::Server::Notification::Actions::Command::RegisterCommand::State: the process-wide queue
 //!
 //! ## Contract
 //!

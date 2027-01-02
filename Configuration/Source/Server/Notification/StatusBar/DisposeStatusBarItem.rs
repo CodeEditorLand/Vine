@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::StatusBar::DisposeStatusBarItem: `disposeStatusBarItem`
+//! # Vine::Server::Notification::UI::StatusBar::DisposeStatusBarItem: `disposeStatusBarItem`
 //!
 //! ## Contract
 //!

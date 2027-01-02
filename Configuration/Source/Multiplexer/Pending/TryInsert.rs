@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Pending::TryInsert: reserve a slot and insert
+//! # Vine::Multiplexer::State::Pending::TryInsert: reserve a slot and insert
 //!
 //! ## Contract
 //!

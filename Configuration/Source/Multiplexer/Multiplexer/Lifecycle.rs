@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Multiplexer::Lifecycle: open and close
+//! # Vine::Multiplexer::Core::Multiplexer::Lifecycle: open and close
 //!
 //! ## Contract
 //!

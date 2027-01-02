@@ -1,4 +1,4 @@
-//! # Vine::Route::Policy::DisabledPolicy: disabled preset
+//! # Vine::Route::Security::Policy::DisabledPolicy: disabled preset
 //!
 //! ## Contract
 //!

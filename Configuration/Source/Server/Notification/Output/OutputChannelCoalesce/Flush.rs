@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Output::OutputChannelCoalesce::Flush: one coalesced emit
+//! # Vine::Server::Notification::UI::Output::OutputChannelCoalesce::Flush: one coalesced emit
 //!
 //! ## Contract
 //!

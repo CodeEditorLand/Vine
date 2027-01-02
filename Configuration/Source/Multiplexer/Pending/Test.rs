@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Pending::Test: pending-map tests
+//! # Vine::Multiplexer::State::Pending::Test: pending-map tests
 //!
 //! ## Contract
 //!

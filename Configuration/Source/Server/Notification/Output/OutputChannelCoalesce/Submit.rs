@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Output::OutputChannelCoalesce::Submit: submit an append
+//! # Vine::Server::Notification::UI::Output::OutputChannelCoalesce::Submit: submit an append
 //!
 //! ## Contract
 //!

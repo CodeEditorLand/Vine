@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Support::Queue: the bounded notification capacity
+//! # Vine::Server::Notification::Actions::Support::Queue: the bounded notification capacity
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Vine::Route::Table: route, profile and overlay tables
+//! # Vine::Route::Environment::Table: route, profile and overlay tables
 //!
 //! ## Contract
 //!

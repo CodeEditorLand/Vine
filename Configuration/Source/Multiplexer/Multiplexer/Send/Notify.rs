@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Multiplexer::Send::Notify: send a notification frame
+//! # Vine::Multiplexer::Core::Multiplexer::Send::Notify: send a notification frame
 //!
 //! ## Contract
 //!

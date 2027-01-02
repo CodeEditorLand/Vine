@@ -1,4 +1,4 @@
-//! # Vine::Route::Guard::Assert_Bind: refuse a disallowed bind
+//! # Vine::Route::Security::Guard::Assert_Bind: refuse a disallowed bind
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Vine::Route::Record: one resolved route record
+//! # Vine::Route::Environment::Record: one resolved route record
 //!
 //! ## Contract
 //!

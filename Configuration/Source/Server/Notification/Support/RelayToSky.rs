@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Support::RelayToSky: emit to the renderer and dev log
+//! # Vine::Server::Notification::Actions::Support::RelayToSky: emit to the renderer and dev log
 //!
 //! ## Contract
 //!

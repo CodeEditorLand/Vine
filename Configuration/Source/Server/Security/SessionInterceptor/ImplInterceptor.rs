@@ -4,7 +4,7 @@
 //!
 //! - Implements `tonic::service::Interceptor::call`: rejects a request whose
 //!   peer address is missing (`PermissionDenied`), whose peer is not admitted
-//!   by `Route::Guard::Allows_Peer::Fn` (`PermissionDenied`), whose
+//!   by `Route::Security::Guard::Allows_Peer::Fn` (`PermissionDenied`), whose
 //!   `x-vine-auth-token` metadata is missing (`Unauthenticated`) or whose token
 //!   does not match `Security::Token::TokensMatch::Fn` (`Unauthenticated`).
 //!

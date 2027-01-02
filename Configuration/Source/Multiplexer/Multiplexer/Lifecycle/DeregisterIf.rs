@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Multiplexer::Lifecycle::DeregisterIf: drop one instance
+//! # Vine::Multiplexer::Core::Multiplexer::Lifecycle::DeregisterIf: drop one instance
 //!
 //! ## Contract
 //!

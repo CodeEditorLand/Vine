@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Multiplexer::Send::Request: send and await a response
+//! # Vine::Multiplexer::Core::Multiplexer::Send::Request: send and await a response
 //!
 //! ## Contract
 //!

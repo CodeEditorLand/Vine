@@ -8,7 +8,7 @@
 //!
 //! ## Limits
 //!
-//! - Reads `Client::State::Shared::Registry::ConnectionMetadataMap::Const`
+//! - Reads `Client::State::Shared::Registry::ConnectionMetadataMap::ref::Const`
 //!   only.
 
 impl CheckSideCarHealthStateEnum {

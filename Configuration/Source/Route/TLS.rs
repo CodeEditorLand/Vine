@@ -1,4 +1,4 @@
-//! # Vine::Route::TLS: TLS requirement for a route
+//! # Vine::Route::Security::TLS: TLS requirement for a route
 //!
 //! ## Contract
 //!

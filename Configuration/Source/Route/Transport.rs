@@ -1,4 +1,4 @@
-//! # Vine::Route::Transport: how Vine's gRPC layer participates in a route
+//! # Vine::Route::Security::Transport: how Vine's gRPC layer participates in a route
 //!
 //! ## Contract
 //!

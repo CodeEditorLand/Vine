@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Outcome: which branch of the response wait won
+//! # Vine::Multiplexer::State::Outcome: which branch of the response wait won
 //!
 //! ## Contract
 //!

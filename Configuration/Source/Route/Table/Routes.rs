@@ -1,8 +1,8 @@
-//! # Vine::Route::Table::Routes: every named route and its policy derived from the one canonical Common table
+//! # Vine::Route::Environment::Table::Routes: every named route and its policy derived from the one canonical Common table
 //!
 //! ## Contract
 //!
-//! - `Const: &[(&str, Policy::RoutePolicy)]`: every named route and its policy
+//! - `Const: &[(&str, Route::Security::Policy::RoutePolicy)]`: every named route and its policy
 //!   row, derived at compile time from the single authored
 //!   `Common::Domain::Route::Routes` table (52 numbered/variant rows + 35 named
 //!   rows = 87 rows in canonical order).

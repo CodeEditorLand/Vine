@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Language::RegisterLanguageProvider: `register_*` dispatcher
+//! # Vine::Server::Notification::Actions::Language::RegisterLanguageProvider: `register_*` dispatcher
 //!
 //! ## Contract
 //!

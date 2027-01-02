@@ -1,4 +1,4 @@
-//! # Vine::Route::PolicyResolve: map profiles, overlays and records onto policy
+//! # Vine::Route::Security::PolicyResolve: map profiles, overlays and records onto policy
 //!
 //! ## Contract
 //!

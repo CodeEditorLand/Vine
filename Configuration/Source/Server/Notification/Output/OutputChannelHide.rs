@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Output::OutputChannelHide: `outputChannel.hide`
+//! # Vine::Server::Notification::UI::Output::OutputChannelHide: `outputChannel.hide`
 //!
 //! ## Contract
 //!

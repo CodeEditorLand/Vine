@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Codes::CodeStreamClosed: synthetic peer close
+//! # Vine::Multiplexer::Core::Codes::CodeStreamClosed: synthetic peer close
 //!
 //! ## Contract
 //!

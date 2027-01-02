@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Pending::Test::DroppingTheReceiverDoesNotLeakTheSlot: dropping the receiver does not leak the slot
+//! # Vine::Multiplexer::State::Pending::Test::DroppingTheReceiverDoesNotLeakTheSlot: dropping the receiver does not leak the slot
 
 #[test]
 fn Fn() {

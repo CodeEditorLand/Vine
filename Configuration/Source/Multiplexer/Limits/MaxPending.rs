@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Limits::MaxPending: pending-request ceiling
+//! # Vine::Multiplexer::State::Limits::MaxPending: pending-request ceiling
 //!
 //! ## Contract
 //!

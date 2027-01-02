@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Limits::NotifyBudget: notification queue budget
+//! # Vine::Multiplexer::State::Limits::NotifyBudget: notification queue budget
 //!
 //! ## Contract
 //!

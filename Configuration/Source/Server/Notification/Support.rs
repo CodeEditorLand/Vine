@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Support: shared notification helpers
+//! # Vine::Server::Notification::Actions::Support: shared notification helpers
 //!
 //! ## Contract
 //!

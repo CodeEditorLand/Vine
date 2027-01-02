@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Codes: the synthetic and gRPC status codes
+//! # Vine::Multiplexer::Core::Codes: the synthetic and gRPC status codes
 //!
 //! ## Contract
 //!

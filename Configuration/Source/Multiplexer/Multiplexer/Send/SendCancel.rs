@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Multiplexer::Send::SendCancel: best-effort cancel
+//! # Vine::Multiplexer::Core::Multiplexer::Send::SendCancel: best-effort cancel
 //!
 //! ## Contract
 //!

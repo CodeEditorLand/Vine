@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::RequestHandlerFn: inbound reverse-RPC handler type
+//! # Vine::Multiplexer::Core::RequestHandlerFn: inbound reverse-RPC handler type
 //!
 //! ## Contract
 //!

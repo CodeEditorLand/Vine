@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Multiplexer::Access::PendingCount: waiting requests
+//! # Vine::Multiplexer::Core::Multiplexer::Access::PendingCount: waiting requests
 //!
 //! ## Contract
 //!

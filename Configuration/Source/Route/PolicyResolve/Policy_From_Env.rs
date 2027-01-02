@@ -1,4 +1,4 @@
-//! # Vine::Route::PolicyResolve::Policy_From_Env: policy from environment
+//! # Vine::Route::Security::PolicyResolve::Policy_From_Env: policy from environment
 //!
 //! ## Contract
 //!

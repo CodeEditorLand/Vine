@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Pending::Test::DuplicateIdentifierIsRefusedWithoutReplacingTheLiveEntry: a duplicate identifier is refused and the live waiter stays reachable
+//! # Vine::Multiplexer::State::Pending::Test::DuplicateIdentifierIsRefusedWithoutReplacingTheLiveEntry: a duplicate identifier is refused and the live waiter stays reachable
 
 #[test]
 fn Fn() {

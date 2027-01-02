@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Pending::Test::InsertAndRemoveReleasesTheSlot: inserting and removing an entry releases its slot
+//! # Vine::Multiplexer::State::Pending::Test::InsertAndRemoveReleasesTheSlot: inserting and removing an entry releases its slot
 
 #[test]
 fn Fn() {

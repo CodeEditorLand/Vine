@@ -1,4 +1,4 @@
-//! # Vine::Protocol::Decode::Descriptor::ParseMessage: decode one message
+//! # Vine::Protocol::Decode::Descriptor::Messages::ParseMessage: decode one message
 //!
 //! ## Contract
 //!

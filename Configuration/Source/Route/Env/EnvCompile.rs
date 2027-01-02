@@ -1,4 +1,4 @@
-//! # Vine::Route::Env::EnvCompile: compile-flavour environment variable
+//! # Vine::Route::Environment::Env::EnvCompile: compile-flavour environment variable
 //!
 //! ## Contract
 //!

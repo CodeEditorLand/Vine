@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Progress::ProgressReport::GetOrInitChannel: the queue
+//! # Vine::Server::Notification::UI::Progress::ProgressReport::GetOrInitChannel: the queue
 //!
 //! ## Contract
 //!

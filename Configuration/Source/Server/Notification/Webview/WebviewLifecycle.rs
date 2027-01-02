@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Webview::WebviewLifecycle: `webview.*` canonicalisation
+//! # Vine::Server::Notification::UI::Webview::WebviewLifecycle: `webview.*` canonicalisation
 //!
 //! ## Contract
 //!

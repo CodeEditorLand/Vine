@@ -1,4 +1,4 @@
-//! # Vine::Route::Env::DefaultRoute: fallback route name
+//! # Vine::Route::Environment::Env::DefaultRoute: fallback route name
 //!
 //! ## Contract
 //!

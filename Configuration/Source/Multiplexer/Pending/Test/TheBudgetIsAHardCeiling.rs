@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Pending::Test::TheBudgetIsAHardCeiling: the pending budget is a hard ceiling
+//! # Vine::Multiplexer::State::Pending::Test::TheBudgetIsAHardCeiling: the pending budget is a hard ceiling
 
 #[test]
 fn Fn() {

@@ -7,7 +7,7 @@
 //!   `oneshot` sender, reverse-RPC requests dispatch to the installed
 //!   `RequestHandlerFn::RequestHandlerFunction`, and `Cancel` settles the
 //!   matching pending request.
-//! - `Multiplexer::MultiplexerMultiplexer::Request(<Method>, <Parameters>,
+//! - `Multiplexer::Core::Multiplexer::MultiplexerMultiplexer::Request(<Method>, <Parameters>,
 //!   <Timeout>, <Cancel>) -> Result<Value, Delivery>`: one absolute deadline
 //!   covers queue admission, serialisation and the response wait; a
 //!   `Pending::Lease` removes the correlation entry on every exit, including a

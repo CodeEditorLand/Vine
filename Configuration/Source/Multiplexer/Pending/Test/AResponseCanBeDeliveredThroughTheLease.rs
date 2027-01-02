@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Pending::Test::AResponseCanBeDeliveredThroughTheLease: a response can be delivered through the lease
+//! # Vine::Multiplexer::State::Pending::Test::AResponseCanBeDeliveredThroughTheLease: a response can be delivered through the lease
 
 #[test]
 fn Fn() {

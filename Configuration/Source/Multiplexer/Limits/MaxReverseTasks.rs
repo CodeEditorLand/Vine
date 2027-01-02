@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Limits::MaxReverseTasks: reverse-task ceiling
+//! # Vine::Multiplexer::State::Limits::MaxReverseTasks: reverse-task ceiling
 //!
 //! ## Contract
 //!

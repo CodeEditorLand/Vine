@@ -1,4 +1,4 @@
-//! # Vine::Route::PolicyResolve::Profile_Policy: profile to policy
+//! # Vine::Route::Security::PolicyResolve::Profile_Policy: profile to policy
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Decoration::DecorationTypeLifecycle::GetOrInitChannel: the queue
+//! # Vine::Server::Notification::UI::Decoration::DecorationTypeLifecycle::GetOrInitChannel: the queue
 //!
 //! ## Contract
 //!

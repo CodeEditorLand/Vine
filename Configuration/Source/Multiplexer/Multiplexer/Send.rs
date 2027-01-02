@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Multiplexer::Send: notifications and requests
+//! # Vine::Multiplexer::Core::Multiplexer::Send: notifications and requests
 //!
 //! ## Contract
 //!

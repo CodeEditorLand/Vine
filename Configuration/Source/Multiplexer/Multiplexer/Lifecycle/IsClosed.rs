@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Multiplexer::Lifecycle::IsClosed: closed predicate
+//! # Vine::Multiplexer::Core::Multiplexer::Lifecycle::IsClosed: closed predicate
 //!
 //! ## Contract
 //!

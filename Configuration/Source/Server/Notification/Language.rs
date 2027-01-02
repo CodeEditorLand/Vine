@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Language: language provider handlers
+//! # Vine::Server::Notification::Actions::Language: language provider handlers
 //!
 //! ## Contract
 //!

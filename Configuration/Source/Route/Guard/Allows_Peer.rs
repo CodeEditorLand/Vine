@@ -1,4 +1,4 @@
-//! # Vine::Route::Guard::Allows_Peer: may this peer connect?
+//! # Vine::Route::Security::Guard::Allows_Peer: may this peer connect?
 //!
 //! ## Contract
 //!

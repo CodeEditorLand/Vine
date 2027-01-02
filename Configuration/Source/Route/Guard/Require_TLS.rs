@@ -1,4 +1,4 @@
-//! # Vine::Route::Guard::Require_TLS: refuse a TLS-required plaintext route
+//! # Vine::Route::Security::Guard::Require_TLS: refuse a TLS-required plaintext route
 //!
 //! ## Contract
 //!

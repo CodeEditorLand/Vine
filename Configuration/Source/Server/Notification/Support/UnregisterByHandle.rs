@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Support::UnregisterByHandle: provider unregister
+//! # Vine::Server::Notification::Actions::Support::UnregisterByHandle: provider unregister
 //!
 //! ## Contract
 //!

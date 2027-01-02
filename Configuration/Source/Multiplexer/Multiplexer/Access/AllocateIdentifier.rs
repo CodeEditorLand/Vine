@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Multiplexer::Access::AllocateIdentifier: correlation ids
+//! # Vine::Multiplexer::Core::Multiplexer::Access::AllocateIdentifier: correlation ids
 //!
 //! ## Contract
 //!

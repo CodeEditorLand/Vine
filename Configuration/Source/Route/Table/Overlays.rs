@@ -1,4 +1,4 @@
-//! # Vine::Route::Table::Overlays: overlay -> implied route preset
+//! # Vine::Route::Environment::Table::Overlays: overlay -> implied route preset
 //!
 //! ## Contract
 //!

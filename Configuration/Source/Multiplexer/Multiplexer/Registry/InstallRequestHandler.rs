@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Multiplexer::Registry::InstallRequestHandler: global handler
+//! # Vine::Multiplexer::Core::Multiplexer::Registry::InstallRequestHandler: global handler
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Support::Batch::Reason: why a batch stopped
+//! # Vine::Server::Notification::Actions::Support::Batch::Reason: why a batch stopped
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Output: output notification handlers
+//! # Vine::Server::Notification::UI::Output: output notification handlers
 //!
 //! ## Contract
 //!

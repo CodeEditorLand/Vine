@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Command::RegisterCommand::Channel::Item: one queued item
+//! # Vine::Server::Notification::Actions::Command::RegisterCommand::Channel::Item: one queued item
 //!
 //! ## Contract
 //!

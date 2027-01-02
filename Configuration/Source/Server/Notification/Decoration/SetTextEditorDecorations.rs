@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Decoration::SetTextEditorDecorations: `window.setTextEditorDecorations`
+//! # Vine::Server::Notification::UI::Decoration::SetTextEditorDecorations: `window.setTextEditorDecorations`
 //!
 //! ## Contract
 //!

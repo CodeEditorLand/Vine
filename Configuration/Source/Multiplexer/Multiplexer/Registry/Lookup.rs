@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Multiplexer::Registry::Lookup: find a sidecar's mux
+//! # Vine::Multiplexer::Core::Multiplexer::Registry::Lookup: find a sidecar's mux
 //!
 //! ## Contract
 //!

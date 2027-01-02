@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Output::OutputChannelAppend: `outputChannel.append`
+//! # Vine::Server::Notification::UI::Output::OutputChannelAppend: `outputChannel.append`
 //!
 //! ## Contract
 //!

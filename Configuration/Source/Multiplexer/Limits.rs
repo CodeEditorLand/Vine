@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Limits: queue, pending and budget ceilings
+//! # Vine::Multiplexer::State::Limits: queue, pending and budget ceilings
 //!
 //! ## Contract
 //!

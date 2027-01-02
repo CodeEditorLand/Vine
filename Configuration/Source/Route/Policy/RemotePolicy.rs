@@ -1,4 +1,4 @@
-//! # Vine::Route::Policy::RemotePolicy: remote preset
+//! # Vine::Route::Security::Policy::RemotePolicy: remote preset
 //!
 //! ## Contract
 //!

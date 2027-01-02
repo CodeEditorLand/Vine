@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Decoration::DecorationTypeLifecycle: decoration type create and dispose
+//! # Vine::Server::Notification::UI::Decoration::DecorationTypeLifecycle: decoration type create and dispose
 //!
 //! ## Contract
 //!

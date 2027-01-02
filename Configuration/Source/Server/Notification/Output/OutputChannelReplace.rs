@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Output::OutputChannelReplace: `outputChannel.replace`
+//! # Vine::Server::Notification::UI::Output::OutputChannelReplace: `outputChannel.replace`
 //!
 //! ## Contract
 //!

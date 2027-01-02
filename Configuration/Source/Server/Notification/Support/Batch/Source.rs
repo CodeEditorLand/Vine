@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Support::Batch::Source: a batchable receiver
+//! # Vine::Server::Notification::Actions::Support::Batch::Source: a batchable receiver
 //!
 //! ## Contract
 //!

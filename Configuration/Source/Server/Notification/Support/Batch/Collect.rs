@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Support::Batch::Collect: collect one batch
+//! # Vine::Server::Notification::Actions::Support::Batch::Collect: collect one batch
 //!
 //! ## Contract
 //!

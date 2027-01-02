@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Decoration::DecorationTypeLifecycle::State: the process-wide queue
+//! # Vine::Server::Notification::UI::Decoration::DecorationTypeLifecycle::State: the process-wide queue
 //!
 //! ## Contract
 //!

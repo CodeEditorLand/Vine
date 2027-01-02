@@ -1,4 +1,4 @@
-//! # Vine::Route::Env::EnvProfile: build-profile environment variable
+//! # Vine::Route::Environment::Env::EnvProfile: build-profile environment variable
 //!
 //! ## Contract
 //!

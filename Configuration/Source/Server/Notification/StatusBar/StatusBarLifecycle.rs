@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::StatusBar::StatusBarLifecycle: `statusBar.update`/`dispose`
+//! # Vine::Server::Notification::UI::StatusBar::StatusBarLifecycle: `statusBar.update`/`dispose`
 //!
 //! ## Contract
 //!

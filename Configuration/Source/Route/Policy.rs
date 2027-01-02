@@ -1,4 +1,4 @@
-//! # Vine::Route::Policy: resolved transport and security policy
+//! # Vine::Route::Security::Policy: resolved transport and security policy
 //!
 //! ## Contract
 //!
@@ -10,7 +10,7 @@
 //!
 //! - A data shape and presets only; `PolicyResolve` maps records onto it.
 //! - Classification: closed const policy value (Copy; constructed in const
-//!   `Route::Table::Routes::Const` and the four named presets) - a slot/value
+//!   `Route::Environment::Table::Routes::Const` and the four named presets) - a slot/value
 //!   payload (Atom-like), not a Container row; identity-bearing rows live in
 //!   the owning `Common::Domain::Route` tables.
 

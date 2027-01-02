@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Multiplexer::Access: state accessors
+//! # Vine::Multiplexer::Core::Multiplexer::Access: state accessors
 //!
 //! ## Contract
 //!

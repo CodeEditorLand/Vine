@@ -1,4 +1,4 @@
-//! # Vine::Protocol::Decode::Descriptor::ParseField: decode one field
+//! # Vine::Protocol::Decode::Descriptor::Messages::ParseField: decode one field
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Command::RegisterCommand::Channel: the batch queue handle
+//! # Vine::Server::Notification::Actions::Command::RegisterCommand::Channel: the batch queue handle
 //!
 //! ## Contract
 //!

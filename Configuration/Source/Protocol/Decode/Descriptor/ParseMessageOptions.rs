@@ -1,4 +1,4 @@
-//! # Vine::Protocol::Decode::Descriptor::ParseMessageOptions: map-entry flag
+//! # Vine::Protocol::Decode::Descriptor::Messages::ParseMessageOptions: map-entry flag
 //!
 //! ## Contract
 //!

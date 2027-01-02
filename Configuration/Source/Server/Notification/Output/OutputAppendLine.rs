@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Output::OutputAppendLine: `output.appendLine`
+//! # Vine::Server::Notification::UI::Output::OutputAppendLine: `output.appendLine`
 //!
 //! ## Contract
 //!

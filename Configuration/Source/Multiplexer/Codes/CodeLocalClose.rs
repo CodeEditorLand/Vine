@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Codes::CodeLocalClose: synthetic local close
+//! # Vine::Multiplexer::Core::Codes::CodeLocalClose: synthetic local close
 //!
 //! ## Contract
 //!

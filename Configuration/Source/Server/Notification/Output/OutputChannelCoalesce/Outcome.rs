@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Output::OutputChannelCoalesce::Outcome: submit outcome
+//! # Vine::Server::Notification::UI::Output::OutputChannelCoalesce::Outcome: submit outcome
 //!
 //! ## Contract
 //!

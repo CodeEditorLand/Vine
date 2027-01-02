@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Progress::ProgressEnd: `progress.end`
+//! # Vine::Server::Notification::UI::Progress::ProgressEnd: `progress.end`
 //!
 //! ## Contract
 //!

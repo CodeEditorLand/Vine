@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Multiplexer::Lifecycle::CloseAll: close every instance
+//! # Vine::Multiplexer::Core::Multiplexer::Lifecycle::CloseAll: close every instance
 //!
 //! ## Contract
 //!

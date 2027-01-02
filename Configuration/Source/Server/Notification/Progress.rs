@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Progress: progress notification handlers
+//! # Vine::Server::Notification::UI::Progress: progress notification handlers
 //!
 //! ## Contract
 //!

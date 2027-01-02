@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Output::OutputChannelCoalesce::Limit::Queue: queue capacity
+//! # Vine::Server::Notification::UI::Output::OutputChannelCoalesce::Limit::Queue: queue capacity
 //!
 //! ## Contract
 //!

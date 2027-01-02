@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Terminal::TerminalLifecycle: `terminal.*` notifications
+//! # Vine::Server::Notification::Actions::Terminal::TerminalLifecycle: `terminal.*` notifications
 //!
 //! ## Contract
 //!

@@ -4,7 +4,7 @@
 //!
 //! - `Fn(<Policy>) -> Struct`: builds an interceptor for a route policy with
 //!   the process-wide session token; peer admission is decided by
-//!   `Route::Guard::Allows_Peer::Fn`.
+//!   `Route::Security::Guard::Allows_Peer::Fn`.
 //!
 //! ## Limits
 //!
@@ -12,7 +12,7 @@
 
 impl SecuritySessionInterceptor {
 	/// Build an interceptor for a route policy: peer admission is decided by
-	/// `Route::Guard::Allows_Peer::Fn`.
+	/// `Route::Security::Guard::Allows_Peer::Fn`.
 	pub fn FromPolicy(Policy: &Route::Security::Policy::RoutePolicy) -> Self {
 		Self {
 			Token: Security::Token::SessionToken::Fn().to_string(),

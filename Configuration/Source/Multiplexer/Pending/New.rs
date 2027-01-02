@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Pending::New: create the correlation map
+//! # Vine::Multiplexer::State::Pending::New: create the correlation map
 //!
 //! ## Contract
 //!

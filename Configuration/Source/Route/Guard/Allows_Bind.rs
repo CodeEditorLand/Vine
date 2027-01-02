@@ -1,4 +1,4 @@
-//! # Vine::Route::Guard::Allows_Bind: may this address be bound?
+//! # Vine::Route::Security::Guard::Allows_Bind: may this address be bound?
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Multiplexer::Registry::InstallHandler: instance handler
+//! # Vine::Multiplexer::Core::Multiplexer::Registry::InstallHandler: instance handler
 //!
 //! ## Contract
 //!

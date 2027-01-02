@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Terminal::WindowCreateTerminal: `window.createTerminal`
+//! # Vine::Server::Notification::Actions::Terminal::WindowCreateTerminal: `window.createTerminal`
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Command::RegisterCommand::FlushGroups: emit a batch
+//! # Vine::Server::Notification::Actions::Command::RegisterCommand::FlushGroups: emit a batch
 //!
 //! ## Contract
 //!

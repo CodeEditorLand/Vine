@@ -1,4 +1,4 @@
-//! # Vine::Route::Env::EnvRoute: route environment variable
+//! # Vine::Route::Environment::Env::EnvRoute: route environment variable
 //!
 //! ## Contract
 //!

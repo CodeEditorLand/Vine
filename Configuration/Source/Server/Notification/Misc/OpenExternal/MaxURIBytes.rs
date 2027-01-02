@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Misc::OpenExternal::MaxURIBytes: URI length cap
+//! # Vine::Server::Notification::Actions::Misc::OpenExternal::MaxURIBytes: URI length cap
 //!
 //! ## Contract
 //!

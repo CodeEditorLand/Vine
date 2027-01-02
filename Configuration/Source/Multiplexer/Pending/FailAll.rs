@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Pending::FailAll: settle every waiter
+//! # Vine::Multiplexer::State::Pending::FailAll: settle every waiter
 //!
 //! ## Contract
 //!

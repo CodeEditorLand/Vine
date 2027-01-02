@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Output::OutputChannelCoalesce::Limit: the forced-flush ceiling
+//! # Vine::Server::Notification::UI::Output::OutputChannelCoalesce::Limit: the forced-flush ceiling
 //!
 //! ## Contract
 //!

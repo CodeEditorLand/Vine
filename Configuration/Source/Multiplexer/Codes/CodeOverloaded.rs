@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Codes::CodeOverloaded: gRPC `RESOURCE_EXHAUSTED`
+//! # Vine::Multiplexer::Core::Codes::CodeOverloaded: gRPC `RESOURCE_EXHAUSTED`
 //!
 //! ## Contract
 //!

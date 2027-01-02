@@ -1,4 +1,4 @@
-//! # Vine::Route::Env::EnvWorkbench: workbench-dimension environment variable
+//! # Vine::Route::Environment::Env::EnvWorkbench: workbench-dimension environment variable
 //!
 //! ## Contract
 //!

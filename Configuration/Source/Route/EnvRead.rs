@@ -1,4 +1,4 @@
-//! # Vine::Route::EnvRead: read the route record from the environment
+//! # Vine::Route::Environment::EnvRead: read the route record from the environment
 //!
 //! ## Contract
 //!

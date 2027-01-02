@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Output::OutputChannelCoalesce::Limit::Const: byte ceiling
+//! # Vine::Server::Notification::UI::Output::OutputChannelCoalesce::Limit::Const: byte ceiling
 //!
 //! ## Contract
 //!

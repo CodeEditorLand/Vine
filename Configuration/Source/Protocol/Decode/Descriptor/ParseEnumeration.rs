@@ -1,4 +1,4 @@
-//! # Vine::Protocol::Decode::Descriptor::ParseEnumeration: decode one enum
+//! # Vine::Protocol::Decode::Descriptor::Enums::ParseEnumeration: decode one enum
 //!
 //! ## Contract
 //!

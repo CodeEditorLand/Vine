@@ -5,7 +5,7 @@
 //! - `Fn(<SideCarIdentifier>, <Method>, <Parameters>, <Direction>)`: builds a
 //!   `NotificationFrame::ContractNotificationFrame` with a fresh sequence and
 //!   `DevLog::Now::Fn()` timestamp and sends it on
-//!   `Client::State::Shared::Registry::NotificationBroadcast::Const`.
+//!   `Client::State::Shared::Registry::NotificationBroadcast::ref::Const`.
 //! - `MUST NOT` stall the producer: the broadcast `send` result is discarded.
 //!
 //! ## Limits

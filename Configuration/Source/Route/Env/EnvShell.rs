@@ -1,4 +1,4 @@
-//! # Vine::Route::Env::EnvShell: shell-dimension environment variable
+//! # Vine::Route::Environment::Env::EnvShell: shell-dimension environment variable
 //!
 //! ## Contract
 //!

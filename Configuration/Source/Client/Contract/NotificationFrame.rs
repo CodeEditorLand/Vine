@@ -8,7 +8,7 @@
 //!   `Direction::NotificationFrameDirectionEnum`, `Sequence`,
 //!   `SideCarIdentifier`, `Method`, `Parameters` and `TimestampNanos`;
 //!   subscribers read it from
-//!   `Client::State::Shared::Registry::NotificationBroadcast::Const`.
+//!   `Client::State::Shared::Registry::NotificationBroadcast::ref::Const`.
 //! - `MUST` assign each frame a unique sequence number within the process.
 //!
 //! ## Limits

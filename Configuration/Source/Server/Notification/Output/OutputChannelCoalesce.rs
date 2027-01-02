@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Output::OutputChannelCoalesce: per-channel append
+//! # Vine::Server::Notification::UI::Output::OutputChannelCoalesce: per-channel append
 //! buffer
 //!
 //! ## Contract

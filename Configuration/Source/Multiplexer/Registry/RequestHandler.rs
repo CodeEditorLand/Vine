@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Registry::RequestHandler: the global reverse-RPC handler
+//! # Vine::Multiplexer::Core::Registry::RequestHandler: the global reverse-RPC handler
 //!
 //! ## Contract
 //!

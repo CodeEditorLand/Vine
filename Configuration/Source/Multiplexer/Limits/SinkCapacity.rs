@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Limits::SinkCapacity: outbound queue capacity
+//! # Vine::Multiplexer::State::Limits::SinkCapacity: outbound queue capacity
 //!
 //! ## Contract
 //!

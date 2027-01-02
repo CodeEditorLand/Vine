@@ -1,4 +1,4 @@
-//! # Vine::Route::PolicyResolve::Policy_By_Name: named policy row
+//! # Vine::Route::Security::PolicyResolve::Policy_By_Name: named policy row
 //!
 //! ## Contract
 //!

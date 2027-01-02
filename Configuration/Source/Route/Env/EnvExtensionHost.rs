@@ -1,4 +1,4 @@
-//! # Vine::Route::Env::EnvExtensionHost: extension-host environment variable
+//! # Vine::Route::Environment::Env::EnvExtensionHost: extension-host environment variable
 //!
 //! ## Contract
 //!

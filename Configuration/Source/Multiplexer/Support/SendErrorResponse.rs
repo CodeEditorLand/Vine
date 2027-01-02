@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Support::SendErrorResponse: queue an error response
+//! # Vine::Multiplexer::Core::Support::SendErrorResponse: queue an error response
 //!
 //! ## Contract
 //!

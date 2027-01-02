@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Output::OutputChannelCoalesce::Window: the flush delay
+//! # Vine::Server::Notification::UI::Output::OutputChannelCoalesce::Window: the flush delay
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Pending::Lease: one live pending entry
+//! # Vine::Multiplexer::State::Pending::Lease: one live pending entry
 //!
 //! ## Contract
 //!

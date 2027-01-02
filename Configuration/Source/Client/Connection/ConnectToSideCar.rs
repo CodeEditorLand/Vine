@@ -38,7 +38,7 @@ lazy_static! {
 
 /// Establish a gRPC connection to a Cocoon sidecar with exponential back-off
 /// retry. On success initialises the per-connection metadata tracked by
-/// `Client::State::Shared::Registry::ConnectionMetadataMap::Const`.
+/// `Client::State::Shared::Registry::ConnectionMetadataMap::ref::Const`.
 pub async fn Fn(
 	SideCarIdentifier: String,
 

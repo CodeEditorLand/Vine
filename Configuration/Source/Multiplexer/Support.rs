@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Support: stream helpers
+//! # Vine::Multiplexer::Core::Support: stream helpers
 //!
 //! ## Contract
 //!

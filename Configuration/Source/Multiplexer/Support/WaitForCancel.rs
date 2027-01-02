@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Support::WaitForCancel: await the cancel signal
+//! # Vine::Multiplexer::Core::Support::WaitForCancel: await the cancel signal
 //!
 //! ## Contract
 //!

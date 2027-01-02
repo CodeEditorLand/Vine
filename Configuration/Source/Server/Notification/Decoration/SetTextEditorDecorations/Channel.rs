@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Decoration::SetTextEditorDecorations::Channel: the queue handle
+//! # Vine::Server::Notification::UI::Decoration::SetTextEditorDecorations::Channel: the queue handle
 //!
 //! ## Contract
 //!

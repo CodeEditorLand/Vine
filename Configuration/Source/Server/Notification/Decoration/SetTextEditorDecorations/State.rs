@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Decoration::SetTextEditorDecorations::State: the process-wide queue
+//! # Vine::Server::Notification::UI::Decoration::SetTextEditorDecorations::State: the process-wide queue
 //!
 //! ## Contract
 //!

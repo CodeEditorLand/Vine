@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Limits::CancelBudget: cancel queue budget
+//! # Vine::Multiplexer::State::Limits::CancelBudget: cancel queue budget
 //!
 //! ## Contract
 //!

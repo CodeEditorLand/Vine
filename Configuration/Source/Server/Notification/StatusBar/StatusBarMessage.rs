@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::StatusBar::StatusBarMessage: `statusBar.message`
+//! # Vine::Server::Notification::UI::StatusBar::StatusBarMessage: `statusBar.message`
 //!
 //! ## Contract
 //!

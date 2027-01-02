@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Language::SetLanguageConfiguration: `set_language_configuration`
+//! # Vine::Server::Notification::Actions::Language::SetLanguageConfiguration: `set_language_configuration`
 //!
 //! ## Contract
 //!

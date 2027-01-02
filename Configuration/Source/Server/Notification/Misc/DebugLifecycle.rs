@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Misc::DebugLifecycle: `debug.*` notifications
+//! # Vine::Server::Notification::Actions::Misc::DebugLifecycle: `debug.*` notifications
 //!
 //! ## Contract
 //!

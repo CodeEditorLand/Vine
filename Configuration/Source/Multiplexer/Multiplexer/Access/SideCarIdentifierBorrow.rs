@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Multiplexer::Access::SideCarIdentifierBorrow: sidecar label
+//! # Vine::Multiplexer::Core::Multiplexer::Access::SideCarIdentifierBorrow: sidecar label
 //!
 //! ## Contract
 //!

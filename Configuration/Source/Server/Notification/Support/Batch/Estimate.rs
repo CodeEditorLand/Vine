@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Support::Batch::Estimate: bounded size estimate
+//! # Vine::Server::Notification::Actions::Support::Batch::Estimate: bounded size estimate
 //!
 //! ## Contract
 //!

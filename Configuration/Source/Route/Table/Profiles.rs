@@ -1,4 +1,4 @@
-//! # Vine::Route::Table::Profiles: build profile -> route preset mapping
+//! # Vine::Route::Environment::Table::Profiles: build profile -> route preset mapping
 //!
 //! ## Contract
 //!

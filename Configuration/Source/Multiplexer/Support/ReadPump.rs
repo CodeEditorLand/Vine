@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Support::ReadPump: drain the inbound stream
+//! # Vine::Multiplexer::Core::Support::ReadPump: drain the inbound stream
 //!
 //! ## Contract
 //!

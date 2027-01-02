@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Command::RegisterCommand::Window: the batch window
+//! # Vine::Server::Notification::Actions::Command::RegisterCommand::Window: the batch window
 //!
 //! ## Contract
 //!

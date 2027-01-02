@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Multiplexer::Lifecycle::Close: close one multiplexer
+//! # Vine::Multiplexer::Core::Multiplexer::Lifecycle::Close: close one multiplexer
 //!
 //! ## Contract
 //!

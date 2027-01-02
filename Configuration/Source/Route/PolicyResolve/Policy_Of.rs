@@ -1,4 +1,4 @@
-//! # Vine::Route::PolicyResolve::Policy_Of: policy for one route record
+//! # Vine::Route::Security::PolicyResolve::Policy_Of: policy for one route record
 //!
 //! ## Contract
 //!

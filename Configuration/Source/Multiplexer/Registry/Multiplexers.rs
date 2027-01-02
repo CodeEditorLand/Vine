@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Registry::Multiplexers: the sidecar registry
+//! # Vine::Multiplexer::Core::Registry::Multiplexers: the sidecar registry
 //!
 //! ## Contract
 //!

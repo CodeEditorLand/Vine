@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Pending::Test::FailAllWakesEveryWaiterWithTheError: `FailAll` wakes every waiter with the error
+//! # Vine::Multiplexer::State::Pending::Test::FailAllWakesEveryWaiterWithTheError: `FailAll` wakes every waiter with the error
 
 #[test]
 fn Fn() {

@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Pending: bounded pending requests with RAII cleanup
+//! # Vine::Multiplexer::State::Pending: bounded pending requests with RAII cleanup
 //!
 //! ## Contract
 //!

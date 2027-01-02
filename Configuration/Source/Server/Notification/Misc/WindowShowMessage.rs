@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Misc::WindowShowMessage: `window.showMessage`
+//! # Vine::Server::Notification::Actions::Misc::WindowShowMessage: `window.showMessage`
 //!
 //! ## Contract
 //!

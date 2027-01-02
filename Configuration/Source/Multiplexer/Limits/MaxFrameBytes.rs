@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Limits::MaxFrameBytes: frame ceiling
+//! # Vine::Multiplexer::State::Limits::MaxFrameBytes: frame ceiling
 //!
 //! ## Contract
 //!

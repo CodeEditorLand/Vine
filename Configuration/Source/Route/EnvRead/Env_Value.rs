@@ -1,4 +1,4 @@
-//! # Vine::Route::EnvRead::Env_Value: trimmed environment value
+//! # Vine::Route::Environment::EnvRead::Env_Value: trimmed environment value
 //!
 //! ## Contract
 //!

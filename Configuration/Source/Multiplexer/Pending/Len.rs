@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Pending::Len: count live entries
+//! # Vine::Multiplexer::State::Pending::Len: count live entries
 //!
 //! ## Contract
 //!

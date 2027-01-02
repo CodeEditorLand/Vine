@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Support::Batch::Source::ImplUnboundedReceiver: unbounded source
+//! # Vine::Server::Notification::Actions::Support::Batch::Source::ImplUnboundedReceiver: unbounded source
 //!
 //! ## Contract
 //!

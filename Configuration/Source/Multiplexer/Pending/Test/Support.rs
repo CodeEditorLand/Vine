@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Pending::Test::Support: shared pending fixtures
+//! # Vine::Multiplexer::State::Pending::Test::Support: shared pending fixtures
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Vine::Route::Env: the flat route environment names
+//! # Vine::Route::Environment::Env: the flat route environment names
 //!
 //! ## Contract
 //!

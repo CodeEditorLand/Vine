@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Output::OutputChannelCoalesce::Disabled: the opt-out switch
+//! # Vine::Server::Notification::UI::Output::OutputChannelCoalesce::Disabled: the opt-out switch
 //!
 //! ## Contract
 //!

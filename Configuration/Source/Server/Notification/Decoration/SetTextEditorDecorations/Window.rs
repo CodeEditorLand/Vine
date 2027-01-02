@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Decoration::SetTextEditorDecorations::Window: the batch window
+//! # Vine::Server::Notification::UI::Decoration::SetTextEditorDecorations::Window: the batch window
 //!
 //! ## Contract
 //!

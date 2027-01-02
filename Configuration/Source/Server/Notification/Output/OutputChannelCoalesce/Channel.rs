@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Output::OutputChannelCoalesce::Channel: the queue
+//! # Vine::Server::Notification::UI::Output::OutputChannelCoalesce::Channel: the queue
 //! handle
 //!
 //! ## Contract

@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Decoration::DecorationTypeLifecycle::Item: one queued decoration event
+//! # Vine::Server::Notification::UI::Decoration::DecorationTypeLifecycle::Item: one queued decoration event
 //!
 //! ## Contract
 //!

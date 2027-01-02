@@ -4,7 +4,7 @@
 //!
 //! - `Fn() -> tokio::sync::broadcast::Receiver<NotificationFrame::ContractNotificationFrame>`:
 //!   returns a fresh receiver on
-//!   `Client::State::Shared::Registry::NotificationBroadcast::Const`.
+//!   `Client::State::Shared::Registry::NotificationBroadcast::ref::Const`.
 //! - `MUST` deliver only frames published after the call: broadcast semantics,
 //!   no historical replay.
 //!

@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Command::UnregisterCommand: `unregisterCommand`
+//! # Vine::Server::Notification::Actions::Command::UnregisterCommand: `unregisterCommand`
 //!
 //! ## Contract
 //!

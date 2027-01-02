@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Command::RegisterCommand::GetOrInitChannel: the queue
+//! # Vine::Server::Notification::Actions::Command::RegisterCommand::GetOrInitChannel: the queue
 //!
 //! ## Contract
 //!

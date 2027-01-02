@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Command::RegisterCommand::FlushBarrier: queue a barrier
+//! # Vine::Server::Notification::Actions::Command::RegisterCommand::FlushBarrier: queue a barrier
 //!
 //! ## Contract
 //!

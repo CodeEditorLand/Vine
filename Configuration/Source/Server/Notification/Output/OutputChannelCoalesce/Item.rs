@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Output::OutputChannelCoalesce::Item: one queued append
+//! # Vine::Server::Notification::UI::Output::OutputChannelCoalesce::Item: one queued append
 //!
 //! ## Contract
 //!

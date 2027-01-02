@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Webview::WebviewDispose: `webview.dispose`
+//! # Vine::Server::Notification::UI::Webview::WebviewDispose: `webview.dispose`
 //!
 //! ## Contract
 //!

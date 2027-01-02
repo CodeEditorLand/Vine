@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Codes::CodeUnimplemented: gRPC `UNIMPLEMENTED`
+//! # Vine::Multiplexer::Core::Codes::CodeUnimplemented: gRPC `UNIMPLEMENTED`
 //!
 //! ## Contract
 //!

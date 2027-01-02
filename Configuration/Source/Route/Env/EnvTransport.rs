@@ -1,4 +1,4 @@
-//! # Vine::Route::Env::EnvTransport: renderer-transport environment variable
+//! # Vine::Route::Environment::Env::EnvTransport: renderer-transport environment variable
 //!
 //! ## Contract
 //!

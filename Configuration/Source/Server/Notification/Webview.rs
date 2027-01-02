@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Webview: webview notification handlers
+//! # Vine::Server::Notification::UI::Webview: webview notification handlers
 //!
 //! ## Contract
 //!

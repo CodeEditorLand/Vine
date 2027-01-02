@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Command: command registry handlers
+//! # Vine::Server::Notification::Actions::Command: command registry handlers
 //!
 //! ## Contract
 //!

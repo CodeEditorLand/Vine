@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Codes::CodeCanceled: gRPC `CANCELLED`
+//! # Vine::Multiplexer::Core::Codes::CodeCanceled: gRPC `CANCELLED`
 //!
 //! ## Contract
 //!

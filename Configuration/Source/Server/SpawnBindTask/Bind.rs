@@ -5,7 +5,7 @@
 //! - `Fn(<Address>) -> Result<(SocketAddr,
 //!   ConnectionLimit::Incoming::ConnectionLimitIncoming), VineError>`:
 //!   validates `Address` against the resolved route policy
-//!   (`Route::Guard::Assert_Bind::Fn`), binds a non-blocking TCP listener,
+//!   (`Route::Security::Guard::Assert_Bind::Fn`), binds a non-blocking TCP listener,
 //!   wraps the accept stream with `ConnectionLimit::Limit::Fn`
 //!   (`Server::Constants::MaxConnections::Const` and
 //!   `Server::Constants::ConnectionTimeout::Const`), reads the OS-assigned

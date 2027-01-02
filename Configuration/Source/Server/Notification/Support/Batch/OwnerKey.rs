@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Support::Batch::OwnerKey: stable emitter identity
+//! # Vine::Server::Notification::Actions::Support::Batch::OwnerKey: stable emitter identity
 //!
 //! ## Contract
 //!

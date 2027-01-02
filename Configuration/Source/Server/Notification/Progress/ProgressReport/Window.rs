@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::Progress::ProgressReport::Window: the report window
+//! # Vine::Server::Notification::UI::Progress::ProgressReport::Window: the report window
 //!
 //! ## Contract
 //!

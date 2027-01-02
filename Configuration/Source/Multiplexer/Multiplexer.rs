@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Multiplexer: one multiplexer per sidecar connection
+//! # Vine::Multiplexer::Core::Multiplexer: one multiplexer per sidecar connection
 //!
 //! ## Contract
 //!

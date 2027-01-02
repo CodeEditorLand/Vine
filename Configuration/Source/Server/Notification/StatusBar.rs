@@ -1,4 +1,4 @@
-//! # Vine::Server::Notification::StatusBar: status bar notification handlers
+//! # Vine::Server::Notification::UI::StatusBar: status bar notification handlers
 //!
 //! ## Contract
 //!

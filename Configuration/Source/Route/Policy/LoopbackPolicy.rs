@@ -1,4 +1,4 @@
-//! # Vine::Route::Policy::LoopbackPolicy: loopback preset
+//! # Vine::Route::Security::Policy::LoopbackPolicy: loopback preset
 //!
 //! ## Contract
 //!

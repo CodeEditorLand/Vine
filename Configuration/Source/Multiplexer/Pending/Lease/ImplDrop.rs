@@ -1,4 +1,4 @@
-//! # Vine::Multiplexer::Pending::Lease::ImplDrop: release on drop
+//! # Vine::Multiplexer::State::Pending::Lease::ImplDrop: release on drop
 //!
 //! ## Contract
 //!
