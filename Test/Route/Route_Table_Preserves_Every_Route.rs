@@ -2,10 +2,26 @@
 
 #[test]
 fn Fn() {
-	for Index in 1..=43 {
+	for Index in 1..=50 {
 		let Name = format!("R{Index}");
 
 		assert!(Policy_By_Name(&Name).is_some(), "missing route {Name}");
+	}
+
+	for Name in ["R24-NodeBridge", "R24-RustParent"] {
+		assert!(Policy_By_Name(Name).is_some(), "missing route {Name}");
+	}
+
+	assert_eq!(ROUTES.len(), 87, "52 numbered/variant + 35 named rows");
+
+	assert_eq!(
+		COMMON_ROUTES.len(),
+		52,
+		"50 numbered routes + two R24 variants"
+	);
+
+	for (Index, Row) in COMMON_ROUTES.iter().enumerate() {
+		assert_eq!(ROUTES[Index].0, Row.ID, "route row {Index} order");
 	}
 
 	for Name in [
@@ -56,6 +72,8 @@ fn Fn() {
 		);
 	}
 }
+
+use Common::Domain::Route::Routes::Const as COMMON_ROUTES;
 
 use Vine::Route::{
 	PolicyResolve::Policy_By_Name::Fn as Policy_By_Name,

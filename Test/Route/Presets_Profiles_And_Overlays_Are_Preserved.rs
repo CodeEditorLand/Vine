@@ -31,7 +31,7 @@ fn Fn() {
 		assert_eq!(Policy_By_Name(Name), Some(Policy), "preset {Name}");
 	}
 
-	assert_eq!(PROFILES.len(), 48, "48 profiles");
+	assert_eq!(PROFILES.len(), 47, "47 profiles");
 
 	for (Profile, Preset) in PROFILES {
 		assert!(

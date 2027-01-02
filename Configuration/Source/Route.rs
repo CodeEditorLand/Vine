@@ -23,7 +23,7 @@
 //! - `TLS::RouteTLS`: `Optional` or `Required`.
 //! - `Policy::RoutePolicy`: `Transport`, `RequireToken`, `TLS`, `LoopbackOnly`.
 //! - `Table::Routes::Const`: mapping table for every named route in the route
-//!   matrix (R1-R43), the canonical Mountain presets (`Bundled`, `Electron`,
+//!   matrix (R1-R50), the canonical Mountain presets (`Bundled`, `Electron`,
 //!   `Embedded`, `Grove`, `GroveWeb`, `Headless`, `HeadlessWorker`, `IPC`,
 //!   `Minimal`, `Remote`, `Server`, `ServerBrowser`, `ServerNode`, `Sidecar`,
 //!   `Sky`, `Static`, `Worker`, `WorkerBrowser`) and the route profile names
@@ -33,7 +33,7 @@
 //!   `SkyVinegRPCWeb`, `BundledVinegRPCWeb`, `WorkerVinegRPCWeb`); every
 //!   configuration is preserved as a row, none deleted.
 //! - `Table::Profiles::Const` and `Table::Overlays::Const`: the build profile
-//!   and `.env.Land.*` overlay tables borrowing the canonical Route record (48
+//!   and `.env.Land.*` overlay tables borrowing the canonical Route record (47
 //!   profiles, 17 overlays with flavor/tier deltas);
 //!   `PolicyResolve::Profile_Policy::Fn` and
 //!   `PolicyResolve::Overlay_Policy::Fn` map them onto Vine policies, tier-only

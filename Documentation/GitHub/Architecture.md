@@ -426,7 +426,7 @@ graph LR
 52 numbered/variant descriptors (`R1`-`R50` plus two `R24` variants) and 35
 named rows (23 route presets plus 12 route aliases), 87 rows in canonical order.
 `Table::Profiles` and `Table::Overlays` mirror the build profile and
-`.env.Land.*` overlay tables (48 profiles, 25 presets (23 named
+`.env.Land.*` overlay tables (47 profiles, 25 presets (23 named
 
 - 2 extra), 17 overlays). `Route::Guard` allows loopback addresses always, and
   non-loopback only for a `Remote` policy with `TLS=Required`.

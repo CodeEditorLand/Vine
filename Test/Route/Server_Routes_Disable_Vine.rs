@@ -19,8 +19,13 @@ fn Fn() {
 		"R19",
 		"R34",
 		"R43",
+		"R50",
 	] {
 		assert_eq!(Policy_By_Name(Name), Some(Disabled_Policy), "route {Name}");
+	}
+
+	for Name in ["R44", "R45", "R46", "R47", "R48", "R49"] {
+		assert_eq!(Policy_By_Name(Name), Some(Loopback_Policy), "route {Name}");
 	}
 
 	assert_eq!(
@@ -68,7 +73,11 @@ fn Fn() {
 }
 
 use Vine::Route::{
-	Policy::{DisabledPolicy::Const as Disabled_Policy, RoutePolicy as Policy},
+	Policy::{
+		DisabledPolicy::Const as Disabled_Policy,
+		LoopbackPolicy::Const as Loopback_Policy,
+		RoutePolicy as Policy,
+	},
 	PolicyResolve::{
 		Policy_By_Name::Fn as Policy_By_Name,
 		Policy_Of::Fn as Policy_Of,

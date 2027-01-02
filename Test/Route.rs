@@ -7,12 +7,13 @@
 //!
 //! - `Default_Record_Is_Sidecar_Loopback`: with no `Land*` env the record is
 //!   `Sidecar/Tauri/Static/CocoonNode/TauriIPC` and the policy is loopback.
-//! - `Route_Table_Preserves_Every_Route`: every `R1`-`R43` name and every route
+//! - `Route_Table_Preserves_Every_Route`: every `R1`-`R50` name and every route
 //!   profile name has a row; no duplicate rows; all four transports appear.
 //! - `Server_Routes_Disable_Vine`: `Server`, `Static`, `Worker`, `WebWorker`,
 //!   `GroveWASM`, `R1`, `R2`, `R4`, `R10`, `R11`, `R15`, `R17`, `R18`, `R19`,
-//!   `R34`, `R43` disable Vine gRPC; `Workbench=Server` and
-//!   `ExtensionHost=None|WebWorker|GroveWASM` infer `Disabled`.
+//!   `R34`, `R43`, `R50` disable Vine gRPC; `R44`-`R49` stay loopback;
+//!   `Workbench=Server` and `ExtensionHost=None|WebWorker|GroveWASM` infer
+//!   `Disabled`.
 //! - `Remote_Routes_Require_TLS_NonLoopback`: `Remote`, `R12`, `R20`, `R28`,
 //!   `R38` are `Remote` with `TLS=Required`, `LoopbackOnly=false`;
 //!   `Workbench=RemoteWeb` infers `Remote`.
@@ -32,7 +33,7 @@
 //!   (`debug-remote` -> Remote, `debug-server` -> Disabled, `debug-mountain` ->
 //!   Loopback).
 //! - `Presets_Profiles_And_Overlays_Are_Preserved`: all 23 canonical presets,
-//!   48 profiles and 17 overlays are mapped; tier-only overlays return `None`.
+//!   47 profiles and 17 overlays are mapped; tier-only overlays return `None`.
 //! - `Policies_Are_Self_Consistent`: for every row in `ROUTES` the policy
 //!   requires a token, `Remote` iff `TLS=Required` and not loopback-only, the
 //!   other transports are loopback-only with optional TLS, and
@@ -47,7 +48,7 @@
 //!   extension host) to `Disabled_Policy` (loopback-only bind/peer, token
 //!   required, TLS optional) and asserts Wind's `RouteCatalog` shapes still
 //!   declare those dimensions.
-//! - `Every_Profile_Resolves_Through_Env`: sets `LandProfile` to each of the 48
+//! - `Every_Profile_Resolves_Through_Env`: sets `LandProfile` to each of the 47
 //!   profiles in turn (no `LandRoute`) and asserts `From_Env().Route` is the
 //!   mapped preset and `Policy_From_Env()` equals `Profile_Policy(Profile)`.
 //! - `VinegRPCWeb_Maps_To_Loopback_Unless_Remote`: `VinegRPCWeb` maps to
