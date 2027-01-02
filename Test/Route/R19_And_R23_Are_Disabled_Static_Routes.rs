@@ -97,15 +97,15 @@ fn Fn() {
 }
 
 use Vine::Route::{
-	Guard::{
+	Security::{
 		Allows_Bind::Fn as Allows_Bind,
 		Allows_Peer::Fn as Allows_Peer,
 		Require_TLS::Fn as Require_TLS,
 	},
-	Policy::{DisabledPolicy::Const as Disabled_Policy, RoutePolicy as Policy},
-	PolicyResolve::Policy_By_Name::Fn as Policy_By_Name,
-	TLS::RouteTLS as TLS,
-	Transport::RouteTransport as Transport,
+	Security::{DisabledPolicy::Const as Disabled_Policy, RoutePolicy as Policy},
+	Security::Policy_By_Name::Fn as Policy_By_Name,
+	Security::RouteTLS as TLS,
+	Security::RouteTransport as Transport,
 };
 
 use super::Expected_From_Dims::Fn as Expected_From_Dims;

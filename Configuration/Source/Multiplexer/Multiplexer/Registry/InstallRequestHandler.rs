@@ -22,5 +22,5 @@ impl MultiplexerMultiplexer {
 	}
 }
 
-use crate::Multiplexer::{Registry, RequestHandlerFn};
+use crate::Multiplexer::{Core as Registry, Core as RequestHandlerFn};
 use super::super::MultiplexerMultiplexer;

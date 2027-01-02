@@ -30,4 +30,4 @@ use std::sync::{
 use parking_lot::Mutex;
 use tokio::sync::{Semaphore, mpsc};
 
-use crate::Multiplexer::{Multiplexer::MultiplexerMultiplexer, Pending};
+use crate::Multiplexer::{Core as Multiplexer::MultiplexerMultiplexer, State as Pending};

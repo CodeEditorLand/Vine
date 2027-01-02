@@ -44,5 +44,5 @@ impl MultiplexerMultiplexer {
 
 use std::sync::{Arc, atomic::Ordering};
 
-use crate::{Multiplexer::Codes, dev_log};
+use crate::{Multiplexer::Core, dev_log};
 use super::super::MultiplexerMultiplexer;

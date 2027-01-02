@@ -53,11 +53,11 @@ fn Fn() {
 
 use Vine::{
 	Route::{
-		Guard::{
+		Security::{
 			Assert_Bind::Fn as Assert_Bind,
 			Require_TLS::Fn as Require_TLS,
 		},
-		Policy::{
+		Security::{
 			LoopbackPolicy::Const as Loopback_Policy,
 			RemotePolicy::Const as Remote_Policy,
 		},

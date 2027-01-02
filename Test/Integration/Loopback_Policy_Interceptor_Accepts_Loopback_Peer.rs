@@ -61,7 +61,7 @@ use Vine::{
 		GenericRequest,
 		mountain_service_client::MountainServiceClient,
 	},
-	Route::Policy::LoopbackPolicy::Const as Loopback_Policy,
+	Route::Security::LoopbackPolicy::Const as Loopback_Policy,
 	Security::Env::AuthTokenMetadataKey::Const as AuthTokenMetadataKey,
 	Server::Security::SessionInterceptor::SecuritySessionInterceptor as SessionInterceptor,
 };

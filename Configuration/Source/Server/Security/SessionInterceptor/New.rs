@@ -12,7 +12,7 @@
 impl SecuritySessionInterceptor {
 	/// Build an interceptor for an explicit session token (loopback only).
 	pub fn New(Token: String) -> Self {
-		Self { Token, Policy: Route::Policy::LoopbackPolicy::Const }
+		Self { Token, Policy: Route::Security::LoopbackPolicy::Const }
 	}
 }
 

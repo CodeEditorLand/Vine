@@ -70,5 +70,5 @@ use tokio::sync::{Semaphore, mpsc};
 
 use crate::{
 	Generated::Envelope,
-	Multiplexer::{Pending, RequestHandlerFn},
+	Multiplexer::{State as Pending, Core as RequestHandlerFn},
 };

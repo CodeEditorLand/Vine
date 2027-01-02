@@ -35,7 +35,7 @@ fn Fn() {
 }
 
 use Vine::Route::{
-	Env::{
+	Environment::{
 		EnvCompile::Const as EnvCompile,
 		EnvExtensionHost::Const as EnvExtensionHost,
 		EnvRoute::Const as EnvRoute,
@@ -43,9 +43,9 @@ use Vine::Route::{
 		EnvTransport::Const as EnvTransport,
 		EnvWorkbench::Const as EnvWorkbench,
 	},
-	EnvRead::From_Env::Fn as From_Env,
-	Policy::RemotePolicy::Const as Remote_Policy,
-	PolicyResolve::Policy_From_Env::Fn as Policy_From_Env,
+	Environment::From_Env::Fn as From_Env,
+	Security::RemotePolicy::Const as Remote_Policy,
+	Security::Policy_From_Env::Fn as Policy_From_Env,
 };
 
 use super::{Clear_Env::Fn as Clear_Env, EnvLock::ENV_LOCK};

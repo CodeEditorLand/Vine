@@ -17,7 +17,7 @@ pub(super) fn Fn(Workbench: &str, ExtensionHost: &str) -> Policy {
 	Loopback_Policy
 }
 
-use Vine::Route::Policy::{
+use Vine::Route::Security::{
 	DisabledPolicy::Const as Disabled_Policy,
 	LoopbackPolicy::Const as Loopback_Policy,
 	RemotePolicy::Const as Remote_Policy,

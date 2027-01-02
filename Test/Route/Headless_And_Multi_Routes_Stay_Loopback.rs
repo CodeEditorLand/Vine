@@ -25,7 +25,7 @@ fn Fn() {
 }
 
 use Vine::Route::{
-	PolicyResolve::Policy_By_Name::Fn as Policy_By_Name,
-	TLS::RouteTLS as TLS,
-	Transport::RouteTransport as Transport,
+	Security::Policy_By_Name::Fn as Policy_By_Name,
+	Security::RouteTLS as TLS,
+	Security::RouteTransport as Transport,
 };

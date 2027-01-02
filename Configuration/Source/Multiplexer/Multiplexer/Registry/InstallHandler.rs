@@ -23,5 +23,5 @@ impl MultiplexerMultiplexer {
 	}
 }
 
-use crate::Multiplexer::RequestHandlerFn;
+use crate::Multiplexer::Core;
 use super::super::MultiplexerMultiplexer;

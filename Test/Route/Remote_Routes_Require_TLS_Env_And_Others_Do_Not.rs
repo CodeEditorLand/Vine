@@ -58,12 +58,12 @@ fn Fn() {
 
 use Vine::{
 	Route::{
-		Guard::{
+		Security::{
 			Assert_Bind::Fn as Assert_Bind,
 			Require_TLS::Fn as Require_TLS,
 		},
-		Table::Routes::Const as ROUTES,
-		Transport::RouteTransport as Transport,
+		Environment::Routes::Const as ROUTES,
+		Security::RouteTransport as Transport,
 	},
 	Security::Env::EnableTLSEnv::Const as EnableTLSEnv,
 };

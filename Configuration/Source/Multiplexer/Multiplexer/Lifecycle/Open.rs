@@ -90,6 +90,6 @@ use tonic::Streaming;
 use crate::{
 	Error::VineError::ErrorVineError as VineError,
 	Generated::{Envelope, cocoon_service_client::CocoonServiceClient},
-	Multiplexer::{Limits, Pending, Registry, Support::ReadPump},
+	Multiplexer::{State as Limits, State as Pending, Core as Registry, Core as Support::ReadPump},
 };
 use super::super::MultiplexerMultiplexer;

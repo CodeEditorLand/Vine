@@ -26,7 +26,7 @@ pub fn Fn(SideCarIdentifier: String) -> Result<(), VineError> {
 	CONNECTION_METADATA.remove(&SideCarIdentifier);
 
 	#[cfg(feature = "multiplexer")]
-	match crate::Multiplexer::Multiplexer::MultiplexerMultiplexer::Lookup(
+	match crate::Multiplexer::Core::MultiplexerMultiplexer::Lookup(
 		&SideCarIdentifier,
 	) {
 		Some(Multiplexer) => {

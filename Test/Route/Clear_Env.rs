@@ -24,7 +24,7 @@ pub(super) fn Fn() {
 }
 
 use Vine::{
-	Route::Env::{
+	Route::Environment::{
 		EnvCompile::Const as EnvCompile,
 		EnvExtensionHost::Const as EnvExtensionHost,
 		EnvProfile::Const as EnvProfile,

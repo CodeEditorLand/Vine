@@ -11,4 +11,4 @@
 
 /// Maximum pending appends in the bounded coalescing queue.
 pub(crate) const Const: usize =
-	crate::Server::Notification::Support::Queue::Const;
+	crate::Server::Notification::Actions::Queue::Const;

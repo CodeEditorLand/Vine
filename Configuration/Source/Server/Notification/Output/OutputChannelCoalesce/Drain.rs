@@ -129,6 +129,6 @@ use tokio::sync::mpsc::channel;
 
 use crate::{
 	Host::RendererEmitter::HostRendererEmitter as RendererEmitter,
-	Server::Notification::Support::Batch,
+	Server::Notification::Actions::Batch,
 };
 use super::{Channel, Flush, Item, Limit, State, Window};

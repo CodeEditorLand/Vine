@@ -40,12 +40,12 @@ pub(crate) fn Fn(
 	),
 	VineError,
 > {
-	let Policy = crate::Route::PolicyResolve::Policy_From_Env::Fn();
+	let Policy = crate::Route::Security::Policy_From_Env::Fn();
 
 	// Route-aware bind assertion: a non-loopback address is refused unless the
 	// resolved policy is Remote with TLS required and enabled; a Remote policy
 	// refuses a plaintext bind.
-	crate::Route::Guard::Assert_Bind::Fn(Address, "Vine gRPC server", &Policy)?;
+	crate::Route::Security::Assert_Bind::Fn(Address, "Vine gRPC server", &Policy)?;
 
 	let Listener = V!(RPC_Formatted(
 		std::net::TcpListener::bind(Address),
@@ -75,7 +75,7 @@ pub(crate) fn Fn(
 	)?;
 
 	// The OS-bound address must satisfy the same policy as the requested one.
-	crate::Route::Guard::Assert_Bind::Fn(Bound, "Vine gRPC server", &Policy)?;
+	crate::Route::Security::Assert_Bind::Fn(Bound, "Vine gRPC server", &Policy)?;
 
 	Ok((
 		Bound,

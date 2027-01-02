@@ -90,7 +90,7 @@ use Vine::{
 		Connection::{ConnectToSideCar, DisconnectFromSideCar},
 		Dispatch::SendRequest,
 	},
-	Route::Policy::RemotePolicy::Const as Remote_Policy,
+	Route::Security::RemotePolicy::Const as Remote_Policy,
 	Security::{
 		Env::{
 			EnableTLSEnv::Const as EnableTLSEnv,

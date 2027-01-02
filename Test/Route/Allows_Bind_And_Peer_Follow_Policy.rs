@@ -24,8 +24,8 @@ fn Fn() {
 }
 
 use Vine::Route::{
-	Guard::{Allows_Bind::Fn as Allows_Bind, Allows_Peer::Fn as Allows_Peer},
-	Policy::{
+	Security::{Allows_Bind::Fn as Allows_Bind, Allows_Peer::Fn as Allows_Peer},
+	Security::{
 		BridgePolicy::Const as Bridge_Policy,
 		LoopbackPolicy::Const as Loopback_Policy,
 		RemotePolicy::Const as Remote_Policy,

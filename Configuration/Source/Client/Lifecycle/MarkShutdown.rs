@@ -19,7 +19,7 @@ pub fn Fn() {
 	Shared::Shutdown::Store::Fn(true);
 
 	#[cfg(feature = "multiplexer")]
-	crate::Multiplexer::Multiplexer::MultiplexerMultiplexer::CloseAll();
+	crate::Multiplexer::Core::MultiplexerMultiplexer::CloseAll();
 }
 
 use crate::Client::State::Shared;
