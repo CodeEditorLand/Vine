@@ -35,8 +35,8 @@ pub(in crate::Multiplexer) fn Fn(
 	}
 
 	if Response.result.is_empty() {
-		return Store::Foundation::Discard::Ack_With::Fn::<Delivery>(
-			Store::Foundation::Discard::Reason::DiscardReasonRow::New(
+		return Store::Foundation::State::Discard::Acks::Ack_With::Fn::<Delivery>(
+			Store::Foundation::State::Discard::Acks::Reason::DiscardReasonRow::New(
 				"Vine:DecodeResponse:EmptyResult",
 			),
 		);
