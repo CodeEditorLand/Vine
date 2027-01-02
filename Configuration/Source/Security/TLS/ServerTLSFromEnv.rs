@@ -38,14 +38,14 @@ pub fn Fn() -> Result<Option<tonic::transport::ServerTlsConfig>, VineError> {
 			))
 		})?;
 
-	let Cert = std::fs::read(&CertPath).map_err(|Error| {
+	let Cert = Hosted::File::Reads::Bytes::IO(std::path::Path::new(&CertPath)).map_err(|Error| {
 		VineError::RPCError(format!(
 			"failed to read TLS certificate {}: {}",
 			CertPath, Error
 		))
 	})?;
 
-	let Key = std::fs::read(&KeyPath).map_err(|Error| {
+	let Key = Hosted::File::Reads::Bytes::IO(std::path::Path::new(&KeyPath)).map_err(|Error| {
 		VineError::RPCError(format!(
 			"failed to read TLS private key {}: {}",
 			KeyPath, Error

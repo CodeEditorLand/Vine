@@ -26,7 +26,7 @@ pub fn Fn() -> Result<Option<tonic::transport::ClientTlsConfig>, VineError> {
 		if !CaPath.trim().is_empty() {
 			Config =
 				Config.ca_certificate(tonic::transport::Certificate::from_pem(
-					std::fs::read(CaPath.trim()).map_err(|Error| {
+					Hosted::File::Reads::Bytes::IO(std::path::Path::new(CaPath.trim())).map_err(|Error| {
 						VineError::RPCError(format!(
 							"failed to read TLS CA certificate {}: {}",
 							CaPath, Error
