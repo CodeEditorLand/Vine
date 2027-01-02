@@ -9,8 +9,8 @@
 //!   the `Messages` category (`ParseField`, `ParseFile`, `ParseMessage`,
 //!   `ParseMessageOptions`, `ParseMethod`, `ParseOneof`, `ParseService`); each
 //!   category router declares its children from `Descriptor/<Child>.rs`.
-//! - Public re-export contract: `pub use Enums::*;`, `pub use Messages::*;`
-//!   preserve every old path `Descriptor::<Child>`.
+//! - Children live at `Descriptor::Enums::<Child>` and
+//!   `Descriptor::Messages::<Child>`; no re-export barrel is kept.
 //!
 //! ## Limits
 //!
@@ -19,6 +19,3 @@
 pub mod Enums;
 
 pub mod Messages;
-
-pub use Enums::*;
-pub use Messages::*;
